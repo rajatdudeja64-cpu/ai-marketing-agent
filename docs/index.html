@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Autonomous AI Marketing Agent — Control Center</title>
+  <title>StrataMark AI — Autonomous Marketing Control Center</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="layout">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <span class="badge">Stage 3 · Web Demo</span>
+        <span class="badge">StrataMark AI · Web Demo</span>
         <h2>Control Center</h2>
       </div>
 
@@ -21,7 +21,7 @@
           <span>Emergency Stop (Pause All Actions)</span>
         </label>
         <div id="emergencyBanner" class="alert alert-error hidden">
-          EMERGENCY STOP ACTIVE — All campaign actions are blocked.
+          EMERGENCY STOP ACTIVE — All campaign &amp; publishing actions are blocked.
         </div>
 
         <label class="field">
@@ -35,13 +35,17 @@
       </section>
 
       <section class="panel">
-        <h3>Marketing Strategy</h3>
+        <h3>Business Profile &amp; Strategy</h3>
+        <label class="field">
+          <span>Active Business Profile</span>
+          <select id="profileChoice"></select>
+        </label>
         <div id="strategyRadios" class="radio-group"></div>
         <p id="strategySummary" class="muted"></p>
 
         <label class="field">
-          <span>Google Ads share of monthly budget (<strong id="shareLabel">70%</strong>)</span>
-          <input type="range" id="googleShare" min="10" max="90" step="5" value="70" />
+          <span>Google Ads share of monthly budget (<strong id="shareLabel">45%</strong>)</span>
+          <input type="range" id="googleShare" min="10" max="90" step="5" value="45" />
         </label>
         <p id="instagramShareCaption" class="muted"></p>
 
@@ -55,7 +59,7 @@
           <label class="field"><span>Primary channel</span><input type="text" id="cfgChannel" /></label>
           <label class="field"><span>Keyword focus</span><textarea id="cfgKeywordFocus" rows="2"></textarea></label>
           <label class="field"><span>Core steps (one per line)</span><textarea id="cfgSteps" rows="4"></textarea></label>
-          <label class="field"><span>Extra instructions</span><textarea id="cfgNotes" rows="2" placeholder="Example: stay inside Gurugram, do not mention discounts"></textarea></label>
+          <label class="field"><span>Extra instructions</span><textarea id="cfgNotes" rows="2" placeholder="Example: focus on Tier-1 Indian metros, highlight hard spend caps"></textarea></label>
         </details>
 
         <label class="toggle-row">
@@ -80,18 +84,18 @@
       </section>
 
       <section class="panel">
-        <h3>Google Ads Connection</h3>
-        <label class="field"><span>Manager Account ID</span><input type="text" id="loginCustomerId" value="5201301135" /></label>
-        <label class="field"><span>Client Account ID</span><input type="text" id="customerId" value="7315795729" /></label>
-        <p class="muted">Static GitHub Pages simulates Google Ads API calls safely. For live API v26 mutations, run the Python Streamlit app locally or on Streamlit Community Cloud.</p>
+        <h3>Platform Connections</h3>
+        <label class="field"><span>Google Ads Manager ID</span><input type="text" id="loginCustomerId" value="5201301135" /></label>
+        <label class="field"><span>Google Ads Client ID</span><input type="text" id="customerId" value="7315795729" /></label>
+        <p class="muted">Static GitHub Pages runs in safe Demo/Simulation mode. Run the Python Streamlit Control Center for live Google Ads API v26 &amp; Meta Graph API execution.</p>
       </section>
     </aside>
 
     <main class="main">
       <header class="page-header">
-        <h1>Autonomous AI Marketing Agent — Control Center</h1>
+        <h1>StrataMark AI — Autonomous Marketing Control Center</h1>
         <p class="subtitle">
-          Stage 3: Strategy Presets, Multi-Agent Planning &amp; Google Ads Safety Controls ·
+          Your AI Marketing Manager for Google Ads &amp; Instagram · Hard Financial Guardrails · Content Calendar ·
           <a href="https://github.com/rajatdudeja64-cpu/ai-marketing-agent" target="_blank" rel="noopener">View Repository</a>
         </p>
       </header>
@@ -102,11 +106,11 @@
         <div class="col">
           <label class="field">
             <span>Business Name</span>
-            <input type="text" id="bizName" value="Milkbasket" required />
+            <input type="text" id="bizName" required />
           </label>
           <label class="field">
             <span>Target Audience &amp; Location</span>
-            <input type="text" id="bizAudience" value="Urban households and working families in Delhi NCR who reorder milk and daily essentials" />
+            <input type="text" id="bizAudience" />
           </label>
           <label class="field">
             <span>Primary Marketing Goal</span>
@@ -120,12 +124,12 @@
         <div class="col">
           <label class="field">
             <span>What do you sell?</span>
-            <textarea id="bizProduct" rows="3" required>Early-morning doorstep delivery of fresh milk, bread, eggs, fruits, and daily groceries. Order by midnight, delivered before 7 AM on a repeat subscription.</textarea>
+            <textarea id="bizProduct" rows="3" required></textarea>
           </label>
           <div class="budget-row">
             <label class="field">
               <span>Requested Monthly Ad Budget</span>
-              <input type="number" id="bizBudget" min="0" step="1000" value="20000" />
+              <input type="number" id="bizBudget" min="0" step="1000" value="15000" />
             </label>
             <label class="field">
               <span>Currency</span>
@@ -154,12 +158,14 @@
           <button class="tab" data-tab="tab2">2. Keywords &amp; Audience</button>
           <button class="tab" data-tab="tab3">3. Ads &amp; Instagram</button>
           <button class="tab" data-tab="tab4">4. Launch to Google Ads</button>
+          <button class="tab" data-tab="tab5">5. Publish to Instagram</button>
         </div>
 
         <div id="tab1" class="tab-panel active"></div>
         <div id="tab2" class="tab-panel"></div>
         <div id="tab3" class="tab-panel"></div>
         <div id="tab4" class="tab-panel"></div>
+        <div id="tab5" class="tab-panel"></div>
       </section>
 
       <section class="card">
@@ -175,6 +181,14 @@
         <p id="sampleCaption" class="muted"></p>
         <div id="campaignsTableWrap" class="table-wrap"></div>
       </section>
+
+      <details class="card expander">
+        <summary>Content Calendar &amp; Approval Queue (Local Browser Storage)</summary>
+        <div class="audit-actions">
+          <button type="button" id="clearCalendarBtn" class="btn-link">Clear calendar drafts</button>
+        </div>
+        <div id="calendarTableWrap" class="table-wrap"></div>
+      </details>
 
       <details class="card expander">
         <summary>Recent Activity Audit Log</summary>
