@@ -7,12 +7,13 @@ from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
 from agents.strategy_presets import MARKETING_STRATEGIES
+from database.db import list_performance_snapshots, list_workflow_runs
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
-from safety.guardrails import log_activity, validate_landing_url
+from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 
 st.set_page_config(page_title="AI Marketing Agent", layout="wide")
 st.title("Autonomous AI Marketing Agent — Control Center")
-st.caption("Stage 6: Multi-Agent Planning + Google Ads API (v26) + Instagram Graph API + Performance Analytics")
+st.caption("Stage 7: Full Modular AI Marketing Platform — Google Ads, Instagram, Analytics & SQLite History")
 
 STRATEGY_BY_NAME = {preset["name"]: preset for preset in MARKETING_STRATEGIES}
 
@@ -530,6 +531,21 @@ if analytics_report:
         st.write("**Next 7-Day Action Checklist**")
         for idx, item in enumerate(analysis["next_7_day_checklist"], 1):
             st.write(f"{idx}. {item}")
+
+with st.expander("Saved History (SQLite Database)"):
+    db_path = get_default_db_path()
+    saved_runs = list_workflow_runs(limit=10, db_path=db_path)
+    saved_snaps = list_performance_snapshots(limit=10, db_path=db_path)
+    st.write("**Recent Workflow Runs**")
+    if saved_runs:
+        st.dataframe(saved_runs, width="stretch")
+    else:
+        st.caption("No workflow runs saved in SQLite yet. Run the multi-agent workflow above to save your first plan.")
+    st.write("**Saved Performance Snapshots**")
+    if saved_snaps:
+        st.dataframe(saved_snaps, width="stretch")
+    else:
+        st.caption("No performance snapshots saved yet. Run a Performance Audit above to start tracking trends.")
 
 with st.expander("Recent Activity Audit Log"):
     log_path = Path("activity_log.jsonl")

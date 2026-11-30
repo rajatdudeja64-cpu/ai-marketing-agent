@@ -9,8 +9,9 @@ import json
 
 from agents.ads_agent import summarize_live_campaigns
 from agents.llm import ask_gemini_json
+from database.db import save_performance_snapshot
 from integrations.instagram import summarize_instagram_account
-from safety.guardrails import log_activity
+from safety.guardrails import get_default_db_path, log_activity
 
 
 def _to_float(value) -> float:
@@ -165,6 +166,13 @@ Instagram Account Sample:
         "next_7_day_checklist": [str(c) for c in checklist if str(c).strip()],
     }
 
+    snapshot_id = save_performance_snapshot(
+        business_name=business.get("name", ""),
+        snapshot=snapshot,
+        health_score=score,
+        executive_summary=analysis["executive_summary"],
+        db_path=get_default_db_path(),
+    )
     log_activity(
         "ANALYTICS_AGENT",
         {
@@ -173,10 +181,12 @@ Instagram Account Sample:
             "instagram_connected": snapshot["instagram"]["loaded"],
             "health_score": score,
             "recommendations": len(normalized_recs),
+            "snapshot_id": snapshot_id,
         },
         status="COMPLETED",
     )
     return {
+        "snapshot_id": snapshot_id,
         "snapshot": snapshot,
         "analysis": analysis,
     }

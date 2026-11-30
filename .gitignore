@@ -7,3 +7,6 @@ activity_log.jsonl
 
 credentials.json
 google-ads.yaml
+marketing_agent.db
+*.db-wal
+*.db-shm

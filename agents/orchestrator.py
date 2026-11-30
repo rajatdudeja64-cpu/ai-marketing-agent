@@ -2,8 +2,9 @@ from agents.ads_agent import summarize_live_campaigns
 from agents.strategy_agent import run_strategy_agent
 from agents.research_agent import run_research_agent
 from agents.content_agent import run_content_agent
+from database.db import save_workflow_run
 from integrations.instagram import summarize_instagram_account
-from safety.guardrails import check_budget_guardrail, log_activity
+from safety.guardrails import check_budget_guardrail, get_default_db_path, log_activity
 
 
 def run_marketing_workflow(
@@ -44,13 +45,21 @@ def run_marketing_workflow(
         progress_callback("4/4 Content Agent is writing & validating Google Ads + Instagram copy...")
     content = run_content_agent(business, strategy, research, live_context, instagram_context)
 
+    run_id = save_workflow_run(
+        business=business,
+        strategy=strategy,
+        research=research,
+        content=content,
+        db_path=get_default_db_path(),
+    )
     log_activity(
         "WORKFLOW_COMPLETE",
-        {"business": business["name"], "strategy": strategy_config["name"]},
+        {"business": business["name"], "strategy": strategy_config["name"], "run_id": run_id},
         status="AWAITING_APPROVAL",
     )
     return {
         "blocked": False,
+        "run_id": run_id,
         "guardrail_message": guardrail_msg,
         "status": "AWAITING_APPROVAL",
         "strategy": strategy,

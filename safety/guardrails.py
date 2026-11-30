@@ -6,16 +6,27 @@ from urllib.parse import urlparse
 LOG_FILE = Path("activity_log.jsonl")
 
 
+def get_default_db_path() -> Path:
+    """Keep SQLite next to LOG_FILE so test runs with temp logs stay isolated."""
+    return LOG_FILE.with_name("marketing_agent.db")
+
+
 def log_activity(action: str, details: dict, status: str = "INFO") -> None:
-    """Save every agent action and approval decision to a local audit log."""
+    """Save every agent action and approval decision to a local audit log and SQLite."""
+    ts = datetime.now(timezone.utc).isoformat()
     entry = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": ts,
         "status": status,
         "action": action,
         "details": details,
     }
     with LOG_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
+    try:
+        from database.db import save_activity_event
+        save_activity_event(ts, status, action, details, db_path=get_default_db_path())
+    except Exception:
+        pass
 
 
 def check_budget_guardrail(
