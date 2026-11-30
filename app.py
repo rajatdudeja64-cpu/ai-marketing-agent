@@ -1,14 +1,16 @@
 import json
+import os
 from pathlib import Path
 import streamlit as st
 from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.strategy_presets import MARKETING_STRATEGIES
+from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import log_activity, validate_landing_url
 
 st.set_page_config(page_title="AI Marketing Agent", layout="wide")
 st.title("Autonomous AI Marketing Agent — Control Center")
-st.caption("Stage 3: Strategy Presets, Multi-Agent Planning & Live Google Ads API (v26) with Hard Safety Controls")
+st.caption("Stage 4: Multi-Agent Planning + Live Google Ads API (v26) + Read-Only Instagram Graph API with Hard Safety Controls")
 
 STRATEGY_BY_NAME = {preset["name"]: preset for preset in MARKETING_STRATEGIES}
 
@@ -108,6 +110,17 @@ with st.sidebar:
     st.header("Google Ads Connection")
     login_customer_id = st.text_input("Manager Account ID", value="5201301135")
     customer_id = st.text_input("Client Account ID", value="7315795729")
+
+    st.divider()
+    st.header("Instagram Connection (Read-Only)")
+    if is_instagram_configured():
+        st.success("Instagram token detected in .env / secrets")
+    else:
+        st.warning("INSTAGRAM_ACCESS_TOKEN not found in .env")
+    ig_account_id = st.text_input(
+        "Instagram Account ID",
+        value=os.getenv("INSTAGRAM_ACCOUNT_ID", "17841463635019567"),
+    )
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
@@ -334,6 +347,38 @@ if st.button("Refresh Live Campaigns from Google Ads"):
 if loaded:
     st.caption(f"{len(loaded)} campaigns in this sample.")
     st.dataframe(loaded, width="stretch")
+
+st.divider()
+st.subheader("Connected Instagram Account (Read-Only)")
+st.markdown(
+    "Refresh **reads** your connected Instagram Business/Creator profile and recent posts via Meta Graph API. "
+    "It is strictly read-only — it **never** publishes posts, sends messages, or spends money."
+)
+if st.button("Refresh Instagram Profile & Posts"):
+    with st.spinner("Fetching Instagram profile & recent posts (read-only)..."):
+        try:
+            st.session_state["instagram_overview"] = fetch_instagram_overview(
+                account_id=ig_account_id.strip() or None,
+                media_limit=10,
+            )
+        except Exception as e:
+            st.error(f"Could not fetch Instagram data: {e}")
+
+ig_overview = st.session_state.get("instagram_overview")
+if ig_overview:
+    ig_profile = ig_overview.get("profile") or {}
+    st.write(f"**@{ig_profile.get('username', '')}** — {ig_profile.get('name', '')}")
+    if ig_profile.get("biography"):
+        st.caption(ig_profile["biography"])
+    im1, im2, im3 = st.columns(3)
+    im1.metric("Followers", f"{ig_profile.get('followers_count', 0):,}" if isinstance(ig_profile.get("followers_count"), int) else "n/a")
+    im2.metric("Following", f"{ig_profile.get('follows_count', 0):,}" if isinstance(ig_profile.get("follows_count"), int) else "n/a")
+    im3.metric("Total Posts", f"{ig_profile.get('media_count', 0):,}" if isinstance(ig_profile.get("media_count"), int) else "n/a")
+    ig_media = ig_overview.get("recent_media") or []
+    if ig_media:
+        st.dataframe(ig_media, width="stretch")
+    else:
+        st.info("No recent Instagram posts returned yet.")
 
 with st.expander("Recent Activity Audit Log"):
     log_path = Path("activity_log.jsonl")

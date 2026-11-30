@@ -120,6 +120,36 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertEqual(len(at.exception), 0)
         self.assertEqual(len(at.dataframe), 1)
 
+    def test_instagram_overview_renders_profile_and_posts(self):
+        at = AppTest.from_file(APP_PATH, default_timeout=10)
+        at.run()
+        at.session_state["instagram_overview"] = {
+            "profile": {
+                "id": "17841463635019567",
+                "username": "omniassist_ai",
+                "name": "OmniAssist AI",
+                "biography": "Personal AI Assistant",
+                "followers_count": 9935,
+                "follows_count": 10,
+                "media_count": 1,
+            },
+            "recent_media": [
+                {
+                    "Media ID": "1",
+                    "Type": "IMAGE",
+                    "Caption": "Hello world",
+                    "Likes": 50,
+                    "Comments": 5,
+                    "Timestamp": "2026-11-30T00:00:00+0000",
+                    "Permalink": "https://www.instagram.com/p/test/",
+                }
+            ],
+        }
+        at.run()
+        self.assertEqual(len(at.exception), 0)
+        self.assertEqual(len(at.dataframe), 1)
+        self.assertTrue(any("omniassist_ai" in m.value for m in at.markdown))
+
 
 if __name__ == "__main__":
     unittest.main()
