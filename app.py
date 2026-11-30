@@ -4,6 +4,7 @@ from pathlib import Path
 import streamlit as st
 from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
+from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
 from agents.strategy_presets import MARKETING_STRATEGIES
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
@@ -11,7 +12,7 @@ from safety.guardrails import log_activity, validate_landing_url
 
 st.set_page_config(page_title="AI Marketing Agent", layout="wide")
 st.title("Autonomous AI Marketing Agent — Control Center")
-st.caption("Stage 5: Multi-Agent Planning + Google Ads API (v26) + Instagram Graph API with Human Approval Gates")
+st.caption("Stage 6: Multi-Agent Planning + Google Ads API (v26) + Instagram Graph API + Performance Analytics")
 
 STRATEGY_BY_NAME = {preset["name"]: preset for preset in MARKETING_STRATEGIES}
 
@@ -473,6 +474,62 @@ if ig_overview:
         st.dataframe(ig_media, width="stretch")
     else:
         st.info("No recent Instagram posts returned yet.")
+
+st.divider()
+st.subheader("Performance Monitor & AI Optimization (Read-Only)")
+st.markdown(
+    "Summarizes live **Google Ads** and **Instagram** metrics loaded above and generates prioritized growth recommendations. "
+    "Strictly read-only — **no budgets, campaigns, or Instagram posts are changed automatically**."
+)
+live_snapshot = compute_performance_snapshot(loaded, ig_overview)
+gads_kpi = live_snapshot["google_ads"]
+ig_kpi = live_snapshot["instagram"]
+
+k1, k2, k3, k4, k5 = st.columns(5)
+k1.metric("Google Ads Campaigns", f"{gads_kpi['total_campaigns']} ({gads_kpi['enabled_campaigns']} active)")
+k2.metric("30d Impressions", f"{gads_kpi['impressions_30d']:,}")
+k3.metric("30d CTR", f"{gads_kpi['ctr_percent']:.2f}%")
+k4.metric("Instagram Followers", f"{ig_kpi['followers']:,}" if ig_kpi["loaded"] else "Not loaded")
+k5.metric("IG Avg Engagement / Post", f"{ig_kpi['avg_engagement_per_post']:.1f}" if ig_kpi["loaded"] else "Not loaded")
+
+if st.button("Generate AI Performance Audit & Recommendations"):
+    if not gads_kpi["loaded"] and not ig_kpi["loaded"]:
+        st.warning("Refresh either Live Google Ads Campaigns or Instagram Profile & Posts above first so the audit has real data.")
+    else:
+        with st.spinner("Performance Analytics Agent is reviewing your live metrics..."):
+            try:
+                audit_business = st.session_state.get("last_business") or {
+                    "name": name.strip() or "Business",
+                    "product": product.strip(),
+                    "audience": audience.strip(),
+                    "goal": goal,
+                    "currency": currency,
+                }
+                st.session_state["analytics_report"] = run_analytics_agent(
+                    business=audit_business,
+                    live_campaigns=loaded,
+                    instagram_overview=ig_overview,
+                )
+            except Exception as e:
+                st.error(f"Performance audit failed: {e}")
+
+analytics_report = st.session_state.get("analytics_report")
+if analytics_report:
+    analysis = analytics_report["analysis"]
+    a1, a2 = st.columns([1, 3])
+    a1.metric("Marketing Health Score", f"{analysis['health_score']} / 100")
+    a2.info(analysis["executive_summary"])
+    if analysis["top_wins"]:
+        st.write("**Top Wins Observed**")
+        for win in analysis["top_wins"]:
+            st.write(f"- {win}")
+    if analysis["priority_recommendations"]:
+        st.write("**Prioritized Optimization Recommendations (Human Approval Required for Execution)**")
+        st.dataframe(analysis["priority_recommendations"], width="stretch")
+    if analysis["next_7_day_checklist"]:
+        st.write("**Next 7-Day Action Checklist**")
+        for idx, item in enumerate(analysis["next_7_day_checklist"], 1):
+            st.write(f"{idx}. {item}")
 
 with st.expander("Recent Activity Audit Log"):
     log_path = Path("activity_log.jsonl")

@@ -150,6 +150,32 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertEqual(len(at.dataframe), 1)
         self.assertTrue(any("omniassist_ai" in m.value for m in at.markdown))
 
+    def test_analytics_report_renders_health_score_and_recommendations(self):
+        at = AppTest.from_file(APP_PATH, default_timeout=10)
+        at.run()
+        at.session_state["analytics_report"] = {
+            "snapshot": {},
+            "analysis": {
+                "executive_summary": "Ready to scale posting cadence on @omniassist_ai.",
+                "health_score": 78,
+                "top_wins": ["Strong initial follower base"],
+                "priority_recommendations": [
+                    {
+                        "Channel": "Instagram",
+                        "Priority": "High",
+                        "Recommended Action": "Publish 3 weekly Reels",
+                        "Expected Impact": "Higher engagement",
+                        "Requires Approval": "Yes",
+                    }
+                ],
+                "next_7_day_checklist": ["Approve 1 Instagram post in Tab 5"],
+            },
+        }
+        at.run()
+        self.assertEqual(len(at.exception), 0)
+        self.assertEqual(len(at.dataframe), 1)
+        self.assertTrue(any("78 / 100" in m.value for m in at.metric))
+
 
 if __name__ == "__main__":
     unittest.main()
