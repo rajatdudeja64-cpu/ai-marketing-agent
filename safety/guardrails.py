@@ -138,3 +138,34 @@ def check_instagram_publish_guardrail(
         status="APPROVED",
     )
     return True, "PASSED: Instagram post passed all safety and approval checks."
+
+
+ALLOWED_OPTIMIZATION_ACTIONS = {"PAUSE_CAMPAIGN", "ADD_NEGATIVE_KEYWORDS"}
+
+
+def check_optimization_guardrail(
+    action_type: str,
+    campaign_id: str,
+    human_approved: bool = False,
+    emergency_stop: bool = False,
+) -> tuple[bool, str]:
+    """Allow only safe, explicitly human-approved optimization actions (never budget increases)."""
+    if emergency_stop:
+        log_activity("OPTIMIZATION_CHECK", {"action_type": action_type, "reason": "Emergency stop active"}, status="BLOCKED")
+        return False, "BLOCKED: Emergency Stop is active. Optimization actions are paused."
+
+    if not human_approved:
+        log_activity("OPTIMIZATION_CHECK", {"action_type": action_type, "reason": "Missing human approval"}, status="BLOCKED")
+        return False, "BLOCKED: Explicit human approval is required before modifying a live campaign."
+
+    normalized = str(action_type or "").upper().strip()
+    if normalized not in ALLOWED_OPTIMIZATION_ACTIONS:
+        log_activity("OPTIMIZATION_CHECK", {"action_type": normalized, "reason": "Action not permitted"}, status="BLOCKED")
+        return False, f"BLOCKED: Optimization action '{normalized}' is not permitted (only pausing or adding negative keywords is allowed)."
+
+    cleaned_id = str(campaign_id or "").strip()
+    if not cleaned_id.isdigit():
+        return False, "BLOCKED: Campaign ID must be a valid numeric Google Ads campaign ID."
+
+    log_activity("OPTIMIZATION_CHECK", {"action_type": normalized, "campaign_id": cleaned_id}, status="APPROVED")
+    return True, f"PASSED: Approved {normalized} for campaign {cleaned_id}."

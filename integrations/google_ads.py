@@ -346,3 +346,88 @@ def list_campaigns(
         if campaign_id in stats_by_id:
             row["metrics"] = stats_by_id[campaign_id]
     return rows
+
+
+def pause_campaign(
+    customer_id: str,
+    login_customer_id: str,
+    campaign_id: str,
+    credentials_path: str = "credentials.json",
+) -> dict:
+    """Set an existing Google Ads campaign status to PAUSED (safe spend-stopping action)."""
+    cid = customer_id.replace("-", "").strip()
+    lcid = login_customer_id.replace("-", "").strip()
+    camp_id = str(campaign_id).strip()
+    if not camp_id.isdigit():
+        raise ValueError("Campaign ID must be numeric.")
+    resource_name = f"customers/{cid}/campaigns/{camp_id}"
+    headers = _headers(lcid, credentials_path)
+    res = _post_mutate(
+        f"{BASE_URL}/customers/{cid}/campaigns:mutate",
+        headers,
+        {
+            "operations": [
+                {
+                    "update": {
+                        "resourceName": resource_name,
+                        "status": "PAUSED",
+                    },
+                    "updateMask": "status",
+                }
+            ]
+        },
+        "Pause campaign",
+    )
+    return {
+        "campaign_resource": res.get("results", [{}])[0].get("resourceName", resource_name),
+        "campaign_id": camp_id,
+        "status": "PAUSED",
+    }
+
+
+def add_campaign_negative_keywords(
+    customer_id: str,
+    login_customer_id: str,
+    campaign_id: str,
+    negative_keywords: list[str],
+    credentials_path: str = "credentials.json",
+) -> dict:
+    """Add deduplicated phrase-match negative keywords to an existing campaign."""
+    cid = customer_id.replace("-", "").strip()
+    lcid = login_customer_id.replace("-", "").strip()
+    camp_id = str(campaign_id).strip()
+    if not camp_id.isdigit():
+        raise ValueError("Campaign ID must be numeric.")
+    campaign_resource = f"customers/{cid}/campaigns/{camp_id}"
+
+    ops = []
+    seen = set()
+    for raw in negative_keywords or []:
+        text = str(raw).strip()
+        key = text.lower()
+        if text and key not in seen:
+            seen.add(key)
+            ops.append(
+                {
+                    "create": {
+                        "campaign": campaign_resource,
+                        "negative": True,
+                        "keyword": {"text": text, "matchType": "PHRASE"},
+                    }
+                }
+            )
+    if not ops:
+        raise ValueError("Provide at least one non-empty negative keyword.")
+
+    headers = _headers(lcid, credentials_path)
+    res = _post_mutate(
+        f"{BASE_URL}/customers/{cid}/campaignCriteria:mutate",
+        headers,
+        {"operations": ops},
+        "Add negative keywords",
+    )
+    return {
+        "campaign_resource": campaign_resource,
+        "campaign_id": camp_id,
+        "negative_keywords_added": len(res.get("results", [])),
+    }

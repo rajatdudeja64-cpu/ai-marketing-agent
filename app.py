@@ -6,6 +6,10 @@ from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
+from agents.optimization_agent import (
+    execute_approved_negative_keywords,
+    execute_approved_pause_campaign,
+)
 from agents.strategy_presets import BUSINESS_PROFILES
 from database.db import (
     list_content_calendar,
@@ -597,6 +601,97 @@ if analytics_report:
         st.write("**Next 7-Day Action Checklist**")
         for idx, item in enumerate(analysis["next_7_day_checklist"], 1):
             st.write(f"{idx}. {item}")
+
+with st.expander("Controlled Optimization Actions (Human-Approved Only)"):
+    st.caption(
+        "Only spend-protecting actions are permitted here (pausing a campaign or adding blocking negative keywords). "
+        "Budgets can never be increased automatically."
+    )
+    if not loaded:
+        st.info("Click 'Refresh Live Campaigns from Google Ads' above to select a campaign for optimization.")
+    else:
+        camp_options = {
+            f"{row.get('Campaign Name', 'Unnamed')} (ID: {row.get('Campaign ID', '')} · {row.get('Status', '')})": row
+            for row in loaded
+            if str(row.get("Campaign ID", "")).strip().isdigit()
+        }
+        if not camp_options:
+            st.info("No numeric campaign IDs available in the loaded sample.")
+        else:
+            selected_label = st.selectbox("Select Campaign", list(camp_options), key="opt_selected_campaign")
+            selected_row = camp_options[selected_label]
+            opt_camp_id = str(selected_row.get("Campaign ID", "")).strip()
+            opt_camp_name = str(selected_row.get("Campaign Name", "")).strip()
+
+            oc1, oc2 = st.columns(2)
+            with oc1:
+                st.write("**Action 1: Pause Campaign**")
+                confirm_pause = st.checkbox(
+                    f"I approve pausing campaign {opt_camp_id} ({opt_camp_name}).",
+                    value=False,
+                    key="opt_confirm_pause",
+                )
+                if st.button(
+                    "Approve & Pause Campaign",
+                    disabled=emergency_stop or not confirm_pause,
+                    key="opt_pause_btn",
+                ):
+                    try:
+                        res = execute_approved_pause_campaign(
+                            customer_id=customer_id,
+                            login_customer_id=login_customer_id,
+                            campaign_id=opt_camp_id,
+                            campaign_name=opt_camp_name,
+                            human_approved=confirm_pause,
+                            emergency_stop=emergency_stop,
+                        )
+                        if res["success"]:
+                            st.success(res["message"])
+                        else:
+                            st.error(res["message"])
+                    except Exception as e:
+                        st.error(f"Google Ads API Error: {e}")
+
+            with oc2:
+                st.write("**Action 2: Add Blocking Negative Keywords**")
+                neg_input = st.text_area(
+                    "Negative keywords (one per line or comma-separated)",
+                    height=90,
+                    placeholder="free jobs\ninternship\ntutorial",
+                    key="opt_neg_input",
+                )
+                confirm_neg = st.checkbox(
+                    f"I approve adding these negative keywords to campaign {opt_camp_id}.",
+                    value=False,
+                    key="opt_confirm_neg",
+                )
+                if st.button(
+                    "Approve & Add Negative Keywords",
+                    disabled=emergency_stop or not confirm_neg,
+                    key="opt_neg_btn",
+                ):
+                    raw_terms = [
+                        part.strip()
+                        for line in neg_input.splitlines()
+                        for part in line.split(",")
+                        if part.strip()
+                    ]
+                    try:
+                        res = execute_approved_negative_keywords(
+                            customer_id=customer_id,
+                            login_customer_id=login_customer_id,
+                            campaign_id=opt_camp_id,
+                            negative_keywords=raw_terms,
+                            campaign_name=opt_camp_name,
+                            human_approved=confirm_neg,
+                            emergency_stop=emergency_stop,
+                        )
+                        if res["success"]:
+                            st.success(res["message"])
+                        else:
+                            st.error(res["message"])
+                    except Exception as e:
+                        st.error(f"Google Ads API Error: {e}")
 
 with st.expander("Content Calendar & Approval Queue (SQLite)"):
     db_path = get_default_db_path()
