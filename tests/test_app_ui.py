@@ -86,7 +86,7 @@ class StreamlitAppTests(unittest.TestCase):
 
         self.assertEqual(len(at.exception), 0)
         self.assertFalse(at.session_state["last_result"]["blocked"])
-        self.assertEqual(len(at.tabs), 4)
+        self.assertEqual(len(at.tabs), 5)
         self.assertEqual(len(at.error), 0)
 
     def test_emergency_stop_blocks_workflow(self):

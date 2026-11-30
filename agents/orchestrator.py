@@ -2,6 +2,7 @@ from agents.ads_agent import summarize_live_campaigns
 from agents.strategy_agent import run_strategy_agent
 from agents.research_agent import run_research_agent
 from agents.content_agent import run_content_agent
+from integrations.instagram import summarize_instagram_account
 from safety.guardrails import check_budget_guardrail, log_activity
 
 
@@ -11,6 +12,7 @@ def run_marketing_workflow(
     max_daily: float,
     strategy_config: dict,
     live_campaigns=None,
+    instagram_overview=None,
     emergency_stop: bool = False,
     progress_callback=None,
 ) -> dict:
@@ -28,18 +30,19 @@ def run_marketing_workflow(
         return {"blocked": True, "guardrail_message": guardrail_msg}
 
     live_context = summarize_live_campaigns(live_campaigns or [], limit=strategy_config.get("sample_limit", 50))
+    instagram_context = summarize_instagram_account(instagram_overview)
 
     if progress_callback:
         progress_callback(f"2/4 Strategy Agent is applying “{strategy_config['name']}”...")
-    strategy = run_strategy_agent(business, strategy_config, live_context)
+    strategy = run_strategy_agent(business, strategy_config, live_context, instagram_context)
 
     if progress_callback:
         progress_callback("3/4 Research Agent is finding high-intent keywords & audiences...")
-    research = run_research_agent(business, strategy, live_context)
+    research = run_research_agent(business, strategy, live_context, instagram_context)
 
     if progress_callback:
         progress_callback("4/4 Content Agent is writing & validating Google Ads + Instagram copy...")
-    content = run_content_agent(business, strategy, research, live_context)
+    content = run_content_agent(business, strategy, research, live_context, instagram_context)
 
     log_activity(
         "WORKFLOW_COMPLETE",

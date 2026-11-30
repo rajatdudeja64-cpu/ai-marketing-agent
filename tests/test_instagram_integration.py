@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from agents import instagram_agent
 from integrations import instagram
 from safety import guardrails
 
@@ -77,6 +78,57 @@ class InstagramIntegrationTests(unittest.TestCase):
         summary = instagram.summarize_instagram_account(overview)
         self.assertIn("@omniassist_ai", summary)
         self.assertIn("likes: 24", summary)
+
+    def test_build_instagram_caption_deduplicates_hashtags(self):
+        cap = instagram_agent.build_instagram_caption(
+            "Meet OmniAssist #AI",
+            ["#ai", "Productivity", "#Productivity", ""],
+        )
+        self.assertEqual(cap, "Meet OmniAssist #AI\n\n#Productivity")
+
+    def test_execute_approved_instagram_post_blocks_without_approval(self):
+        with mock.patch.object(instagram_agent, "publish_image_post") as m_pub:
+            res = instagram_agent.execute_approved_instagram_post(
+                caption="Hello #AI",
+                image_url="https://example.com/img.jpg",
+                human_approved=False,
+            )
+        self.assertFalse(res["success"])
+        self.assertIn("human approval", res["message"].lower())
+        m_pub.assert_not_called()
+
+    def test_publish_image_post_two_step_container_flow_and_agent_logging(self):
+        post_calls = []
+
+        def fake_post(path, token, payload=None, base_url=None):
+            post_calls.append((path, payload))
+            if path.endswith("/media"):
+                return {"id": "creation_123"}
+            if path.endswith("/media_publish"):
+                return {"id": "published_456"}
+            raise AssertionError(f"Unexpected path: {path}")
+
+        with mock.patch.object(instagram, "_get_access_token", return_value="EAA_SECRET_TEST"), \
+             mock.patch.object(instagram, "_resolve_account_node", return_value="17841463635019567"), \
+             mock.patch.object(instagram, "_graph_post", side_effect=fake_post):
+            res = instagram_agent.execute_approved_instagram_post(
+                caption="Fresh update #OmniAssist",
+                image_url="https://example.com/banner.jpg",
+                account_id="17841463635019567",
+                human_approved=True,
+                emergency_stop=False,
+            )
+
+        self.assertTrue(res["success"])
+        self.assertEqual(res["data"]["creation_id"], "creation_123")
+        self.assertEqual(res["data"]["media_id"], "published_456")
+        self.assertEqual(post_calls[0][0], "17841463635019567/media")
+        self.assertEqual(post_calls[1], ("17841463635019567/media_publish", {"creation_id": "creation_123"}))
+
+        log_text = self.log_path.read_text(encoding="utf-8")
+        self.assertNotIn("EAA_SECRET_TEST", log_text)
+        self.assertIn("INSTAGRAM_POST_PUBLISHED", log_text)
+        self.assertIn("published_456", log_text)
 
 
 if __name__ == "__main__":

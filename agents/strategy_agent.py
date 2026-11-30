@@ -4,7 +4,12 @@ from agents.llm import ask_gemini_json
 from safety.guardrails import log_activity
 
 
-def run_strategy_agent(business: dict, strategy_config: dict, live_campaign_context: str = "") -> dict:
+def run_strategy_agent(
+    business: dict,
+    strategy_config: dict,
+    live_campaign_context: str = "",
+    instagram_context: str = "",
+) -> dict:
     """Shape the selected strategy around the business. Budget split stays under user control."""
     monthly = float(business["monthly_budget"])
     share = max(0.0, min(float(strategy_config["google_ads_share"]), 100.0)) / 100.0
@@ -31,6 +36,9 @@ Selected strategy and editable agent inputs:
 
 Live Google Ads campaigns already in the account. Do not reuse these campaign names. If a similar offer is already running, say how this plan differs:
 {live_campaign_context or "None loaded."}
+
+Connected Instagram account and recent posts:
+{instagram_context or "None loaded."}
 
 Business details:
 - Name: {business['name']}

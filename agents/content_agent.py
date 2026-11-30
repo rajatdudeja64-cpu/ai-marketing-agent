@@ -2,7 +2,13 @@ from agents.llm import ask_gemini_json
 from safety.guardrails import log_activity, validate_google_ads_copy
 
 
-def run_content_agent(business: dict, strategy: dict, research: dict, live_campaign_context: str = "") -> dict:
+def run_content_agent(
+    business: dict,
+    strategy: dict,
+    research: dict,
+    live_campaign_context: str = "",
+    instagram_context: str = "",
+) -> dict:
     """Create Google Ads headlines/descriptions and Instagram posts, then validate ad limits."""
     top_keywords = [
         k.get("keyword", "") if isinstance(k, dict) else str(k)
@@ -27,6 +33,9 @@ Extra instructions: {strategy.get('agent_notes') or 'None'}
 
 Do not repeat the angle of these live campaigns:
 {live_campaign_context or "None loaded."}
+
+Connected Instagram account and recent posts (match brand voice and avoid repeating recent captions):
+{instagram_context or "None loaded."}
 """
     result = ask_gemini_json(prompt)
     issues = validate_google_ads_copy(

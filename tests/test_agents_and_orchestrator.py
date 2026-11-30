@@ -148,6 +148,10 @@ class AgentsAndOrchestratorTests(unittest.TestCase):
                 "Cost (30d)": "0.00",
             }
         ]
+        ig_overview = {
+            "profile": {"username": "omniassist_ai", "followers_count": 9935, "media_count": 1},
+            "recent_media": [{"Type": "IMAGE", "Caption": "Meet OmniAssist AI", "Likes": 5, "Comments": 1}],
+        }
         progress = []
         with mock.patch.object(strategy_agent, "ask_gemini_json", side_effect=fake_ask), \
              mock.patch.object(research_agent, "ask_gemini_json", side_effect=fake_ask), \
@@ -158,6 +162,7 @@ class AgentsAndOrchestratorTests(unittest.TestCase):
                 max_daily=1000.0,
                 strategy_config=self.strategy_config,
                 live_campaigns=live_rows,
+                instagram_overview=ig_overview,
                 progress_callback=progress.append,
             )
 
@@ -169,6 +174,7 @@ class AgentsAndOrchestratorTests(unittest.TestCase):
         for p in captured_prompts:
             self.assertIn("Existing Milk Campaign", p)
             self.assertIn("30d impressions 0 | clicks 0 | cost 0.00", p)
+            self.assertIn("@omniassist_ai", p)
 
         logs = [json.loads(line) for line in self.log_path.read_text(encoding="utf-8").splitlines()]
         research_log = next(e for e in logs if e["action"] == "RESEARCH_AGENT")

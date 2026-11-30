@@ -76,6 +76,58 @@ class GuardrailsTests(unittest.TestCase):
             self.assertFalse(ok, f"Expected invalid URL: {bad!r}")
             self.assertIn("BLOCKED", msg)
 
+    def test_instagram_publish_guardrail_enforces_safety_rules(self):
+        # Emergency stop blocks
+        ok, msg = guardrails.check_instagram_publish_guardrail(
+            "Hello #ai", "https://example.com/a.jpg", human_approved=True, emergency_stop=True
+        )
+        self.assertFalse(ok)
+        self.assertIn("Emergency Stop", msg)
+
+        # Missing explicit human approval blocks
+        ok, msg = guardrails.check_instagram_publish_guardrail(
+            "Hello #ai", "https://example.com/a.jpg", human_approved=False, emergency_stop=False
+        )
+        self.assertFalse(ok)
+        self.assertIn("human approval", msg.lower())
+
+        # Empty caption blocks
+        ok, _ = guardrails.check_instagram_publish_guardrail(
+            "   ", "https://example.com/a.jpg", human_approved=True
+        )
+        self.assertFalse(ok)
+
+        # >2200 chars blocks
+        ok, _ = guardrails.check_instagram_publish_guardrail(
+            "a" * 2201, "https://example.com/a.jpg", human_approved=True
+        )
+        self.assertFalse(ok)
+
+        # >30 hashtags blocks
+        many_tags = " ".join(f"#tag{i}" for i in range(31))
+        ok, msg = guardrails.check_instagram_publish_guardrail(
+            many_tags, "https://example.com/a.jpg", human_approved=True
+        )
+        self.assertFalse(ok)
+        self.assertIn("30 hashtags", msg)
+
+        # Non-HTTPS image URL blocks
+        ok, msg = guardrails.check_instagram_publish_guardrail(
+            "Hello #ai", "http://example.com/a.jpg", human_approved=True
+        )
+        self.assertFalse(ok)
+        self.assertIn("https://", msg)
+
+        # Valid approved post passes
+        ok, msg = guardrails.check_instagram_publish_guardrail(
+            "Meet OmniAssist AI! #AI #Productivity",
+            "https://example.com/post.jpg",
+            human_approved=True,
+            emergency_stop=False,
+        )
+        self.assertTrue(ok)
+        self.assertIn("PASSED", msg)
+
 
 class StrategyPresetsTests(unittest.TestCase):
     def test_presets_have_complete_valid_schema(self):

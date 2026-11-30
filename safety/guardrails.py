@@ -88,3 +88,42 @@ def validate_google_ads_copy(headlines: list[str], descriptions: list[str]) -> l
     if len(unique_descriptions) < 2:
         issues.append(f"Google Ads requires at least 2 unique descriptions (found {len(unique_descriptions)}).")
     return issues
+
+
+def check_instagram_publish_guardrail(
+    caption: str,
+    image_url: str,
+    human_approved: bool = False,
+    emergency_stop: bool = False,
+) -> tuple[bool, str]:
+    """Enforce Emergency Stop, explicit human approval, and Instagram caption/media limits."""
+    if emergency_stop:
+        log_activity("INSTAGRAM_PUBLISH_CHECK", {"reason": "Emergency stop active"}, status="BLOCKED")
+        return False, "BLOCKED: Emergency Stop is active. Instagram publishing is paused."
+
+    if not human_approved:
+        log_activity("INSTAGRAM_PUBLISH_CHECK", {"reason": "Missing human approval"}, status="BLOCKED")
+        return False, "BLOCKED: Explicit human approval is required before publishing to Instagram."
+
+    cleaned_caption = (caption or "").strip()
+    if not cleaned_caption:
+        return False, "BLOCKED: Instagram caption cannot be empty."
+    if len(cleaned_caption) > 2200:
+        return False, f"BLOCKED: Instagram caption exceeds 2,200 characters ({len(cleaned_caption)}/2200)."
+
+    hashtag_count = sum(1 for word in cleaned_caption.split() if word.startswith("#") and len(word) > 1)
+    if hashtag_count > 30:
+        return False, f"BLOCKED: Instagram allows at most 30 hashtags per post (found {hashtag_count})."
+
+    url_ok, url_or_err = validate_landing_url(image_url)
+    if not url_ok:
+        return False, url_or_err.replace("Landing Page URL", "Image URL")
+    if not url_or_err.startswith("https://"):
+        return False, "BLOCKED: Instagram Image URL must use https:// so Meta can fetch the image."
+
+    log_activity(
+        "INSTAGRAM_PUBLISH_CHECK",
+        {"caption_length": len(cleaned_caption), "hashtags": hashtag_count},
+        status="APPROVED",
+    )
+    return True, "PASSED: Instagram post passed all safety and approval checks."

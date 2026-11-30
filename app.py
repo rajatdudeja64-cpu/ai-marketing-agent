@@ -4,13 +4,14 @@ from pathlib import Path
 import streamlit as st
 from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
+from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
 from agents.strategy_presets import MARKETING_STRATEGIES
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import log_activity, validate_landing_url
 
 st.set_page_config(page_title="AI Marketing Agent", layout="wide")
 st.title("Autonomous AI Marketing Agent — Control Center")
-st.caption("Stage 4: Multi-Agent Planning + Live Google Ads API (v26) + Read-Only Instagram Graph API with Hard Safety Controls")
+st.caption("Stage 5: Multi-Agent Planning + Google Ads API (v26) + Instagram Graph API with Human Approval Gates")
 
 STRATEGY_BY_NAME = {preset["name"]: preset for preset in MARKETING_STRATEGIES}
 
@@ -52,6 +53,8 @@ if "sample_limit" not in st.session_state:
     st.session_state["sample_limit"] = 50
 if "include_live_samples" not in st.session_state:
     st.session_state["include_live_samples"] = True
+if "include_instagram_context" not in st.session_state:
+    st.session_state["include_instagram_context"] = True
 
 with st.sidebar:
     st.header("Safety & Budget Controls")
@@ -112,7 +115,7 @@ with st.sidebar:
     customer_id = st.text_input("Client Account ID", value="7315795729")
 
     st.divider()
-    st.header("Instagram Connection (Read-Only)")
+    st.header("Instagram Connection")
     if is_instagram_configured():
         st.success("Instagram token detected in .env / secrets")
     else:
@@ -121,6 +124,7 @@ with st.sidebar:
         "Instagram Account ID",
         value=os.getenv("INSTAGRAM_ACCOUNT_ID", "17841463635019567"),
     )
+    st.checkbox("Send live Instagram profile & posts to the agent", key="include_instagram_context")
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
@@ -175,6 +179,11 @@ if submitted:
             live_rows = (st.session_state.get("live_campaigns") or [])[: strategy_config["sample_limit"]]
             if not live_rows:
                 st.warning("No live campaigns are loaded yet. Refresh the list at the bottom to include them in the next run.")
+        ig_context_data = (
+            st.session_state.get("instagram_overview")
+            if st.session_state.get("include_instagram_context")
+            else None
+        )
         with st.status("Running AI Marketing Agents...", expanded=True) as status_box:
             try:
                 result = run_marketing_workflow(
@@ -183,6 +192,7 @@ if submitted:
                     max_daily=float(max_daily),
                     strategy_config=strategy_config,
                     live_campaigns=live_rows,
+                    instagram_overview=ig_context_data,
                     emergency_stop=emergency_stop,
                     progress_callback=lambda msg: st.write(msg),
                 )
@@ -190,6 +200,7 @@ if submitted:
                 st.session_state["last_business"] = business
                 st.session_state["last_strategy_config"] = strategy_config
                 st.session_state["ads_launch_result"] = None
+                st.session_state["ig_publish_result"] = None
                 if result["blocked"]:
                     status_box.update(label="Blocked by Safety Guardrails", state="error")
                 else:
@@ -210,7 +221,13 @@ if result:
         research = result["research"]
         content = result["content"]
 
-        tab1, tab2, tab3, tab4 = st.tabs(["1. Strategy", "2. Keywords & Audience", "3. Ads & Instagram", "4. Launch to Google Ads"])
+        tab1, tab2, tab3, tab4, tab5 = st.tabs([
+            "1. Strategy",
+            "2. Keywords & Audience",
+            "3. Ads & Instagram",
+            "4. Launch to Google Ads",
+            "5. Publish to Instagram",
+        ])
 
         with tab1:
             st.subheader(strategy.get("strategy_name") or "Positioning & Target Persona")
@@ -315,6 +332,83 @@ if result:
                     st.success(f"{launch['message']} Resource: `{launch['data']['campaign_resource']}`")
                 else:
                     st.error(launch["message"])
+
+        with tab5:
+            st.subheader("Instagram Post Preview & Human Approval Gate")
+            st.caption(
+                "Nothing is ever auto-posted. Pick a draft, review or edit the caption, add a public HTTPS image URL, "
+                "and tick the approval box to publish one single-image post."
+            )
+            ig_posts = content.get("instagram_posts", [])
+            if not ig_posts:
+                st.info("No Instagram post drafts were generated in this run.")
+            else:
+                post_labels = [
+                    f"Post {i}: {p.get('format', 'Post')}" for i, p in enumerate(ig_posts, 1)
+                ]
+                selected_idx = st.selectbox(
+                    "Choose an AI-drafted post to prepare",
+                    range(len(ig_posts)),
+                    format_func=lambda idx: post_labels[idx],
+                    key="ig_selected_post_idx",
+                )
+                chosen_post = ig_posts[selected_idx]
+                st.info(
+                    f"**Suggested Format:** {chosen_post.get('format', 'Post')}  \n"
+                    f"**Visual Idea:** {chosen_post.get('visual_idea', '')}"
+                )
+                default_caption = build_instagram_caption(
+                    chosen_post.get("caption", ""),
+                    chosen_post.get("hashtags", []),
+                )
+                caption_input = st.text_area(
+                    "Final Instagram Caption (editable)",
+                    value=default_caption,
+                    height=150,
+                    key=f"ig_caption_draft_{selected_idx}",
+                )
+                tag_count = sum(1 for w in caption_input.split() if w.startswith("#") and len(w) > 1)
+                st.caption(f"Length: {len(caption_input.strip())}/2,200 chars · Hashtags: {tag_count}/30")
+
+                ig_image_url = st.text_input(
+                    "Public HTTPS Image URL (required by Meta Graph API)",
+                    value="",
+                    placeholder="https://example.com/your-post-image.jpg",
+                    key="ig_publish_image_url",
+                )
+                ig_profile_loaded = (st.session_state.get("instagram_overview") or {}).get("profile") or {}
+                ig_handle = f"@{ig_profile_loaded['username']}" if ig_profile_loaded.get("username") else f"Account ID {ig_account_id}"
+                ig_human_approved = st.checkbox(
+                    f"I have reviewed this exact caption and image and approve publishing to {ig_handle}.",
+                    value=False,
+                    key="ig_human_approval_checkbox",
+                )
+                publish_disabled = emergency_stop or not ig_human_approved or not is_instagram_configured()
+                if st.button("Approve & Publish Post to Instagram", type="primary", disabled=publish_disabled):
+                    with st.spinner("Publishing approved post to Instagram Graph API..."):
+                        try:
+                            log_activity(
+                                "HUMAN_APPROVAL_INSTAGRAM",
+                                {"account": ig_handle, "caption_length": len(caption_input.strip())},
+                                status="APPROVED",
+                            )
+                            ig_res = execute_approved_instagram_post(
+                                caption=caption_input,
+                                image_url=ig_image_url,
+                                account_id=ig_account_id.strip() or None,
+                                human_approved=ig_human_approved,
+                                emergency_stop=emergency_stop,
+                            )
+                            st.session_state["ig_publish_result"] = ig_res
+                        except Exception as e:
+                            st.error(f"Instagram API Error: {e}")
+
+                ig_pub = st.session_state.get("ig_publish_result")
+                if ig_pub:
+                    if ig_pub["success"]:
+                        st.success(ig_pub["message"])
+                    else:
+                        st.error(ig_pub["message"])
 
 st.divider()
 st.subheader("Live Campaigns in Google Ads Account")

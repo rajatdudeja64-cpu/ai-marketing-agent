@@ -1,7 +1,8 @@
-"""Read-only Meta / Instagram Graph API integration (Stage 4).
+"""Meta / Instagram Graph API integration (Stages 4 & 5).
 
-Strictly read-only: fetches connected Instagram profile info and recent media.
-No publishing, messaging, or ad-spend actions are permitted here.
+Read-only profile & media helpers plus human-approved image publishing via
+Meta's 2-step Media Container API. Never call publish_image_post directly
+without passing safety.guardrails.check_instagram_publish_guardrail first.
 """
 
 import os
@@ -72,6 +73,23 @@ def _graph_get(path: str, token: str, params: dict | None = None, base_url: str 
     url = f"{base}/{path.lstrip('/')}"
     headers = {"Authorization": f"Bearer {token}"}
     resp = requests.get(url, headers=headers, params=params or {}, timeout=20)
+    if not resp.ok:
+        detail = ""
+        try:
+            err = resp.json().get("error", {})
+            detail = err.get("message") or resp.text
+        except Exception:
+            detail = resp.text
+        safe_detail = _sanitize_error(str(detail), token)
+        raise RuntimeError(f"Instagram API error ({resp.status_code}): {safe_detail}")
+    return resp.json()
+
+
+def _graph_post(path: str, token: str, payload: dict | None = None, base_url: str | None = None) -> dict:
+    base = base_url or _api_base_for_token(token)
+    url = f"{base}/{path.lstrip('/')}"
+    headers = {"Authorization": f"Bearer {token}"}
+    resp = requests.post(url, headers=headers, data=payload or {}, timeout=30)
     if not resp.ok:
         detail = ""
         try:
@@ -185,3 +203,44 @@ def summarize_instagram_account(overview: dict | None) -> str:
             f"| likes: {post.get('Likes', 'n/a')} | comments: {post.get('Comments', 'n/a')}"
         )
     return "\n".join(lines)
+
+
+def publish_image_post(
+    caption: str,
+    image_url: str,
+    account_id: str | None = None,
+) -> dict:
+    """Publish a single image post to Instagram using Meta's 2-step Container API.
+
+    Callers MUST enforce human approval and safety guardrails via
+    agents.instagram_agent.execute_approved_instagram_post before invoking this.
+    """
+    token = _get_access_token()
+    node = _resolve_account_node(token, account_id=account_id)
+
+    container = _graph_post(
+        f"{node}/media",
+        token,
+        payload={
+            "image_url": image_url.strip(),
+            "caption": caption.strip(),
+        },
+    )
+    creation_id = container.get("id")
+    if not creation_id:
+        raise RuntimeError("Instagram media container creation did not return an id.")
+
+    published = _graph_post(
+        f"{node}/media_publish",
+        token,
+        payload={"creation_id": str(creation_id)},
+    )
+    media_id = published.get("id")
+    if not media_id:
+        raise RuntimeError("Instagram media publish did not return a published media id.")
+
+    return {
+        "account_id": node,
+        "creation_id": str(creation_id),
+        "media_id": str(media_id),
+    }
