@@ -73,6 +73,30 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(events[0]["action"], "TEST_ACTION")
         self.assertEqual(events[0]["details"]["note"], "verified")
 
+    def test_content_calendar_save_list_and_approve(self):
+        ids = db.save_content_calendar_drafts(
+            business_name="StrataMark AI",
+            posts=[
+                {"format": "Reel", "visual_idea": "60s demo", "caption": "Meet StrataMark AI", "hashtags": ["#StrataMarkAI"]},
+                {"format": "Carousel", "visual_idea": "Guardrails", "caption": "Hard spend caps", "hashtags": ["#MarketingAI"]},
+            ],
+            start_date="2026-12-01",
+            db_path=self.db_path,
+        )
+        self.assertEqual(len(ids), 2)
+        items = db.list_content_calendar(limit=10, db_path=self.db_path)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["Scheduled Date"], "2026-12-01")
+        self.assertEqual(items[0]["Status"], "DRAFT")
+
+        updated = db.update_calendar_item_status(ids[0], "APPROVED", db_path=self.db_path)
+        self.assertTrue(updated)
+        refreshed = db.list_content_calendar(limit=10, db_path=self.db_path)
+        self.assertEqual(refreshed[0]["Status"], "APPROVED")
+
+        with self.assertRaises(ValueError):
+            db.update_calendar_item_status(ids[0], "UNKNOWN_STATE", db_path=self.db_path)
+
 
 if __name__ == "__main__":
     unittest.main()

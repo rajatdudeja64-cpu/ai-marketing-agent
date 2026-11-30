@@ -144,7 +144,7 @@ class StrategyPresetsTests(unittest.TestCase):
             "core_steps",
         }
         self.assertGreaterEqual(len(MARKETING_STRATEGIES), 3)
-        self.assertEqual(BUSINESS_PROFILES[0]["id"], "OmniAssist AI")
+        self.assertEqual(BUSINESS_PROFILES[0]["id"], "StrataMark AI")
         self.assertGreaterEqual(len(BUSINESS_PROFILES), 3)
 
         for profile in BUSINESS_PROFILES:

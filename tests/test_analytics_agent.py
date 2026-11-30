@@ -55,11 +55,36 @@ class AnalyticsAgentTests(unittest.TestCase):
         self.assertEqual(snap["google_ads"]["clicks_30d"], 50)
         self.assertEqual(snap["google_ads"]["ctr_percent"], 5.0)
         self.assertEqual(snap["google_ads"]["cost_30d"], 1250.5)
+        self.assertEqual(snap["google_ads"]["avg_cpc_30d"], 25.01)
+        self.assertEqual(snap["google_ads"]["underperforming_campaigns"], [])
 
         self.assertTrue(snap["instagram"]["loaded"])
         self.assertEqual(snap["instagram"]["followers"], 10000)
         self.assertEqual(snap["instagram"]["avg_engagement_per_post"], 125.0)
         self.assertEqual(snap["instagram"]["engagement_rate_percent"], 1.25)
+
+    def test_compute_performance_snapshot_flags_underperforming_campaigns(self):
+        campaigns = [
+            {
+                "Campaign Name": "Broad Cold Search",
+                "Status": "ENABLED",
+                "Impressions (30d)": 500,
+                "Clicks (30d)": 2,
+                "Cost (30d)": "400.00",
+            },
+            {
+                "Campaign Name": "Zero Click Spender",
+                "Status": "ENABLED",
+                "Impressions (30d)": 80,
+                "Clicks (30d)": 0,
+                "Cost (30d)": "150.00",
+            },
+        ]
+        snap = analytics_agent.compute_performance_snapshot(campaigns, None)
+        flagged = snap["google_ads"]["underperforming_campaigns"]
+        self.assertEqual(len(flagged), 2)
+        self.assertTrue(any("Broad Cold Search" in f for f in flagged))
+        self.assertTrue(any("Zero Click Spender" in f for f in flagged))
 
     def test_compute_performance_snapshot_handles_empty_inputs(self):
         snap = analytics_agent.compute_performance_snapshot(None, None)

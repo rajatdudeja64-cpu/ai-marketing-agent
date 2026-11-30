@@ -5,7 +5,7 @@ Stores workflow runs, cross-channel performance snapshots, and activity events.
 """
 
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sqlite3
@@ -67,6 +67,19 @@ def init_db(db_path: Path | str | None = None) -> None:
                 status TEXT NOT NULL,
                 action TEXT NOT NULL,
                 details_json TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS content_calendar (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                business_name TEXT NOT NULL,
+                scheduled_date TEXT NOT NULL,
+                platform TEXT NOT NULL,
+                format TEXT NOT NULL,
+                visual_idea TEXT NOT NULL,
+                caption TEXT NOT NULL,
+                status TEXT NOT NULL,
+                published_media_id TEXT NOT NULL
             );
             """
         )
@@ -263,6 +276,112 @@ def list_activity_events(limit: int = 20, db_path: Path | str | None = None) -> 
             "status": r["status"],
             "action": r["action"],
             "details": json.loads(r["details_json"]),
+        }
+        for r in rows
+    ]
+
+
+def save_content_calendar_drafts(
+    business_name: str,
+    posts: list[dict],
+    start_date: str | None = None,
+    platform: str = "Instagram",
+    db_path: Path | str | None = None,
+) -> list[int]:
+    """Save AI-drafted posts into a multi-day content calendar (always DRAFT until approved)."""
+    init_db(db_path)
+    now = datetime.now(timezone.utc)
+    created_at = now.isoformat()
+    base_day = (
+        datetime.strptime(start_date, "%Y-%m-%d").date()
+        if start_date
+        else (now + timedelta(days=1)).date()
+    )
+    inserted_ids = []
+    with _connect(db_path) as conn:
+        for idx, post in enumerate(posts or []):
+            if not isinstance(post, dict):
+                continue
+            caption = str(post.get("caption", "")).strip()
+            hashtags = post.get("hashtags") or []
+            if isinstance(hashtags, list) and hashtags:
+                tags_str = " ".join(str(t).strip() for t in hashtags if str(t).strip())
+                if tags_str and tags_str not in caption:
+                    caption = f"{caption}\n\n{tags_str}".strip()
+            sched_date = (base_day + timedelta(days=idx)).isoformat()
+            cur = conn.execute(
+                """
+                INSERT INTO content_calendar (
+                    created_at, business_name, scheduled_date, platform,
+                    format, visual_idea, caption, status, published_media_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    created_at,
+                    str(business_name or ""),
+                    sched_date,
+                    platform,
+                    str(post.get("format", "Post")),
+                    str(post.get("visual_idea", "")),
+                    caption,
+                    "DRAFT",
+                    "",
+                ),
+            )
+            inserted_ids.append(int(cur.lastrowid))
+    return inserted_ids
+
+
+def update_calendar_item_status(
+    item_id: int,
+    status: str,
+    published_media_id: str = "",
+    db_path: Path | str | None = None,
+) -> bool:
+    """Update a content calendar item's approval/publish status."""
+    allowed = {"DRAFT", "APPROVED", "PUBLISHED", "SKIPPED"}
+    normalized = str(status).upper().strip()
+    if normalized not in allowed:
+        raise ValueError(f"Invalid calendar status: {status!r}")
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            """
+            UPDATE content_calendar
+            SET status = ?, published_media_id = CASE WHEN ? != '' THEN ? ELSE published_media_id END
+            WHERE id = ?
+            """,
+            (normalized, published_media_id, published_media_id, int(item_id)),
+        )
+        return cur.rowcount > 0
+
+
+def list_content_calendar(limit: int = 20, db_path: Path | str | None = None) -> list[dict]:
+    """Return scheduled content calendar items ordered by date."""
+    init_db(db_path)
+    safe_limit = max(1, min(int(limit), 100))
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT id, scheduled_date, business_name, platform, format,
+                   visual_idea, caption, status, published_media_id
+            FROM content_calendar
+            ORDER BY scheduled_date ASC, id DESC
+            LIMIT ?
+            """,
+            (safe_limit,),
+        ).fetchall()
+    return [
+        {
+            "ID": r["id"],
+            "Scheduled Date": r["scheduled_date"],
+            "Business": r["business_name"],
+            "Platform": r["platform"],
+            "Format": r["format"],
+            "Status": r["status"],
+            "Caption Preview": (r["caption"][:90] + "...") if len(r["caption"]) > 90 else r["caption"],
+            "Media ID": r["published_media_id"],
         }
         for r in rows
     ]

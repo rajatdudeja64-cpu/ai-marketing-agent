@@ -7,13 +7,19 @@ from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
 from agents.strategy_presets import BUSINESS_PROFILES
-from database.db import list_performance_snapshots, list_workflow_runs
+from database.db import (
+    list_content_calendar,
+    list_performance_snapshots,
+    list_workflow_runs,
+    save_content_calendar_drafts,
+    update_calendar_item_status,
+)
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 
-st.set_page_config(page_title="AI Marketing Agent", layout="wide")
-st.title("Autonomous AI Marketing Agent — Control Center")
-st.caption("Stage 8: Multi-Brand AI Marketing Platform (OmniAssist AI + Custom Profiles) · Google Ads · Instagram · Analytics · SQLite")
+st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
+st.title("StrataMark AI — Autonomous Marketing Control Center")
+st.caption("Your AI Marketing Manager for Google Ads & Instagram · Hard Financial Guardrails · Content Calendar · SQLite")
 
 PROFILES_BY_ID = {profile["id"]: profile for profile in BUSINESS_PROFILES}
 GOAL_OPTIONS = ["Get More Sales", "Generate Leads", "Build Brand Awareness"]
@@ -311,7 +317,20 @@ if result:
             for d in content.get("google_ads_descriptions", []):
                 st.write(f"- {d} `({len(d)}/90 chars)`")
             st.subheader("Instagram Content Plan")
-            for i, post in enumerate(content.get("instagram_posts", []), 1):
+            ig_draft_posts = content.get("instagram_posts", [])
+            if ig_draft_posts and st.button("Save Drafts to 7-Day Content Calendar (DRAFT)", key="save_cal_btn"):
+                cal_ids = save_content_calendar_drafts(
+                    business_name=business["name"],
+                    posts=ig_draft_posts,
+                    db_path=get_default_db_path(),
+                )
+                log_activity(
+                    "CONTENT_CALENDAR_SAVED",
+                    {"business": business["name"], "drafts_saved": len(cal_ids)},
+                    status="COMPLETED",
+                )
+                st.success(f"Saved {len(cal_ids)} Instagram drafts to your Content Calendar as DRAFT (nothing published).")
+            for i, post in enumerate(ig_draft_posts, 1):
                 with st.expander(f"Post {i}: {post.get('format', 'Post')}", expanded=True):
                     st.write(f"**Visual Idea:** {post.get('visual_idea', '')}")
                     st.write(f"**Caption:** {post.get('caption', '')}")
@@ -526,12 +545,19 @@ live_snapshot = compute_performance_snapshot(loaded, ig_overview)
 gads_kpi = live_snapshot["google_ads"]
 ig_kpi = live_snapshot["instagram"]
 
-k1, k2, k3, k4, k5 = st.columns(5)
+k1, k2, k3, k4, k5, k6 = st.columns(6)
 k1.metric("Google Ads Campaigns", f"{gads_kpi['total_campaigns']} ({gads_kpi['enabled_campaigns']} active)")
 k2.metric("30d Impressions", f"{gads_kpi['impressions_30d']:,}")
 k3.metric("30d CTR", f"{gads_kpi['ctr_percent']:.2f}%")
-k4.metric("Instagram Followers", f"{ig_kpi['followers']:,}" if ig_kpi["loaded"] else "Not loaded")
-k5.metric("IG Avg Engagement / Post", f"{ig_kpi['avg_engagement_per_post']:.1f}" if ig_kpi["loaded"] else "Not loaded")
+k4.metric("30d Avg CPC", f"{gads_kpi['avg_cpc_30d']:,.2f}")
+k5.metric("Instagram Followers", f"{ig_kpi['followers']:,}" if ig_kpi["loaded"] else "Not loaded")
+k6.metric("IG Avg Engagement / Post", f"{ig_kpi['avg_engagement_per_post']:.1f}" if ig_kpi["loaded"] else "Not loaded")
+
+if gads_kpi.get("underperforming_campaigns"):
+    st.warning(
+        "Underperforming Google Ads Campaigns Detected (Review Before Adjusting):\n"
+        + "\n".join(f"- {item}" for item in gads_kpi["underperforming_campaigns"])
+    )
 
 if st.button("Generate AI Performance Audit & Recommendations"):
     if not gads_kpi["loaded"] and not ig_kpi["loaded"]:
@@ -571,6 +597,25 @@ if analytics_report:
         st.write("**Next 7-Day Action Checklist**")
         for idx, item in enumerate(analysis["next_7_day_checklist"], 1):
             st.write(f"{idx}. {item}")
+
+with st.expander("Content Calendar & Approval Queue (SQLite)"):
+    db_path = get_default_db_path()
+    cal_items = list_content_calendar(limit=20, db_path=db_path)
+    if cal_items:
+        st.dataframe(cal_items, width="stretch")
+        draft_ids = [item["ID"] for item in cal_items if item["Status"] == "DRAFT"]
+        if draft_ids:
+            c_sel, c_btn1, c_btn2 = st.columns([2, 1, 1])
+            chosen_cal_id = c_sel.selectbox("Review Draft ID", draft_ids, key="cal_review_id")
+            if c_btn1.button("Mark Approved", key="cal_approve_btn"):
+                update_calendar_item_status(chosen_cal_id, "APPROVED", db_path=db_path)
+                log_activity("CONTENT_CALENDAR_APPROVED", {"calendar_id": chosen_cal_id}, status="APPROVED")
+                st.success(f"Draft #{chosen_cal_id} marked APPROVED (ready for manual publish in Tab 5).")
+            if c_btn2.button("Skip Draft", key="cal_skip_btn"):
+                update_calendar_item_status(chosen_cal_id, "SKIPPED", db_path=db_path)
+                st.info(f"Draft #{chosen_cal_id} marked SKIPPED.")
+    else:
+        st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3.")
 
 with st.expander("Saved History (SQLite Database)"):
     db_path = get_default_db_path()

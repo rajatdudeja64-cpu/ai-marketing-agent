@@ -27,8 +27,8 @@ class StreamlitAppTests(unittest.TestCase):
         at = AppTest.from_file(APP_PATH, default_timeout=10)
         at.run()
         self.assertEqual(len(at.exception), 0)
-        self.assertEqual(at.session_state["profile_choice"], "OmniAssist AI")
-        self.assertEqual(at.session_state["biz_name"], "OmniAssist AI")
+        self.assertEqual(at.session_state["profile_choice"], "StrataMark AI")
+        self.assertEqual(at.session_state["biz_name"], "StrataMark AI")
         self.assertEqual(at.session_state["strategy_choice"], MARKETING_STRATEGIES[0]["name"])
         self.assertEqual(at.session_state["cfg_google_share"], MARKETING_STRATEGIES[0]["google_ads_share"])
 

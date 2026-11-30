@@ -42,6 +42,23 @@ def compute_performance_snapshot(
     clicks = sum(_to_int(c.get("Clicks (30d)")) for c in campaigns)
     cost = round(sum(_to_float(c.get("Cost (30d)")) for c in campaigns), 2)
     ctr = round((clicks / impressions) * 100.0, 2) if impressions > 0 else 0.0
+    avg_cpc = round(cost / clicks, 2) if clicks > 0 else 0.0
+
+    underperforming = []
+    for c in campaigns:
+        status = str(c.get("Status", "")).upper()
+        c_impr = _to_int(c.get("Impressions (30d)"))
+        c_clicks = _to_int(c.get("Clicks (30d)"))
+        c_cost = _to_float(c.get("Cost (30d)"))
+        c_ctr = round((c_clicks / c_impr) * 100.0, 2) if c_impr > 0 else 0.0
+        if status == "ENABLED" and c_impr >= 100 and c_ctr < 1.0:
+            underperforming.append(
+                f"{c.get('Campaign Name', 'Unnamed')} (Low CTR: {c_ctr:.2f}% across {c_impr:,} impressions)"
+            )
+        elif status == "ENABLED" and c_cost > 0 and c_clicks == 0:
+            underperforming.append(
+                f"{c.get('Campaign Name', 'Unnamed')} (Spent {c_cost:,.2f} with 0 clicks)"
+            )
 
     ig_profile = (instagram_overview or {}).get("profile") or {}
     ig_media = (instagram_overview or {}).get("recent_media") or []
@@ -69,6 +86,8 @@ def compute_performance_snapshot(
             "clicks_30d": clicks,
             "ctr_percent": ctr,
             "cost_30d": cost,
+            "avg_cpc_30d": avg_cpc,
+            "underperforming_campaigns": underperforming,
         },
         "instagram": {
             "loaded": bool(ig_profile),
