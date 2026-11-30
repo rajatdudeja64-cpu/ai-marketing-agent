@@ -1,6 +1,92 @@
-"""Selectable Milkbasket marketing strategies. Sidebar edits override these defaults before the agent runs."""
+"""Selectable business profiles and marketing strategy presets.
 
-MARKETING_STRATEGIES = [
+Sidebar edits override these defaults before the AI agents run.
+"""
+
+OMNIASSIST_STRATEGIES = [
+    {
+        "name": "5 Free Daily Actions Hook",
+        "summary": "Turn @omniassist_ai followers into active users with 5 free daily AI actions and zero login friction.",
+        "positioning": "OmniAssist AI replaces 10 scattered apps with one autonomous assistant: try 5 real actions free every day with no login required.",
+        "target_persona": "Tech-savvy Indian professionals, students, and founders (ages 20-38) tired of switching between travel, food, movie, and email apps.",
+        "offer": "Try 5 free daily AI actions right now — no signup or credit card required.",
+        "tone": "Energetic, modern, and outcome-focused",
+        "primary_channel": "Instagram Reels, supported by high-intent Google Search",
+        "google_ads_share": 35,
+        "keyword_focus": "autonomous ai personal assistant india, free ai action assistant, ai assistant for flights hotels emails",
+        "core_steps": [
+            "Publish 3 short before-vs-after Instagram Reels showing 1 OmniAssist prompt replacing 5 apps.",
+            "Pin a bio CTA leading straight to the 5 Free Daily Actions demo with zero login wall.",
+            "Run tight Google Search ads only on high-intent AI personal assistant queries in Indian metros.",
+        ],
+    },
+    {
+        "name": "Travel & Booking Demo Reels",
+        "summary": "Lead with jaw-dropping live flight, hotel, and movie demos that get saved and shared on Instagram.",
+        "positioning": "Plan flights, hotels, food, and movie tickets in one chat instead of juggling 10 tabs.",
+        "target_persona": "Frequent domestic travelers and weekend planners in Bengaluru, Mumbai, Delhi NCR, and Hyderabad.",
+        "offer": "Instant live flight + hotel itinerary and booking options in 15 seconds — 5 free actions daily.",
+        "tone": "Fast, visual, and practical",
+        "primary_channel": "Instagram Reels and Carousels",
+        "google_ads_share": 30,
+        "keyword_focus": "ai flight finder india, ai trip planner india, book movies and hotels with ai assistant",
+        "core_steps": [
+            "Record 20-second screen-capture Reels showing real live flight and hotel searches completing in one prompt.",
+            "End every Reel with a clear save-and-try prompt so Instagram boosts organic reach beyond 9,935 followers.",
+            "Pair top-performing travel angles with exact-match Google Search ads on trip-planning queries.",
+        ],
+    },
+    {
+        "name": "High-Intent AI Assistant Search",
+        "summary": "Capture users actively searching Google for an AI assistant that takes real actions, not just chat.",
+        "positioning": "Unlike basic chatbots that only give text answers, OmniAssist AI executes live travel, food, movie, and email actions.",
+        "target_persona": "Busy Indian professionals actively searching for AI productivity tools and personal assistants.",
+        "offer": "Experience an action-first AI assistant with 5 free daily actions — start instantly with no login.",
+        "tone": "Clear, sharp, and benefit-driven",
+        "primary_channel": "Google Search",
+        "google_ads_share": 75,
+        "keyword_focus": "best ai personal assistant india, ai agent for daily tasks, autonomous ai assistant free",
+        "core_steps": [
+            "Bid on exact and phrase match AI productivity and autonomous assistant keywords across Tier-1 Indian cities.",
+            "Block free-API, coding tutorial, and job-seeker searches with strict negative keywords.",
+            "Send search clicks straight to an interactive 1-click trial showing 5 free daily actions above the fold.",
+        ],
+    },
+    {
+        "name": "Zero-Friction No-Login Conversion",
+        "summary": "Win skeptical users who bounce off AI apps that demand signups, cards, or long onboarding.",
+        "positioning": "No account creation, no credit card, no setup: open OmniAssist AI and run your first 5 real tasks in seconds.",
+        "target_persona": "Privacy-conscious and impatient mobile users in India who abandon tools at the signup screen.",
+        "offer": "Zero-login instant access — test live flights, movies, food, or email drafting in under 10 seconds.",
+        "tone": "Direct, reassuring, and frictionless",
+        "primary_channel": "Instagram + Google Search split",
+        "google_ads_share": 50,
+        "keyword_focus": "ai assistant no login, free ai tool without signup, instant ai assistant india",
+        "core_steps": [
+            "Put 'No Login Needed' in the first 3 seconds of Instagram hooks and Google Ads Headline 1.",
+            "Showcase a single uninterrupted 10-second clip from opening the link to getting a real result.",
+            "Measure success on first-action completion rate rather than vanity impressions.",
+        ],
+    },
+    {
+        "name": "Daily Habit & Power-User Retention",
+        "summary": "Turn one-time testers into everyday repeat users across emails, food, movies, and weekend plans.",
+        "positioning": "One assistant from morning emails to Friday movie plans — OmniAssist AI saves an hour every day.",
+        "target_persona": "Existing @omniassist_ai followers and early testers who tried one action and haven't built a daily habit yet.",
+        "offer": "5 fresh free AI actions reset every single day — use them for emails, lunch ideas, movies, and travel.",
+        "tone": "Helpful, witty, and routine-oriented",
+        "primary_channel": "Instagram Stories, Carousels, and Brand Search",
+        "google_ads_share": 25,
+        "keyword_focus": "omniassist ai, omniassist daily actions, ai email and daily planner assistant",
+        "core_steps": [
+            "Run a '5 Days, 5 Use Cases' Instagram series (Monday Emails, Wednesday Food, Friday Movies, Weekend Flights).",
+            "Protect brand search on Google with a low-cost exact-match campaign for 'OmniAssist AI'.",
+            "Ask followers to comment their daily bottleneck and feature their prompt in the next Reel.",
+        ],
+    },
+]
+
+MILKBASKET_STRATEGIES = [
     {
         "name": "Morning Habit Acquisition",
         "summary": "Win the daily milk search and turn it into a 7 AM subscription.",
@@ -82,3 +168,99 @@ MARKETING_STRATEGIES = [
         ],
     },
 ]
+
+CUSTOM_STRATEGIES = [
+    {
+        "name": "High-Intent Demand Capture",
+        "summary": "Focus ad budget on buyers actively searching Google for your exact product or service.",
+        "positioning": "Solve the buyer's immediate problem with a clear offer and fast path to action.",
+        "target_persona": "High-intent buyers in your core service region ready to compare and act.",
+        "offer": "Risk-free first trial, demo, or starter offer with clear turnaround.",
+        "tone": "Clear, direct, and benefit-led",
+        "primary_channel": "Google Search",
+        "google_ads_share": 75,
+        "keyword_focus": "core product/service keywords + location modifiers",
+        "core_steps": [
+            "Target exact and phrase-match commercial search terms in your primary geography.",
+            "Add strict negative keywords to block job, free, and research-only traffic.",
+            "Align ad headlines tightly with the main landing page offer.",
+        ],
+    },
+    {
+        "name": "Social Discovery & Reels Growth",
+        "summary": "Build organic and paid awareness on Instagram through short product demos and social proof.",
+        "positioning": "Show the product in real life so ideal customers immediately see the value.",
+        "target_persona": "Mobile-first audiences discovering solutions through short-form Instagram content.",
+        "offer": "Low-friction intro offer highlighted in the caption and bio link.",
+        "tone": "Engaging, visual, and relatable",
+        "primary_channel": "Instagram",
+        "google_ads_share": 30,
+        "keyword_focus": "brand search and category discovery queries",
+        "core_steps": [
+            "Publish 3 short problem-to-solution Reels demonstrating your product in action.",
+            "Use clear CTAs that invite saves, comments, and bio-link clicks.",
+            "Retarget engaged profile visitors with a focused conversion offer.",
+        ],
+    },
+    {
+        "name": "Balanced Full-Funnel Growth",
+        "summary": "Split budget evenly between Google Search capture and Instagram brand demand.",
+        "positioning": "Combine high-intent search capture with consistent Instagram storytelling.",
+        "target_persona": "Decision-makers who discover brands on social media and verify them via search.",
+        "offer": "Clear value guarantee backed by customer proof.",
+        "tone": "Trustworthy and practical",
+        "primary_channel": "Google Search + Instagram",
+        "google_ads_share": 50,
+        "keyword_focus": "high-intent category terms plus brand keywords",
+        "core_steps": [
+            "Run always-on Search ads for core commercial keywords.",
+            "Publish weekly Instagram demos and customer proof posts.",
+            "Review 30-day metrics weekly and shift budget toward top converters.",
+        ],
+    },
+]
+
+BUSINESS_PROFILES = [
+    {
+        "id": "OmniAssist AI",
+        "business": {
+            "name": "OmniAssist AI",
+            "audience": "Tech-savvy Indian professionals, students, and frequent travelers (ages 20-38) in Bengaluru, Mumbai, Delhi NCR, and Hyderabad",
+            "product": "India's #1 Autonomous AI Action Assistant: live flights, hotels, food, movies, and emails in one place. Try 5 free daily AI actions with no login needed.",
+            "goal": "Generate Leads",
+            "monthly_budget": 15000,
+            "currency": "INR",
+            "landing_url": "https://www.instagram.com/omniassist_ai/",
+        },
+        "strategies": OMNIASSIST_STRATEGIES,
+    },
+    {
+        "id": "Milkbasket (Demo)",
+        "business": {
+            "name": "Milkbasket",
+            "audience": "Urban households and working families in Delhi NCR who reorder milk and daily essentials",
+            "product": "Early-morning doorstep delivery of fresh milk, bread, eggs, fruits, and daily groceries. Order by midnight, delivered before 7 AM on a repeat subscription.",
+            "goal": "Get More Sales",
+            "monthly_budget": 20000,
+            "currency": "INR",
+            "landing_url": "https://www.milkbasket.com",
+        },
+        "strategies": MILKBASKET_STRATEGIES,
+    },
+    {
+        "id": "Custom Business",
+        "business": {
+            "name": "My Business",
+            "audience": "Target customers and geographic location",
+            "product": "Describe your product, service, and key value proposition.",
+            "goal": "Get More Sales",
+            "monthly_budget": 15000,
+            "currency": "INR",
+            "landing_url": "https://www.example.com",
+        },
+        "strategies": CUSTOM_STRATEGIES,
+    },
+]
+
+# Default active strategy list (backward-compatible export)
+MARKETING_STRATEGIES = OMNIASSIST_STRATEGIES

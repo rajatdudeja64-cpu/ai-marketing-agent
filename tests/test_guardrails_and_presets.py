@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from agents.strategy_presets import MARKETING_STRATEGIES
+from agents.strategy_presets import BUSINESS_PROFILES, MARKETING_STRATEGIES
 from safety import guardrails
 
 
@@ -144,14 +144,22 @@ class StrategyPresetsTests(unittest.TestCase):
             "core_steps",
         }
         self.assertGreaterEqual(len(MARKETING_STRATEGIES), 3)
-        names = set()
-        for preset in MARKETING_STRATEGIES:
-            self.assertTrue(required_keys.issubset(preset.keys()))
-            self.assertNotIn(preset["name"], names)
-            names.add(preset["name"])
-            self.assertGreaterEqual(preset["google_ads_share"], 10)
-            self.assertLessEqual(preset["google_ads_share"], 90)
-            self.assertEqual(len(preset["core_steps"]), 3)
+        self.assertEqual(BUSINESS_PROFILES[0]["id"], "OmniAssist AI")
+        self.assertGreaterEqual(len(BUSINESS_PROFILES), 3)
+
+        for profile in BUSINESS_PROFILES:
+            biz = profile["business"]
+            for bkey in ("name", "audience", "product", "goal", "monthly_budget", "currency", "landing_url"):
+                self.assertIn(bkey, biz)
+            names = set()
+            self.assertGreaterEqual(len(profile["strategies"]), 3)
+            for preset in profile["strategies"]:
+                self.assertTrue(required_keys.issubset(preset.keys()))
+                self.assertNotIn(preset["name"], names)
+                names.add(preset["name"])
+                self.assertGreaterEqual(preset["google_ads_share"], 10)
+                self.assertLessEqual(preset["google_ads_share"], 90)
+                self.assertEqual(len(preset["core_steps"]), 3)
 
 
 if __name__ == "__main__":

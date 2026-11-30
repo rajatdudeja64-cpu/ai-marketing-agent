@@ -6,7 +6,7 @@ from unittest import mock
 from streamlit.testing.v1 import AppTest
 
 from agents import ads_agent, content_agent, research_agent, strategy_agent
-from agents.strategy_presets import MARKETING_STRATEGIES
+from agents.strategy_presets import BUSINESS_PROFILES, MARKETING_STRATEGIES
 from safety import guardrails
 
 APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -27,15 +27,25 @@ class StreamlitAppTests(unittest.TestCase):
         at = AppTest.from_file(APP_PATH, default_timeout=10)
         at.run()
         self.assertEqual(len(at.exception), 0)
+        self.assertEqual(at.session_state["profile_choice"], "OmniAssist AI")
+        self.assertEqual(at.session_state["biz_name"], "OmniAssist AI")
         self.assertEqual(at.session_state["strategy_choice"], MARKETING_STRATEGIES[0]["name"])
         self.assertEqual(at.session_state["cfg_google_share"], MARKETING_STRATEGIES[0]["google_ads_share"])
 
-        # Switch to a different preset and verify sidebar inputs update cleanly
+        # Switch to a different preset within OmniAssist AI
         target = MARKETING_STRATEGIES[2]
         at.sidebar.radio[0].set_value(target["name"]).run()
         self.assertEqual(len(at.exception), 0)
         self.assertEqual(at.session_state["cfg_google_share"], target["google_ads_share"])
         self.assertEqual(at.session_state["cfg_offer"], target["offer"])
+
+        # Switch business profile to Milkbasket (Demo) and verify defaults + strategies swap cleanly
+        milk = BUSINESS_PROFILES[1]
+        at.sidebar.selectbox[0].set_value(milk["id"]).run()
+        self.assertEqual(len(at.exception), 0)
+        self.assertEqual(at.session_state["biz_name"], "Milkbasket")
+        self.assertEqual(at.session_state["strategy_choice"], milk["strategies"][0]["name"])
+        self.assertEqual(at.session_state["ads_final_url"], "https://www.milkbasket.com")
 
     def test_workflow_submission_renders_all_tabs(self):
         def fake_ask(prompt):

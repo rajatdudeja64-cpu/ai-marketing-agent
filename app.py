@@ -6,20 +6,36 @@ from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
-from agents.strategy_presets import MARKETING_STRATEGIES
+from agents.strategy_presets import BUSINESS_PROFILES
 from database.db import list_performance_snapshots, list_workflow_runs
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 
 st.set_page_config(page_title="AI Marketing Agent", layout="wide")
 st.title("Autonomous AI Marketing Agent — Control Center")
-st.caption("Stage 7: Full Modular AI Marketing Platform — Google Ads, Instagram, Analytics & SQLite History")
+st.caption("Stage 8: Multi-Brand AI Marketing Platform (OmniAssist AI + Custom Profiles) · Google Ads · Instagram · Analytics · SQLite")
 
-STRATEGY_BY_NAME = {preset["name"]: preset for preset in MARKETING_STRATEGIES}
+PROFILES_BY_ID = {profile["id"]: profile for profile in BUSINESS_PROFILES}
+GOAL_OPTIONS = ["Get More Sales", "Generate Leads", "Build Brand Awareness"]
+CURRENCY_OPTIONS = ["INR", "USD", "GBP", "EUR"]
+
+
+def _current_profile() -> dict:
+    profile_id = st.session_state.get("profile_choice", BUSINESS_PROFILES[0]["id"])
+    return PROFILES_BY_ID.get(profile_id, BUSINESS_PROFILES[0])
+
+
+def _strategies_for_current_profile() -> dict:
+    return {preset["name"]: preset for preset in _current_profile()["strategies"]}
 
 
 def _apply_selected_strategy():
-    preset = STRATEGY_BY_NAME[st.session_state["strategy_choice"]]
+    strategies = _strategies_for_current_profile()
+    choice = st.session_state.get("strategy_choice")
+    if choice not in strategies:
+        choice = next(iter(strategies))
+        st.session_state["strategy_choice"] = choice
+    preset = strategies[choice]
     st.session_state["cfg_positioning"] = preset["positioning"]
     st.session_state["cfg_persona"] = preset["target_persona"]
     st.session_state["cfg_offer"] = preset["offer"]
@@ -29,6 +45,20 @@ def _apply_selected_strategy():
     st.session_state["cfg_keyword_focus"] = preset["keyword_focus"]
     st.session_state["cfg_steps"] = "\n".join(preset["core_steps"])
     st.session_state["cfg_notes"] = ""
+
+
+def _apply_selected_profile():
+    profile = _current_profile()
+    biz = profile["business"]
+    st.session_state["biz_name"] = biz["name"]
+    st.session_state["biz_audience"] = biz["audience"]
+    st.session_state["biz_product"] = biz["product"]
+    st.session_state["biz_goal"] = biz["goal"]
+    st.session_state["biz_budget"] = int(biz["monthly_budget"])
+    st.session_state["biz_currency"] = biz["currency"]
+    st.session_state["ads_final_url"] = biz["landing_url"]
+    st.session_state["strategy_choice"] = profile["strategies"][0]["name"]
+    _apply_selected_strategy()
 
 
 def current_strategy_config() -> dict:
@@ -48,8 +78,10 @@ def current_strategy_config() -> dict:
     }
 
 
+if "profile_choice" not in st.session_state:
+    st.session_state["profile_choice"] = BUSINESS_PROFILES[0]["id"]
+    _apply_selected_profile()
 if "cfg_positioning" not in st.session_state:
-    st.session_state["strategy_choice"] = MARKETING_STRATEGIES[0]["name"]
     _apply_selected_strategy()
 if "sample_limit" not in st.session_state:
     st.session_state["sample_limit"] = 50
@@ -67,14 +99,22 @@ with st.sidebar:
         st.error("EMERGENCY STOP ACTIVE — All campaign actions are blocked.")
 
     st.divider()
-    st.header("Marketing Strategy")
+    st.header("Business Profile & Strategy")
+    st.selectbox(
+        "Active Business Profile",
+        list(PROFILES_BY_ID),
+        key="profile_choice",
+        on_change=_apply_selected_profile,
+        help="Switch between OmniAssist AI, the Milkbasket demo, or a Custom Business profile.",
+    )
+    active_strategies = _strategies_for_current_profile()
     st.radio(
         "Select a strategy",
-        list(STRATEGY_BY_NAME),
+        list(active_strategies),
         key="strategy_choice",
         on_change=_apply_selected_strategy,
     )
-    st.caption(STRATEGY_BY_NAME[st.session_state["strategy_choice"]]["summary"])
+    st.caption(active_strategies[st.session_state["strategy_choice"]]["summary"])
     st.slider(
         "Google Ads share of monthly budget (%)",
         min_value=10,
@@ -142,26 +182,26 @@ with st.form("business_form"):
     with col1:
         name = st.text_input(
             "Business Name",
-            value="Milkbasket",
-            placeholder="Milkbasket",
+            key="biz_name",
+            placeholder="OmniAssist AI",
         )
         audience = st.text_input(
             "Target Audience & Location",
-            value="Urban households and working families in Delhi NCR who reorder milk and daily essentials",
-            placeholder="Urban households and working families in Delhi NCR",
+            key="biz_audience",
+            placeholder="Tech-savvy Indian professionals and students",
         )
-        goal = st.selectbox("Primary Marketing Goal", ["Get More Sales", "Generate Leads", "Build Brand Awareness"])
+        goal = st.selectbox("Primary Marketing Goal", GOAL_OPTIONS, key="biz_goal")
     with col2:
         product = st.text_area(
             "What do you sell?",
-            value="Early-morning doorstep delivery of fresh milk, bread, eggs, fruits, and daily groceries. Order by midnight, delivered before 7 AM on a repeat subscription.",
-            placeholder="Early-morning milk and daily grocery delivery on subscription",
+            key="biz_product",
+            placeholder="Describe your product or service",
         )
         c1, c2 = st.columns([2, 1])
         with c1:
-            monthly_budget = st.number_input("Requested Monthly Ad Budget", min_value=0, value=20000, step=1000)
+            monthly_budget = st.number_input("Requested Monthly Ad Budget", min_value=0, step=1000, key="biz_budget")
         with c2:
-            currency = st.selectbox("Currency", ["INR", "USD", "GBP", "EUR"])
+            currency = st.selectbox("Currency", CURRENCY_OPTIONS, key="biz_currency")
     submitted = st.form_submit_button("Run Multi-Agent Workflow", type="primary")
 
 if submitted:
@@ -298,8 +338,8 @@ if result:
 
             final_url = st.text_input(
                 "Landing Page URL (required by Google Ads)",
-                value="https://www.milkbasket.com",
-                placeholder="https://www.milkbasket.com",
+                key="ads_final_url",
+                placeholder="https://www.example.com",
             )
             if st.button("Approve & Launch Full PAUSED Campaign (Ad Group + Keywords + Ad)", type="primary", disabled=emergency_stop):
                 url_ok, url_msg = validate_landing_url(final_url)

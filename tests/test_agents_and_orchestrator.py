@@ -81,9 +81,11 @@ class AgentsAndOrchestratorTests(unittest.TestCase):
         with mock.patch.object(strategy_agent, "ask_gemini_json", return_value=fake_llm_output):
             res = strategy_agent.run_strategy_agent(self.business, self.strategy_config, "- Camp A | PAUSED")
 
+        expected_google = round(self.business["monthly_budget"] * (self.strategy_config["google_ads_share"] / 100.0), 2)
+        expected_ig = round(self.business["monthly_budget"] - expected_google, 2)
         self.assertEqual(res["strategy_name"], self.strategy_config["name"])
-        self.assertEqual(res["google_ads_monthly_budget"], 14000.0)
-        self.assertEqual(res["instagram_monthly_budget"], 6000.0)
+        self.assertEqual(res["google_ads_monthly_budget"], expected_google)
+        self.assertEqual(res["instagram_monthly_budget"], expected_ig)
         self.assertEqual(res["positioning"], self.strategy_config["positioning"])
         self.assertEqual(res["core_steps"], self.strategy_config["core_steps"])
 
