@@ -10,3 +10,5 @@ google-ads.yaml
 marketing_agent.db
 *.db-wal
 *.db-shm
+.streamlit/secrets.toml
+streamlit_cloud_secrets.toml

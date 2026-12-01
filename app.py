@@ -1,3 +1,4 @@
+import hmac
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,36 @@ from integrations.instagram import fetch_instagram_overview, is_instagram_config
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
+
+
+def _get_configured_passcode() -> str:
+    env_code = (os.getenv("APP_PASSCODE") or "").strip()
+    if env_code:
+        return env_code
+    try:
+        secret_code = st.secrets.get("APP_PASSCODE")
+        if secret_code and str(secret_code).strip():
+            return str(secret_code).strip()
+    except Exception:
+        pass
+    return ""
+
+
+_required_passcode = _get_configured_passcode()
+if _required_passcode and not st.session_state.get("admin_authenticated"):
+    st.title("StrataMark AI — Admin Sign-In")
+    st.caption("This live Control Center is connected to private APIs and protected by an Admin Passcode.")
+    with st.form("admin_login_form"):
+        entered = st.text_input("Admin Passcode", type="password")
+        unlock = st.form_submit_button("Unlock Control Center", type="primary")
+    if unlock:
+        if hmac.compare_digest(entered.strip(), _required_passcode):
+            st.session_state["admin_authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Incorrect passcode. Please try again.")
+    st.stop()
+
 st.title("StrataMark AI — Autonomous Marketing Control Center")
 st.caption("Your AI Marketing Manager for Google Ads & Instagram · Hard Financial Guardrails · Content Calendar · SQLite")
 
@@ -101,6 +132,11 @@ if "include_instagram_context" not in st.session_state:
     st.session_state["include_instagram_context"] = True
 
 with st.sidebar:
+    if _required_passcode and st.session_state.get("admin_authenticated"):
+        if st.button("Lock Control Center", width="stretch"):
+            st.session_state["admin_authenticated"] = False
+            st.rerun()
+        st.divider()
     st.header("Safety & Budget Controls")
     emergency_stop = st.toggle("Emergency Stop (Pause All Actions)", value=False)
     max_monthly = st.number_input("Hard Monthly Budget Limit", min_value=1000, value=25000, step=1000)

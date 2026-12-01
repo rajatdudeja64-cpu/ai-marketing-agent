@@ -186,6 +186,27 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertEqual(len(at.dataframe), 1)
         self.assertTrue(any("78 / 100" in m.value for m in at.metric))
 
+    def test_admin_passcode_locks_dashboard_until_unlocked(self):
+        with mock.patch.dict("os.environ", {"APP_PASSCODE": "secret-123"}):
+            at = AppTest.from_file(APP_PATH, default_timeout=10)
+            at.run()
+            self.assertEqual(len(at.exception), 0)
+            # Locked: sidebar controls must not render yet
+            self.assertEqual(len(at.sidebar.radio), 0)
+            self.assertTrue(any("Admin Sign-In" in t.value for t in at.title))
+
+            # Wrong passcode shows error and stays locked
+            at.text_input[0].set_value("wrong")
+            at.button[0].click().run()
+            self.assertTrue(any("Incorrect passcode" in e.value for e in at.error))
+            self.assertEqual(len(at.sidebar.radio), 0)
+
+            # Correct passcode unlocks full Control Center
+            at.text_input[0].set_value("secret-123")
+            at.button[0].click().run()
+            self.assertEqual(len(at.exception), 0)
+            self.assertGreaterEqual(len(at.sidebar.radio), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
