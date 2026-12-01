@@ -12,3 +12,4 @@ marketing_agent.db
 *.db-shm
 .streamlit/secrets.toml
 streamlit_cloud_secrets.toml
+backups/
