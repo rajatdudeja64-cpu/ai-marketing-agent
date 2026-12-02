@@ -23,6 +23,8 @@ PROFILE_FIELDS_BASIC = "id,username,media_count"
 
 MEDIA_FIELDS_FULL = "id,caption,media_type,permalink,timestamp,like_count,comments_count"
 MEDIA_FIELDS_BASIC = "id,caption,media_type,permalink,timestamp"
+INSIGHTS_METRICS_PRIMARY = "views,reach,saved,shares,total_interactions"
+INSIGHTS_METRICS_FALLBACK = "reach,saved,shares"
 
 
 def _get_env_or_secret(key: str) -> str | None:
@@ -155,20 +157,103 @@ def list_recent_media(account_id: str | None = None, limit: int = 10) -> list[di
     return data.get("data", [])
 
 
-def fetch_instagram_overview(account_id: str | None = None, media_limit: int = 10) -> dict:
-    """Fetch read-only profile + recent posts and record a safe audit log entry."""
+def get_granted_permissions() -> list[str]:
+    """Return granted Meta permission names for the current access token (read-only)."""
+    token = _get_access_token()
+    if token.startswith("IG"):
+        return []
+    try:
+        res = _graph_get("me/permissions", token, base_url=FACEBOOK_GRAPH_BASE)
+    except RuntimeError:
+        return []
+    return sorted(
+        str(row.get("permission", ""))
+        for row in res.get("data", [])
+        if row.get("status") == "granted" and row.get("permission")
+    )
+
+
+def fetch_media_insights(media_id: str) -> dict:
+    """Fetch read-only per-post Instagram Insights (views, reach, saved, shares).
+
+    Degrades gracefully when `instagram_manage_insights` is not yet granted.
+    """
+    token = _get_access_token()
+    cleaned_id = str(media_id or "").strip()
+    if not cleaned_id:
+        return {"available": False, "reason": "Missing media ID."}
+
+    data = None
+    last_err = ""
+    for metric_set in (INSIGHTS_METRICS_PRIMARY, INSIGHTS_METRICS_FALLBACK):
+        try:
+            data = _graph_get(f"{cleaned_id}/insights", token, params={"metric": metric_set})
+            break
+        except RuntimeError as e:
+            last_err = str(e)
+            if "(#10)" in last_err or "permission" in last_err.lower():
+                return {
+                    "available": False,
+                    "reason": "Grant instagram_manage_insights in Meta for Developers to unlock Reach, Views, Saves & Shares.",
+                }
+            continue
+
+    if not data:
+        return {"available": False, "reason": last_err or "Insights unavailable for this post."}
+
+    parsed = {"available": True, "views": 0, "reach": 0, "saved": 0, "shares": 0, "total_interactions": 0}
+    for metric in data.get("data", []):
+        name = str(metric.get("name", ""))
+        values = metric.get("values") or []
+        val = values[0].get("value", 0) if values and isinstance(values[0], dict) else 0
+        if name in parsed:
+            parsed[name] = int(val or 0)
+    return parsed
+
+
+def fetch_instagram_overview(
+    account_id: str | None = None,
+    media_limit: int = 10,
+    include_insights: bool = True,
+) -> dict:
+    """Fetch read-only profile + recent posts (+ per-post insights when permitted)."""
     profile = get_instagram_profile(account_id=account_id)
     media = list_recent_media(account_id=profile.get("id") or account_id, limit=media_limit)
+
+    insights_enabled = False
+    insights_note = ""
+    if include_insights and media:
+        perms = get_granted_permissions()
+        if perms and "instagram_manage_insights" not in perms:
+            insights_note = (
+                "Likes & Comments are live. To unlock Reach, Views, Saves, and Shares, "
+                "enable `instagram_manage_insights` in Meta for Developers → Use cases → Customize → Generate token."
+            )
+            include_insights = False
+
     formatted_media = []
     for item in media:
         caption = (item.get("caption") or "").strip()
+        media_id = str(item.get("id", ""))
+        ins = {}
+        if include_insights and media_id:
+            ins = fetch_media_insights(media_id)
+            if ins.get("available"):
+                insights_enabled = True
+            elif not insights_note and ins.get("reason"):
+                insights_note = ins["reason"]
+                include_insights = False
         formatted_media.append(
             {
-                "Media ID": item.get("id", ""),
+                "Media ID": media_id,
                 "Type": item.get("media_type", ""),
                 "Caption": (caption[:100] + "...") if len(caption) > 100 else caption,
                 "Likes": item.get("like_count", ""),
                 "Comments": item.get("comments_count", ""),
+                "Reach": ins.get("reach", "") if ins.get("available") else "",
+                "Views": ins.get("views", "") if ins.get("available") else "",
+                "Saves": ins.get("saved", "") if ins.get("available") else "",
+                "Shares": ins.get("shares", "") if ins.get("available") else "",
                 "Timestamp": item.get("timestamp", ""),
                 "Permalink": item.get("permalink", ""),
             }
@@ -179,12 +264,15 @@ def fetch_instagram_overview(account_id: str | None = None, media_limit: int = 1
             "username": profile.get("username", ""),
             "account_id": profile.get("id", ""),
             "posts_fetched": len(formatted_media),
+            "insights_enabled": insights_enabled,
         },
         status="COMPLETED",
     )
     return {
         "profile": profile,
         "recent_media": formatted_media,
+        "insights_enabled": insights_enabled,
+        "insights_note": insights_note,
     }
 
 
@@ -198,9 +286,19 @@ def summarize_instagram_account(overview: dict | None) -> str:
     media_count = profile.get("media_count", "n/a")
     lines = [f"Instagram @{username} | followers: {followers} | total posts: {media_count}"]
     for post in (overview.get("recent_media") or [])[:5]:
+        extras = []
+        if post.get("Reach") not in (None, ""):
+            extras.append(f"reach: {post['Reach']}")
+        if post.get("Views") not in (None, ""):
+            extras.append(f"views: {post['Views']}")
+        if post.get("Saves") not in (None, ""):
+            extras.append(f"saves: {post['Saves']}")
+        if post.get("Shares") not in (None, ""):
+            extras.append(f"shares: {post['Shares']}")
+        extra_str = (" | " + " | ".join(extras)) if extras else ""
         lines.append(
             f"- [{post.get('Type', '')}] {post.get('Caption', '') or '(no caption)'} "
-            f"| likes: {post.get('Likes', 'n/a')} | comments: {post.get('Comments', 'n/a')}"
+            f"| likes: {post.get('Likes', 'n/a')} | comments: {post.get('Comments', 'n/a')}{extra_str}"
         )
     return "\n".join(lines)
 

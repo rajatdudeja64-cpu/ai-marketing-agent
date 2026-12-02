@@ -65,12 +65,17 @@ class InstagramIntegrationTests(unittest.TestCase):
 
         with mock.patch.object(instagram, "_get_access_token", return_value="EAA_TEST_TOKEN"), \
              mock.patch.object(instagram, "_resolve_account_node", return_value="17841463635019567"), \
+             mock.patch.object(instagram, "get_granted_permissions", return_value=["instagram_basic", "instagram_manage_insights"]), \
+             mock.patch.object(instagram, "fetch_media_insights", return_value={"available": True, "reach": 420, "views": 610, "saved": 18, "shares": 7, "total_interactions": 53}), \
              mock.patch.object(instagram, "_graph_get", side_effect=fake_get):
             overview = instagram.fetch_instagram_overview(media_limit=5)
 
         self.assertEqual(overview["profile"]["username"], "omniassist_ai")
+        self.assertTrue(overview["insights_enabled"])
         self.assertEqual(len(overview["recent_media"]), 1)
         self.assertEqual(overview["recent_media"][0]["Likes"], 24)
+        self.assertEqual(overview["recent_media"][0]["Reach"], 420)
+        self.assertEqual(overview["recent_media"][0]["Saves"], 18)
         log_text = self.log_path.read_text(encoding="utf-8")
         self.assertNotIn("EAA_TEST_TOKEN", log_text)
         self.assertIn("omniassist_ai", log_text)
@@ -78,6 +83,18 @@ class InstagramIntegrationTests(unittest.TestCase):
         summary = instagram.summarize_instagram_account(overview)
         self.assertIn("@omniassist_ai", summary)
         self.assertIn("likes: 24", summary)
+        self.assertIn("reach: 420", summary)
+
+    def test_fetch_media_insights_degrades_gracefully_without_permission(self):
+        with mock.patch.object(instagram, "_get_access_token", return_value="EAA_TEST_TOKEN"), \
+             mock.patch.object(
+                 instagram,
+                 "_graph_get",
+                 side_effect=RuntimeError("Instagram API error (400): (#10) Application does not have permission for this action"),
+             ):
+            ins = instagram.fetch_media_insights("18068913728675895")
+        self.assertFalse(ins["available"])
+        self.assertIn("instagram_manage_insights", ins["reason"])
 
     def test_build_instagram_caption_deduplicates_hashtags(self):
         cap = instagram_agent.build_instagram_caption(

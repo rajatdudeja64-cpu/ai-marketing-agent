@@ -570,6 +570,8 @@ if ig_overview:
     im2.metric("Following", f"{ig_profile.get('follows_count', 0):,}" if isinstance(ig_profile.get("follows_count"), int) else "n/a")
     im3.metric("Total Posts", f"{ig_profile.get('media_count', 0):,}" if isinstance(ig_profile.get("media_count"), int) else "n/a")
     ig_media = ig_overview.get("recent_media") or []
+    if ig_overview.get("insights_note"):
+        st.info(ig_overview["insights_note"])
     if ig_media:
         st.dataframe(ig_media, width="stretch")
     else:

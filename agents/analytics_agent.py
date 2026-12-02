@@ -67,8 +67,14 @@ def compute_performance_snapshot(
     sampled_posts = len(ig_media)
     total_likes = sum(_to_int(p.get("Likes")) for p in ig_media)
     total_comments = sum(_to_int(p.get("Comments")) for p in ig_media)
+    total_reach = sum(_to_int(p.get("Reach")) for p in ig_media)
+    total_views = sum(_to_int(p.get("Views")) for p in ig_media)
+    total_saves = sum(_to_int(p.get("Saves")) for p in ig_media)
+    total_shares = sum(_to_int(p.get("Shares")) for p in ig_media)
     avg_engagement = (
-        round((total_likes + total_comments) / sampled_posts, 2) if sampled_posts > 0 else 0.0
+        round((total_likes + total_comments + total_saves + total_shares) / sampled_posts, 2)
+        if sampled_posts > 0
+        else 0.0
     )
     engagement_rate = (
         round((avg_engagement / followers) * 100.0, 2)
@@ -97,6 +103,11 @@ def compute_performance_snapshot(
             "sampled_posts": sampled_posts,
             "total_likes": total_likes,
             "total_comments": total_comments,
+            "total_reach": total_reach,
+            "total_views": total_views,
+            "total_saves": total_saves,
+            "total_shares": total_shares,
+            "insights_enabled": bool((instagram_overview or {}).get("insights_enabled")),
             "avg_engagement_per_post": avg_engagement,
             "engagement_rate_percent": engagement_rate,
         },
