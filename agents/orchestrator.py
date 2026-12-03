@@ -2,9 +2,14 @@ from agents.ads_agent import summarize_live_campaigns
 from agents.strategy_agent import run_strategy_agent
 from agents.research_agent import run_research_agent
 from agents.content_agent import run_content_agent
-from database.db import save_workflow_run
+from database.db import DEFAULT_WORKSPACE_ID, save_workflow_run
 from integrations.instagram import summarize_instagram_account
-from safety.guardrails import check_budget_guardrail, get_default_db_path, log_activity
+from safety.guardrails import (
+    check_budget_guardrail,
+    check_workspace_quota,
+    get_default_db_path,
+    log_activity,
+)
 
 
 def run_marketing_workflow(
@@ -14,12 +19,13 @@ def run_marketing_workflow(
     strategy_config: dict,
     live_campaigns=None,
     instagram_overview=None,
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
     emergency_stop: bool = False,
     progress_callback=None,
 ) -> dict:
     """Coordinate all agents behind hard safety guardrails."""
     if progress_callback:
-        progress_callback("1/4 Checking budget limits & safety guardrails...")
+        progress_callback("1/4 Checking budget limits, workspace quota & safety guardrails...")
 
     allowed, guardrail_msg = check_budget_guardrail(
         requested_monthly=business["monthly_budget"],
@@ -29,6 +35,10 @@ def run_marketing_workflow(
     )
     if not allowed:
         return {"blocked": True, "guardrail_message": guardrail_msg}
+
+    quota_ok, quota_msg = check_workspace_quota(workspace_id=workspace_id, db_path=get_default_db_path())
+    if not quota_ok:
+        return {"blocked": True, "guardrail_message": quota_msg}
 
     live_context = summarize_live_campaigns(live_campaigns or [], limit=strategy_config.get("sample_limit", 50))
     instagram_context = summarize_instagram_account(instagram_overview)
@@ -50,11 +60,17 @@ def run_marketing_workflow(
         strategy=strategy,
         research=research,
         content=content,
+        workspace_id=workspace_id,
         db_path=get_default_db_path(),
     )
     log_activity(
         "WORKFLOW_COMPLETE",
-        {"business": business["name"], "strategy": strategy_config["name"], "run_id": run_id},
+        {
+            "workspace_id": workspace_id,
+            "business": business["name"],
+            "strategy": strategy_config["name"],
+            "run_id": run_id,
+        },
         status="AWAITING_APPROVAL",
     )
     return {

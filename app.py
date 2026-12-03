@@ -13,9 +13,14 @@ from agents.optimization_agent import (
 )
 from agents.strategy_presets import BUSINESS_PROFILES
 from database.db import (
+    DEFAULT_WORKSPACE_ID,
+    PLAN_RUN_LIMITS,
+    ensure_workspace,
+    get_workspace_usage,
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspaces,
     save_content_calendar_drafts,
     update_calendar_item_status,
 )
@@ -137,6 +142,42 @@ with st.sidebar:
             st.session_state["admin_authenticated"] = False
             st.rerun()
         st.divider()
+
+    st.header("SaaS Workspace & Plan")
+    _db_path = get_default_db_path()
+    _workspaces = list_workspaces(db_path=_db_path)
+    _ws_map = {ws["id"]: ws for ws in _workspaces}
+    if "active_workspace_id" not in st.session_state or st.session_state["active_workspace_id"] not in _ws_map:
+        st.session_state["active_workspace_id"] = DEFAULT_WORKSPACE_ID
+    active_workspace_id = st.selectbox(
+        "Client Workspace",
+        list(_ws_map),
+        format_func=lambda wid: f"{_ws_map[wid]['name']} ({_ws_map[wid]['plan_tier']})",
+        key="active_workspace_id",
+        help="Each client workspace keeps its own isolated workflow runs, content calendar, snapshots, and monthly plan quota.",
+    )
+    ws_usage = get_workspace_usage(active_workspace_id, db_path=_db_path)
+    st.caption(
+        f"Plan: **{ws_usage['plan_tier']}** · Monthly runs: **{ws_usage['runs_this_month']} / {ws_usage['monthly_run_limit']}** "
+        f"· Drafts: **{ws_usage['pending_calendar_drafts']}**"
+    )
+    with st.expander("+ Add Client Workspace", expanded=False):
+        new_ws_name = st.text_input("Client Business Name", placeholder="Acme Fitness", key="new_ws_name")
+        new_ws_plan = st.selectbox("Subscription Tier", list(PLAN_RUN_LIMITS), key="new_ws_plan")
+        if st.button("Create Workspace", key="create_ws_btn"):
+            if not new_ws_name.strip():
+                st.error("Enter a client business name first.")
+            else:
+                created_ws = ensure_workspace(
+                    name=new_ws_name.strip(),
+                    plan_tier=new_ws_plan,
+                    db_path=_db_path,
+                )
+                st.session_state["active_workspace_id"] = created_ws["id"]
+                st.success(f"Workspace '{created_ws['name']}' ready ({created_ws['plan_tier']} plan).")
+                st.rerun()
+
+    st.divider()
     st.header("Safety & Budget Controls")
     emergency_stop = st.toggle("Emergency Stop (Pause All Actions)", value=False)
     max_monthly = st.number_input("Hard Monthly Budget Limit", min_value=1000, value=25000, step=1000)
@@ -281,6 +322,7 @@ if submitted:
                     strategy_config=strategy_config,
                     live_campaigns=live_rows,
                     instagram_overview=ig_context_data,
+                    workspace_id=active_workspace_id,
                     emergency_stop=emergency_stop,
                     progress_callback=lambda msg: st.write(msg),
                 )
@@ -362,6 +404,7 @@ if result:
                 cal_ids = save_content_calendar_drafts(
                     business_name=business["name"],
                     posts=ig_draft_posts,
+                    workspace_id=active_workspace_id,
                     db_path=get_default_db_path(),
                 )
                 log_activity(
@@ -618,6 +661,7 @@ if st.button("Generate AI Performance Audit & Recommendations"):
                     business=audit_business,
                     live_campaigns=loaded,
                     instagram_overview=ig_overview,
+                    workspace_id=active_workspace_id,
                 )
             except Exception as e:
                 st.error(f"Performance audit failed: {e}")
@@ -733,7 +777,7 @@ with st.expander("Controlled Optimization Actions (Human-Approved Only)"):
 
 with st.expander("Content Calendar & Approval Queue (SQLite)"):
     db_path = get_default_db_path()
-    cal_items = list_content_calendar(limit=20, db_path=db_path)
+    cal_items = list_content_calendar(limit=20, workspace_id=active_workspace_id, db_path=db_path)
     if cal_items:
         st.dataframe(cal_items, width="stretch")
         draft_ids = [item["ID"] for item in cal_items if item["Status"] == "DRAFT"]
@@ -752,8 +796,8 @@ with st.expander("Content Calendar & Approval Queue (SQLite)"):
 
 with st.expander("Saved History (SQLite Database)"):
     db_path = get_default_db_path()
-    saved_runs = list_workflow_runs(limit=10, db_path=db_path)
-    saved_snaps = list_performance_snapshots(limit=10, db_path=db_path)
+    saved_runs = list_workflow_runs(limit=10, workspace_id=active_workspace_id, db_path=db_path)
+    saved_snaps = list_performance_snapshots(limit=10, workspace_id=active_workspace_id, db_path=db_path)
     st.write("**Recent Workflow Runs**")
     if saved_runs:
         st.dataframe(saved_runs, width="stretch")

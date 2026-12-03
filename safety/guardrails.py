@@ -169,3 +169,20 @@ def check_optimization_guardrail(
 
     log_activity("OPTIMIZATION_CHECK", {"action_type": normalized, "campaign_id": cleaned_id}, status="APPROVED")
     return True, f"PASSED: Approved {normalized} for campaign {cleaned_id}."
+
+
+def check_workspace_quota(workspace_id: str = "default", db_path: Path | str | None = None) -> tuple[bool, str]:
+    """Enforce monthly workflow run quota for a customer SaaS workspace."""
+    from database.db import get_workspace_usage
+
+    usage = get_workspace_usage(workspace_id, db_path=db_path or get_default_db_path())
+    if usage["runs_this_month"] >= usage["monthly_run_limit"]:
+        msg = (
+            f"BLOCKED: Workspace '{usage['workspace_name']}' ({usage['plan_tier']} plan) reached its monthly "
+            f"limit of {usage['monthly_run_limit']} workflow runs. Upgrade plan tier to continue."
+        )
+        log_activity("WORKSPACE_QUOTA_CHECK", usage, status="BLOCKED")
+        return False, msg
+    return True, (
+        f"PASSED: Workspace quota OK ({usage['runs_this_month']}/{usage['monthly_run_limit']} runs used this month)."
+    )

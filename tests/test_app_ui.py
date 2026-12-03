@@ -41,7 +41,7 @@ class StreamlitAppTests(unittest.TestCase):
 
         # Switch business profile to Milkbasket (Demo) and verify defaults + strategies swap cleanly
         milk = BUSINESS_PROFILES[1]
-        at.sidebar.selectbox[0].set_value(milk["id"]).run()
+        at.sidebar.selectbox(key="profile_choice").set_value(milk["id"]).run()
         self.assertEqual(len(at.exception), 0)
         self.assertEqual(at.session_state["biz_name"], "Milkbasket")
         self.assertEqual(at.session_state["strategy_choice"], milk["strategies"][0]["name"])

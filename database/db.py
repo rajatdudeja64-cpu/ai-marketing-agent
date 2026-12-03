@@ -1,16 +1,26 @@
-"""Lightweight local SQLite persistence for the AI Marketing Agent (Stage 7).
+"""Lightweight local SQLite persistence for StrataMark AI (Stages 7–12).
 
 Uses Python's built-in sqlite3 module ($0 cost, zero external server).
-Stores workflow runs, cross-channel performance snapshots, and activity events.
+Supports multi-customer SaaS workspaces, subscription plan quotas, workflow runs,
+content calendar queues, performance snapshots, and activity audit events.
 """
 
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 DB_FILE = Path("marketing_agent.db")
+
+PLAN_RUN_LIMITS = {
+    "FREE": 10,
+    "PRO": 100,
+    "AGENCY": 500,
+}
+
+DEFAULT_WORKSPACE_ID = "default"
 
 
 @contextmanager
@@ -26,14 +36,37 @@ def _connect(db_path: Path | str | None = None):
         conn.close()
 
 
+def slugify_workspace_id(name: str) -> str:
+    """Turn a business name into a clean lowercase workspace ID slug."""
+    cleaned = re.sub(r"[^a-z0-9]+", "-", str(name or "").strip().lower()).strip("-")
+    return cleaned[:48] or DEFAULT_WORKSPACE_ID
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
+    cols = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
 def init_db(db_path: Path | str | None = None) -> None:
-    """Create database tables if they do not exist."""
+    """Create or non-destructively migrate database tables."""
     with _connect(db_path) as conn:
         conn.executescript(
             """
+            CREATE TABLE IF NOT EXISTS workspaces (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                plan_tier TEXT NOT NULL DEFAULT 'FREE',
+                monthly_run_limit INTEGER NOT NULL DEFAULT 10,
+                max_monthly_budget REAL NOT NULL DEFAULT 25000.0,
+                max_daily_budget REAL NOT NULL DEFAULT 1000.0,
+                created_at TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS workflow_runs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at TEXT NOT NULL,
+                workspace_id TEXT NOT NULL DEFAULT 'default',
                 business_name TEXT NOT NULL,
                 strategy_name TEXT NOT NULL,
                 currency TEXT NOT NULL,
@@ -48,6 +81,7 @@ def init_db(db_path: Path | str | None = None) -> None:
             CREATE TABLE IF NOT EXISTS performance_snapshots (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at TEXT NOT NULL,
+                workspace_id TEXT NOT NULL DEFAULT 'default',
                 business_name TEXT NOT NULL,
                 google_ads_campaigns INTEGER NOT NULL,
                 google_ads_impressions_30d INTEGER NOT NULL,
@@ -64,6 +98,7 @@ def init_db(db_path: Path | str | None = None) -> None:
             CREATE TABLE IF NOT EXISTS activity_events (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp TEXT NOT NULL,
+                workspace_id TEXT NOT NULL DEFAULT 'default',
                 status TEXT NOT NULL,
                 action TEXT NOT NULL,
                 details_json TEXT NOT NULL
@@ -72,6 +107,7 @@ def init_db(db_path: Path | str | None = None) -> None:
             CREATE TABLE IF NOT EXISTS content_calendar (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at TEXT NOT NULL,
+                workspace_id TEXT NOT NULL DEFAULT 'default',
                 business_name TEXT NOT NULL,
                 scheduled_date TEXT NOT NULL,
                 platform TEXT NOT NULL,
@@ -83,6 +119,104 @@ def init_db(db_path: Path | str | None = None) -> None:
             );
             """
         )
+        # Non-destructive upgrade for pre-Stage-5.1 databases
+        for tbl in ("workflow_runs", "performance_snapshots", "activity_events", "content_calendar"):
+            _ensure_column(conn, tbl, "workspace_id", "TEXT NOT NULL DEFAULT 'default'")
+
+        # Ensure a default workspace always exists
+        now = datetime.now(timezone.utc).isoformat()
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO workspaces (
+                id, name, plan_tier, monthly_run_limit,
+                max_monthly_budget, max_daily_budget, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (DEFAULT_WORKSPACE_ID, "StrataMark AI (Default)", "PRO", PLAN_RUN_LIMITS["PRO"], 25000.0, 1000.0, now),
+        )
+
+
+def ensure_workspace(
+    name: str,
+    workspace_id: str | None = None,
+    plan_tier: str = "FREE",
+    max_monthly_budget: float = 25000.0,
+    max_daily_budget: float = 1000.0,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Create a business workspace if missing (or update its plan/limits) and return it."""
+    init_db(db_path)
+    tier = str(plan_tier or "FREE").upper().strip()
+    if tier not in PLAN_RUN_LIMITS:
+        raise ValueError(f"Unsupported plan tier: {plan_tier!r}. Choose from {sorted(PLAN_RUN_LIMITS)}.")
+    ws_id = slugify_workspace_id(workspace_id or name)
+    ws_name = str(name or ws_id).strip()
+    run_limit = PLAN_RUN_LIMITS[tier]
+    now = datetime.now(timezone.utc).isoformat()
+
+    with _connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO workspaces (
+                id, name, plan_tier, monthly_run_limit,
+                max_monthly_budget, max_daily_budget, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                plan_tier = excluded.plan_tier,
+                monthly_run_limit = excluded.monthly_run_limit,
+                max_monthly_budget = excluded.max_monthly_budget,
+                max_daily_budget = excluded.max_daily_budget
+            """,
+            (ws_id, ws_name, tier, run_limit, float(max_monthly_budget), float(max_daily_budget), now),
+        )
+        row = conn.execute("SELECT * FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+    return dict(row)
+
+
+def list_workspaces(db_path: Path | str | None = None) -> list[dict]:
+    """Return all configured customer workspaces."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute("SELECT * FROM workspaces ORDER BY created_at ASC, id ASC").fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_workspace_usage(workspace_id: str = DEFAULT_WORKSPACE_ID, db_path: Path | str | None = None) -> dict:
+    """Return current-month workflow run count vs. plan quota for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    month_prefix = datetime.now(timezone.utc).strftime("%Y-%m")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT * FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            ws = conn.execute("SELECT * FROM workspaces WHERE id = ?", (DEFAULT_WORKSPACE_ID,)).fetchone()
+        runs_this_month = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM workflow_runs WHERE workspace_id = ? AND created_at LIKE ?",
+            (ws_id, f"{month_prefix}%"),
+        ).fetchone()["cnt"]
+        calendar_drafts = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM content_calendar WHERE workspace_id = ? AND status = 'DRAFT'",
+            (ws_id,),
+        ).fetchone()["cnt"]
+        snapshots = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM performance_snapshots WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchone()["cnt"]
+
+    limit = int(ws["monthly_run_limit"]) if ws else PLAN_RUN_LIMITS["FREE"]
+    return {
+        "workspace_id": ws_id,
+        "workspace_name": ws["name"] if ws else ws_id,
+        "plan_tier": ws["plan_tier"] if ws else "FREE",
+        "runs_this_month": int(runs_this_month),
+        "monthly_run_limit": limit,
+        "remaining_runs": max(0, limit - int(runs_this_month)),
+        "pending_calendar_drafts": int(calendar_drafts),
+        "saved_snapshots": int(snapshots),
+    }
 
 
 def save_activity_event(
@@ -90,6 +224,7 @@ def save_activity_event(
     status: str,
     action: str,
     details: dict,
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
     db_path: Path | str | None = None,
 ) -> int:
     """Persist an audit event to SQLite."""
@@ -97,10 +232,10 @@ def save_activity_event(
     with _connect(db_path) as conn:
         cur = conn.execute(
             """
-            INSERT INTO activity_events (timestamp, status, action, details_json)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO activity_events (timestamp, workspace_id, status, action, details_json)
+            VALUES (?, ?, ?, ?, ?)
             """,
-            (timestamp, status, action, json.dumps(details, ensure_ascii=False)),
+            (timestamp, workspace_id or DEFAULT_WORKSPACE_ID, status, action, json.dumps(details, ensure_ascii=False)),
         )
         return int(cur.lastrowid)
 
@@ -110,9 +245,10 @@ def save_workflow_run(
     strategy: dict,
     research: dict,
     content: dict,
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
     db_path: Path | str | None = None,
 ) -> int:
-    """Persist a completed multi-agent marketing plan."""
+    """Persist a completed multi-agent marketing plan scoped to a workspace."""
     init_db(db_path)
     created_at = datetime.now(timezone.utc).isoformat()
     payload = {
@@ -125,14 +261,15 @@ def save_workflow_run(
         cur = conn.execute(
             """
             INSERT INTO workflow_runs (
-                created_at, business_name, strategy_name, currency,
+                created_at, workspace_id, business_name, strategy_name, currency,
                 monthly_budget, google_ads_budget, instagram_budget,
                 keywords_count, instagram_posts_count, payload_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 created_at,
+                workspace_id or DEFAULT_WORKSPACE_ID,
                 str(business.get("name", "")),
                 str(strategy.get("strategy_name", "")),
                 str(business.get("currency", "INR")),
@@ -152,6 +289,7 @@ def save_performance_snapshot(
     snapshot: dict,
     health_score: int | None = None,
     executive_summary: str = "",
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
     db_path: Path | str | None = None,
 ) -> int:
     """Persist a cross-channel Google Ads + Instagram KPI snapshot."""
@@ -163,16 +301,17 @@ def save_performance_snapshot(
         cur = conn.execute(
             """
             INSERT INTO performance_snapshots (
-                created_at, business_name,
+                created_at, workspace_id, business_name,
                 google_ads_campaigns, google_ads_impressions_30d,
                 google_ads_clicks_30d, google_ads_ctr_percent, google_ads_cost_30d,
                 instagram_username, instagram_followers, instagram_avg_engagement,
                 health_score, executive_summary
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 created_at,
+                workspace_id or DEFAULT_WORKSPACE_ID,
                 str(business_name or ""),
                 int(gads.get("total_campaigns", 0) or 0),
                 int(gads.get("impressions_30d", 0) or 0),
@@ -189,22 +328,40 @@ def save_performance_snapshot(
         return int(cur.lastrowid)
 
 
-def list_workflow_runs(limit: int = 15, db_path: Path | str | None = None) -> list[dict]:
-    """Return recent saved workflow runs for the dashboard."""
+def list_workflow_runs(
+    limit: int = 15,
+    workspace_id: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return recent saved workflow runs (optionally filtered by workspace)."""
     init_db(db_path)
     safe_limit = max(1, min(int(limit), 100))
     with _connect(db_path) as conn:
-        rows = conn.execute(
-            """
-            SELECT id, created_at, business_name, strategy_name, currency,
-                   monthly_budget, google_ads_budget, instagram_budget,
-                   keywords_count, instagram_posts_count
-            FROM workflow_runs
-            ORDER BY id DESC
-            LIMIT ?
-            """,
-            (safe_limit,),
-        ).fetchall()
+        if workspace_id:
+            rows = conn.execute(
+                """
+                SELECT id, created_at, business_name, strategy_name, currency,
+                       monthly_budget, google_ads_budget, instagram_budget,
+                       keywords_count, instagram_posts_count
+                FROM workflow_runs
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (workspace_id, safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, created_at, business_name, strategy_name, currency,
+                       monthly_budget, google_ads_budget, instagram_budget,
+                       keywords_count, instagram_posts_count
+                FROM workflow_runs
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
     return [
         {
             "Run ID": r["id"],
@@ -221,23 +378,42 @@ def list_workflow_runs(limit: int = 15, db_path: Path | str | None = None) -> li
     ]
 
 
-def list_performance_snapshots(limit: int = 15, db_path: Path | str | None = None) -> list[dict]:
-    """Return recent saved cross-channel KPI snapshots for trend tracking."""
+def list_performance_snapshots(
+    limit: int = 15,
+    workspace_id: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return recent saved cross-channel KPI snapshots (optionally filtered by workspace)."""
     init_db(db_path)
     safe_limit = max(1, min(int(limit), 100))
     with _connect(db_path) as conn:
-        rows = conn.execute(
-            """
-            SELECT id, created_at, business_name, google_ads_campaigns,
-                   google_ads_impressions_30d, google_ads_ctr_percent,
-                   instagram_username, instagram_followers,
-                   instagram_avg_engagement, health_score
-            FROM performance_snapshots
-            ORDER BY id DESC
-            LIMIT ?
-            """,
-            (safe_limit,),
-        ).fetchall()
+        if workspace_id:
+            rows = conn.execute(
+                """
+                SELECT id, created_at, business_name, google_ads_campaigns,
+                       google_ads_impressions_30d, google_ads_ctr_percent,
+                       instagram_username, instagram_followers,
+                       instagram_avg_engagement, health_score
+                FROM performance_snapshots
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (workspace_id, safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, created_at, business_name, google_ads_campaigns,
+                       google_ads_impressions_30d, google_ads_ctr_percent,
+                       instagram_username, instagram_followers,
+                       instagram_avg_engagement, health_score
+                FROM performance_snapshots
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
     return [
         {
             "Snapshot ID": r["id"],
@@ -255,20 +431,36 @@ def list_performance_snapshots(limit: int = 15, db_path: Path | str | None = Non
     ]
 
 
-def list_activity_events(limit: int = 20, db_path: Path | str | None = None) -> list[dict]:
+def list_activity_events(
+    limit: int = 20,
+    workspace_id: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
     """Return recent persisted audit events from SQLite."""
     init_db(db_path)
     safe_limit = max(1, min(int(limit), 100))
     with _connect(db_path) as conn:
-        rows = conn.execute(
-            """
-            SELECT id, timestamp, status, action, details_json
-            FROM activity_events
-            ORDER BY id DESC
-            LIMIT ?
-            """,
-            (safe_limit,),
-        ).fetchall()
+        if workspace_id:
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, status, action, details_json
+                FROM activity_events
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (workspace_id, safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, status, action, details_json
+                FROM activity_events
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
     return [
         {
             "id": r["id"],
@@ -286,6 +478,7 @@ def save_content_calendar_drafts(
     posts: list[dict],
     start_date: str | None = None,
     platform: str = "Instagram",
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
     db_path: Path | str | None = None,
 ) -> list[int]:
     """Save AI-drafted posts into a multi-day content calendar (always DRAFT until approved)."""
@@ -312,13 +505,14 @@ def save_content_calendar_drafts(
             cur = conn.execute(
                 """
                 INSERT INTO content_calendar (
-                    created_at, business_name, scheduled_date, platform,
+                    created_at, workspace_id, business_name, scheduled_date, platform,
                     format, visual_idea, caption, status, published_media_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     created_at,
+                    workspace_id or DEFAULT_WORKSPACE_ID,
                     str(business_name or ""),
                     sched_date,
                     platform,
@@ -357,21 +551,38 @@ def update_calendar_item_status(
         return cur.rowcount > 0
 
 
-def list_content_calendar(limit: int = 20, db_path: Path | str | None = None) -> list[dict]:
+def list_content_calendar(
+    limit: int = 20,
+    workspace_id: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
     """Return scheduled content calendar items ordered by date."""
     init_db(db_path)
     safe_limit = max(1, min(int(limit), 100))
     with _connect(db_path) as conn:
-        rows = conn.execute(
-            """
-            SELECT id, scheduled_date, business_name, platform, format,
-                   visual_idea, caption, status, published_media_id
-            FROM content_calendar
-            ORDER BY scheduled_date ASC, id DESC
-            LIMIT ?
-            """,
-            (safe_limit,),
-        ).fetchall()
+        if workspace_id:
+            rows = conn.execute(
+                """
+                SELECT id, scheduled_date, business_name, platform, format,
+                       visual_idea, caption, status, published_media_id
+                FROM content_calendar
+                WHERE workspace_id = ?
+                ORDER BY scheduled_date ASC, id DESC
+                LIMIT ?
+                """,
+                (workspace_id, safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, scheduled_date, business_name, platform, format,
+                       visual_idea, caption, status, published_media_id
+                FROM content_calendar
+                ORDER BY scheduled_date ASC, id DESC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
     return [
         {
             "ID": r["id"],

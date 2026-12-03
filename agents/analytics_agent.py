@@ -118,6 +118,7 @@ def run_analytics_agent(
     business: dict,
     live_campaigns: list[dict] | None = None,
     instagram_overview: dict | None = None,
+    workspace_id: str = "default",
 ) -> dict:
     """Analyze loaded Google Ads & Instagram performance and return read-only recommendations."""
     snapshot = compute_performance_snapshot(live_campaigns, instagram_overview)
@@ -201,6 +202,7 @@ Instagram Account Sample:
         snapshot=snapshot,
         health_score=score,
         executive_summary=analysis["executive_summary"],
+        workspace_id=workspace_id,
         db_path=get_default_db_path(),
     )
     log_activity(
