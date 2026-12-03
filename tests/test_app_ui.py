@@ -206,6 +206,32 @@ class StreamlitAppTests(unittest.TestCase):
             at.button[0].click().run()
             self.assertEqual(len(at.exception), 0)
             self.assertGreaterEqual(len(at.sidebar.radio), 1)
+            self.assertEqual(at.session_state["auth_role"], "ADMIN")
+
+    def test_customer_signup_enters_isolated_workspace_with_admin_controls_disabled(self):
+        with mock.patch.dict("os.environ", {"APP_PASSCODE": "secret-123"}):
+            at = AppTest.from_file(APP_PATH, default_timeout=10)
+            at.run()
+            self.assertEqual(len(at.exception), 0)
+
+            at.text_input(key="cust_reg_name").set_value("Priya Verma")
+            at.text_input(key="cust_reg_biz").set_value("Bloom Florals")
+            at.text_input(key="cust_reg_email").set_value("priya@bloomflorals.in")
+            at.text_input(key="cust_reg_pass").set_value("StrongPass!99")
+            # Submit the third form button (0=Admin Unlock, 1=Customer Sign In, 2=Create Free Account)
+            at.button[2].click().run()
+
+            self.assertEqual(len(at.exception), 0)
+            self.assertEqual(at.session_state["auth_role"], "CUSTOMER")
+            self.assertNotEqual(at.session_state["active_workspace_id"], "ws_stratamark_default")
+            self.assertTrue(any("Bloom Florals" in info.value for info in at.sidebar.info))
+            # Live Google Ads and Instagram refresh buttons must be disabled for CUSTOMER role
+            refresh_btns = [
+                b for b in at.button
+                if "Refresh Live Campaigns" in b.label or "Refresh Instagram Profile" in b.label
+            ]
+            self.assertEqual(len(refresh_btns), 2)
+            self.assertTrue(all(b.disabled for b in refresh_btns))
 
 
 if __name__ == "__main__":

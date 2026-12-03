@@ -19,6 +19,7 @@ from starlette.routing import Route
 
 from agents.orchestrator import run_marketing_workflow
 from agents.strategy_presets import MARKETING_STRATEGIES
+from database.auth import authenticate_user, register_user
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     ensure_workspace,
@@ -29,6 +30,18 @@ from database.db import (
     list_workspaces,
 )
 from safety.guardrails import get_default_db_path
+
+
+class RegisterUserRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120)
+    password: str = Field(..., min_length=8, max_length=128)
+    full_name: str = Field(..., min_length=1, max_length=80)
+    business_name: str = Field(..., min_length=1, max_length=80)
+
+
+class LoginUserRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120)
+    password: str = Field(..., min_length=1, max_length=128)
 
 
 class WorkspaceCreateRequest(BaseModel):
@@ -87,9 +100,51 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.2",
+            "version": "5.3",
         }
     )
+
+
+async def auth_register(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = RegisterUserRequest(**body)
+        user = register_user(
+            email=req.email,
+            password=req.password,
+            full_name=req.full_name,
+            business_name=req.business_name,
+            plan_tier="FREE",
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 409 if "already exists" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"user": user}, status_code=201)
+
+
+async def auth_login(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = LoginUserRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    user = authenticate_user(req.email, req.password, db_path=get_default_db_path())
+    if not user:
+        return JSONResponse({"error": "Invalid email or password."}, status_code=401)
+    return JSONResponse({"user": user}, status_code=200)
 
 
 async def get_workspaces(request: Request) -> JSONResponse:
@@ -188,6 +243,8 @@ async def run_workflow_endpoint(request: Request) -> JSONResponse:
 
 routes = [
     Route("/health", health, methods=["GET"]),
+    Route("/auth/register", auth_register, methods=["POST"]),
+    Route("/auth/login", auth_login, methods=["POST"]),
     Route("/workspaces", get_workspaces, methods=["GET"]),
     Route("/workspaces", create_workspace, methods=["POST"]),
     Route("/workspaces/{workspace_id}/usage", workspace_usage, methods=["GET"]),

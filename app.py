@@ -12,6 +12,7 @@ from agents.optimization_agent import (
     execute_approved_pause_campaign,
 )
 from agents.strategy_presets import BUSINESS_PROFILES
+from database.auth import authenticate_user, register_user
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
@@ -46,17 +47,66 @@ def _get_configured_passcode() -> str:
 _required_passcode = _get_configured_passcode()
 if _required_passcode and not st.session_state.get("admin_authenticated"):
     st.title("StrataMark AI — Admin Sign-In")
-    st.caption("This live Control Center is connected to private APIs and protected by an Admin Passcode.")
-    with st.form("admin_login_form"):
-        entered = st.text_input("Admin Passcode", type="password")
-        unlock = st.form_submit_button("Unlock Control Center", type="primary")
-    if unlock:
-        if hmac.compare_digest(entered.strip(), _required_passcode):
-            st.session_state["admin_authenticated"] = True
-            st.rerun()
-        else:
-            st.error("Incorrect passcode. Please try again.")
+    st.caption("Sign in as Admin (full API controls) or register/login as a Customer into your own isolated workspace.")
+    auth_tab1, auth_tab2 = st.tabs(["Admin Passcode", "Customer Account (Login / Sign Up)"])
+    with auth_tab1:
+        with st.form("admin_login_form"):
+            entered = st.text_input("Admin Passcode", type="password")
+            unlock = st.form_submit_button("Unlock Control Center", type="primary")
+        if unlock:
+            if hmac.compare_digest(entered.strip(), _required_passcode):
+                st.session_state["admin_authenticated"] = True
+                st.session_state["auth_role"] = "ADMIN"
+                st.session_state["auth_user"] = None
+                st.rerun()
+            else:
+                st.error("Incorrect passcode. Please try again.")
+    with auth_tab2:
+        c_login, c_signup = st.columns(2)
+        with c_login:
+            st.subheader("Customer Sign In")
+            with st.form("customer_login_form"):
+                c_email = st.text_input("Email", key="cust_login_email")
+                c_pass = st.text_input("Password", type="password", key="cust_login_pass")
+                do_login = st.form_submit_button("Sign In")
+            if do_login:
+                user = authenticate_user(c_email, c_pass, db_path=get_default_db_path())
+                if user:
+                    st.session_state["admin_authenticated"] = True
+                    st.session_state["auth_role"] = "CUSTOMER"
+                    st.session_state["auth_user"] = user
+                    st.session_state["active_workspace_id"] = user["workspace_id"]
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
+        with c_signup:
+            st.subheader("Create Free Workspace Account")
+            with st.form("customer_signup_form"):
+                s_name = st.text_input("Full Name", key="cust_reg_name")
+                s_biz = st.text_input("Business Name", key="cust_reg_biz")
+                s_email = st.text_input("Work Email", key="cust_reg_email")
+                s_pass = st.text_input("Password (min 8 chars)", type="password", key="cust_reg_pass")
+                do_signup = st.form_submit_button("Create Free Account")
+            if do_signup:
+                try:
+                    new_user = register_user(
+                        email=s_email,
+                        password=s_pass,
+                        full_name=s_name,
+                        business_name=s_biz,
+                        plan_tier="FREE",
+                        db_path=get_default_db_path(),
+                    )
+                    st.session_state["admin_authenticated"] = True
+                    st.session_state["auth_role"] = "CUSTOMER"
+                    st.session_state["auth_user"] = new_user
+                    st.session_state["active_workspace_id"] = new_user["workspace_id"]
+                    st.rerun()
+                except ValueError as err:
+                    st.error(str(err))
     st.stop()
+
+is_admin_session = (not _required_passcode) or (st.session_state.get("auth_role", "ADMIN") == "ADMIN")
 
 st.title("StrataMark AI — Autonomous Marketing Control Center")
 st.caption("Your AI Marketing Manager for Google Ads & Instagram · Hard Financial Guardrails · Content Calendar · SQLite")
@@ -138,8 +188,22 @@ if "include_instagram_context" not in st.session_state:
 
 with st.sidebar:
     if _required_passcode and st.session_state.get("admin_authenticated"):
-        if st.button("Lock Control Center", width="stretch"):
-            st.session_state["admin_authenticated"] = False
+        auth_user = st.session_state.get("auth_user")
+        if auth_user:
+            st.caption(f"Signed in as **{auth_user['full_name']}** ({auth_user['email']})")
+        if st.button("Lock / Sign Out", width="stretch"):
+            for k in (
+                "admin_authenticated",
+                "auth_role",
+                "auth_user",
+                "live_campaigns",
+                "instagram_overview",
+                "analytics_report",
+                "last_result",
+                "ads_launch_result",
+                "ig_publish_result",
+            ):
+                st.session_state.pop(k, None)
             st.rerun()
         st.divider()
 
@@ -147,35 +211,42 @@ with st.sidebar:
     _db_path = get_default_db_path()
     _workspaces = list_workspaces(db_path=_db_path)
     _ws_map = {ws["id"]: ws for ws in _workspaces}
-    if "active_workspace_id" not in st.session_state or st.session_state["active_workspace_id"] not in _ws_map:
-        st.session_state["active_workspace_id"] = DEFAULT_WORKSPACE_ID
-    active_workspace_id = st.selectbox(
-        "Client Workspace",
-        list(_ws_map),
-        format_func=lambda wid: f"{_ws_map[wid]['name']} ({_ws_map[wid]['plan_tier']})",
-        key="active_workspace_id",
-        help="Each client workspace keeps its own isolated workflow runs, content calendar, snapshots, and monthly plan quota.",
-    )
+    if not is_admin_session and st.session_state.get("auth_user"):
+        active_workspace_id = st.session_state["auth_user"]["workspace_id"]
+        st.session_state["active_workspace_id"] = active_workspace_id
+        ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+        st.info(f"Isolated Workspace: **{ws_label}**")
+    else:
+        if "active_workspace_id" not in st.session_state or st.session_state["active_workspace_id"] not in _ws_map:
+            st.session_state["active_workspace_id"] = DEFAULT_WORKSPACE_ID
+        active_workspace_id = st.selectbox(
+            "Client Workspace",
+            list(_ws_map),
+            format_func=lambda wid: f"{_ws_map[wid]['name']} ({_ws_map[wid]['plan_tier']})",
+            key="active_workspace_id",
+            help="Each client workspace keeps its own isolated workflow runs, content calendar, snapshots, and monthly plan quota.",
+        )
     ws_usage = get_workspace_usage(active_workspace_id, db_path=_db_path)
     st.caption(
         f"Plan: **{ws_usage['plan_tier']}** · Monthly runs: **{ws_usage['runs_this_month']} / {ws_usage['monthly_run_limit']}** "
         f"· Drafts: **{ws_usage['pending_calendar_drafts']}**"
     )
-    with st.expander("+ Add Client Workspace", expanded=False):
-        new_ws_name = st.text_input("Client Business Name", placeholder="Acme Fitness", key="new_ws_name")
-        new_ws_plan = st.selectbox("Subscription Tier", list(PLAN_RUN_LIMITS), key="new_ws_plan")
-        if st.button("Create Workspace", key="create_ws_btn"):
-            if not new_ws_name.strip():
-                st.error("Enter a client business name first.")
-            else:
-                created_ws = ensure_workspace(
-                    name=new_ws_name.strip(),
-                    plan_tier=new_ws_plan,
-                    db_path=_db_path,
-                )
-                st.session_state["active_workspace_id"] = created_ws["id"]
-                st.success(f"Workspace '{created_ws['name']}' ready ({created_ws['plan_tier']} plan).")
-                st.rerun()
+    if is_admin_session:
+        with st.expander("+ Add Client Workspace", expanded=False):
+            new_ws_name = st.text_input("Client Business Name", placeholder="Acme Fitness", key="new_ws_name")
+            new_ws_plan = st.selectbox("Subscription Tier", list(PLAN_RUN_LIMITS), key="new_ws_plan")
+            if st.button("Create Workspace", key="create_ws_btn"):
+                if not new_ws_name.strip():
+                    st.error("Enter a client business name first.")
+                else:
+                    created_ws = ensure_workspace(
+                        name=new_ws_name.strip(),
+                        plan_tier=new_ws_plan,
+                        db_path=_db_path,
+                    )
+                    st.session_state["active_workspace_id"] = created_ws["id"]
+                    st.success(f"Workspace '{created_ws['name']}' ready ({created_ws['plan_tier']} plan).")
+                    st.rerun()
 
     st.divider()
     st.header("Safety & Budget Controls")
@@ -238,22 +309,33 @@ with st.sidebar:
         help="How many existing Google Ads campaigns to load and pass to the agent (default 50).",
     )
 
-    st.divider()
-    st.header("Google Ads Connection")
-    login_customer_id = st.text_input("Manager Account ID", value="5201301135")
-    customer_id = st.text_input("Client Account ID", value="7315795729")
+    if is_admin_session:
+        st.divider()
+        st.header("Google Ads Connection")
+        login_customer_id = st.text_input("Manager Account ID", value="5201301135")
+        customer_id = st.text_input("Client Account ID", value="7315795729")
 
-    st.divider()
-    st.header("Instagram Connection")
-    if is_instagram_configured():
-        st.success("Instagram token detected in .env / secrets")
+        st.divider()
+        st.header("Instagram Connection")
+        if is_instagram_configured():
+            st.success("Instagram token detected in .env / secrets")
+        else:
+            st.warning("INSTAGRAM_ACCESS_TOKEN not found in .env")
+        ig_account_id = st.text_input(
+            "Instagram Account ID",
+            value=os.getenv("INSTAGRAM_ACCOUNT_ID", "17841463635019567"),
+        )
+        st.checkbox("Send live Instagram profile & posts to the agent", key="include_instagram_context")
     else:
-        st.warning("INSTAGRAM_ACCESS_TOKEN not found in .env")
-    ig_account_id = st.text_input(
-        "Instagram Account ID",
-        value=os.getenv("INSTAGRAM_ACCOUNT_ID", "17841463635019567"),
-    )
-    st.checkbox("Send live Instagram profile & posts to the agent", key="include_instagram_context")
+        login_customer_id = ""
+        customer_id = ""
+        ig_account_id = ""
+        st.divider()
+        st.header("Connected Ad Channels")
+        st.caption(
+            "Per-customer Google Ads & Instagram OAuth connections are coming next. "
+            "You can run full AI strategy, keyword research, ad previews, and 7-day content calendars in your private workspace today."
+        )
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
@@ -304,13 +386,13 @@ if submitted:
             "currency": currency,
         }
         live_rows = []
-        if st.session_state.get("include_live_samples"):
+        if is_admin_session and st.session_state.get("include_live_samples"):
             live_rows = (st.session_state.get("live_campaigns") or [])[: strategy_config["sample_limit"]]
             if not live_rows:
                 st.warning("No live campaigns are loaded yet. Refresh the list at the bottom to include them in the next run.")
         ig_context_data = (
             st.session_state.get("instagram_overview")
-            if st.session_state.get("include_instagram_context")
+            if is_admin_session and st.session_state.get("include_instagram_context")
             else None
         )
         with st.status("Running AI Marketing Agents...", expanded=True) as status_box:
@@ -443,7 +525,13 @@ if result:
                 key="ads_final_url",
                 placeholder="https://www.example.com",
             )
-            if st.button("Approve & Launch Full PAUSED Campaign (Ad Group + Keywords + Ad)", type="primary", disabled=emergency_stop):
+            if not is_admin_session:
+                st.info("Live Google Ads launch is restricted to Admin accounts. Your strategy, keywords, and ad previews remain fully available.")
+            if st.button(
+                "Approve & Launch Full PAUSED Campaign (Ad Group + Keywords + Ad)",
+                type="primary",
+                disabled=emergency_stop or not is_admin_session,
+            ):
                 url_ok, url_msg = validate_landing_url(final_url)
                 if not url_ok:
                     st.error(url_msg)
@@ -527,7 +615,9 @@ if result:
                     value=False,
                     key="ig_human_approval_checkbox",
                 )
-                publish_disabled = emergency_stop or not ig_human_approved or not is_instagram_configured()
+                if not is_admin_session:
+                    st.info("Live Instagram publishing is restricted to Admin accounts so shared founder tokens stay protected.")
+                publish_disabled = emergency_stop or not ig_human_approved or not is_instagram_configured() or not is_admin_session
                 if st.button("Approve & Publish Post to Instagram", type="primary", disabled=publish_disabled):
                     with st.spinner("Publishing approved post to Instagram Graph API..."):
                         try:
@@ -565,12 +655,14 @@ st.markdown(
     "**Approve & Launch** is a different action: it creates one new PAUSED search campaign only after you confirm."
 )
 sample_limit = int(st.session_state.get("sample_limit", 50))
-loaded = st.session_state.get("live_campaigns") or []
+loaded = (st.session_state.get("live_campaigns") or []) if is_admin_session else []
 st.caption(
     f"Sample size is {sample_limit}. {len(loaded)} campaigns are loaded. "
     "With “Send live campaign samples to the agent” on, the next workflow receives these rows."
 )
-if st.button("Refresh Live Campaigns from Google Ads"):
+if not is_admin_session:
+    st.info("Live Google Ads account sync is restricted to Admin accounts until per-workspace OAuth is connected.")
+if st.button("Refresh Live Campaigns from Google Ads", disabled=not is_admin_session):
     with st.spinner(f"Fetching up to {sample_limit} campaigns from Google Ads API..."):
         try:
             st.session_state["live_campaigns"] = fetch_account_campaigns(
@@ -592,7 +684,9 @@ st.markdown(
     "Refresh **reads** your connected Instagram Business/Creator profile and recent posts via Meta Graph API. "
     "It is strictly read-only — it **never** publishes posts, sends messages, or spends money."
 )
-if st.button("Refresh Instagram Profile & Posts"):
+if not is_admin_session:
+    st.info("Live Instagram account sync is restricted to Admin accounts until per-workspace OAuth is connected.")
+if st.button("Refresh Instagram Profile & Posts", disabled=not is_admin_session):
     with st.spinner("Fetching Instagram profile & recent posts (read-only)..."):
         try:
             st.session_state["instagram_overview"] = fetch_instagram_overview(
@@ -602,7 +696,7 @@ if st.button("Refresh Instagram Profile & Posts"):
         except Exception as e:
             st.error(f"Could not fetch Instagram data: {e}")
 
-ig_overview = st.session_state.get("instagram_overview")
+ig_overview = st.session_state.get("instagram_overview") if is_admin_session else None
 if ig_overview:
     ig_profile = ig_overview.get("profile") or {}
     st.write(f"**@{ig_profile.get('username', '')}** — {ig_profile.get('name', '')}")
@@ -715,7 +809,7 @@ with st.expander("Controlled Optimization Actions (Human-Approved Only)"):
                 )
                 if st.button(
                     "Approve & Pause Campaign",
-                    disabled=emergency_stop or not confirm_pause,
+                    disabled=emergency_stop or not confirm_pause or not is_admin_session,
                     key="opt_pause_btn",
                 ):
                     try:
@@ -749,7 +843,7 @@ with st.expander("Controlled Optimization Actions (Human-Approved Only)"):
                 )
                 if st.button(
                     "Approve & Add Negative Keywords",
-                    disabled=emergency_stop or not confirm_neg,
+                    disabled=emergency_stop or not confirm_neg or not is_admin_session,
                     key="opt_neg_btn",
                 ):
                     raw_terms = [
@@ -810,14 +904,17 @@ with st.expander("Saved History (SQLite Database)"):
         st.caption("No performance snapshots saved yet. Run a Performance Audit above to start tracking trends.")
 
 with st.expander("Recent Activity Audit Log"):
-    log_path = Path("activity_log.jsonl")
-    if log_path.exists():
-        raw_lines = [line for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()][-10:]
-        entries = []
-        for line in reversed(raw_lines):
-            try:
-                entries.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue
-        if entries:
-            st.json(entries)
+    if not is_admin_session:
+        st.caption("Global system audit logs are restricted to Admin accounts. Your workspace's runs and drafts are listed above.")
+    else:
+        log_path = Path("activity_log.jsonl")
+        if log_path.exists():
+            raw_lines = [line for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()][-10:]
+            entries = []
+            for line in reversed(raw_lines):
+                try:
+                    entries.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+            if entries:
+                st.json(entries)
