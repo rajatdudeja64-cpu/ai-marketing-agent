@@ -1,0 +1,199 @@
+"""StrataMark AI — SaaS REST API Backend (Stage 5.2).
+
+Built with Starlette + Pydantic + Uvicorn (zero extra dependencies).
+Exposes multi-tenant workspace management, plan quota usage, content calendar
+reads, and guardrail-protected workflow planning behind optional X-API-Key auth.
+
+Run locally with:
+    ./venv/bin/uvicorn api.server:app --reload --port 8000
+"""
+
+import hmac
+import json
+import os
+from pydantic import BaseModel, Field, ValidationError
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.routing import Route
+
+from agents.orchestrator import run_marketing_workflow
+from agents.strategy_presets import MARKETING_STRATEGIES
+from database.db import (
+    DEFAULT_WORKSPACE_ID,
+    ensure_workspace,
+    get_workspace_usage,
+    list_content_calendar,
+    list_performance_snapshots,
+    list_workflow_runs,
+    list_workspaces,
+)
+from safety.guardrails import get_default_db_path
+
+
+class WorkspaceCreateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    workspace_id: str | None = Field(default=None, max_length=48)
+    plan_tier: str = Field(default="FREE")
+    max_monthly_budget: float = Field(default=25000.0, gt=0)
+    max_daily_budget: float = Field(default=1000.0, gt=0)
+
+
+class BusinessInput(BaseModel):
+    name: str = Field(..., min_length=1)
+    product: str = Field(..., min_length=1)
+    audience: str = Field(default="")
+    goal: str = Field(default="Generate Leads")
+    monthly_budget: float = Field(..., ge=0)
+    currency: str = Field(default="INR")
+
+
+class WorkflowRunRequest(BaseModel):
+    workspace_id: str = Field(default=DEFAULT_WORKSPACE_ID)
+    business: BusinessInput
+    max_monthly: float = Field(default=25000.0, gt=0)
+    max_daily: float = Field(default=1000.0, gt=0)
+    strategy_name: str = Field(default=MARKETING_STRATEGIES[0]["name"])
+    google_ads_share: int = Field(default=45, ge=10, le=90)
+    agent_notes: str = Field(default="")
+    emergency_stop: bool = Field(default=False)
+
+
+def _check_api_key(request: Request) -> JSONResponse | None:
+    expected = (os.getenv("STRATAMARK_API_KEY") or "").strip()
+    if not expected:
+        return None
+    provided = (request.headers.get("X-API-Key") or "").strip()
+    if not provided or not hmac.compare_digest(provided, expected):
+        return JSONResponse(
+            {"error": "Unauthorized: valid X-API-Key header required."},
+            status_code=401,
+        )
+    return None
+
+
+async def _parse_json_body(request: Request) -> tuple[dict | None, JSONResponse | None]:
+    try:
+        data = await request.json()
+    except (json.JSONDecodeError, ValueError):
+        return None, JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+    if not isinstance(data, dict):
+        return None, JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    return data, None
+
+
+async def health(request: Request) -> JSONResponse:
+    return JSONResponse(
+        {
+            "status": "ok",
+            "service": "StrataMark AI API",
+            "version": "5.2",
+        }
+    )
+
+
+async def get_workspaces(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    rows = list_workspaces(db_path=get_default_db_path())
+    return JSONResponse({"workspaces": rows})
+
+
+async def create_workspace(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceCreateRequest(**body)
+        ws = ensure_workspace(
+            name=req.name,
+            workspace_id=req.workspace_id,
+            plan_tier=req.plan_tier,
+            max_monthly_budget=req.max_monthly_budget,
+            max_daily_budget=req.max_daily_budget,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"workspace": ws}, status_code=201)
+
+
+async def workspace_usage(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    usage = get_workspace_usage(wid, db_path=get_default_db_path())
+    return JSONResponse({"usage": usage})
+
+
+async def workspace_runs(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    runs = list_workflow_runs(limit=20, workspace_id=wid, db_path=get_default_db_path())
+    snapshots = list_performance_snapshots(limit=20, workspace_id=wid, db_path=get_default_db_path())
+    return JSONResponse({"workspace_id": wid, "workflow_runs": runs, "performance_snapshots": snapshots})
+
+
+async def workspace_calendar(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    items = list_content_calendar(limit=30, workspace_id=wid, db_path=get_default_db_path())
+    return JSONResponse({"workspace_id": wid, "content_calendar": items})
+
+
+async def run_workflow_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkflowRunRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+
+    preset = next(
+        (p for p in MARKETING_STRATEGIES if p["name"] == req.strategy_name),
+        MARKETING_STRATEGIES[0],
+    )
+    strategy_config = {
+        **preset,
+        "google_ads_share": req.google_ads_share,
+        "agent_notes": req.agent_notes,
+        "sample_limit": 50,
+    }
+    result = run_marketing_workflow(
+        business=req.business.model_dump(),
+        max_monthly=req.max_monthly,
+        max_daily=req.max_daily,
+        strategy_config=strategy_config,
+        workspace_id=req.workspace_id,
+        emergency_stop=req.emergency_stop,
+    )
+    status_code = 403 if result.get("blocked") else 200
+    return JSONResponse(result, status_code=status_code)
+
+
+routes = [
+    Route("/health", health, methods=["GET"]),
+    Route("/workspaces", get_workspaces, methods=["GET"]),
+    Route("/workspaces", create_workspace, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/usage", workspace_usage, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/runs", workspace_runs, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/calendar", workspace_calendar, methods=["GET"]),
+    Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
+]
+
+app = Starlette(debug=False, routes=routes)

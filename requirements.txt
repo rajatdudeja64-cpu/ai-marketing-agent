@@ -3,3 +3,6 @@ streamlit
 python-dotenv
 requests
 google-auth
+starlette
+uvicorn
+pydantic
