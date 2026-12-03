@@ -1,18 +1,19 @@
-"""Lightweight local SQLite persistence for StrataMark AI (Stages 7–12).
+"""Dual-backend persistence for StrataMark AI (SQLite local + PostgreSQL cloud).
 
-Uses Python's built-in sqlite3 module ($0 cost, zero external server).
+Uses local SQLite by default ($0 cost, zero external server) and automatically
+switches to PostgreSQL (e.g., free Supabase / Neon) when DATABASE_URL is set.
 Supports multi-customer SaaS workspaces, subscription plan quotas, workflow runs,
 content calendar queues, performance snapshots, and activity audit events.
 """
 
-from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
-import sqlite3
 
-DB_FILE = Path("marketing_agent.db")
+from database.backend import DB_FILE, connect_db, get_storage_status
+
+_connect = connect_db
 
 PLAN_RUN_LIMITS = {
     "FREE": 10,
@@ -23,89 +24,75 @@ PLAN_RUN_LIMITS = {
 DEFAULT_WORKSPACE_ID = "default"
 
 
-@contextmanager
-def _connect(db_path: Path | str | None = None):
-    path = Path(db_path) if db_path is not None else DB_FILE
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path))
-    conn.row_factory = sqlite3.Row
-    try:
-        with conn:
-            yield conn
-    finally:
-        conn.close()
-
-
 def slugify_workspace_id(name: str) -> str:
     """Turn a business name into a clean lowercase workspace ID slug."""
     cleaned = re.sub(r"[^a-z0-9]+", "-", str(name or "").strip().lower()).strip("-")
     return cleaned[:48] or DEFAULT_WORKSPACE_ID
 
 
-def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
-    cols = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
-    if column not in cols:
-        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
-
-
 def init_db(db_path: Path | str | None = None) -> None:
-    """Create or non-destructively migrate database tables."""
+    """Create or non-destructively migrate database tables (SQLite & PostgreSQL)."""
     with _connect(db_path) as conn:
-        conn.executescript(
+        pk = "BIGSERIAL PRIMARY KEY" if conn.is_postgres else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        statements = [
             """
             CREATE TABLE IF NOT EXISTS workspaces (
                 id TEXT PRIMARY KEY,
                 name TEXT NOT NULL,
                 plan_tier TEXT NOT NULL DEFAULT 'FREE',
                 monthly_run_limit INTEGER NOT NULL DEFAULT 10,
-                max_monthly_budget REAL NOT NULL DEFAULT 25000.0,
-                max_daily_budget REAL NOT NULL DEFAULT 1000.0,
+                max_monthly_budget DOUBLE PRECISION NOT NULL DEFAULT 25000.0,
+                max_daily_budget DOUBLE PRECISION NOT NULL DEFAULT 1000.0,
                 created_at TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS workflow_runs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk},
                 created_at TEXT NOT NULL,
                 workspace_id TEXT NOT NULL DEFAULT 'default',
                 business_name TEXT NOT NULL,
                 strategy_name TEXT NOT NULL,
                 currency TEXT NOT NULL,
-                monthly_budget REAL NOT NULL,
-                google_ads_budget REAL NOT NULL,
-                instagram_budget REAL NOT NULL,
+                monthly_budget DOUBLE PRECISION NOT NULL,
+                google_ads_budget DOUBLE PRECISION NOT NULL,
+                instagram_budget DOUBLE PRECISION NOT NULL,
                 keywords_count INTEGER NOT NULL,
                 instagram_posts_count INTEGER NOT NULL,
                 payload_json TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS performance_snapshots (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk},
                 created_at TEXT NOT NULL,
                 workspace_id TEXT NOT NULL DEFAULT 'default',
                 business_name TEXT NOT NULL,
                 google_ads_campaigns INTEGER NOT NULL,
                 google_ads_impressions_30d INTEGER NOT NULL,
                 google_ads_clicks_30d INTEGER NOT NULL,
-                google_ads_ctr_percent REAL NOT NULL,
-                google_ads_cost_30d REAL NOT NULL,
+                google_ads_ctr_percent DOUBLE PRECISION NOT NULL,
+                google_ads_cost_30d DOUBLE PRECISION NOT NULL,
                 instagram_username TEXT NOT NULL,
                 instagram_followers INTEGER NOT NULL,
-                instagram_avg_engagement REAL NOT NULL,
+                instagram_avg_engagement DOUBLE PRECISION NOT NULL,
                 health_score INTEGER,
                 executive_summary TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS activity_events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk},
                 timestamp TEXT NOT NULL,
                 workspace_id TEXT NOT NULL DEFAULT 'default',
                 status TEXT NOT NULL,
                 action TEXT NOT NULL,
                 details_json TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS content_calendar (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk},
                 created_at TEXT NOT NULL,
                 workspace_id TEXT NOT NULL DEFAULT 'default',
                 business_name TEXT NOT NULL,
@@ -116,22 +103,26 @@ def init_db(db_path: Path | str | None = None) -> None:
                 caption TEXT NOT NULL,
                 status TEXT NOT NULL,
                 published_media_id TEXT NOT NULL
-            );
-            """
-        )
+            )
+            """,
+        ]
+        for stmt in statements:
+            conn.execute(stmt)
+
         # Non-destructive upgrade for pre-Stage-5.1 databases
         for tbl in ("workflow_runs", "performance_snapshots", "activity_events", "content_calendar"):
-            _ensure_column(conn, tbl, "workspace_id", "TEXT NOT NULL DEFAULT 'default'")
+            conn.ensure_column(tbl, "workspace_id", "TEXT NOT NULL DEFAULT 'default'")
 
-        # Ensure a default workspace always exists
+        # Ensure a default workspace always exists (works identically on SQLite & PostgreSQL)
         now = datetime.now(timezone.utc).isoformat()
         conn.execute(
             """
-            INSERT OR IGNORE INTO workspaces (
+            INSERT INTO workspaces (
                 id, name, plan_tier, monthly_run_limit,
                 max_monthly_budget, max_daily_budget, created_at
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (id) DO NOTHING
             """,
             (DEFAULT_WORKSPACE_ID, "StrataMark AI (Default)", "PRO", PLAN_RUN_LIMITS["PRO"], 25000.0, 1000.0, now),
         )
@@ -227,17 +218,16 @@ def save_activity_event(
     workspace_id: str = DEFAULT_WORKSPACE_ID,
     db_path: Path | str | None = None,
 ) -> int:
-    """Persist an audit event to SQLite."""
+    """Persist an audit event to the active database."""
     init_db(db_path)
     with _connect(db_path) as conn:
-        cur = conn.execute(
+        return conn.insert_returning_id(
             """
             INSERT INTO activity_events (timestamp, workspace_id, status, action, details_json)
             VALUES (?, ?, ?, ?, ?)
             """,
             (timestamp, workspace_id or DEFAULT_WORKSPACE_ID, status, action, json.dumps(details, ensure_ascii=False)),
         )
-        return int(cur.lastrowid)
 
 
 def save_workflow_run(
@@ -258,7 +248,7 @@ def save_workflow_run(
         "content": content,
     }
     with _connect(db_path) as conn:
-        cur = conn.execute(
+        return conn.insert_returning_id(
             """
             INSERT INTO workflow_runs (
                 created_at, workspace_id, business_name, strategy_name, currency,
@@ -281,7 +271,6 @@ def save_workflow_run(
                 json.dumps(payload, ensure_ascii=False),
             ),
         )
-        return int(cur.lastrowid)
 
 
 def save_performance_snapshot(
@@ -298,7 +287,7 @@ def save_performance_snapshot(
     gads = snapshot.get("google_ads") or {}
     ig = snapshot.get("instagram") or {}
     with _connect(db_path) as conn:
-        cur = conn.execute(
+        return conn.insert_returning_id(
             """
             INSERT INTO performance_snapshots (
                 created_at, workspace_id, business_name,
@@ -325,7 +314,6 @@ def save_performance_snapshot(
                 str(executive_summary or ""),
             ),
         )
-        return int(cur.lastrowid)
 
 
 def list_workflow_runs(
@@ -502,7 +490,7 @@ def save_content_calendar_drafts(
                 if tags_str and tags_str not in caption:
                     caption = f"{caption}\n\n{tags_str}".strip()
             sched_date = (base_day + timedelta(days=idx)).isoformat()
-            cur = conn.execute(
+            new_id = conn.insert_returning_id(
                 """
                 INSERT INTO content_calendar (
                     created_at, workspace_id, business_name, scheduled_date, platform,
@@ -523,7 +511,7 @@ def save_content_calendar_drafts(
                     "",
                 ),
             )
-            inserted_ids.append(int(cur.lastrowid))
+            inserted_ids.append(new_id)
     return inserted_ids
 
 

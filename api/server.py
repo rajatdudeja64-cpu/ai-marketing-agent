@@ -20,6 +20,7 @@ from starlette.routing import Route
 from agents.orchestrator import run_marketing_workflow
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import authenticate_user, register_user
+from database.backend import get_storage_status
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     ensure_workspace,
@@ -100,7 +101,8 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.3",
+            "version": "5.4",
+            "storage": get_storage_status(get_default_db_path()),
         }
     )
 

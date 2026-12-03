@@ -3,11 +3,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-LOG_FILE = Path("activity_log.jsonl")
+DEFAULT_LOG_FILE = Path("activity_log.jsonl")
+LOG_FILE = DEFAULT_LOG_FILE
 
 
-def get_default_db_path() -> Path:
-    """Keep SQLite next to LOG_FILE so test runs with temp logs stay isolated."""
+def get_default_db_path() -> Path | str:
+    """Return PostgreSQL DATABASE_URL in production when configured, else local SQLite.
+
+    Whenever LOG_FILE is redirected (e.g. unit tests using a TemporaryDirectory),
+    this ALWAYS returns a local SQLite file next to LOG_FILE so tests can never
+    write to a live cloud database.
+    """
+    if LOG_FILE == DEFAULT_LOG_FILE:
+        from database.backend import get_database_url, is_postgres_url
+        url = get_database_url()
+        if is_postgres_url(url):
+            return url
     return LOG_FILE.with_name("marketing_agent.db")
 
 

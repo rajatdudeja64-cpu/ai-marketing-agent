@@ -6,3 +6,5 @@ google-auth
 starlette
 uvicorn
 pydantic
+psycopg[binary]; python_version < "3.14"
+pg8000

@@ -13,6 +13,7 @@ from agents.optimization_agent import (
 )
 from agents.strategy_presets import BUSINESS_PROFILES
 from database.auth import authenticate_user, register_user
+from database.backend import get_storage_status
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
@@ -231,6 +232,12 @@ with st.sidebar:
         f"Plan: **{ws_usage['plan_tier']}** · Monthly runs: **{ws_usage['runs_this_month']} / {ws_usage['monthly_run_limit']}** "
         f"· Drafts: **{ws_usage['pending_calendar_drafts']}**"
     )
+    if is_admin_session:
+        storage_info = get_storage_status(_db_path)
+        if storage_info["persistent"]:
+            st.caption(f"Storage: **{storage_info['label']}** (`{storage_info['host']}`)")
+        else:
+            st.caption(f"Storage: **{storage_info['label']}** (set `DATABASE_URL` for cloud persistence)")
     if is_admin_session:
         with st.expander("+ Add Client Workspace", expanded=False):
             new_ws_name = st.text_input("Client Business Name", placeholder="Acme Fitness", key="new_ws_name")

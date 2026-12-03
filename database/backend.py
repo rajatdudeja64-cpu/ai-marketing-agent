@@ -1,0 +1,254 @@
+"""Dual-backend database connection adapter (SQLite local + PostgreSQL cloud).
+
+Stage 5.4: Enables persistent cloud storage (Supabase / Neon / any PostgreSQL)
+via a single `DATABASE_URL` environment variable or Streamlit secret, while
+keeping $0 local SQLite as the automatic default for local runs and unit tests.
+"""
+
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import sqlite3
+from typing import Any
+from urllib.parse import urlparse
+
+DB_FILE = Path("marketing_agent.db")
+_PG_PREFIXES = ("postgres://", "postgresql://")
+
+
+class DBIntegrityError(Exception):
+    """Unified uniqueness/constraint violation error across SQLite and PostgreSQL."""
+
+
+def is_postgres_url(value: Any) -> bool:
+    return isinstance(value, str) and value.strip().lower().startswith(_PG_PREFIXES)
+
+
+def get_database_url() -> str:
+    """Read DATABASE_URL from env or Streamlit secrets (never returns whitespace)."""
+    env_url = (os.getenv("DATABASE_URL") or "").strip()
+    if env_url:
+        return env_url
+    try:
+        import streamlit as st
+        secret_url = st.secrets.get("DATABASE_URL")
+        if secret_url and str(secret_url).strip():
+            return str(secret_url).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def resolve_backend(db_path: Path | str | None = None) -> tuple[str, str]:
+    """Return ('postgres', dsn) or ('sqlite', filepath).
+
+    Rules:
+    - If `db_path` is a postgres:// or postgresql:// URI, use PostgreSQL.
+    - If `db_path` is an explicit local Path/string, always use SQLite (keeps tests isolated).
+    - If `db_path` is None, use DATABASE_URL when configured, else local SQLite DB_FILE.
+    """
+    if is_postgres_url(db_path):
+        return "postgres", str(db_path).strip()
+    if db_path is not None:
+        return "sqlite", str(db_path)
+    url = get_database_url()
+    if is_postgres_url(url):
+        return "postgres", url
+    return "sqlite", str(DB_FILE)
+
+
+def get_storage_status(db_path: Path | str | None = None) -> dict:
+    """Return a secret-safe summary of the active storage backend."""
+    backend, target = resolve_backend(db_path)
+    if backend == "postgres":
+        parsed = urlparse(target)
+        safe_host = parsed.hostname or "postgres-host"
+        return {
+            "backend": "postgres",
+            "persistent": True,
+            "label": "PostgreSQL (Cloud Persistent)",
+            "host": safe_host,
+        }
+    return {
+        "backend": "sqlite",
+        "persistent": False,
+        "label": "SQLite (Local File)",
+        "path": str(target),
+    }
+
+
+def translate_sql_for_postgres(sql: str) -> str:
+    """Convert SQLite `?` parameter placeholders to PostgreSQL `%s` safely."""
+    out = []
+    in_single = False
+    i = 0
+    length = len(sql)
+    while i < length:
+        ch = sql[i]
+        if ch == "'":
+            out.append(ch)
+            if in_single and i + 1 < length and sql[i + 1] == "'":
+                out.append("'")
+                i += 2
+                continue
+            in_single = not in_single
+        elif ch == "?" and not in_single:
+            out.append("%s")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _open_postgres_connection(dsn: str):
+    """Connect using whichever PostgreSQL DB-API driver is installed."""
+    normalized_dsn = dsn
+    if normalized_dsn.startswith("postgres://"):
+        normalized_dsn = "postgresql://" + normalized_dsn[len("postgres://"):]
+
+    try:
+        import psycopg
+        return psycopg.connect(normalized_dsn)
+    except ImportError:
+        pass
+
+    try:
+        import psycopg2
+        return psycopg2.connect(normalized_dsn)
+    except ImportError:
+        pass
+
+    try:
+        import pg8000.dbapi
+        parsed = urlparse(normalized_dsn)
+        ssl_context = None
+        if "sslmode=require" in (parsed.query or "").lower() or (parsed.hostname and parsed.hostname not in ("localhost", "127.0.0.1")):
+            import ssl
+            ssl_context = ssl.create_default_context()
+        return pg8000.dbapi.connect(
+            user=parsed.username or "",
+            password=parsed.password or "",
+            host=parsed.hostname or "localhost",
+            port=parsed.port or 5432,
+            database=(parsed.path or "").lstrip("/") or "postgres",
+            ssl_context=ssl_context,
+        )
+    except ImportError as exc:
+        raise RuntimeError(
+            "PostgreSQL DATABASE_URL is configured, but no Postgres driver is installed. "
+            "Install `psycopg[binary]` (or `pg8000`) via requirements.txt."
+        ) from exc
+
+
+def _is_integrity_exception(exc: Exception) -> bool:
+    if isinstance(exc, sqlite3.IntegrityError):
+        return True
+    cls_names = {c.__name__.lower() for c in type(exc).__mro__}
+    if any(name in cls_names for name in ("integrityerror", "uniqueviolation")):
+        return True
+    msg = str(exc).lower()
+    return "unique constraint" in msg or "duplicate key value" in msg
+
+
+class CursorResult:
+    """Thin DB-API result wrapper returning plain dict rows across SQLite and Postgres."""
+
+    def __init__(self, cursor: Any, is_postgres: bool):
+        self._cursor = cursor
+        self._is_postgres = is_postgres
+        self.lastrowid = getattr(cursor, "lastrowid", None)
+        self.rowcount = getattr(cursor, "rowcount", -1)
+
+    def _to_dict(self, row: Any) -> dict | None:
+        if row is None:
+            return None
+        if isinstance(row, dict):
+            return dict(row)
+        if isinstance(row, sqlite3.Row):
+            return dict(row)
+        desc = getattr(self._cursor, "description", None) or []
+        cols = [col[0] for col in desc]
+        return {cols[idx]: row[idx] for idx in range(min(len(cols), len(row)))}
+
+    def fetchone(self) -> dict | None:
+        return self._to_dict(self._cursor.fetchone())
+
+    def fetchall(self) -> list[dict]:
+        return [self._to_dict(r) for r in self._cursor.fetchall()]
+
+
+class DBSession:
+    """Unified SQLite / PostgreSQL session wrapper with automatic parameter translation."""
+
+    def __init__(self, raw_conn: Any, dialect: str):
+        self.raw_conn = raw_conn
+        self.dialect = dialect
+        self.is_postgres = dialect == "postgres"
+
+    def execute(self, sql: str, params: tuple | list = ()) -> CursorResult:
+        query = translate_sql_for_postgres(sql) if self.is_postgres else sql
+        try:
+            cur = self.raw_conn.cursor()
+            if params:
+                cur.execute(query, tuple(params))
+            else:
+                cur.execute(query)
+            return CursorResult(cur, self.is_postgres)
+        except Exception as exc:
+            if _is_integrity_exception(exc):
+                raise DBIntegrityError(str(exc)) from exc
+            raise
+
+    def insert_returning_id(self, sql: str, params: tuple | list = ()) -> int:
+        if self.is_postgres:
+            trimmed = sql.strip().rstrip(";")
+            if "returning " not in trimmed.lower():
+                trimmed = f"{trimmed} RETURNING id"
+            res = self.execute(trimmed, params)
+            row = res.fetchone()
+            return int(row["id"]) if row and "id" in row else 0
+        res = self.execute(sql, params)
+        return int(res.lastrowid or 0)
+
+    def ensure_column(self, table: str, column: str, definition: str) -> None:
+        if self.is_postgres:
+            self.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {definition}")
+        else:
+            rows = self.execute(f"PRAGMA table_info({table})").fetchall()
+            cols = {row["name"] for row in rows}
+            if column not in cols:
+                self.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
+@contextmanager
+def connect_db(db_path: Path | str | None = None):
+    """Open a transactional SQLite or PostgreSQL DBSession and close it cleanly."""
+    backend, target = resolve_backend(db_path)
+    if backend == "postgres":
+        raw = _open_postgres_connection(target)
+        session = DBSession(raw, "postgres")
+        try:
+            yield session
+            raw.commit()
+        except Exception:
+            try:
+                raw.rollback()
+            except Exception:
+                pass
+            raise
+        finally:
+            try:
+                raw.close()
+            except Exception:
+                pass
+    else:
+        path = Path(target)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = sqlite3.connect(str(path))
+        raw.row_factory = sqlite3.Row
+        session = DBSession(raw, "sqlite")
+        try:
+            with raw:
+                yield session
+        finally:
+            raw.close()

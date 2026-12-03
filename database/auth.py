@@ -10,8 +10,8 @@ import hmac
 from pathlib import Path
 import re
 import secrets
-import sqlite3
 
+from database.backend import DBIntegrityError
 from database.db import _connect, ensure_workspace, init_db, slugify_workspace_id
 
 PBKDF2_ITERATIONS = 200_000
@@ -19,20 +19,21 @@ _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def init_auth_db(db_path: Path | str | None = None) -> None:
-    """Ensure the users table exists alongside the workspace tables."""
+    """Ensure the users table exists alongside the workspace tables (SQLite & PostgreSQL)."""
     init_db(db_path)
     with _connect(db_path) as conn:
-        conn.executescript(
-            """
+        pk = "BIGSERIAL PRIMARY KEY" if conn.is_postgres else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        conn.execute(
+            f"""
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk},
                 email TEXT NOT NULL UNIQUE,
                 full_name TEXT NOT NULL,
                 password_hash TEXT NOT NULL,
                 workspace_id TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'OWNER',
                 created_at TEXT NOT NULL
-            );
+            )
             """
         )
 
@@ -62,7 +63,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
-def _public_user(row: sqlite3.Row) -> dict:
+def _public_user(row: dict) -> dict:
     return {
         "id": int(row["id"]),
         "email": row["email"],
@@ -110,15 +111,15 @@ def register_user(
     now = datetime.now(timezone.utc).isoformat()
     try:
         with _connect(db_path) as conn:
-            cur = conn.execute(
+            user_id = conn.insert_returning_id(
                 """
                 INSERT INTO users (email, full_name, password_hash, workspace_id, role, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (clean_email, clean_name, pw_hash, workspace["id"], "OWNER", now),
             )
-            row = conn.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
-    except sqlite3.IntegrityError as exc:
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    except DBIntegrityError as exc:
         raise ValueError("An account with this email already exists.") from exc
 
     user = _public_user(row)
