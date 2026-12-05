@@ -6,6 +6,8 @@ without passing safety.guardrails.check_instagram_publish_guardrail first.
 """
 
 import os
+import time
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 import requests
 from safety.guardrails import log_activity
@@ -341,4 +343,177 @@ def publish_image_post(
         "account_id": node,
         "creation_id": str(creation_id),
         "media_id": str(media_id),
+        "post_type": "IMAGE",
+    }
+
+
+def _looks_like_video_url(url: str) -> bool:
+    path = (urlparse(str(url or "")).path or "").lower()
+    return path.endswith((".mp4", ".mov", ".m4v"))
+
+
+def _wait_for_container_ready(
+    creation_id: str,
+    token: str,
+    max_attempts: int = 18,
+    sleep_seconds: float = 2.0,
+) -> str:
+    """Poll Meta container processing status until FINISHED (used by Reels, Stories, Carousels)."""
+    cid = str(creation_id).strip()
+    last_status = "IN_PROGRESS"
+    for attempt in range(max_attempts):
+        info = _graph_get(cid, token, params={"fields": "status_code,status"})
+        code = str(info.get("status_code") or "").upper()
+        last_status = code or str(info.get("status") or "UNKNOWN")
+        if code in ("FINISHED", "PUBLISHED"):
+            return code
+        if code in ("ERROR", "EXPIRED"):
+            detail = info.get("status") or code
+            raise RuntimeError(f"Instagram media container failed ({code}): {detail}")
+        if attempt + 1 < max_attempts and sleep_seconds > 0:
+            time.sleep(sleep_seconds)
+    raise RuntimeError(f"Timed out waiting for Instagram media processing (last status: {last_status}).")
+
+
+def publish_carousel_post(
+    caption: str,
+    media_urls: list[str],
+    account_id: str | None = None,
+) -> dict:
+    """Publish a multi-slide Instagram Carousel (2-10 items) via Meta's Container API."""
+    token = _get_access_token()
+    node = _resolve_account_node(token, account_id=account_id)
+    cleaned_urls = [str(u).strip() for u in (media_urls or []) if str(u).strip()]
+    if len(cleaned_urls) < 2 or len(cleaned_urls) > 10:
+        raise ValueError("Carousel requires between 2 and 10 media URLs.")
+
+    child_ids: list[str] = []
+    for url in cleaned_urls:
+        is_vid = _looks_like_video_url(url)
+        child_payload = {"is_carousel_item": "true"}
+        if is_vid:
+            child_payload["media_type"] = "VIDEO"
+            child_payload["video_url"] = url
+        else:
+            child_payload["image_url"] = url
+        child = _graph_post(f"{node}/media", token, payload=child_payload)
+        cid = child.get("id")
+        if not cid:
+            raise RuntimeError("Instagram carousel child container did not return an id.")
+        if is_vid:
+            _wait_for_container_ready(str(cid), token)
+        child_ids.append(str(cid))
+
+    parent = _graph_post(
+        f"{node}/media",
+        token,
+        payload={
+            "media_type": "CAROUSEL",
+            "children": ",".join(child_ids),
+            "caption": caption.strip(),
+        },
+    )
+    creation_id = parent.get("id")
+    if not creation_id:
+        raise RuntimeError("Instagram carousel parent container did not return an id.")
+
+    _wait_for_container_ready(str(creation_id), token)
+    published = _graph_post(
+        f"{node}/media_publish",
+        token,
+        payload={"creation_id": str(creation_id)},
+    )
+    media_id = published.get("id")
+    if not media_id:
+        raise RuntimeError("Instagram carousel publish did not return a published media id.")
+
+    return {
+        "account_id": node,
+        "creation_id": str(creation_id),
+        "child_ids": child_ids,
+        "media_id": str(media_id),
+        "post_type": "CAROUSEL",
+    }
+
+
+def publish_story(
+    media_url: str,
+    is_video: bool = False,
+    account_id: str | None = None,
+) -> dict:
+    """Publish an Instagram Story (image or video) via Meta's Container API."""
+    token = _get_access_token()
+    node = _resolve_account_node(token, account_id=account_id)
+    cleaned_url = str(media_url or "").strip()
+    use_video = bool(is_video) or _looks_like_video_url(cleaned_url)
+
+    payload = {"media_type": "STORIES"}
+    if use_video:
+        payload["video_url"] = cleaned_url
+    else:
+        payload["image_url"] = cleaned_url
+
+    container = _graph_post(f"{node}/media", token, payload=payload)
+    creation_id = container.get("id")
+    if not creation_id:
+        raise RuntimeError("Instagram Story container creation did not return an id.")
+
+    _wait_for_container_ready(str(creation_id), token)
+    published = _graph_post(
+        f"{node}/media_publish",
+        token,
+        payload={"creation_id": str(creation_id)},
+    )
+    media_id = published.get("id")
+    if not media_id:
+        raise RuntimeError("Instagram Story publish did not return a published media id.")
+
+    return {
+        "account_id": node,
+        "creation_id": str(creation_id),
+        "media_id": str(media_id),
+        "post_type": "STORIES",
+    }
+
+
+def publish_reel(
+    caption: str,
+    video_url: str,
+    share_to_feed: bool = True,
+    cover_url: str | None = None,
+    account_id: str | None = None,
+) -> dict:
+    """Publish an Instagram Reel (vertical MP4 video) via Meta's Container API."""
+    token = _get_access_token()
+    node = _resolve_account_node(token, account_id=account_id)
+
+    payload = {
+        "media_type": "REELS",
+        "video_url": str(video_url or "").strip(),
+        "caption": caption.strip(),
+        "share_to_feed": "true" if share_to_feed else "false",
+    }
+    if cover_url and str(cover_url).strip():
+        payload["cover_url"] = str(cover_url).strip()
+
+    container = _graph_post(f"{node}/media", token, payload=payload)
+    creation_id = container.get("id")
+    if not creation_id:
+        raise RuntimeError("Instagram Reel container creation did not return an id.")
+
+    _wait_for_container_ready(str(creation_id), token)
+    published = _graph_post(
+        f"{node}/media_publish",
+        token,
+        payload={"creation_id": str(creation_id)},
+    )
+    media_id = published.get("id")
+    if not media_id:
+        raise RuntimeError("Instagram Reel publish did not return a published media id.")
+
+    return {
+        "account_id": node,
+        "creation_id": str(creation_id),
+        "media_id": str(media_id),
+        "post_type": "REELS",
     }

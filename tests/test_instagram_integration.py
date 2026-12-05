@@ -147,6 +147,104 @@ class InstagramIntegrationTests(unittest.TestCase):
         self.assertIn("INSTAGRAM_POST_PUBLISHED", log_text)
         self.assertIn("published_456", log_text)
 
+    def test_multi_format_guardrail_for_carousel_story_and_reel(self):
+        # Carousel needs 2..10 HTTPS URLs
+        ok, msg = guardrails.check_instagram_media_guardrail(
+            post_type="CAROUSEL",
+            caption="Swipe deck #AI",
+            media_urls=["https://example.com/1.jpg"],
+            human_approved=True,
+        )
+        self.assertFalse(ok)
+        self.assertIn("between 2 and 10", msg)
+
+        # Story allows empty caption, still requires approval & HTTPS
+        ok_story, _ = guardrails.check_instagram_media_guardrail(
+            post_type="STORIES",
+            caption="",
+            media_urls=["https://example.com/story.jpg"],
+            human_approved=True,
+        )
+        self.assertTrue(ok_story)
+
+        # Reel blocked without approval
+        ok_reel, _ = guardrails.check_instagram_media_guardrail(
+            post_type="REELS",
+            caption="Watch now",
+            media_urls=["https://example.com/reel.mp4"],
+            human_approved=False,
+        )
+        self.assertFalse(ok_reel)
+
+    def test_publish_carousel_story_and_reel_flows_with_polling(self):
+        post_calls = []
+
+        def fake_post(path, token, payload=None, base_url=None):
+            post_calls.append((path, dict(payload or {})))
+            if path.endswith("/media"):
+                return {"id": f"container_{len(post_calls)}"}
+            if path.endswith("/media_publish"):
+                return {"id": f"pub_{payload['creation_id']}"}
+            raise AssertionError(f"Unexpected path {path}")
+
+        poll_states = iter([
+            {"status_code": "IN_PROGRESS"},
+            {"status_code": "FINISHED"},
+            {"status_code": "FINISHED"},
+            {"status_code": "FINISHED"},
+        ])
+
+        def fake_get(path, token, params=None, base_url=None):
+            return next(poll_states)
+
+        with mock.patch.dict("os.environ", {"INSTAGRAM_ACCESS_TOKEN": "EAA_MULTI_SECRET", "INSTAGRAM_ACCOUNT_ID": "17841463635019567"}):
+            with mock.patch.object(instagram, "_graph_post", side_effect=fake_post), \
+                 mock.patch.object(instagram, "_graph_get", side_effect=fake_get), \
+                 mock.patch.object(instagram.time, "sleep", return_value=None):
+                # 1. Carousel (3 slides)
+                car_res = instagram_agent.execute_approved_instagram_media(
+                    post_type="CAROUSEL",
+                    caption="3-slide carousel #StrataMarkAI",
+                    media_urls=[
+                        "https://example.com/s1.jpg",
+                        "https://example.com/s2.jpg",
+                        "https://example.com/s3.jpg",
+                    ],
+                    human_approved=True,
+                )
+                self.assertTrue(car_res["success"])
+                self.assertEqual(len(car_res["data"]["child_ids"]), 3)
+                # Parent container payload must include CAROUSEL and comma-joined children
+                parent_payload = post_calls[3][1]
+                self.assertEqual(parent_payload["media_type"], "CAROUSEL")
+                self.assertEqual(parent_payload["children"], "container_1,container_2,container_3")
+
+                # 2. Story (no caption required)
+                story_res = instagram_agent.execute_approved_instagram_media(
+                    post_type="STORIES",
+                    caption="",
+                    media_urls=["https://example.com/story.jpg"],
+                    human_approved=True,
+                )
+                self.assertTrue(story_res["success"])
+                self.assertEqual(story_res["data"]["post_type"], "STORIES")
+
+                # 3. Reel (MP4 video + share_to_feed + cover)
+                reel_res = instagram_agent.execute_approved_instagram_media(
+                    post_type="REELS",
+                    caption="60s AI demo #Reels",
+                    media_urls=["https://example.com/demo.mp4"],
+                    share_to_feed=True,
+                    cover_url="https://example.com/cover.jpg",
+                    human_approved=True,
+                )
+                self.assertTrue(reel_res["success"])
+                self.assertEqual(reel_res["data"]["post_type"], "REELS")
+                reel_create_payload = [p for path, p in post_calls if p.get("media_type") == "REELS"][0]
+                self.assertEqual(reel_create_payload["video_url"], "https://example.com/demo.mp4")
+                self.assertEqual(reel_create_payload["cover_url"], "https://example.com/cover.jpg")
+                self.assertEqual(reel_create_payload["share_to_feed"], "true")
+
 
 if __name__ == "__main__":
     unittest.main()

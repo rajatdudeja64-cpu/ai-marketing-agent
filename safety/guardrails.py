@@ -151,6 +151,62 @@ def check_instagram_publish_guardrail(
     return True, "PASSED: Instagram post passed all safety and approval checks."
 
 
+ALLOWED_INSTAGRAM_POST_TYPES = {"IMAGE", "CAROUSEL", "STORIES", "REELS"}
+
+
+def check_instagram_media_guardrail(
+    post_type: str,
+    caption: str,
+    media_urls: list[str],
+    human_approved: bool = False,
+    emergency_stop: bool = False,
+) -> tuple[bool, str]:
+    """Validate safety & Meta limits for Single Image, Carousel (2-10), Story, or Reel."""
+    if emergency_stop:
+        log_activity("INSTAGRAM_PUBLISH_CHECK", {"reason": "Emergency stop active"}, status="BLOCKED")
+        return False, "BLOCKED: Emergency Stop is active. Instagram publishing is paused."
+
+    if not human_approved:
+        log_activity("INSTAGRAM_PUBLISH_CHECK", {"reason": "Missing human approval"}, status="BLOCKED")
+        return False, "BLOCKED: Explicit human approval is required before publishing to Instagram."
+
+    fmt = str(post_type or "").upper().strip()
+    if fmt not in ALLOWED_INSTAGRAM_POST_TYPES:
+        return False, f"BLOCKED: Unsupported Instagram format '{fmt}'. Choose IMAGE, CAROUSEL, STORIES, or REELS."
+
+    cleaned_caption = (caption or "").strip()
+    hashtag_count = sum(1 for word in cleaned_caption.split() if word.startswith("#") and len(word) > 1)
+    if fmt != "STORIES":
+        if not cleaned_caption:
+            return False, "BLOCKED: Instagram caption cannot be empty."
+        if len(cleaned_caption) > 2200:
+            return False, f"BLOCKED: Instagram caption exceeds 2,200 characters ({len(cleaned_caption)}/2200)."
+        if hashtag_count > 30:
+            return False, f"BLOCKED: Instagram allows at most 30 hashtags per post (found {hashtag_count})."
+
+    cleaned_urls = [str(u).strip() for u in (media_urls or []) if str(u).strip()]
+    if fmt == "CAROUSEL":
+        if len(cleaned_urls) < 2 or len(cleaned_urls) > 10:
+            return False, f"BLOCKED: Instagram Carousels require between 2 and 10 media URLs (found {len(cleaned_urls)})."
+    else:
+        if len(cleaned_urls) != 1:
+            return False, f"BLOCKED: {fmt} requires exactly 1 public HTTPS media URL (found {len(cleaned_urls)})."
+
+    for idx, raw_url in enumerate(cleaned_urls, 1):
+        url_ok, url_or_err = validate_landing_url(raw_url)
+        if not url_ok:
+            return False, url_or_err.replace("Landing Page URL", f"Media URL #{idx}")
+        if not url_or_err.startswith("https://"):
+            return False, f"BLOCKED: Media URL #{idx} must use https:// so Meta can fetch it."
+
+    log_activity(
+        "INSTAGRAM_PUBLISH_CHECK",
+        {"post_type": fmt, "media_count": len(cleaned_urls), "caption_length": len(cleaned_caption), "hashtags": hashtag_count},
+        status="APPROVED",
+    )
+    return True, f"PASSED: Instagram {fmt} passed all safety and approval checks."
+
+
 ALLOWED_OPTIMIZATION_ACTIONS = {"PAUSE_CAMPAIGN", "ADD_NEGATIVE_KEYWORDS"}
 
 

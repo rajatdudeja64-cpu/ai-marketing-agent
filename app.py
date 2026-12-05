@@ -6,7 +6,11 @@ import streamlit as st
 from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
-from agents.instagram_agent import build_instagram_caption, execute_approved_instagram_post
+from agents.instagram_agent import (
+    build_instagram_caption,
+    execute_approved_instagram_media,
+    execute_approved_instagram_post,
+)
 from agents.optimization_agent import (
     execute_approved_negative_keywords,
     execute_approved_pause_campaign,
@@ -77,6 +81,9 @@ if _required_passcode and not st.session_state.get("admin_authenticated"):
                     st.session_state["auth_role"] = "CUSTOMER"
                     st.session_state["auth_user"] = user
                     st.session_state["active_workspace_id"] = user["workspace_id"]
+                    ws_info = get_workspace_usage(user["workspace_id"], db_path=get_default_db_path())
+                    if ws_info.get("workspace_name"):
+                        st.session_state["biz_name"] = ws_info["workspace_name"]
                     st.rerun()
                 else:
                     st.error("Invalid email or password.")
@@ -102,6 +109,8 @@ if _required_passcode and not st.session_state.get("admin_authenticated"):
                     st.session_state["auth_role"] = "CUSTOMER"
                     st.session_state["auth_user"] = new_user
                     st.session_state["active_workspace_id"] = new_user["workspace_id"]
+                    if new_user.get("business_name"):
+                        st.session_state["biz_name"] = new_user["business_name"]
                     st.rerun()
                 except ValueError as err:
                     st.error(str(err))
@@ -109,8 +118,13 @@ if _required_passcode and not st.session_state.get("admin_authenticated"):
 
 is_admin_session = (not _required_passcode) or (st.session_state.get("auth_role", "ADMIN") == "ADMIN")
 
+_header_storage = get_storage_status(get_default_db_path())
+_storage_short = "Cloud PostgreSQL" if _header_storage["persistent"] else "SQLite"
 st.title("StrataMark AI — Autonomous Marketing Control Center")
-st.caption("Your AI Marketing Manager for Google Ads & Instagram · Hard Financial Guardrails · Content Calendar · SQLite")
+st.caption(
+    f"Your AI Marketing Manager for Google Ads & Instagram · Hard Financial Guardrails · "
+    f"Carousels, Stories & Reels · {_storage_short}"
+)
 
 PROFILES_BY_ID = {profile["id"]: profile for profile in BUSINESS_PROFILES}
 GOAL_OPTIONS = ["Get More Sales", "Generate Leads", "Build Brand Awareness"]
@@ -573,10 +587,10 @@ if result:
                     st.error(launch["message"])
 
         with tab5:
-            st.subheader("Instagram Post Preview & Human Approval Gate")
+            st.subheader("Instagram Multi-Format Publisher & Human Approval Gate")
             st.caption(
-                "Nothing is ever auto-posted. Pick a draft, review or edit the caption, add a public HTTPS image URL, "
-                "and tick the approval box to publish one single-image post."
+                "Nothing is ever auto-posted. Publish a Single Image, multi-slide Carousel (2–10 slides), "
+                "Story (Image/Video), or Reel (MP4 Video) only after reviewing and ticking the approval box."
             )
             ig_posts = content.get("instagram_posts", [])
             if not ig_posts:
@@ -592,51 +606,145 @@ if result:
                     key="ig_selected_post_idx",
                 )
                 chosen_post = ig_posts[selected_idx]
+                suggested_fmt = str(chosen_post.get("format", "Single Image"))
                 st.info(
-                    f"**Suggested Format:** {chosen_post.get('format', 'Post')}  \n"
+                    f"**Suggested Format:** {suggested_fmt}  \n"
                     f"**Visual Idea:** {chosen_post.get('visual_idea', '')}"
                 )
+
+                format_options = [
+                    ("IMAGE", "Single Image (Feed Post)"),
+                    ("CAROUSEL", "Carousel (2–10 Swipeable Slides)"),
+                    ("STORIES", "Story (24h Vertical Image or Video)"),
+                    ("REELS", "Reel (Vertical MP4 Video)"),
+                ]
+                fmt_codes = [c for c, _ in format_options]
+                fmt_labels = dict(format_options)
+                sug_lower = suggested_fmt.lower()
+                default_fmt_idx = 0
+                if "carousel" in sug_lower:
+                    default_fmt_idx = 1
+                elif "story" in sug_lower or "stories" in sug_lower:
+                    default_fmt_idx = 2
+                elif "reel" in sug_lower or "video" in sug_lower:
+                    default_fmt_idx = 3
+
+                chosen_fmt = st.selectbox(
+                    "Publish Format",
+                    fmt_codes,
+                    index=default_fmt_idx,
+                    format_func=lambda code: fmt_labels[code],
+                    key=f"ig_publish_format_{selected_idx}",
+                )
+
                 default_caption = build_instagram_caption(
                     chosen_post.get("caption", ""),
                     chosen_post.get("hashtags", []),
                 )
-                caption_input = st.text_area(
-                    "Final Instagram Caption (editable)",
-                    value=default_caption,
-                    height=150,
-                    key=f"ig_caption_draft_{selected_idx}",
-                )
-                tag_count = sum(1 for w in caption_input.split() if w.startswith("#") and len(w) > 1)
-                st.caption(f"Length: {len(caption_input.strip())}/2,200 chars · Hashtags: {tag_count}/30")
+                if chosen_fmt == "STORIES":
+                    st.caption("Instagram Stories do not use feed captions — add your text/stickers directly on the 1080×1920 Story visual.")
+                    caption_input = ""
+                else:
+                    caption_input = st.text_area(
+                        "Final Instagram Caption (editable)",
+                        value=default_caption,
+                        height=150,
+                        key=f"ig_caption_draft_{selected_idx}",
+                    )
+                    tag_count = sum(1 for w in caption_input.split() if w.startswith("#") and len(w) > 1)
+                    st.caption(f"Length: {len(caption_input.strip())}/2,200 chars · Hashtags: {tag_count}/30")
 
-                ig_image_url = st.text_input(
-                    "Public HTTPS Image URL (required by Meta Graph API)",
-                    value="",
-                    placeholder="https://example.com/your-post-image.jpg",
-                    key="ig_publish_image_url",
-                )
+                media_urls: list[str] = []
+                share_to_feed = True
+                is_story_video = False
+                cover_url = ""
+
+                if chosen_fmt == "IMAGE":
+                    ig_image_url = st.text_input(
+                        "Public HTTPS Image URL (required by Meta Graph API)",
+                        value="",
+                        placeholder="https://example.com/your-post-image.jpg",
+                        key="ig_publish_image_url",
+                    )
+                    if ig_image_url.strip():
+                        media_urls = [ig_image_url.strip()]
+                elif chosen_fmt == "CAROUSEL":
+                    carousel_raw = st.text_area(
+                        "Public HTTPS Slide URLs (one URL per line, 2 to 10 slides)",
+                        value="",
+                        height=130,
+                        placeholder="https://example.com/slide-1.jpg\nhttps://example.com/slide-2.jpg\nhttps://example.com/slide-3.jpg",
+                        key="ig_publish_carousel_urls",
+                    )
+                    media_urls = [line.strip() for line in carousel_raw.splitlines() if line.strip()]
+                    st.caption(f"Slides queued: {len(media_urls)} / 10 (minimum 2 required)")
+                elif chosen_fmt == "STORIES":
+                    story_url = st.text_input(
+                        "Public HTTPS Story Image or MP4 Video URL (1080×1920 recommended)",
+                        value="",
+                        placeholder="https://example.com/story-1.jpg",
+                        key="ig_publish_story_url",
+                    )
+                    is_story_video = st.checkbox(
+                        "This Story is an MP4 video",
+                        value=story_url.strip().lower().endswith((".mp4", ".mov")),
+                        key="ig_publish_story_is_video",
+                    )
+                    if story_url.strip():
+                        media_urls = [story_url.strip()]
+                else:
+                    reel_url = st.text_input(
+                        "Public HTTPS Reel MP4 Video URL (9:16 vertical, H.264 MP4)",
+                        value="",
+                        placeholder="https://example.com/reel-1.mp4",
+                        key="ig_publish_reel_url",
+                    )
+                    r1, r2 = st.columns([2, 1])
+                    cover_url = r1.text_input(
+                        "Optional Cover Image URL (HTTPS .jpg)",
+                        value="",
+                        placeholder="https://example.com/reel-cover.jpg",
+                        key="ig_publish_reel_cover_url",
+                    )
+                    share_to_feed = r2.checkbox(
+                        "Also share Reel to main grid",
+                        value=True,
+                        key="ig_publish_reel_share_feed",
+                    )
+                    if reel_url.strip():
+                        media_urls = [reel_url.strip()]
+
                 ig_profile_loaded = (st.session_state.get("instagram_overview") or {}).get("profile") or {}
                 ig_handle = f"@{ig_profile_loaded['username']}" if ig_profile_loaded.get("username") else f"Account ID {ig_account_id}"
                 ig_human_approved = st.checkbox(
-                    f"I have reviewed this exact caption and image and approve publishing to {ig_handle}.",
+                    f"I have reviewed this exact {fmt_labels[chosen_fmt]} and approve publishing to {ig_handle}.",
                     value=False,
                     key="ig_human_approval_checkbox",
                 )
                 if not is_admin_session:
                     st.info("Live Instagram publishing is restricted to Admin accounts so shared founder tokens stay protected.")
                 publish_disabled = emergency_stop or not ig_human_approved or not is_instagram_configured() or not is_admin_session
-                if st.button("Approve & Publish Post to Instagram", type="primary", disabled=publish_disabled):
-                    with st.spinner("Publishing approved post to Instagram Graph API..."):
+                if st.button(f"Approve & Publish {fmt_labels[chosen_fmt]} to Instagram", type="primary", disabled=publish_disabled):
+                    with st.spinner(f"Publishing approved {fmt_labels[chosen_fmt]} to Instagram Graph API (may take 10–30s for Carousels/Reels)..."):
                         try:
                             log_activity(
                                 "HUMAN_APPROVAL_INSTAGRAM",
-                                {"account": ig_handle, "caption_length": len(caption_input.strip())},
+                                {
+                                    "account": ig_handle,
+                                    "post_type": chosen_fmt,
+                                    "media_count": len(media_urls),
+                                    "caption_length": len(caption_input.strip()),
+                                },
                                 status="APPROVED",
                             )
-                            ig_res = execute_approved_instagram_post(
+                            ig_res = execute_approved_instagram_media(
+                                post_type=chosen_fmt,
                                 caption=caption_input,
-                                image_url=ig_image_url,
+                                media_urls=media_urls,
                                 account_id=ig_account_id.strip() or None,
+                                share_to_feed=share_to_feed,
+                                is_story_video=is_story_video,
+                                cover_url=cover_url,
                                 human_approved=ig_human_approved,
                                 emergency_stop=emergency_stop,
                             )
