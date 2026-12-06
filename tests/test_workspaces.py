@@ -116,6 +116,15 @@ class SaaSWorkspaceTests(unittest.TestCase):
         self.assertEqual(runs[0]["Business"], "StrataMark AI")
         self.assertEqual(runs[0]["Strategy"], "Legacy Run")
 
+    def test_seed_calm_instagram_schedule_is_idempotent(self):
+        first = db.seed_calm_instagram_schedule(workspace_id="default", db_path=self.db_path)
+        self.assertEqual(len(first), 5)
+        second = db.seed_calm_instagram_schedule(workspace_id="default", db_path=self.db_path)
+        self.assertEqual(second, [])
+        items = db.list_content_calendar(workspace_id="default", db_path=self.db_path)
+        self.assertEqual(len(items), 5)
+        self.assertTrue(all(row["Status"] == "DRAFT" for row in items))
+
 
 if __name__ == "__main__":
     unittest.main()

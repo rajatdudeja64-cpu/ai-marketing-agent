@@ -584,3 +584,98 @@ def list_content_calendar(
         }
         for r in rows
     ]
+
+
+CALM_INSTAGRAM_SCHEDULE = [
+    {
+        "scheduled_date": "2026-12-08",
+        "format": "Reel (15s MP4 · 7:30 PM IST)",
+        "visual_idea": "Animated 15s Reel (assets/reels/reel-1-guardrails.mp4) with ambient tech audio & cover.",
+        "caption": (
+            "Tired of AI tools that guess with your ad budget?\n\n"
+            "We built StrataMark AI around 7 specialized marketing agents and hard financial guardrails:\n"
+            "01. Hard Daily & Monthly Spend Caps\n"
+            "02. PAUSED by Default via Google Ads API v26\n"
+            "03. 1-Click Human Approval Gate for Posts, Carousels, Stories & Reels.\n\n"
+            "Tap the link in @stratamark.ai bio to start your free cloud workspace today.\n\n"
+            "#StrataMarkAI #AIMarketing #InstagramReels #GoogleAds #MarketingAutomation #MultiAgentAI #SaaSLaunch #StartupGrowth #DigitalMarketing #D2CIndia #SmallBusinessOwner"
+        ),
+    },
+    {
+        "scheduled_date": "2026-12-09",
+        "format": "Story (Highlight: 7 Agents)",
+        "visual_idea": "9:16 vertical Story breaking down the 7 AI Agents -> add to '7 Agents' Highlight.",
+        "caption": "Story #2 — Add to Highlight: 7 Agents (light touch on feed rest day).",
+    },
+    {
+        "scheduled_date": "2026-12-10",
+        "format": "Carousel (7:30 PM IST)",
+        "visual_idea": "5-slide swipeable Carousel: 3 Google Ads Mistakes That Burn 40% of Small Business Budgets.",
+        "caption": (
+            "3 Google Ads mistakes quietly burning 40% of small business budgets — and how negative keywords + hard spend caps stop them before launch.\n\n"
+            "#StrataMarkAI #GoogleAds #PPCManagement #SmallBusinessMarketing #AIMarketing"
+        ),
+    },
+    {
+        "scheduled_date": "2026-12-11",
+        "format": "Story (Highlight: Guardrails)",
+        "visual_idea": "9:16 vertical Story showcasing Emergency Stop & Hard Spend Caps -> add to 'Guardrails' Highlight.",
+        "caption": "Story #3 — Add to Highlight: Guardrails (feed rest day).",
+    },
+    {
+        "scheduled_date": "2026-12-12",
+        "format": "Reel (20s Demo · 7:30 PM IST)",
+        "visual_idea": "20s walkthrough showing Free Workspace signup -> 7-day plan generated in 60 seconds.",
+        "caption": (
+            "Watch how a founder creates an isolated Free Cloud Workspace on StrataMark AI and generates a complete Google Ads + Instagram plan in 60 seconds.\n\n"
+            "#StrataMarkAI #AIMarketing #InstagramReels #SaaSLaunch #StartupGrowth"
+        ),
+    },
+]
+
+
+def seed_calm_instagram_schedule(
+    business_name: str = "StrataMark AI",
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
+    db_path: Path | str | None = None,
+) -> list[int]:
+    """Idempotently save the 48-hour-spaced calm posting schedule as DRAFT entries."""
+    init_db(db_path)
+    now = datetime.now(timezone.utc).isoformat()
+    ws_id = workspace_id or DEFAULT_WORKSPACE_ID
+    inserted: list[int] = []
+    with _connect(db_path) as conn:
+        existing = {
+            (r["scheduled_date"], r["format"])
+            for r in conn.execute(
+                "SELECT scheduled_date, format FROM content_calendar WHERE workspace_id = ?",
+                (ws_id,),
+            ).fetchall()
+        }
+        for item in CALM_INSTAGRAM_SCHEDULE:
+            key = (item["scheduled_date"], item["format"])
+            if key in existing:
+                continue
+            new_id = conn.insert_returning_id(
+                """
+                INSERT INTO content_calendar (
+                    created_at, workspace_id, business_name, scheduled_date, platform,
+                    format, visual_idea, caption, status, published_media_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    now,
+                    ws_id,
+                    str(business_name or "StrataMark AI"),
+                    item["scheduled_date"],
+                    "Instagram",
+                    item["format"],
+                    item["visual_idea"],
+                    item["caption"],
+                    "DRAFT",
+                    "",
+                ),
+            )
+            inserted.append(new_id)
+    return inserted

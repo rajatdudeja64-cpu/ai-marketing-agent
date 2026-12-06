@@ -28,6 +28,7 @@ from database.db import (
     list_workflow_runs,
     list_workspaces,
     save_content_calendar_drafts,
+    seed_calm_instagram_schedule,
     update_calendar_item_status,
 )
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
@@ -984,8 +985,18 @@ with st.expander("Controlled Optimization Actions (Human-Approved Only)"):
                     except Exception as e:
                         st.error(f"Google Ads API Error: {e}")
 
-with st.expander("Content Calendar & Approval Queue (SQLite)"):
+with st.expander(f"Content Calendar & Approval Queue ({_storage_short})"):
     db_path = get_default_db_path()
+    if is_admin_session and st.button("+ Load Recommended 7-Day Schedule (DRAFT)", key="seed_calm_schedule_btn"):
+        added = seed_calm_instagram_schedule(
+            business_name=name.strip() or "StrataMark AI",
+            workspace_id=active_workspace_id,
+            db_path=db_path,
+        )
+        if added:
+            st.success(f"Added {len(added)} calm 48h-spaced Instagram drafts (Dec 8 – Dec 12) as DRAFT.")
+        else:
+            st.info("Your recommended 7-day Instagram schedule is already loaded in this workspace.")
     cal_items = list_content_calendar(limit=20, workspace_id=active_workspace_id, db_path=db_path)
     if cal_items:
         st.dataframe(cal_items, width="stretch")
@@ -1001,9 +1012,9 @@ with st.expander("Content Calendar & Approval Queue (SQLite)"):
                 update_calendar_item_status(chosen_cal_id, "SKIPPED", db_path=db_path)
                 st.info(f"Draft #{chosen_cal_id} marked SKIPPED.")
     else:
-        st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3.")
+        st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3, or load the recommended schedule above.")
 
-with st.expander("Saved History (SQLite Database)"):
+with st.expander(f"Saved History ({_storage_short} Database)"):
     db_path = get_default_db_path()
     saved_runs = list_workflow_runs(limit=10, workspace_id=active_workspace_id, db_path=db_path)
     saved_snaps = list_performance_snapshots(limit=10, workspace_id=active_workspace_id, db_path=db_path)

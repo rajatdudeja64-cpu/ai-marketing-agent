@@ -412,13 +412,125 @@ th {
   max-height: 280px;
 }
 
+.hero-card {
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.2), transparent 55%),
+              radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.16), transparent 55%),
+              var(--surface);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  border-radius: 16px;
+  padding: 26px 26px 22px;
+  margin-bottom: 22px;
+}
+
+.hero-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #6ee7b7;
+  margin-bottom: 12px;
+}
+
+.hero-card h1 {
+  margin: 0 0 10px;
+  font-size: 1.85rem;
+  line-height: 1.2;
+}
+
+.hero-sub {
+  margin: 0 0 18px;
+  color: #cbd5e1;
+  font-size: 0.96rem;
+  max-width: 780px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  border-radius: 10px;
+  background: #10b981;
+  color: #052e16;
+  font-weight: 700;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-cta:hover {
+  background: #34d399;
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.hero-trust strong {
+  color: #e2e8f0;
+}
+
+.page-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+}
+
 @media (max-width: 960px) {
   .layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+  }
+  .main {
+    order: -1;
+    padding: 18px 16px 32px;
+  }
+  .hero-card {
+    padding: 20px 18px;
+  }
+  .hero-card h1 {
+    font-size: 1.45rem;
   }
   .sidebar {
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
   }
   .form-grid,
   .three-col {
