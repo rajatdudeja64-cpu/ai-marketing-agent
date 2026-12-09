@@ -355,10 +355,10 @@ def _looks_like_video_url(url: str) -> bool:
 def _wait_for_container_ready(
     creation_id: str,
     token: str,
-    max_attempts: int = 18,
-    sleep_seconds: float = 2.0,
+    max_attempts: int = 40,
+    sleep_seconds: float = 3.0,
 ) -> str:
-    """Poll Meta container processing status until FINISHED (used by Reels, Stories, Carousels)."""
+    """Poll Meta container processing status until FINISHED (up to 120s for Reels/Videos)."""
     cid = str(creation_id).strip()
     last_status = "IN_PROGRESS"
     for attempt in range(max_attempts):
