@@ -830,6 +830,115 @@ if ig_overview:
     else:
         st.info("No recent Instagram posts returned yet.")
 
+with st.expander("Direct Instagram Publisher (Image / Carousel / Story / Reel — No AI Run Needed)", expanded=False):
+    st.caption(
+        "Publish an already-prepared Single Image, Carousel (2–10 slides), Story, or Reel directly via Meta Graph API v24.0 "
+        "without waiting on Gemini. Still protected by Emergency Stop, Admin-only lock, and explicit human approval."
+    )
+    direct_fmt_options = [
+        ("REELS", "Reel (Vertical MP4 Video)"),
+        ("IMAGE", "Single Image (Feed Post)"),
+        ("CAROUSEL", "Carousel (2–10 Swipeable Slides)"),
+        ("STORIES", "Story (24h Vertical Image or Video)"),
+    ]
+    direct_fmt_codes = [c for c, _ in direct_fmt_options]
+    direct_fmt_labels = dict(direct_fmt_options)
+    direct_fmt = st.selectbox(
+        "Direct Publish Format",
+        direct_fmt_codes,
+        format_func=lambda code: direct_fmt_labels[code],
+        key="direct_ig_format",
+    )
+
+    if direct_fmt == "STORIES":
+        st.caption("Instagram Stories do not use feed captions.")
+        direct_caption = ""
+    else:
+        direct_caption = st.text_area(
+            "Instagram Caption",
+            value="",
+            height=130,
+            placeholder="Paste your approved Instagram caption & hashtags here...",
+            key="direct_ig_caption",
+        )
+        d_tags = sum(1 for w in direct_caption.split() if w.startswith("#") and len(w) > 1)
+        st.caption(f"Length: {len(direct_caption.strip())}/2,200 chars · Hashtags: {d_tags}/30")
+
+    direct_urls: list[str] = []
+    direct_share_feed = True
+    direct_story_vid = False
+    direct_cover = ""
+
+    if direct_fmt == "IMAGE":
+        d_img = st.text_input("Public HTTPS Image URL", placeholder="https://example.com/post.jpg", key="direct_ig_image_url")
+        if d_img.strip():
+            direct_urls = [d_img.strip()]
+    elif direct_fmt == "CAROUSEL":
+        d_car = st.text_area(
+            "Public HTTPS Slide URLs (one URL per line, 2–10 slides)",
+            height=120,
+            key="direct_ig_carousel_urls",
+        )
+        direct_urls = [line.strip() for line in d_car.splitlines() if line.strip()]
+        st.caption(f"Slides queued: {len(direct_urls)} / 10")
+    elif direct_fmt == "STORIES":
+        d_st = st.text_input("Public HTTPS Story Image or MP4 URL", placeholder="https://example.com/story.jpg", key="direct_ig_story_url")
+        direct_story_vid = st.checkbox("This Story is an MP4 video", value=d_st.strip().lower().endswith((".mp4", ".mov")), key="direct_ig_story_vid")
+        if d_st.strip():
+            direct_urls = [d_st.strip()]
+    else:
+        d_reel = st.text_input("Public HTTPS Reel MP4 Video URL", placeholder="https://example.com/reel.mp4", key="direct_ig_reel_url")
+        dr1, dr2 = st.columns([2, 1])
+        direct_cover = dr1.text_input("Optional Cover Image URL (HTTPS .jpg)", placeholder="https://example.com/cover.jpg", key="direct_ig_reel_cover")
+        direct_share_feed = dr2.checkbox("Also share Reel to main grid", value=True, key="direct_ig_reel_share")
+        if d_reel.strip():
+            direct_urls = [d_reel.strip()]
+
+    d_profile = (st.session_state.get("instagram_overview") or {}).get("profile") or {}
+    d_handle = f"@{d_profile['username']}" if d_profile.get("username") else f"Account ID {ig_account_id}"
+    direct_approved = st.checkbox(
+        f"I have reviewed this exact {direct_fmt_labels[direct_fmt]} and approve publishing to {d_handle}.",
+        value=False,
+        key="direct_ig_approval",
+    )
+    if not is_admin_session:
+        st.info("Direct Instagram publishing is restricted to Admin accounts.")
+    direct_disabled = emergency_stop or not direct_approved or not is_instagram_configured() or not is_admin_session
+    if st.button(
+        f"Approve & Direct Publish {direct_fmt_labels[direct_fmt]}",
+        type="primary",
+        disabled=direct_disabled,
+        key="direct_ig_publish_btn",
+    ):
+        with st.spinner(f"Publishing approved {direct_fmt_labels[direct_fmt]} via Meta Graph API (up to 2 min for Reels)..."):
+            try:
+                log_activity(
+                    "HUMAN_APPROVAL_INSTAGRAM",
+                    {"account": d_handle, "post_type": direct_fmt, "media_count": len(direct_urls), "direct": True},
+                    status="APPROVED",
+                )
+                d_res = execute_approved_instagram_media(
+                    post_type=direct_fmt,
+                    caption=direct_caption,
+                    media_urls=direct_urls,
+                    account_id=ig_account_id.strip() or None,
+                    share_to_feed=direct_share_feed,
+                    is_story_video=direct_story_vid,
+                    cover_url=direct_cover,
+                    human_approved=direct_approved,
+                    emergency_stop=emergency_stop,
+                )
+                st.session_state["direct_ig_publish_result"] = d_res
+            except Exception as e:
+                st.error(f"Instagram API Error: {e}")
+
+    d_pub = st.session_state.get("direct_ig_publish_result")
+    if d_pub:
+        if d_pub["success"]:
+            st.success(d_pub["message"])
+        else:
+            st.error(d_pub["message"])
+
 st.divider()
 st.subheader("Performance Monitor & AI Optimization (Read-Only)")
 st.markdown(
