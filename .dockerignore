@@ -1,0 +1,17 @@
+# Never include local secrets, virtualenvs, databases, or backups in Docker builds
+.env
+.env.*
+credentials.json
+*.toml
+*.db
+*.sqlite*
+activity_log.jsonl
+backups/
+venv/
+.venv/
+.git/
+__pycache__/
+*.pyc
+docs/
+tests/
+.DS_Store

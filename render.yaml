@@ -1,0 +1,23 @@
+# Render Blueprint for StrataMark AI REST API (Stage 5.11 — $0 Free Tier)
+# Connect this GitHub repo on https://dashboard.render.com -> Blueprints -> New Blueprint Instance.
+# All sensitive keys use `sync: false` so Render prompts you securely (never stored in Git).
+
+services:
+  - type: web
+    name: stratamark-ai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: STRATAMARK_API_KEY
+        sync: false
+      - key: STRATAMARK_ENCRYPTION_KEY
+        sync: false
+      - key: BILLING_WEBHOOK_SECRET
+        sync: false
