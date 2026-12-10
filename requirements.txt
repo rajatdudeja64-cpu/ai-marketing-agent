@@ -8,3 +8,4 @@ uvicorn
 pydantic
 psycopg[binary]; python_version < "3.14"
 pg8000
+cryptography

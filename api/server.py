@@ -30,7 +30,12 @@ from database.db import (
     list_performance_snapshots,
     list_workflow_runs,
     list_workspaces,
+    update_workspace_plan,
     update_workspace_settings,
+)
+from database.vault import (
+    get_workspace_integrations_status,
+    save_workspace_integrations,
 )
 from safety.guardrails import get_default_db_path
 
@@ -65,6 +70,17 @@ class WorkspaceSettingsUpdateRequest(BaseModel):
     landing_url: str | None = Field(default=None, max_length=300)
     max_monthly_budget: float | None = Field(default=None, ge=1000)
     max_daily_budget: float | None = Field(default=None, ge=100)
+
+
+class WorkspacePlanUpdateRequest(BaseModel):
+    plan_tier: str = Field(..., min_length=3, max_length=20)
+
+
+class WorkspaceIntegrationsUpdateRequest(BaseModel):
+    instagram_account_id: str | None = Field(default=None, max_length=64)
+    instagram_access_token: str | None = Field(default=None, max_length=512)
+    google_ads_customer_id: str | None = Field(default=None, max_length=32)
+    google_ads_login_customer_id: str | None = Field(default=None, max_length=32)
 
 
 class BusinessInput(BaseModel):
@@ -115,7 +131,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.7",
+            "version": "5.8",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -263,6 +279,59 @@ async def workspace_settings_put(request: Request) -> JSONResponse:
     return JSONResponse({"settings": updated})
 
 
+async def workspace_plan_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspacePlanUpdateRequest(**body)
+        updated = update_workspace_plan(wid, req.plan_tier, db_path=get_default_db_path())
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"workspace": updated})
+
+
+async def workspace_integrations_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    status = get_workspace_integrations_status(wid, db_path=get_default_db_path())
+    return JSONResponse({"integrations": status})
+
+
+async def workspace_integrations_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceIntegrationsUpdateRequest(**body)
+        status = save_workspace_integrations(
+            workspace_id=wid,
+            instagram_account_id=req.instagram_account_id,
+            instagram_access_token=req.instagram_access_token,
+            google_ads_customer_id=req.google_ads_customer_id,
+            google_ads_login_customer_id=req.google_ads_login_customer_id,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"integrations": status})
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -308,6 +377,9 @@ routes = [
     Route("/workspaces/{workspace_id}/calendar", workspace_calendar, methods=["GET"]),
     Route("/workspaces/{workspace_id}/settings", workspace_settings_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/settings", workspace_settings_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/plan", workspace_plan_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/integrations", workspace_integrations_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
 ]
 

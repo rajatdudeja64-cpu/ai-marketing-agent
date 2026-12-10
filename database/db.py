@@ -274,6 +274,30 @@ def update_workspace_settings(
     return get_workspace_settings(ws_id, db_path=db_path)
 
 
+def update_workspace_plan(
+    workspace_id: str,
+    plan_tier: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Upgrade or downgrade a client workspace's subscription tier (FREE / PRO / AGENCY)."""
+    init_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    tier = str(plan_tier or "").upper().strip()
+    if tier not in PLAN_RUN_LIMITS:
+        raise ValueError(f"Unsupported plan tier: {plan_tier!r}. Choose from {sorted(PLAN_RUN_LIMITS)}.")
+    new_limit = PLAN_RUN_LIMITS[tier]
+    with _connect(db_path) as conn:
+        exists = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not exists:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        conn.execute(
+            "UPDATE workspaces SET plan_tier = ?, monthly_run_limit = ? WHERE id = ?",
+            (tier, new_limit, ws_id),
+        )
+        row = conn.execute("SELECT * FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+    return dict(row)
+
+
 def get_workspace_usage(workspace_id: str = DEFAULT_WORKSPACE_ID, db_path: Path | str | None = None) -> dict:
     """Return current-month workflow run count vs. plan quota for one workspace."""
     init_db(db_path)

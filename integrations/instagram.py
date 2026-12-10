@@ -50,7 +50,12 @@ def is_instagram_configured() -> bool:
     return bool(token) and token not in ("PASTE_YOUR_IG_TOKEN_HERE", "YOUR_TOKEN_HERE")
 
 
-def _get_access_token() -> str:
+def _get_access_token(explicit_token: str | None = None) -> str:
+    if explicit_token is not None:
+        cleaned = str(explicit_token).strip()
+        if not cleaned or cleaned in ("PASTE_YOUR_IG_TOKEN_HERE", "YOUR_TOKEN_HERE"):
+            raise ValueError("Workspace Instagram access token is missing or invalid.")
+        return cleaned
     token = _get_env_or_secret("INSTAGRAM_ACCESS_TOKEN")
     if not token or token in ("PASTE_YOUR_IG_TOKEN_HERE", "YOUR_TOKEN_HERE"):
         raise ValueError(
@@ -129,9 +134,9 @@ def _resolve_account_node(token: str, account_id: str | None = None) -> str:
     )
 
 
-def get_instagram_profile(account_id: str | None = None) -> dict:
+def get_instagram_profile(account_id: str | None = None, access_token: str | None = None) -> dict:
     """Fetch read-only Instagram account profile details."""
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     node = _resolve_account_node(token, account_id=account_id)
     try:
         return _graph_get(node, token, params={"fields": PROFILE_FIELDS_FULL})
@@ -139,9 +144,9 @@ def get_instagram_profile(account_id: str | None = None) -> dict:
         return _graph_get(node, token, params={"fields": PROFILE_FIELDS_BASIC})
 
 
-def list_recent_media(account_id: str | None = None, limit: int = 10) -> list[dict]:
+def list_recent_media(account_id: str | None = None, limit: int = 10, access_token: str | None = None) -> list[dict]:
     """Fetch read-only list of recent Instagram posts."""
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     node = _resolve_account_node(token, account_id=account_id)
     safe_limit = max(1, min(int(limit), 50))
     try:
@@ -159,9 +164,9 @@ def list_recent_media(account_id: str | None = None, limit: int = 10) -> list[di
     return data.get("data", [])
 
 
-def get_granted_permissions() -> list[str]:
+def get_granted_permissions(access_token: str | None = None) -> list[str]:
     """Return granted Meta permission names for the current access token (read-only)."""
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     if token.startswith("IG"):
         return []
     try:
@@ -175,12 +180,12 @@ def get_granted_permissions() -> list[str]:
     )
 
 
-def fetch_media_insights(media_id: str) -> dict:
+def fetch_media_insights(media_id: str, access_token: str | None = None) -> dict:
     """Fetch read-only per-post Instagram Insights (views, reach, saved, shares).
 
     Degrades gracefully when `instagram_manage_insights` is not yet granted.
     """
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     cleaned_id = str(media_id or "").strip()
     if not cleaned_id:
         return {"available": False, "reason": "Missing media ID."}
@@ -217,15 +222,16 @@ def fetch_instagram_overview(
     account_id: str | None = None,
     media_limit: int = 10,
     include_insights: bool = True,
+    access_token: str | None = None,
 ) -> dict:
     """Fetch read-only profile + recent posts (+ per-post insights when permitted)."""
-    profile = get_instagram_profile(account_id=account_id)
-    media = list_recent_media(account_id=profile.get("id") or account_id, limit=media_limit)
+    profile = get_instagram_profile(account_id=account_id, access_token=access_token)
+    media = list_recent_media(account_id=profile.get("id") or account_id, limit=media_limit, access_token=access_token)
 
     insights_enabled = False
     insights_note = ""
     if include_insights and media:
-        perms = get_granted_permissions()
+        perms = get_granted_permissions(access_token=access_token)
         if perms and "instagram_manage_insights" not in perms:
             insights_note = (
                 "Likes & Comments are live. To unlock Reach, Views, Saves, and Shares, "
@@ -239,7 +245,7 @@ def fetch_instagram_overview(
         media_id = str(item.get("id", ""))
         ins = {}
         if include_insights and media_id:
-            ins = fetch_media_insights(media_id)
+            ins = fetch_media_insights(media_id, access_token=access_token)
             if ins.get("available"):
                 insights_enabled = True
             elif not insights_note and ins.get("reason"):
@@ -309,13 +315,14 @@ def publish_image_post(
     caption: str,
     image_url: str,
     account_id: str | None = None,
+    access_token: str | None = None,
 ) -> dict:
     """Publish a single image post to Instagram using Meta's 2-step Container API.
 
     Callers MUST enforce human approval and safety guardrails via
     agents.instagram_agent.execute_approved_instagram_post before invoking this.
     """
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     node = _resolve_account_node(token, account_id=account_id)
 
     container = _graph_post(
@@ -379,9 +386,10 @@ def publish_carousel_post(
     caption: str,
     media_urls: list[str],
     account_id: str | None = None,
+    access_token: str | None = None,
 ) -> dict:
     """Publish a multi-slide Instagram Carousel (2-10 items) via Meta's Container API."""
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     node = _resolve_account_node(token, account_id=account_id)
     cleaned_urls = [str(u).strip() for u in (media_urls or []) if str(u).strip()]
     if len(cleaned_urls) < 2 or len(cleaned_urls) > 10:
@@ -440,9 +448,10 @@ def publish_story(
     media_url: str,
     is_video: bool = False,
     account_id: str | None = None,
+    access_token: str | None = None,
 ) -> dict:
     """Publish an Instagram Story (image or video) via Meta's Container API."""
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     node = _resolve_account_node(token, account_id=account_id)
     cleaned_url = str(media_url or "").strip()
     use_video = bool(is_video) or _looks_like_video_url(cleaned_url)
@@ -482,9 +491,10 @@ def publish_reel(
     share_to_feed: bool = True,
     cover_url: str | None = None,
     account_id: str | None = None,
+    access_token: str | None = None,
 ) -> dict:
     """Publish an Instagram Reel (vertical MP4 video) via Meta's Container API."""
-    token = _get_access_token()
+    token = _get_access_token(access_token)
     node = _resolve_account_node(token, account_id=account_id)
 
     payload = {

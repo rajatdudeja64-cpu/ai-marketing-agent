@@ -83,6 +83,7 @@ def execute_approved_instagram_media(
     cover_url: str | None = None,
     human_approved: bool = False,
     emergency_stop: bool = False,
+    access_token: str | None = None,
 ) -> dict:
     """Re-verify safety guardrails & explicit human approval, then publish Image, Carousel, Story, or Reel."""
     fmt = str(post_type or "IMAGE").upper().strip()
@@ -100,13 +101,28 @@ def execute_approved_instagram_media(
     cleaned_account = (account_id or "").strip() or None
 
     if fmt == "IMAGE":
-        result = publish_image_post(caption=caption.strip(), image_url=cleaned_urls[0], account_id=cleaned_account)
+        result = publish_image_post(
+            caption=caption.strip(),
+            image_url=cleaned_urls[0],
+            account_id=cleaned_account,
+            access_token=access_token,
+        )
         friendly = "Single Image post"
     elif fmt == "CAROUSEL":
-        result = publish_carousel_post(caption=caption.strip(), media_urls=cleaned_urls, account_id=cleaned_account)
+        result = publish_carousel_post(
+            caption=caption.strip(),
+            media_urls=cleaned_urls,
+            account_id=cleaned_account,
+            access_token=access_token,
+        )
         friendly = f"{len(cleaned_urls)}-slide Carousel"
     elif fmt == "STORIES":
-        result = publish_story(media_url=cleaned_urls[0], is_video=is_story_video, account_id=cleaned_account)
+        result = publish_story(
+            media_url=cleaned_urls[0],
+            is_video=is_story_video,
+            account_id=cleaned_account,
+            access_token=access_token,
+        )
         friendly = "Story"
     else:
         result = publish_reel(
@@ -115,6 +131,7 @@ def execute_approved_instagram_media(
             share_to_feed=share_to_feed,
             cover_url=(cover_url or "").strip() or None,
             account_id=cleaned_account,
+            access_token=access_token,
         )
         friendly = "Reel"
 

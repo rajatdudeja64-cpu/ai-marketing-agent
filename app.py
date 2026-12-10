@@ -31,7 +31,14 @@ from database.db import (
     save_content_calendar_drafts,
     seed_calm_instagram_schedule,
     update_calendar_item_status,
+    update_workspace_plan,
     update_workspace_settings,
+)
+from database.vault import (
+    clear_workspace_instagram_token,
+    get_workspace_instagram_credentials,
+    get_workspace_integrations_status,
+    save_workspace_integrations,
 )
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
@@ -304,6 +311,26 @@ with st.sidebar:
                     st.session_state["active_workspace_id"] = created_ws["id"]
                     st.success(f"Workspace '{created_ws['name']}' ready ({created_ws['plan_tier']} plan).")
                     st.rerun()
+        with st.expander("Manage Client Plan Tier", expanded=False):
+            tier_list = list(PLAN_RUN_LIMITS)
+            cur_tier = ws_usage.get("plan_tier", "FREE")
+            cur_idx = tier_list.index(cur_tier) if cur_tier in tier_list else 0
+            chosen_tier = st.selectbox(
+                "Plan Tier for Active Workspace",
+                tier_list,
+                index=cur_idx,
+                format_func=lambda t: f"{t} ({PLAN_RUN_LIMITS[t]} runs/mo)",
+                key="manage_ws_plan_tier",
+            )
+            if st.button("Update Plan Tier", key="update_ws_plan_btn"):
+                updated_ws = update_workspace_plan(active_workspace_id, chosen_tier, db_path=_db_path)
+                log_activity(
+                    "WORKSPACE_PLAN_UPDATED",
+                    {"workspace_id": active_workspace_id, "plan_tier": updated_ws["plan_tier"]},
+                    status="COMPLETED",
+                )
+                st.success(f"Updated '{updated_ws['name']}' to {updated_ws['plan_tier']} ({updated_ws['monthly_run_limit']} runs/mo).")
+                st.rerun()
 
     st.divider()
     st.header("Safety & Budget Controls")
@@ -401,16 +428,55 @@ with st.sidebar:
             value=os.getenv("INSTAGRAM_ACCOUNT_ID", "17841463635019567"),
         )
         st.checkbox("Send live Instagram profile & posts to the agent", key="include_instagram_context")
+        active_ig_token = None
+        ig_can_use_live = True
+        ig_token_available = is_instagram_configured()
     else:
         login_customer_id = ""
         customer_id = ""
-        ig_account_id = ""
         st.divider()
-        st.header("Connected Ad Channels")
-        st.caption(
-            "Per-customer Google Ads & Instagram OAuth connections are coming next. "
-            "You can run full AI strategy, keyword research, ad previews, and 7-day content calendars in your private workspace today."
-        )
+        st.header("Your Encrypted Ad Channels")
+        ws_int = get_workspace_integrations_status(active_workspace_id, db_path=_db_path)
+        cust_tok, cust_acc = get_workspace_instagram_credentials(active_workspace_id, db_path=_db_path)
+        ig_account_id = cust_acc or ""
+        active_ig_token = cust_tok
+        ig_can_use_live = bool(cust_tok)
+        ig_token_available = bool(cust_tok)
+        if ws_int["has_instagram_token"]:
+            st.success(f"Own Instagram connected ({ws_int['instagram_token_masked']})")
+        else:
+            st.caption("Connect your own Instagram Business token below (Fernet-encrypted at rest).")
+        with st.expander("Connect Your Own Instagram (Encrypted)", expanded=False):
+            c_ig_acc = st.text_input(
+                "Your Instagram Account ID",
+                value=ws_int["instagram_account_id"],
+                placeholder="178414...",
+                key="cust_vault_ig_acc",
+            )
+            c_ig_tok = st.text_input(
+                "Your Instagram Access Token",
+                type="password",
+                placeholder="Paste your Meta Graph API token",
+                key="cust_vault_ig_tok",
+            )
+            vc1, vc2 = st.columns(2)
+            if vc1.button("Save Encrypted", key="cust_vault_save_btn"):
+                if not c_ig_tok.strip() and not ws_int["has_instagram_token"]:
+                    st.error("Enter an Instagram Access Token first.")
+                else:
+                    save_workspace_integrations(
+                        workspace_id=active_workspace_id,
+                        instagram_account_id=c_ig_acc.strip(),
+                        instagram_access_token=c_ig_tok.strip() or None,
+                        db_path=_db_path,
+                    )
+                    st.success("Saved encrypted Instagram credentials for your workspace.")
+                    st.rerun()
+            if ws_int["has_instagram_token"] and vc2.button("Disconnect", key="cust_vault_clear_btn"):
+                clear_workspace_instagram_token(active_workspace_id, db_path=_db_path)
+                st.session_state.pop("instagram_overview", None)
+                st.info("Disconnected your workspace Instagram token.")
+                st.rerun()
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
@@ -792,9 +858,9 @@ if result:
                     value=False,
                     key="ig_human_approval_checkbox",
                 )
-                if not is_admin_session:
-                    st.info("Live Instagram publishing is restricted to Admin accounts so shared founder tokens stay protected.")
-                publish_disabled = emergency_stop or not ig_human_approved or not is_instagram_configured() or not is_admin_session
+                if not ig_can_use_live:
+                    st.info("Connect your own encrypted Instagram token in the sidebar to enable live publishing for your workspace.")
+                publish_disabled = emergency_stop or not ig_human_approved or not ig_token_available or not ig_can_use_live
                 if st.button(f"Approve & Publish {fmt_labels[chosen_fmt]} to Instagram", type="primary", disabled=publish_disabled):
                     with st.spinner(f"Publishing approved {fmt_labels[chosen_fmt]} to Instagram Graph API (may take 10â€“30s for Carousels/Reels)..."):
                         try:
@@ -818,6 +884,7 @@ if result:
                                 cover_url=cover_url,
                                 human_approved=ig_human_approved,
                                 emergency_stop=emergency_stop,
+                                access_token=active_ig_token,
                             )
                             st.session_state["ig_publish_result"] = ig_res
                         except Exception as e:
@@ -870,19 +937,20 @@ st.markdown(
     "Refresh **reads** your connected Instagram Business/Creator profile and recent posts via Meta Graph API. "
     "It is strictly read-only â€” it **never** publishes posts, sends messages, or spends money."
 )
-if not is_admin_session:
-    st.info("Live Instagram account sync is restricted to Admin accounts until per-workspace OAuth is connected.")
-if st.button("Refresh Instagram Profile & Posts", disabled=not is_admin_session):
+if not ig_can_use_live:
+    st.info("Connect your own encrypted Instagram token in the sidebar to sync your workspace's Instagram profile & posts.")
+if st.button("Refresh Instagram Profile & Posts", disabled=not ig_can_use_live):
     with st.spinner("Fetching Instagram profile & recent posts (read-only)..."):
         try:
             st.session_state["instagram_overview"] = fetch_instagram_overview(
                 account_id=ig_account_id.strip() or None,
                 media_limit=10,
+                access_token=active_ig_token,
             )
         except Exception as e:
             st.error(f"Could not fetch Instagram data: {e}")
 
-ig_overview = st.session_state.get("instagram_overview") if is_admin_session else None
+ig_overview = st.session_state.get("instagram_overview") if ig_can_use_live else None
 if ig_overview:
     ig_profile = ig_overview.get("profile") or {}
     st.write(f"**@{ig_profile.get('username', '')}** â€” {ig_profile.get('name', '')}")
@@ -971,9 +1039,9 @@ with st.expander("Direct Instagram Publisher (Image / Carousel / Story / Reel â€
         value=False,
         key="direct_ig_approval",
     )
-    if not is_admin_session:
-        st.info("Direct Instagram publishing is restricted to Admin accounts.")
-    direct_disabled = emergency_stop or not direct_approved or not is_instagram_configured() or not is_admin_session
+    if not ig_can_use_live:
+        st.info("Connect your own encrypted Instagram token in the sidebar to use Direct Instagram Publisher.")
+    direct_disabled = emergency_stop or not direct_approved or not ig_token_available or not ig_can_use_live
     if st.button(
         f"Approve & Direct Publish {direct_fmt_labels[direct_fmt]}",
         type="primary",
@@ -997,6 +1065,7 @@ with st.expander("Direct Instagram Publisher (Image / Carousel / Story / Reel â€
                     cover_url=direct_cover,
                     human_approved=direct_approved,
                     emergency_stop=emergency_stop,
+                    access_token=active_ig_token,
                 )
                 st.session_state["direct_ig_publish_result"] = d_res
             except Exception as e:
