@@ -21,6 +21,12 @@ from agents.orchestrator import run_marketing_workflow
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import authenticate_user, register_user
 from database.backend import get_storage_status
+from database.billing import (
+    SAAS_PLANS,
+    list_billing_events,
+    process_payment_webhook,
+    verify_webhook_signature,
+)
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     ensure_workspace,
@@ -83,6 +89,16 @@ class WorkspaceIntegrationsUpdateRequest(BaseModel):
     google_ads_login_customer_id: str | None = Field(default=None, max_length=32)
 
 
+class BillingWebhookRequest(BaseModel):
+    event_id: str = Field(..., min_length=2, max_length=120)
+    workspace_id: str = Field(..., min_length=1, max_length=64)
+    plan_tier: str = Field(..., min_length=3, max_length=20)
+    status: str = Field(default="PAID", max_length=20)
+    provider: str = Field(default="razorpay", max_length=32)
+    amount_minor: int = Field(default=0, ge=0)
+    currency: str = Field(default="INR", max_length=10)
+
+
 class BusinessInput(BaseModel):
     name: str = Field(..., min_length=1)
     product: str = Field(..., min_length=1)
@@ -131,10 +147,14 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.8",
+            "version": "5.9",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
+
+
+async def pricing_catalog(request: Request) -> JSONResponse:
+    return JSONResponse({"plans": list(SAAS_PLANS.values())})
 
 
 async def auth_register(request: Request) -> JSONResponse:
@@ -332,6 +352,52 @@ async def workspace_integrations_put(request: Request) -> JSONResponse:
     return JSONResponse({"integrations": status})
 
 
+async def billing_webhook(request: Request) -> JSONResponse:
+    raw_body = await request.body()
+    secret = (os.getenv("BILLING_WEBHOOK_SECRET") or "").strip()
+    if secret:
+        sig = (
+            request.headers.get("X-Webhook-Signature")
+            or request.headers.get("X-Razorpay-Signature")
+            or ""
+        ).strip()
+        if not verify_webhook_signature(raw_body, sig, secret):
+            return JSONResponse({"error": "Invalid webhook signature."}, status_code=401)
+    try:
+        data = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON webhook payload."}, status_code=400)
+    if not isinstance(data, dict):
+        return JSONResponse({"error": "Webhook payload must be a JSON object."}, status_code=400)
+    try:
+        req = BillingWebhookRequest(**data)
+        result = process_payment_webhook(
+            event_id=req.event_id,
+            workspace_id=req.workspace_id,
+            plan_tier=req.plan_tier,
+            status=req.status,
+            provider=req.provider,
+            amount_minor=req.amount_minor,
+            currency=req.currency,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse(result, status_code=200)
+
+
+async def workspace_billing(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    events = list_billing_events(workspace_id=wid, limit=20, db_path=get_default_db_path())
+    return JSONResponse({"workspace_id": wid, "billing_events": events})
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -368,6 +434,8 @@ async def run_workflow_endpoint(request: Request) -> JSONResponse:
 
 routes = [
     Route("/health", health, methods=["GET"]),
+    Route("/pricing", pricing_catalog, methods=["GET"]),
+    Route("/billing/webhook", billing_webhook, methods=["POST"]),
     Route("/auth/register", auth_register, methods=["POST"]),
     Route("/auth/login", auth_login, methods=["POST"]),
     Route("/workspaces", get_workspaces, methods=["GET"]),
@@ -380,6 +448,7 @@ routes = [
     Route("/workspaces/{workspace_id}/plan", workspace_plan_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
 ]
 
