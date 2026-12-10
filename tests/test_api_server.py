@@ -120,6 +120,31 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual(r_runs.status_code, 200)
         self.assertEqual(len(r_runs.json()["workflow_runs"]), 1)
 
+    def test_workspace_settings_get_and_put_endpoints(self):
+        r_create = self.client.post("/workspaces", json={"name": "Petal Studio", "plan_tier": "FREE"})
+        self.assertEqual(r_create.status_code, 201)
+        wid = r_create.json()["workspace"]["id"]
+
+        r_put = self.client.put(
+            f"/workspaces/{wid}/settings",
+            json={
+                "product": "Same-day hand-tied flower bouquets",
+                "audience": "Delhi NCR",
+                "goal": "Get More Sales",
+                "monthly_budget": 12000,
+                "currency": "INR",
+                "landing_url": "https://petalstudio.in",
+                "max_monthly_budget": 20000,
+                "max_daily_budget": 800,
+            },
+        )
+        self.assertEqual(r_put.status_code, 200)
+        self.assertEqual(r_put.json()["settings"]["max_daily_budget"], 800.0)
+
+        r_get = self.client.get(f"/workspaces/{wid}/settings")
+        self.assertEqual(r_get.status_code, 200)
+        self.assertEqual(r_get.json()["settings"]["product"], "Same-day hand-tied flower bouquets")
+
 
 if __name__ == "__main__":
     unittest.main()

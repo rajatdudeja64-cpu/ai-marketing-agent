@@ -24,11 +24,13 @@ from database.backend import get_storage_status
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     ensure_workspace,
+    get_workspace_settings,
     get_workspace_usage,
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
     list_workspaces,
+    update_workspace_settings,
 )
 from safety.guardrails import get_default_db_path
 
@@ -51,6 +53,18 @@ class WorkspaceCreateRequest(BaseModel):
     plan_tier: str = Field(default="FREE")
     max_monthly_budget: float = Field(default=25000.0, gt=0)
     max_daily_budget: float = Field(default=1000.0, gt=0)
+
+
+class WorkspaceSettingsUpdateRequest(BaseModel):
+    business_name: str | None = Field(default=None, min_length=1, max_length=80)
+    product: str | None = Field(default=None, max_length=1000)
+    audience: str | None = Field(default=None, max_length=400)
+    goal: str | None = Field(default=None, max_length=80)
+    monthly_budget: float | None = Field(default=None, ge=0)
+    currency: str | None = Field(default=None, max_length=10)
+    landing_url: str | None = Field(default=None, max_length=300)
+    max_monthly_budget: float | None = Field(default=None, ge=1000)
+    max_daily_budget: float | None = Field(default=None, ge=100)
 
 
 class BusinessInput(BaseModel):
@@ -101,7 +115,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.4",
+            "version": "5.7",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -209,6 +223,46 @@ async def workspace_calendar(request: Request) -> JSONResponse:
     return JSONResponse({"workspace_id": wid, "content_calendar": items})
 
 
+async def workspace_settings_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    settings = get_workspace_settings(wid, db_path=get_default_db_path())
+    return JSONResponse({"settings": settings})
+
+
+async def workspace_settings_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceSettingsUpdateRequest(**body)
+        updated = update_workspace_settings(
+            workspace_id=wid,
+            business_name=req.business_name,
+            product=req.product,
+            audience=req.audience,
+            goal=req.goal,
+            monthly_budget=req.monthly_budget,
+            currency=req.currency,
+            landing_url=req.landing_url,
+            max_monthly_budget=req.max_monthly_budget,
+            max_daily_budget=req.max_daily_budget,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"settings": updated})
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -252,6 +306,8 @@ routes = [
     Route("/workspaces/{workspace_id}/usage", workspace_usage, methods=["GET"]),
     Route("/workspaces/{workspace_id}/runs", workspace_runs, methods=["GET"]),
     Route("/workspaces/{workspace_id}/calendar", workspace_calendar, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/settings", workspace_settings_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/settings", workspace_settings_put, methods=["PUT"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
 ]
 

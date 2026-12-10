@@ -113,6 +113,14 @@ def init_db(db_path: Path | str | None = None) -> None:
         for tbl in ("workflow_runs", "performance_snapshots", "activity_events", "content_calendar"):
             conn.ensure_column(tbl, "workspace_id", "TEXT NOT NULL DEFAULT 'default'")
 
+        # Non-destructive Stage 5.7 upgrade: per-workspace saved business profile settings
+        conn.ensure_column("workspaces", "product", "TEXT NOT NULL DEFAULT ''")
+        conn.ensure_column("workspaces", "audience", "TEXT NOT NULL DEFAULT ''")
+        conn.ensure_column("workspaces", "goal", "TEXT NOT NULL DEFAULT 'Generate Leads'")
+        conn.ensure_column("workspaces", "monthly_budget", "DOUBLE PRECISION NOT NULL DEFAULT 15000.0")
+        conn.ensure_column("workspaces", "currency", "TEXT NOT NULL DEFAULT 'INR'")
+        conn.ensure_column("workspaces", "landing_url", "TEXT NOT NULL DEFAULT ''")
+
         # Ensure a default workspace always exists (works identically on SQLite & PostgreSQL)
         now = datetime.now(timezone.utc).isoformat()
         conn.execute(
@@ -173,6 +181,97 @@ def list_workspaces(db_path: Path | str | None = None) -> list[dict]:
     with _connect(db_path) as conn:
         rows = conn.execute("SELECT * FROM workspaces ORDER BY created_at ASC, id ASC").fetchall()
     return [dict(r) for r in rows]
+
+
+def get_workspace_settings(
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Return saved business profile & budget guardrail caps for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT * FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            ws = conn.execute("SELECT * FROM workspaces WHERE id = ?", (DEFAULT_WORKSPACE_ID,)).fetchone()
+    return {
+        "workspace_id": ws["id"],
+        "business_name": ws["name"],
+        "plan_tier": ws["plan_tier"],
+        "product": ws.get("product", "") or "",
+        "audience": ws.get("audience", "") or "",
+        "goal": ws.get("goal", "Generate Leads") or "Generate Leads",
+        "monthly_budget": float(ws.get("monthly_budget", 15000.0) or 0.0),
+        "currency": ws.get("currency", "INR") or "INR",
+        "landing_url": ws.get("landing_url", "") or "",
+        "max_monthly_budget": float(ws.get("max_monthly_budget", 25000.0) or 25000.0),
+        "max_daily_budget": float(ws.get("max_daily_budget", 1000.0) or 1000.0),
+    }
+
+
+def update_workspace_settings(
+    workspace_id: str,
+    business_name: str | None = None,
+    product: str | None = None,
+    audience: str | None = None,
+    goal: str | None = None,
+    monthly_budget: float | None = None,
+    currency: str | None = None,
+    landing_url: str | None = None,
+    max_monthly_budget: float | None = None,
+    max_daily_budget: float | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Persist a workspace's business profile & hard budget caps (SQLite & PostgreSQL)."""
+    init_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    current = get_workspace_settings(ws_id, db_path=db_path)
+
+    new_name = str(business_name).strip() if business_name is not None and str(business_name).strip() else current["business_name"]
+    new_product = str(product).strip() if product is not None else current["product"]
+    new_audience = str(audience).strip() if audience is not None else current["audience"]
+    new_goal = str(goal).strip() if goal is not None and str(goal).strip() else current["goal"]
+    new_monthly = float(monthly_budget) if monthly_budget is not None else current["monthly_budget"]
+    new_currency = str(currency).upper().strip() if currency is not None and str(currency).strip() else current["currency"]
+    new_url = str(landing_url).strip() if landing_url is not None else current["landing_url"]
+    new_max_monthly = float(max_monthly_budget) if max_monthly_budget is not None else current["max_monthly_budget"]
+    new_max_daily = float(max_daily_budget) if max_daily_budget is not None else current["max_daily_budget"]
+
+    if new_currency not in ("INR", "USD", "GBP", "EUR"):
+        raise ValueError(f"Unsupported currency: {new_currency!r}. Choose INR, USD, GBP, or EUR.")
+    if new_monthly < 0:
+        raise ValueError("Requested monthly budget cannot be negative.")
+    if new_max_monthly < 1000:
+        raise ValueError("Hard monthly budget limit must be at least 1000.")
+    if new_max_daily < 100:
+        raise ValueError("Hard daily spend cap must be at least 100.")
+
+    with _connect(db_path) as conn:
+        exists = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not exists:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        conn.execute(
+            """
+            UPDATE workspaces
+            SET name = ?, product = ?, audience = ?, goal = ?,
+                monthly_budget = ?, currency = ?, landing_url = ?,
+                max_monthly_budget = ?, max_daily_budget = ?
+            WHERE id = ?
+            """,
+            (
+                new_name,
+                new_product,
+                new_audience,
+                new_goal,
+                new_monthly,
+                new_currency,
+                new_url,
+                new_max_monthly,
+                new_max_daily,
+                ws_id,
+            ),
+        )
+    return get_workspace_settings(ws_id, db_path=db_path)
 
 
 def get_workspace_usage(workspace_id: str = DEFAULT_WORKSPACE_ID, db_path: Path | str | None = None) -> dict:

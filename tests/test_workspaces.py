@@ -125,6 +125,35 @@ class SaaSWorkspaceTests(unittest.TestCase):
         self.assertEqual(len(items), 5)
         self.assertTrue(all(row["Status"] == "DRAFT" for row in items))
 
+    def test_workspace_settings_persist_and_validate(self):
+        ws = db.ensure_workspace(name="Sunrise Coffee", plan_tier="FREE", db_path=self.db_path)
+        updated = db.update_workspace_settings(
+            workspace_id=ws["id"],
+            business_name="Sunrise Artisan Coffee",
+            product="Single-origin roasted beans delivered fresh across Bengaluru",
+            audience="Coffee lovers in Bengaluru & Mumbai",
+            goal="Get More Sales",
+            monthly_budget=18000,
+            currency="INR",
+            landing_url="https://sunrisecoffee.in",
+            max_monthly_budget=30000,
+            max_daily_budget=1200,
+            db_path=self.db_path,
+        )
+        self.assertEqual(updated["business_name"], "Sunrise Artisan Coffee")
+        self.assertEqual(updated["max_monthly_budget"], 30000.0)
+        self.assertEqual(updated["max_daily_budget"], 1200.0)
+
+        reloaded = db.get_workspace_settings(ws["id"], db_path=self.db_path)
+        self.assertEqual(reloaded["product"], "Single-origin roasted beans delivered fresh across Bengaluru")
+        self.assertEqual(reloaded["landing_url"], "https://sunrisecoffee.in")
+        self.assertEqual(reloaded["goal"], "Get More Sales")
+
+        with self.assertRaises(ValueError):
+            db.update_workspace_settings(ws["id"], currency="BTC", db_path=self.db_path)
+        with self.assertRaises(ValueError):
+            db.update_workspace_settings(ws["id"], max_monthly_budget=500, db_path=self.db_path)
+
 
 if __name__ == "__main__":
     unittest.main()

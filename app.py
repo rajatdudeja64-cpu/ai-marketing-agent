@@ -22,6 +22,7 @@ from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
     ensure_workspace,
+    get_workspace_settings,
     get_workspace_usage,
     list_content_calendar,
     list_performance_snapshots,
@@ -30,6 +31,7 @@ from database.db import (
     save_content_calendar_drafts,
     seed_calm_instagram_schedule,
     update_calendar_item_status,
+    update_workspace_settings,
 )
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
@@ -197,10 +199,36 @@ if "cfg_positioning" not in st.session_state:
     _apply_selected_strategy()
 if "sample_limit" not in st.session_state:
     st.session_state["sample_limit"] = 50
+if "max_monthly" not in st.session_state:
+    st.session_state["max_monthly"] = 25000
+if "max_daily" not in st.session_state:
+    st.session_state["max_daily"] = 1000
 if "include_live_samples" not in st.session_state:
     st.session_state["include_live_samples"] = True
 if "include_instagram_context" not in st.session_state:
     st.session_state["include_instagram_context"] = True
+
+
+def _hydrate_workspace_settings(workspace_id: str, db_path, force_customer: bool = False) -> None:
+    """Auto-load saved business profile & hard budget caps when switching workspaces."""
+    saved = get_workspace_settings(workspace_id, db_path=db_path)
+    st.session_state["max_monthly"] = max(1000, int(saved["max_monthly_budget"]))
+    st.session_state["max_daily"] = max(100, int(saved["max_daily_budget"]))
+    has_custom_profile = bool(saved["product"] or saved["audience"] or saved["landing_url"])
+    if force_customer or has_custom_profile:
+        st.session_state["biz_name"] = saved["business_name"]
+        if saved["product"] or force_customer:
+            st.session_state["biz_product"] = saved["product"]
+        if saved["audience"] or force_customer:
+            st.session_state["biz_audience"] = saved["audience"]
+        if saved["goal"] in GOAL_OPTIONS:
+            st.session_state["biz_goal"] = saved["goal"]
+        st.session_state["biz_budget"] = max(0, int(saved["monthly_budget"]))
+        if saved["currency"] in CURRENCY_OPTIONS:
+            st.session_state["biz_currency"] = saved["currency"]
+        if saved["landing_url"] or force_customer:
+            st.session_state["ads_final_url"] = saved["landing_url"]
+    st.session_state["_hydrated_workspace_id"] = workspace_id
 
 with st.sidebar:
     if _required_passcode and st.session_state.get("admin_authenticated"):
@@ -218,6 +246,7 @@ with st.sidebar:
                 "last_result",
                 "ads_launch_result",
                 "ig_publish_result",
+                "_hydrated_workspace_id",
             ):
                 st.session_state.pop(k, None)
             st.rerun()
@@ -243,6 +272,12 @@ with st.sidebar:
             help="Each client workspace keeps its own isolated workflow runs, content calendar, snapshots, and monthly plan quota.",
         )
     ws_usage = get_workspace_usage(active_workspace_id, db_path=_db_path)
+    if st.session_state.get("_hydrated_workspace_id") != active_workspace_id:
+        _hydrate_workspace_settings(
+            active_workspace_id,
+            db_path=_db_path,
+            force_customer=not is_admin_session,
+        )
     st.caption(
         f"Plan: **{ws_usage['plan_tier']}** · Monthly runs: **{ws_usage['runs_this_month']} / {ws_usage['monthly_run_limit']}** "
         f"· Drafts: **{ws_usage['pending_calendar_drafts']}**"
@@ -273,10 +308,28 @@ with st.sidebar:
     st.divider()
     st.header("Safety & Budget Controls")
     emergency_stop = st.toggle("Emergency Stop (Pause All Actions)", value=False)
-    max_monthly = st.number_input("Hard Monthly Budget Limit", min_value=1000, value=25000, step=1000)
-    max_daily = st.number_input("Hard Daily Spend Cap", min_value=100, value=1000, step=100)
+    max_monthly = st.number_input("Hard Monthly Budget Limit", min_value=1000, step=1000, key="max_monthly")
+    max_daily = st.number_input("Hard Daily Spend Cap", min_value=100, step=100, key="max_daily")
     if emergency_stop:
         st.error("EMERGENCY STOP ACTIVE — All campaign actions are blocked.")
+    if st.button("Save Business & Budget Settings", key="save_ws_settings_btn", width="stretch"):
+        try:
+            update_workspace_settings(
+                workspace_id=active_workspace_id,
+                business_name=st.session_state.get("biz_name", ""),
+                product=st.session_state.get("biz_product", ""),
+                audience=st.session_state.get("biz_audience", ""),
+                goal=st.session_state.get("biz_goal", GOAL_OPTIONS[0]),
+                monthly_budget=float(st.session_state.get("biz_budget", 15000)),
+                currency=st.session_state.get("biz_currency", "INR"),
+                landing_url=st.session_state.get("ads_final_url", ""),
+                max_monthly_budget=float(max_monthly),
+                max_daily_budget=float(max_daily),
+                db_path=_db_path,
+            )
+            st.success(f"Saved workspace profile & budget caps to {_storage_short}.")
+        except ValueError as err:
+            st.error(str(err))
 
     st.divider()
     st.header("Business Profile & Strategy")
@@ -407,6 +460,23 @@ if submitted:
             "monthly_budget": float(monthly_budget),
             "currency": currency,
         }
+        if not is_admin_session:
+            try:
+                update_workspace_settings(
+                    workspace_id=active_workspace_id,
+                    business_name=business["name"],
+                    product=business["product"],
+                    audience=business["audience"],
+                    goal=business["goal"],
+                    monthly_budget=business["monthly_budget"],
+                    currency=business["currency"],
+                    landing_url=st.session_state.get("ads_final_url", ""),
+                    max_monthly_budget=float(max_monthly),
+                    max_daily_budget=float(max_daily),
+                    db_path=get_default_db_path(),
+                )
+            except Exception:
+                pass
         live_rows = []
         if is_admin_session and st.session_state.get("include_live_samples"):
             live_rows = (st.session_state.get("live_campaigns") or [])[: strategy_config["sample_limit"]]
