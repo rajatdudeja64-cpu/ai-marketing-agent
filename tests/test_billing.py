@@ -27,8 +27,12 @@ class BillingWebhookTests(unittest.TestCase):
     def test_public_pricing_endpoint_returns_all_tiers(self):
         r = self.client.get("/pricing")
         self.assertEqual(r.status_code, 200)
-        tiers = [p["tier"] for p in r.json()["plans"]]
+        plans = r.json()["plans"]
+        tiers = [p["tier"] for p in plans]
         self.assertEqual(tiers, ["FREE", "PRO", "AGENCY"])
+        for plan in plans:
+            for key in ("price_usd", "price_gbp", "price_eur", "price_inr"):
+                self.assertIn(key, plan)
 
     def test_signed_billing_webhook_upgrades_idempotently_and_handles_refund(self):
         ws = db.ensure_workspace("Bright Bakery", plan_tier="FREE", db_path=self.db_path)

@@ -711,47 +711,44 @@ def list_content_calendar(
 
 CALM_INSTAGRAM_SCHEDULE = [
     {
-        "scheduled_date": "2026-12-08",
-        "format": "Reel (15s MP4 · 7:30 PM IST)",
-        "visual_idea": "Animated 15s Reel (assets/reels/reel-1-guardrails.mp4) with ambient tech audio & cover.",
-        "caption": (
-            "Tired of AI tools that guess with your ad budget?\n\n"
-            "We built StrataMark AI around 7 specialized marketing agents and hard financial guardrails:\n"
-            "01. Hard Daily & Monthly Spend Caps\n"
-            "02. PAUSED by Default via Google Ads API v26\n"
-            "03. 1-Click Human Approval Gate for Posts, Carousels, Stories & Reels.\n\n"
-            "Tap the link in @stratamark.ai bio to start your free cloud workspace today.\n\n"
-            "#StrataMarkAI #AIMarketing #InstagramReels #GoogleAds #MarketingAutomation #MultiAgentAI #SaaSLaunch #StartupGrowth #DigitalMarketing #D2CIndia #SmallBusinessOwner"
-        ),
-    },
-    {
-        "scheduled_date": "2026-12-09",
-        "format": "Story (Highlight: 7 Agents)",
-        "visual_idea": "9:16 vertical Story breaking down the 7 AI Agents -> add to '7 Agents' Highlight.",
+        "scheduled_date": "2026-12-12",
+        "format": "Story (8:30 PM IST · 3:00 PM UK · 10:00 AM EST)",
+        "visual_idea": "9:16 vertical Story breaking down all 7 AI Agents -> add to '7 Agents' Highlight.",
         "caption": "Story #2 — Add to Highlight: 7 Agents (light touch on feed rest day).",
     },
     {
-        "scheduled_date": "2026-12-10",
-        "format": "Carousel (7:30 PM IST)",
-        "visual_idea": "5-slide swipeable Carousel: 3 Google Ads Mistakes That Burn 40% of Small Business Budgets.",
+        "scheduled_date": "2026-12-13",
+        "format": "Reel (15s MP4 · 8:30 PM IST · 3:00 PM UK · 10:00 AM EST)",
+        "visual_idea": "Animated 15s Global Reel showing Free Cloud Workspace signup (USD/GBP/EUR/INR) -> 7-agent plan in 60s.",
         "caption": (
-            "3 Google Ads mistakes quietly burning 40% of small business budgets — and how negative keywords + hard spend caps stop them before launch.\n\n"
-            "#StrataMarkAI #GoogleAds #PPCManagement #SmallBusinessMarketing #AIMarketing"
+            "Start your own 7-agent AI marketing team in 20 seconds — free, worldwide (USD · GBP · EUR · INR).\n\n"
+            "StrataMark AI builds your Google Ads + Instagram growth plan behind hard daily spend caps and human approval gates.\n\n"
+            "Tap the link in @stratamark.ai bio to launch your free cloud workspace today.\n\n"
+            "#StrataMarkAI #AIMarketing #GoogleAds #SaaSFounder #SmallBusinessOwner #EcommerceGrowth #MarketingAutomation #StartupGrowth"
         ),
     },
     {
-        "scheduled_date": "2026-12-11",
-        "format": "Story (Highlight: Guardrails)",
+        "scheduled_date": "2026-12-15",
+        "format": "Reel (15s MP4 · 8:30 PM IST · 3:00 PM UK · 10:00 AM EST)",
+        "visual_idea": "15s Reel showing Hard Spend Caps & Emergency Stop blocking runaway Google Ads bills.",
+        "caption": (
+            "How hard spend caps stop runaway Google Ads bills before a single dollar is spent.\n\n"
+            "#StrataMarkAI #GoogleAds #PPCManagement #AIMarketing #SmallBusinessOwner #MarketingAutomation"
+        ),
+    },
+    {
+        "scheduled_date": "2026-12-16",
+        "format": "Story (8:30 PM IST · 3:00 PM UK · 10:00 AM EST)",
         "visual_idea": "9:16 vertical Story showcasing Emergency Stop & Hard Spend Caps -> add to 'Guardrails' Highlight.",
         "caption": "Story #3 — Add to Highlight: Guardrails (feed rest day).",
     },
     {
-        "scheduled_date": "2026-12-12",
-        "format": "Reel (20s Demo · 7:30 PM IST)",
-        "visual_idea": "20s walkthrough showing Free Workspace signup -> 7-day plan generated in 60 seconds.",
+        "scheduled_date": "2026-12-17",
+        "format": "Carousel (8:30 PM IST · 3:00 PM UK · 10:00 AM EST)",
+        "visual_idea": "5-slide global Carousel: 7-Day Instagram Content Calendar Formula for Small Businesses.",
         "caption": (
-            "Watch how a founder creates an isolated Free Cloud Workspace on StrataMark AI and generates a complete Google Ads + Instagram plan in 60 seconds.\n\n"
-            "#StrataMarkAI #AIMarketing #InstagramReels #SaaSLaunch #StartupGrowth"
+            "The calm 7-day Instagram content calendar formula for founders worldwide (US · UK · Europe · Global).\n\n"
+            "#StrataMarkAI #InstagramGrowth #AIMarketing #SaaSFounder #SmallBusinessMarketing #StartupGrowth"
         ),
     },
 ]

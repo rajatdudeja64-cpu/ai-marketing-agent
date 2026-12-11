@@ -139,7 +139,7 @@ st.caption(
 
 PROFILES_BY_ID = {profile["id"]: profile for profile in BUSINESS_PROFILES}
 GOAL_OPTIONS = ["Get More Sales", "Generate Leads", "Build Brand Awareness"]
-CURRENCY_OPTIONS = ["INR", "USD", "GBP", "EUR"]
+CURRENCY_OPTIONS = ["USD", "GBP", "EUR", "INR"]
 
 
 def _current_profile() -> dict:
@@ -294,7 +294,11 @@ with st.sidebar:
         active_tier = ws_usage.get("plan_tier", "FREE")
         for tier_key, plan in SAAS_PLANS.items():
             badge = " ← Current" if tier_key == active_tier else ""
-            price_str = "₹0 / mo" if plan["price_inr"] == 0 else f"₹{plan['price_inr']:,} / mo (${plan['price_usd']})"
+            price_str = (
+                "$0 / mo"
+                if plan["price_usd"] == 0
+                else f"${plan['price_usd']}/mo · £{plan['price_gbp']} · ₹{plan['price_inr']:,}"
+            )
             st.markdown(f"**{plan['name']} ({tier_key})** · `{price_str}`{badge}")
             st.caption(" · ".join(plan["highlights"][:2]))
             if tier_key != active_tier and tier_key != "FREE":
@@ -365,8 +369,8 @@ with st.sidebar:
                 product=st.session_state.get("biz_product", ""),
                 audience=st.session_state.get("biz_audience", ""),
                 goal=st.session_state.get("biz_goal", GOAL_OPTIONS[0]),
-                monthly_budget=float(st.session_state.get("biz_budget", 15000)),
-                currency=st.session_state.get("biz_currency", "INR"),
+                monthly_budget=float(st.session_state.get("biz_budget", 2000)),
+                currency=st.session_state.get("biz_currency", "USD"),
                 landing_url=st.session_state.get("ads_final_url", ""),
                 max_monthly_budget=float(max_monthly),
                 max_daily_budget=float(max_daily),
@@ -383,7 +387,7 @@ with st.sidebar:
         list(PROFILES_BY_ID),
         key="profile_choice",
         on_change=_apply_selected_profile,
-        help="Switch between OmniAssist AI, the Milkbasket demo, or a Custom Business profile.",
+        help="Switch between StrataMark AI, the Milkbasket demo, or a Custom Business profile.",
     )
     active_strategies = _strategies_for_current_profile()
     st.radio(
@@ -416,7 +420,7 @@ with st.sidebar:
             "Extra instructions",
             key="cfg_notes",
             height=70,
-            placeholder="Example: stay inside Gurugram, and do not mention discounts",
+            placeholder="Example: focus on US & UK buyers, and do not mention discounts",
         )
 
     st.checkbox("Send live campaign samples to the agent", key="include_live_samples")
@@ -511,12 +515,12 @@ with st.form("business_form"):
         name = st.text_input(
             "Business Name",
             key="biz_name",
-            placeholder="OmniAssist AI",
+            placeholder="StrataMark AI",
         )
         audience = st.text_input(
             "Target Audience & Location",
             key="biz_audience",
-            placeholder="Tech-savvy Indian professionals and students",
+            placeholder="Small business owners & founders in the US, UK, and worldwide",
         )
         goal = st.selectbox("Primary Marketing Goal", GOAL_OPTIONS, key="biz_goal")
     with col2:

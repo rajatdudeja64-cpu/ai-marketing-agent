@@ -20,20 +20,31 @@ class DBIntegrityError(Exception):
     """Unified uniqueness/constraint violation error across SQLite and PostgreSQL."""
 
 
+def _clean_dsn(value: Any) -> str:
+    """Trim whitespace and accidental wrapping quotes from a pasted DATABASE_URL."""
+    if not isinstance(value, str):
+        return ""
+    cleaned = value.strip()
+    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
+
+
 def is_postgres_url(value: Any) -> bool:
-    return isinstance(value, str) and value.strip().lower().startswith(_PG_PREFIXES)
+    return _clean_dsn(value).lower().startswith(_PG_PREFIXES)
 
 
 def get_database_url() -> str:
-    """Read DATABASE_URL from env or Streamlit secrets (never returns whitespace)."""
-    env_url = (os.getenv("DATABASE_URL") or "").strip()
+    """Read DATABASE_URL from env or Streamlit secrets (strips whitespace & accidental quotes)."""
+    env_url = _clean_dsn(os.getenv("DATABASE_URL") or "")
     if env_url:
         return env_url
     try:
         import streamlit as st
         secret_url = st.secrets.get("DATABASE_URL")
-        if secret_url and str(secret_url).strip():
-            return str(secret_url).strip()
+        cleaned_secret = _clean_dsn(str(secret_url)) if secret_url is not None else ""
+        if cleaned_secret:
+            return cleaned_secret
     except Exception:
         pass
     return ""
@@ -48,7 +59,7 @@ def resolve_backend(db_path: Path | str | None = None) -> tuple[str, str]:
     - If `db_path` is None, use DATABASE_URL when configured, else local SQLite DB_FILE.
     """
     if is_postgres_url(db_path):
-        return "postgres", str(db_path).strip()
+        return "postgres", _clean_dsn(db_path)
     if db_path is not None:
         return "sqlite", str(db_path)
     url = get_database_url()

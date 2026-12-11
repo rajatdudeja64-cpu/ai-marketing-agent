@@ -19,8 +19,10 @@ SAAS_PLANS = {
     "FREE": {
         "tier": "FREE",
         "name": "Free Beta",
-        "price_inr": 0,
         "price_usd": 0,
+        "price_gbp": 0,
+        "price_eur": 0,
+        "price_inr": 0,
         "monthly_runs": PLAN_RUN_LIMITS["FREE"],
         "highlights": [
             "Isolated Cloud PostgreSQL Workspace",
@@ -32,8 +34,10 @@ SAAS_PLANS = {
     "PRO": {
         "tier": "PRO",
         "name": "Pro Growth",
-        "price_inr": 1999,
         "price_usd": 24,
+        "price_gbp": 19,
+        "price_eur": 22,
+        "price_inr": 1999,
         "monthly_runs": PLAN_RUN_LIMITS["PRO"],
         "highlights": [
             "100 multi-agent workflow runs / month",
@@ -45,8 +49,10 @@ SAAS_PLANS = {
     "AGENCY": {
         "tier": "AGENCY",
         "name": "Agency Scale",
-        "price_inr": 6999,
         "price_usd": 79,
+        "price_gbp": 62,
+        "price_eur": 72,
+        "price_inr": 6999,
         "monthly_runs": PLAN_RUN_LIMITS["AGENCY"],
         "highlights": [
             "500 multi-agent workflow runs / month",

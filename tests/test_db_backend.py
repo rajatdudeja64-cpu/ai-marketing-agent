@@ -101,6 +101,17 @@ class DatabaseBackendTests(unittest.TestCase):
         self.assertEqual(status["host"], "db.abcd.supabase.co")
         self.assertNotIn("SuperSecretPass99", str(status))
 
+    def test_quoted_database_url_strips_accidental_quotes(self):
+        quoted = '"postgresql://user:pass@ep-demo.us-east-2.aws.neon.tech/neondb?sslmode=require"'
+        with mock.patch.dict("os.environ", {"DATABASE_URL": quoted}):
+            self.assertEqual(
+                backend.get_database_url(),
+                "postgresql://user:pass@ep-demo.us-east-2.aws.neon.tech/neondb?sslmode=require",
+            )
+            kind, dsn = backend.resolve_backend()
+            self.assertEqual(kind, "postgres")
+            self.assertTrue(dsn.startswith("postgresql://"))
+
     def test_default_db_path_uses_postgres_in_prod_but_isolates_tests(self):
         dsn = "postgresql://user:pass@db.example.com:5432/stratamark"
         with mock.patch.dict("os.environ", {"DATABASE_URL": dsn}):
