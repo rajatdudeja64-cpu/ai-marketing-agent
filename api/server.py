@@ -158,7 +158,7 @@ async def pricing_catalog(request: Request) -> JSONResponse:
     return JSONResponse(
         {
             "plans": list(SAAS_PLANS.values()),
-            "supported_webhooks": ["lemonsqueezy", "stripe", "razorpay", "custom"],
+            "supported_webhooks": ["dodopayments", "lemonsqueezy", "stripe", "razorpay", "custom"],
         }
     )
 
@@ -370,7 +370,7 @@ async def billing_webhook(request: Request) -> JSONResponse:
     if not isinstance(data, dict):
         return JSONResponse({"error": "Webhook payload must be a JSON object."}, status_code=400)
     try:
-        normalized = parse_provider_webhook(data)
+        normalized = parse_provider_webhook(data, db_path=get_default_db_path())
         req = BillingWebhookRequest(**normalized)
         result = process_payment_webhook(
             event_id=req.event_id,

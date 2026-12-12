@@ -7,6 +7,7 @@ Works identically on local SQLite and cloud Neon PostgreSQL with idempotent repl
 """
 
 from datetime import datetime, timezone
+import base64
 import hashlib
 import hmac
 import os
@@ -14,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from database.auth import get_user_by_email
 from database.backend import DBIntegrityError, connect_db
 from database.db import DEFAULT_WORKSPACE_ID, PLAN_RUN_LIMITS, init_db, update_workspace_plan
 from safety.guardrails import log_activity
@@ -159,13 +161,69 @@ def verify_stripe_signature(raw_body: bytes, stripe_header: str, secret: str) ->
     return any(hmac.compare_digest(sig, expected) for sig in v1_sigs)
 
 
+def _decode_standard_webhook_secret(secret: str) -> bytes:
+    cleaned = _clean_secret_or_url(secret)
+    if cleaned.startswith("whsec_"):
+        raw_b64 = cleaned[len("whsec_"):]
+        try:
+            return base64.b64decode(raw_b64)
+        except Exception:
+            return raw_b64.encode("utf-8")
+    return cleaned.encode("utf-8")
+
+
+def compute_standard_webhook_signature(
+    raw_body: bytes,
+    secret: str,
+    webhook_id: str,
+    webhook_timestamp: int | str,
+) -> str:
+    """Compute a Standard Webhooks signature header (`v1,<base64>`) used by Dodo Payments."""
+    key = _decode_standard_webhook_secret(secret)
+    signed_payload = f"{webhook_id}.{webhook_timestamp}.".encode("utf-8") + raw_body
+    digest = base64.b64encode(hmac.new(key, signed_payload, hashlib.sha256).digest()).decode("ascii")
+    return f"v1,{digest}"
+
+
+def verify_standard_webhook_signature(
+    raw_body: bytes,
+    webhook_id: str,
+    webhook_timestamp: str,
+    webhook_signature: str,
+    secret: str,
+) -> bool:
+    """Verify Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) in constant time."""
+    wid = str(webhook_id or "").strip()
+    wts = str(webhook_timestamp or "").strip()
+    wsig = str(webhook_signature or "").strip()
+    cleaned_sec = _clean_secret_or_url(str(secret or ""))
+    if not wid or not wts or not wsig or not cleaned_sec:
+        return False
+    expected_full = compute_standard_webhook_signature(raw_body, cleaned_sec, wid, wts)
+    _, _, expected_b64 = expected_full.partition(",")
+    for token in wsig.split():
+        ver, sep, sig_val = token.strip().partition(",")
+        if sep and ver == "v1" and hmac.compare_digest(sig_val.strip(), expected_b64):
+            return True
+    return False
+
+
 def verify_request_webhook_signature(raw_body: bytes, headers: dict[str, str], secret: str) -> bool:
-    """Verify signature across Lemon Squeezy (X-Signature), Stripe (Stripe-Signature),
-    Razorpay (X-Razorpay-Signature), and custom (X-Webhook-Signature) headers."""
+    """Verify signature across Dodo Payments (Standard Webhooks), Lemon Squeezy (X-Signature),
+    Stripe (Stripe-Signature), Razorpay (X-Razorpay-Signature), and custom (X-Webhook-Signature)."""
     cleaned_sec = _clean_secret_or_url(str(secret or ""))
     if not cleaned_sec:
         return True
     lower_headers = {str(k).lower(): str(v) for k, v in (headers or {}).items()}
+    std_sig = lower_headers.get("webhook-signature", "").strip()
+    if std_sig:
+        return verify_standard_webhook_signature(
+            raw_body=raw_body,
+            webhook_id=lower_headers.get("webhook-id", ""),
+            webhook_timestamp=lower_headers.get("webhook-timestamp", ""),
+            webhook_signature=std_sig,
+            secret=cleaned_sec,
+        )
     stripe_sig = lower_headers.get("stripe-signature", "").strip()
     if stripe_sig:
         return verify_stripe_signature(raw_body, stripe_sig, cleaned_sec)
@@ -196,8 +254,24 @@ def _infer_plan_tier(*candidates: Any) -> str:
     return ""
 
 
-def parse_provider_webhook(payload: dict) -> dict:
-    """Normalize Lemon Squeezy, Stripe, Razorpay, or direct StrataMark webhook JSON payloads."""
+def _infer_tier_from_amount(amount_minor: int, currency: str) -> str:
+    cur = str(currency or "USD").upper().strip()
+    amt = max(0, int(amount_minor or 0))
+    if cur == "INR":
+        if amt >= 500000:
+            return "AGENCY"
+        if amt >= 100000:
+            return "PRO"
+    else:
+        if amt >= 6000:
+            return "AGENCY"
+        if amt >= 1500:
+            return "PRO"
+    return ""
+
+
+def parse_provider_webhook(payload: dict, db_path: Path | str | None = None) -> dict:
+    """Normalize Dodo Payments, Lemon Squeezy, Stripe, Razorpay, or direct StrataMark webhooks."""
     if not isinstance(payload, dict):
         raise ValueError("Webhook payload must be a JSON object.")
 
@@ -211,6 +285,74 @@ def parse_provider_webhook(payload: dict) -> dict:
             "provider": str(payload.get("provider", "custom")).strip().lower() or "custom",
             "amount_minor": max(0, int(payload.get("amount_minor", 0) or 0)),
             "currency": str(payload.get("currency", "USD")).upper().strip() or "USD",
+        }
+
+    # 2. Native Dodo Payments Standard Webhook payload (Global US/UK/EU + India MoR)
+    dodo_type = str(payload.get("type") or "").strip().lower()
+    dodo_data = payload.get("data") if isinstance(payload.get("data"), dict) else None
+    if (
+        dodo_type
+        and dodo_data is not None
+        and "object" not in dodo_data
+        and (
+            "business_id" in payload
+            or dodo_data.get("payload_type") in ("Payment", "Subscription", "Refund", "Dispute")
+            or "payment_id" in dodo_data
+            or "subscription_id" in dodo_data
+        )
+    ):
+        metadata = dodo_data.get("metadata") if isinstance(dodo_data.get("metadata"), dict) else {}
+        customer = dodo_data.get("customer") if isinstance(dodo_data.get("customer"), dict) else {}
+
+        if dodo_type in ("payment.succeeded", "subscription.active", "subscription.renewed"):
+            status = "PAID"
+        elif dodo_type in ("refund.succeeded", "subscription.cancelled", "subscription.expired", "dispute.opened"):
+            status = "REFUNDED"
+        elif dodo_type in ("payment.failed", "subscription.failed", "subscription.on_hold"):
+            status = "FAILED"
+        else:
+            raise ValueError(f"Unsupported Dodo Payments webhook event: {dodo_type!r}.")
+
+        workspace_id = str(
+            metadata.get("workspace_id") or metadata.get("workspace") or ""
+        ).strip()
+        if not workspace_id and customer.get("email"):
+            matched_user = get_user_by_email(str(customer["email"]), db_path=db_path)
+            if matched_user and matched_user.get("workspace_id"):
+                workspace_id = str(matched_user["workspace_id"]).strip()
+
+        amount = dodo_data.get("total_amount")
+        if amount is None:
+            amount = dodo_data.get("amount")
+        if amount is None:
+            amount = dodo_data.get("recurring_pre_tax_amount") or 0
+        amount_int = max(0, int(amount or 0))
+        currency = str(dodo_data.get("currency") or "USD").upper().strip()
+
+        plan_tier = _infer_plan_tier(
+            metadata.get("plan_tier"),
+            metadata.get("plan"),
+            dodo_data.get("product_name"),
+            dodo_data.get("description"),
+        ) or _infer_tier_from_amount(amount_int, currency)
+
+        obj_id = str(
+            dodo_data.get("payment_id")
+            or dodo_data.get("refund_id")
+            or dodo_data.get("subscription_id")
+            or payload.get("timestamp")
+            or ""
+        ).strip()
+        if not obj_id:
+            raise ValueError("Dodo Payments webhook missing payment_id / subscription_id.")
+        return {
+            "event_id": f"dodo_{dodo_type}_{obj_id}",
+            "workspace_id": workspace_id,
+            "plan_tier": plan_tier,
+            "status": status,
+            "provider": "dodopayments",
+            "amount_minor": amount_int,
+            "currency": currency,
         }
 
     # 2. Native Lemon Squeezy payload (Global US/UK/EU Merchant of Record)
@@ -372,7 +514,13 @@ def build_checkout_url(
     host = (parsed.hostname or "").lower()
     params = dict(parse_qsl(parsed.query, keep_blank_values=True))
 
-    if "lemonsqueezy.com" in host:
+    if "dodopayments.com" in host:
+        params["metadata_workspace_id"] = ws_id
+        params["metadata_plan_tier"] = tier
+        if email:
+            params["email"] = email
+        params.setdefault("redirect_url", "https://stratamark-ai.streamlit.app")
+    elif "lemonsqueezy.com" in host:
         params["checkout[custom][workspace_id]"] = ws_id
         params["checkout[custom][plan_tier]"] = tier
         if email:

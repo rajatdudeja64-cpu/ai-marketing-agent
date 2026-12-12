@@ -7,7 +7,7 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from api.server import app
-from database import billing, db
+from database import auth, billing, db
 from safety import guardrails
 
 
@@ -233,19 +233,115 @@ class BillingWebhookTests(unittest.TestCase):
             self.assertEqual(r_rzp.status_code, 200)
             self.assertEqual(r_rzp.json()["workspace"]["plan_tier"], "PRO")
 
+    def test_native_dodo_payments_standard_webhook_and_email_fallback(self):
+        # Standard Webhooks base64 whsec_ secret format used by Dodo Payments
+        secret = "whsec_U3RyYXRhTWFya0RvZG9UZXN0U2VjcmV0MjAyNg=="
+        user = auth.register_user(
+            email="alex@nygrowth.us",
+            password="StrongPassword!1",
+            full_name="Alex Mercer",
+            business_name="NY Growth Lab",
+            plan_tier="FREE",
+            db_path=self.db_path,
+        )
+        wid = user["workspace_id"]
+
+        # Test 1: payment.succeeded with explicit metadata.workspace_id & plan_tier
+        dodo_payload = {
+            "livemode": False,
+            "business_id": "bus_stratamark_01",
+            "type": "payment.succeeded",
+            "timestamp": "2026-12-12T16:40:00Z",
+            "data": {
+                "payload_type": "Payment",
+                "payment_id": "pay_dodo_001",
+                "total_amount": 2400,
+                "currency": "USD",
+                "status": "succeeded",
+                "metadata": {"workspace_id": wid, "plan_tier": "PRO"},
+                "customer": {"email": "alex@nygrowth.us", "name": "Alex Mercer"},
+            },
+        }
+        raw = json.dumps(dodo_payload).encode("utf-8")
+        wh_id = "msg_dodo_001"
+        wh_ts = "1765557600"
+        wh_sig = billing.compute_standard_webhook_signature(raw, secret, wh_id, wh_ts)
+
+        with mock.patch.dict("os.environ", {"BILLING_WEBHOOK_SECRET": secret}):
+            # Wrong signature rejected with 401
+            r_bad = self.client.post(
+                "/billing/webhook",
+                content=raw,
+                headers={
+                    "Content-Type": "application/json",
+                    "webhook-id": wh_id,
+                    "webhook-timestamp": wh_ts,
+                    "webhook-signature": "v1,invalidbase64==",
+                },
+            )
+            self.assertEqual(r_bad.status_code, 401)
+
+            # Valid Standard Webhooks signature upgrades FREE -> PRO (100 runs)
+            r_ok = self.client.post(
+                "/billing/webhook",
+                content=raw,
+                headers={
+                    "Content-Type": "application/json",
+                    "webhook-id": wh_id,
+                    "webhook-timestamp": wh_ts,
+                    "webhook-signature": wh_sig,
+                },
+            )
+            self.assertEqual(r_ok.status_code, 200)
+            self.assertTrue(r_ok.json()["processed"])
+            self.assertEqual(r_ok.json()["workspace"]["plan_tier"], "PRO")
+            self.assertEqual(r_ok.json()["workspace"]["monthly_run_limit"], 100)
+
+            # Test 2: Email-fallback lookup (no metadata_workspace_id) upgrades to AGENCY by $79 amount
+            dodo_agency = {
+                "livemode": False,
+                "business_id": "bus_stratamark_01",
+                "type": "subscription.active",
+                "timestamp": "2026-12-12T16:45:00Z",
+                "data": {
+                    "payload_type": "Subscription",
+                    "subscription_id": "sub_dodo_790",
+                    "recurring_pre_tax_amount": 7900,
+                    "currency": "USD",
+                    "metadata": {},
+                    "customer": {"email": "alex@nygrowth.us"},
+                },
+            }
+            raw2 = json.dumps(dodo_agency).encode("utf-8")
+            sig2 = billing.compute_standard_webhook_signature(raw2, secret, "msg_dodo_002", "1765557900")
+            r_ag = self.client.post(
+                "/billing/webhook",
+                content=raw2,
+                headers={
+                    "Content-Type": "application/json",
+                    "webhook-id": "msg_dodo_002",
+                    "webhook-timestamp": "1765557900",
+                    "webhook-signature": sig2,
+                },
+            )
+            self.assertEqual(r_ag.status_code, 200)
+            self.assertEqual(r_ag.json()["workspace"]["plan_tier"], "AGENCY")
+            self.assertEqual(r_ag.json()["workspace"]["monthly_run_limit"], 500)
+
     def test_build_checkout_url_injects_workspace_id_per_gateway(self):
         with mock.patch.dict(
             "os.environ",
             {
-                "PRO_CHECKOUT_URL": '"https://stratamark.lemonsqueezy.com/buy/abc-123"',
+                "PRO_CHECKOUT_URL": '"https://test.checkout.dodopayments.com/buy/pdt_pro_123"',
                 "AGENCY_CHECKOUT_URL": "https://buy.stripe.com/test_xyz",
                 "PRO_CHECKOUT_URL_INR": "https://rzp.io/l/stratamark-pro",
             },
         ):
-            ls_url = billing.build_checkout_url("PRO", "london-roast", user_email="founder@roast.co.uk")
-            self.assertIn("checkout%5Bcustom%5D%5Bworkspace_id%5D=london-roast", ls_url)
-            self.assertIn("checkout%5Bcustom%5D%5Bplan_tier%5D=PRO", ls_url)
-            self.assertIn("checkout%5Bemail%5D=founder%40roast.co.uk", ls_url)
+            dodo_url = billing.build_checkout_url("PRO", "london-roast", user_email="founder@roast.co.uk")
+            self.assertIn("metadata_workspace_id=london-roast", dodo_url)
+            self.assertIn("metadata_plan_tier=PRO", dodo_url)
+            self.assertIn("email=founder%40roast.co.uk", dodo_url)
+            self.assertIn("redirect_url=https%3A%2F%2Fstratamark-ai.streamlit.app", dodo_url)
 
             st_url = billing.build_checkout_url("AGENCY", "austin-digital", user_email="ceo@austin.io")
             self.assertIn("client_reference_id=austin-digital", st_url)

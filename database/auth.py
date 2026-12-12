@@ -145,6 +145,17 @@ def authenticate_user(
     return _public_user(row)
 
 
+def get_user_by_email(email: str, db_path: Path | str | None = None) -> dict | None:
+    """Look up a safe public user record by email (never includes password hashes)."""
+    init_auth_db(db_path)
+    clean_email = str(email or "").strip().lower()
+    if not clean_email:
+        return None
+    with _connect(db_path) as conn:
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (clean_email,)).fetchone()
+    return _public_user(row) if row else None
+
+
 def list_users(db_path: Path | str | None = None) -> list[dict]:
     """Return safe public user records (never includes password hashes)."""
     init_auth_db(db_path)
