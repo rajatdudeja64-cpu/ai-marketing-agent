@@ -24,8 +24,9 @@ from database.backend import get_storage_status
 from database.billing import (
     SAAS_PLANS,
     list_billing_events,
+    parse_provider_webhook,
     process_payment_webhook,
-    verify_webhook_signature,
+    verify_request_webhook_signature,
 )
 from database.db import (
     DEFAULT_WORKSPACE_ID,
@@ -147,14 +148,19 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.12",
+            "version": "5.13",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
 
 
 async def pricing_catalog(request: Request) -> JSONResponse:
-    return JSONResponse({"plans": list(SAAS_PLANS.values())})
+    return JSONResponse(
+        {
+            "plans": list(SAAS_PLANS.values()),
+            "supported_webhooks": ["lemonsqueezy", "stripe", "razorpay", "custom"],
+        }
+    )
 
 
 async def auth_register(request: Request) -> JSONResponse:
@@ -355,14 +361,8 @@ async def workspace_integrations_put(request: Request) -> JSONResponse:
 async def billing_webhook(request: Request) -> JSONResponse:
     raw_body = await request.body()
     secret = (os.getenv("BILLING_WEBHOOK_SECRET") or "").strip()
-    if secret:
-        sig = (
-            request.headers.get("X-Webhook-Signature")
-            or request.headers.get("X-Razorpay-Signature")
-            or ""
-        ).strip()
-        if not verify_webhook_signature(raw_body, sig, secret):
-            return JSONResponse({"error": "Invalid webhook signature."}, status_code=401)
+    if secret and not verify_request_webhook_signature(raw_body, dict(request.headers), secret):
+        return JSONResponse({"error": "Invalid webhook signature."}, status_code=401)
     try:
         data = json.loads(raw_body.decode("utf-8"))
     except Exception:
@@ -370,7 +370,8 @@ async def billing_webhook(request: Request) -> JSONResponse:
     if not isinstance(data, dict):
         return JSONResponse({"error": "Webhook payload must be a JSON object."}, status_code=400)
     try:
-        req = BillingWebhookRequest(**data)
+        normalized = parse_provider_webhook(data)
+        req = BillingWebhookRequest(**normalized)
         result = process_payment_webhook(
             event_id=req.event_id,
             workspace_id=req.workspace_id,

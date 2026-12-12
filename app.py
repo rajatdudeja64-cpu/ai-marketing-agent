@@ -18,7 +18,7 @@ from agents.optimization_agent import (
 from agents.strategy_presets import BUSINESS_PROFILES
 from database.auth import authenticate_user, register_user
 from database.backend import get_storage_status
-from database.billing import SAAS_PLANS, get_checkout_url, list_billing_events
+from database.billing import SAAS_PLANS, build_checkout_url, list_billing_events
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
@@ -292,6 +292,7 @@ with st.sidebar:
     )
     with st.expander("Plans & Billing", expanded=False):
         active_tier = ws_usage.get("plan_tier", "FREE")
+        billing_email = (st.session_state.get("auth_user") or {}).get("email", "")
         for tier_key, plan in SAAS_PLANS.items():
             badge = " ← Current" if tier_key == active_tier else ""
             price_str = (
@@ -302,10 +303,31 @@ with st.sidebar:
             st.markdown(f"**{plan['name']} ({tier_key})** · `{price_str}`{badge}")
             st.caption(" · ".join(plan["highlights"][:2]))
             if tier_key != active_tier and tier_key != "FREE":
-                checkout_link = get_checkout_url(tier_key)
-                if checkout_link:
-                    st.link_button(f"Upgrade to {tier_key}", checkout_link, width="stretch")
-                else:
+                global_link = build_checkout_url(
+                    tier_key,
+                    workspace_id=active_workspace_id,
+                    user_email=billing_email,
+                    region="GLOBAL",
+                )
+                india_link = build_checkout_url(
+                    tier_key,
+                    workspace_id=active_workspace_id,
+                    user_email=billing_email,
+                    region="INDIA",
+                )
+                if global_link:
+                    st.link_button(
+                        f"Upgrade to {tier_key} (${plan['price_usd']}/mo · Global)",
+                        global_link,
+                        width="stretch",
+                    )
+                if india_link:
+                    st.link_button(
+                        f"Pay in INR / UPI (₹{plan['price_inr']:,}/mo)",
+                        india_link,
+                        width="stretch",
+                    )
+                if not global_link and not india_link:
                     st.caption(f"DM `@stratamark.ai` with workspace ID `{active_workspace_id}` to activate {tier_key}.")
         receipts = list_billing_events(workspace_id=active_workspace_id, limit=5, db_path=_db_path)
         if receipts:
