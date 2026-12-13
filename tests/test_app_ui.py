@@ -233,6 +233,18 @@ class StreamlitAppTests(unittest.TestCase):
             self.assertEqual(len(refresh_btns), 2)
             self.assertTrue(all(b.disabled for b in refresh_btns))
 
+    def test_admin_create_workspace_switches_without_widget_error(self):
+        at = AppTest.from_file(APP_PATH, default_timeout=10)
+        at.run()
+        self.assertEqual(len(at.exception), 0)
+
+        at.sidebar.text_input(key="new_ws_name").set_value("London Test Studio")
+        at.sidebar.selectbox(key="new_ws_plan").set_value("FREE")
+        at.sidebar.button(key="create_ws_btn").click().run()
+
+        self.assertEqual(len(at.exception), 0)
+        self.assertEqual(at.session_state["active_workspace_id"], "london-test-studio")
+
 
 if __name__ == "__main__":
     unittest.main()

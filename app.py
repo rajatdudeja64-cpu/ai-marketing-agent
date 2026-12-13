@@ -270,6 +270,9 @@ with st.sidebar:
         ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
         st.info(f"Isolated Workspace: **{ws_label}**")
     else:
+        pending_ws = st.session_state.pop("_pending_workspace_id", None)
+        if pending_ws and pending_ws in _ws_map:
+            st.session_state["active_workspace_id"] = pending_ws
         if "active_workspace_id" not in st.session_state or st.session_state["active_workspace_id"] not in _ws_map:
             st.session_state["active_workspace_id"] = DEFAULT_WORKSPACE_ID
         active_workspace_id = st.selectbox(
@@ -352,7 +355,7 @@ with st.sidebar:
                         plan_tier=new_ws_plan,
                         db_path=_db_path,
                     )
-                    st.session_state["active_workspace_id"] = created_ws["id"]
+                    st.session_state["_pending_workspace_id"] = created_ws["id"]
                     st.success(f"Workspace '{created_ws['name']}' ready ({created_ws['plan_tier']} plan).")
                     st.rerun()
         with st.expander("Manage Client Plan Tier", expanded=False):
