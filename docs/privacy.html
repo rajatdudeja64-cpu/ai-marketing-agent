@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — StrataMark AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="legal-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html" class="active">Privacy Policy</a>
+        <a href="refund.html">Refund Policy</a>
+      </div>
+    </nav>
+
+    <article class="card legal-doc">
+      <span class="hero-pill">Effective Date: December 14, 2026</span>
+      <h1>Privacy Policy</h1>
+      <p class="muted">
+        StrataMark AI respects your privacy. This Privacy Policy explains what information we collect,
+        how we protect it, and your rights worldwide (including under GDPR in the UK/EU and CCPA in the US).
+      </p>
+
+      <h2>1. Information We Collect</h2>
+      <ul>
+        <li><strong>Account &amp; Workspace Data:</strong> Full name, work email address, business profile details, marketing preferences, budget guardrails, workflow runs, and draft content calendars saved inside your isolated Cloud PostgreSQL workspace.</li>
+        <li><strong>Optional Connected Channel Tokens:</strong> If you connect your own Instagram Business account, your Instagram Account ID and access token are encrypted at rest using authenticated <strong>Fernet (AES-128-CBC + HMAC-SHA256)</strong> encryption and can be disconnected/deleted by you at any time.</li>
+        <li><strong>Billing Metadata:</strong> We store only non-sensitive billing receipts (provider, event ID, plan tier, amount, currency, timestamp). <strong>StrataMark AI never collects, processes, or stores your credit card or bank account numbers</strong> — all payment credentials are handled solely by our Merchant of Record, <strong>Dodo Payments</strong>.</li>
+      </ul>
+
+      <h2>2. How We Use Information</h2>
+      <ul>
+        <li>To authenticate your account and isolate your multi-tenant workspace data.</li>
+        <li>To run AI marketing workflows, save your drafts/KPI snapshots, and enforce hard financial guardrails.</li>
+        <li>To verify webhook payment confirmations and automatically activate or downgrade your subscription plan.</li>
+      </ul>
+
+      <h2>3. Security Safeguards</h2>
+      <ul>
+        <li>Passwords are never stored in plaintext — all passwords are hashed using salted <strong>PBKDF2-HMAC-SHA256</strong> (200,000 iterations).</li>
+        <li>Customer integration tokens are encrypted at rest and never exposed in logs or API responses.</li>
+        <li>Payment webhooks are verified in constant time using cryptographic HMAC-SHA256 signatures.</li>
+        <li>In the public browser demo (<code>index.html</code>), optional Gemini API keys stay strictly inside your local browser session and are never transmitted to StrataMark AI servers.</li>
+      </ul>
+
+      <h2>4. Third-Party Sub-Processors</h2>
+      <p>
+        We rely on trusted cloud infrastructure providers to deliver StrataMark AI: <strong>Neon</strong>
+        (PostgreSQL database), <strong>Streamlit Community Cloud</strong> (application hosting),
+        <strong>Render</strong> (REST API &amp; webhook hosting), <strong>Google Gemini API</strong> (AI generation),
+        and <strong>Dodo Payments</strong> (Merchant of Record billing &amp; tax compliance). We never sell your personal data.
+      </p>
+
+      <h2>5. Your Rights &amp; Data Deletion</h2>
+      <p>
+        You may disconnect third-party tokens directly in the Control Center at any time. To request export
+        or permanent deletion of your account and workspace records, contact us via
+        <a href="https://www.instagram.com/stratamark.ai/" target="_blank" rel="noopener">@stratamark.ai</a>
+        or open a request at
+        <a href="https://github.com/rajatdudeja64-cpu/ai-marketing-agent/issues" target="_blank" rel="noopener">github.com/rajatdudeja64-cpu/ai-marketing-agent</a>.
+        We fulfill verified deletion requests within 7 business days.
+      </p>
+    </article>
+  </div>
+</body>
+</html>
