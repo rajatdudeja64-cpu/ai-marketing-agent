@@ -77,7 +77,7 @@ def mask_secret(plaintext: str) -> str:
 
 
 def init_vault_db(db_path: Path | str | None = None) -> None:
-    """Create the per-workspace encrypted integrations table (SQLite & PostgreSQL)."""
+    """Create or non-destructively upgrade the encrypted integrations table (SQLite & PostgreSQL)."""
     init_db(db_path)
     with connect_db(db_path) as conn:
         conn.execute(
@@ -89,10 +89,15 @@ def init_vault_db(db_path: Path | str | None = None) -> None:
                 instagram_token_masked TEXT NOT NULL DEFAULT '',
                 google_ads_customer_id TEXT NOT NULL DEFAULT '',
                 google_ads_login_customer_id TEXT NOT NULL DEFAULT '',
+                google_ads_token_enc TEXT NOT NULL DEFAULT '',
+                google_ads_token_masked TEXT NOT NULL DEFAULT '',
                 updated_at TEXT NOT NULL
             )
             """
         )
+        # Stage 5.15 non-destructive upgrade for existing SQLite & Cloud PostgreSQL databases
+        conn.ensure_column("workspace_integrations", "google_ads_token_enc", "TEXT NOT NULL DEFAULT ''")
+        conn.ensure_column("workspace_integrations", "google_ads_token_masked", "TEXT NOT NULL DEFAULT ''")
 
 
 def save_workspace_integrations(
@@ -101,6 +106,7 @@ def save_workspace_integrations(
     instagram_access_token: str | None = None,
     google_ads_customer_id: str | None = None,
     google_ads_login_customer_id: str | None = None,
+    google_ads_refresh_token: str | None = None,
     db_path: Path | str | None = None,
 ) -> dict:
     """Save or update a workspace's encrypted credentials and return secret-safe status."""
@@ -138,23 +144,34 @@ def save_workspace_integrations(
             tok_enc = existing["instagram_token_enc"] if existing else ""
             tok_masked = existing["instagram_token_masked"] if existing else ""
 
+        if google_ads_refresh_token is not None and str(google_ads_refresh_token).strip():
+            raw_gads_tok = str(google_ads_refresh_token).strip()
+            gads_tok_enc = encrypt_secret(raw_gads_tok)
+            gads_tok_masked = mask_secret(raw_gads_tok)
+        else:
+            gads_tok_enc = (existing.get("google_ads_token_enc") or "") if existing else ""
+            gads_tok_masked = (existing.get("google_ads_token_masked") or "") if existing else ""
+
         conn.execute(
             """
             INSERT INTO workspace_integrations (
                 workspace_id, instagram_account_id, instagram_token_enc,
                 instagram_token_masked, google_ads_customer_id,
-                google_ads_login_customer_id, updated_at
+                google_ads_login_customer_id, google_ads_token_enc,
+                google_ads_token_masked, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(workspace_id) DO UPDATE SET
                 instagram_account_id = excluded.instagram_account_id,
                 instagram_token_enc = excluded.instagram_token_enc,
                 instagram_token_masked = excluded.instagram_token_masked,
                 google_ads_customer_id = excluded.google_ads_customer_id,
                 google_ads_login_customer_id = excluded.google_ads_login_customer_id,
+                google_ads_token_enc = excluded.google_ads_token_enc,
+                google_ads_token_masked = excluded.google_ads_token_masked,
                 updated_at = excluded.updated_at
             """,
-            (ws_id, ig_acc, tok_enc, tok_masked, gads_cid, gads_login, now),
+            (ws_id, ig_acc, tok_enc, tok_masked, gads_cid, gads_login, gads_tok_enc, gads_tok_masked, now),
         )
 
     return get_workspace_integrations_status(ws_id, db_path=db_path)
@@ -173,6 +190,30 @@ def clear_workspace_instagram_token(
             """
             UPDATE workspace_integrations
             SET instagram_token_enc = '', instagram_token_masked = '', updated_at = ?
+            WHERE workspace_id = ?
+            """,
+            (now, ws_id),
+        )
+    return get_workspace_integrations_status(ws_id, db_path=db_path)
+
+
+def clear_workspace_google_ads_credentials(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Disconnect a workspace's stored Google Ads credentials cleanly."""
+    init_vault_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    now = datetime.now(timezone.utc).isoformat()
+    with connect_db(db_path) as conn:
+        conn.execute(
+            """
+            UPDATE workspace_integrations
+            SET google_ads_customer_id = '',
+                google_ads_login_customer_id = '',
+                google_ads_token_enc = '',
+                google_ads_token_masked = '',
+                updated_at = ?
             WHERE workspace_id = ?
             """,
             (now, ws_id),
@@ -200,6 +241,8 @@ def get_workspace_integrations_status(
             "instagram_account_id": "",
             "google_ads_customer_id": "",
             "google_ads_login_customer_id": "",
+            "has_google_ads_token": False,
+            "google_ads_token_masked": "",
             "updated_at": "",
         }
     return {
@@ -209,6 +252,8 @@ def get_workspace_integrations_status(
         "instagram_account_id": row["instagram_account_id"] or "",
         "google_ads_customer_id": row["google_ads_customer_id"] or "",
         "google_ads_login_customer_id": row["google_ads_login_customer_id"] or "",
+        "has_google_ads_token": bool(row.get("google_ads_token_enc")),
+        "google_ads_token_masked": row.get("google_ads_token_masked") or "",
         "updated_at": row["updated_at"] or "",
     }
 
@@ -229,3 +274,30 @@ def get_workspace_instagram_credentials(
         return None, (row["instagram_account_id"] or None) if row else None
     token = decrypt_secret(row["instagram_token_enc"])
     return token or None, (row["instagram_account_id"] or None)
+
+
+def get_workspace_google_ads_credentials(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> tuple[str | None, str, str]:
+    """Internal helper: decrypt (oauth_token, customer_id, login_customer_id) for one workspace only."""
+    init_vault_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    with connect_db(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT google_ads_customer_id, google_ads_login_customer_id, google_ads_token_enc
+            FROM workspace_integrations
+            WHERE workspace_id = ?
+            """,
+            (ws_id,),
+        ).fetchone()
+    if not row:
+        return None, "", ""
+    cid = (row.get("google_ads_customer_id") or "").strip()
+    lcid = (row.get("google_ads_login_customer_id") or "").strip()
+    enc = (row.get("google_ads_token_enc") or "").strip()
+    if not enc:
+        return None, cid, lcid
+    token = decrypt_secret(enc)
+    return (token or None), cid, lcid

@@ -171,6 +171,71 @@ class GoogleAdsIntegrationTests(unittest.TestCase):
         self.assertEqual(creds, "CREDS")
         m_info.assert_called_once_with(fake_info, scopes=google_ads.SCOPES)
 
+    def test_per_customer_direct_access_token_and_standalone_account_headers(self):
+        with mock.patch.object(google_ads, "_load_service_account_credentials") as m_sa:
+            headers = google_ads._headers(
+                login_customer_id="",
+                refresh_token="ya29.customer_direct_token_9999",
+            )
+        m_sa.assert_not_called()
+        self.assertEqual(headers["Authorization"], "Bearer ya29.customer_direct_token_9999")
+        self.assertNotIn("login-customer-id", headers)
+
+    def test_per_customer_refresh_token_exchange_and_secret_redaction(self):
+        fake_ok = mock.Mock(ok=True, status_code=200)
+        fake_ok.json.return_value = {"access_token": "ya29.exchanged_live_token"}
+        with mock.patch.dict(
+            "os.environ",
+            {"GOOGLE_ADS_CLIENT_ID": "cid-123", "GOOGLE_ADS_CLIENT_SECRET": "csec-super-secret"},
+        ), mock.patch.object(google_ads.requests, "post", return_value=fake_ok) as m_post:
+            tok = google_ads.exchange_refresh_token("1//0g_customer_refresh_secret")
+        self.assertEqual(tok, "ya29.exchanged_live_token")
+        self.assertEqual(m_post.call_args.args[0], google_ads.OAUTH_TOKEN_URL)
+
+        # Error messages must redact refresh tokens and client secrets
+        fake_err = mock.Mock(
+            ok=False,
+            status_code=400,
+            text="invalid_grant for 1//0g_customer_refresh_secret and csec-super-secret",
+        )
+        with mock.patch.dict(
+            "os.environ",
+            {"GOOGLE_ADS_CLIENT_ID": "cid-123", "GOOGLE_ADS_CLIENT_SECRET": "csec-super-secret"},
+        ), mock.patch.object(google_ads.requests, "post", return_value=fake_err):
+            with self.assertRaises(RuntimeError) as ctx:
+                google_ads.exchange_refresh_token("1//0g_customer_refresh_secret")
+        self.assertNotIn("1//0g_customer_refresh_secret", str(ctx.exception))
+        self.assertNotIn("csec-super-secret", str(ctx.exception))
+        self.assertIn("[REDACTED]", str(ctx.exception))
+
+    def test_fetch_account_campaigns_passes_customer_refresh_token_without_service_account(self):
+        fake_resp = mock.Mock(ok=True, status_code=200)
+        fake_resp.json.return_value = [
+            {
+                "results": [
+                    {
+                        "campaign": {"id": "777", "name": "Customer Search", "status": "ENABLED", "advertisingChannelType": "SEARCH"},
+                        "campaignBudget": {"amountMicros": "25000000"},
+                    }
+                ]
+            }
+        ]
+        with mock.patch.object(google_ads, "_load_service_account_credentials") as m_sa, \
+             mock.patch.object(google_ads.requests, "post", return_value=fake_resp) as m_post:
+            rows = ads_agent.fetch_account_campaigns(
+                customer_id="987-654-3210",
+                login_customer_id="",
+                sample_limit=10,
+                refresh_token="ya29.customer_only_bearer_4422",
+            )
+        m_sa.assert_not_called()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["Campaign Name"], "Customer Search")
+        self.assertEqual(rows[0]["Daily Budget"], "25.00")
+        sent_headers = m_post.call_args_list[0].kwargs["headers"]
+        self.assertEqual(sent_headers["Authorization"], "Bearer ya29.customer_only_bearer_4422")
+        self.assertNotIn("login-customer-id", sent_headers)
+
 
 if __name__ == "__main__":
     unittest.main()

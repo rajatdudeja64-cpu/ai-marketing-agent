@@ -245,6 +245,44 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertEqual(len(at.exception), 0)
         self.assertEqual(at.session_state["active_workspace_id"], "london-test-studio")
 
+    def test_customer_connects_encrypted_google_ads_vault_and_unlocks_read_only_sync(self):
+        with mock.patch.dict("os.environ", {"APP_PASSCODE": "secret-123"}):
+            at = AppTest.from_file(APP_PATH, default_timeout=10)
+            at.run()
+            self.assertEqual(len(at.exception), 0)
+
+            at.text_input(key="cust_reg_name").set_value("Alex Morgan")
+            at.text_input(key="cust_reg_biz").set_value("Apex SaaS UK")
+            at.text_input(key="cust_reg_email").set_value("alex@apexsaas.co.uk")
+            at.text_input(key="cust_reg_pass").set_value("StrongPass!99")
+            at.button[2].click().run()
+            self.assertEqual(len(at.exception), 0)
+            self.assertEqual(at.session_state["auth_role"], "CUSTOMER")
+
+            # Initially Google Ads Refresh is disabled until customer saves own credentials
+            gads_btn_before = next(b for b in at.button if "Refresh Live Campaigns" in b.label)
+            self.assertTrue(gads_btn_before.disabled)
+
+            # Save encrypted Google Ads credentials in sidebar vault
+            raw_token = "ya29.CUSTOMER_PRIVATE_TOKEN_8844"
+            at.sidebar.text_input(key="cust_vault_gads_cid").set_value("987-654-3210")
+            at.sidebar.text_input(key="cust_vault_gads_tok").set_value(raw_token)
+            at.sidebar.button(key="cust_vault_gads_save_btn").click().run()
+            self.assertEqual(len(at.exception), 0)
+
+            # Read-only Google Ads sync unlocks; plaintext token never appears in UI
+            gads_btn_after = next(b for b in at.button if "Refresh Live Campaigns" in b.label)
+            self.assertFalse(gads_btn_after.disabled)
+            success_msgs = [s.value for s in at.sidebar.success]
+            self.assertTrue(any("987-654-3210" in m and "••••8844" in m for m in success_msgs))
+            self.assertFalse(any(raw_token in m for m in success_msgs))
+
+            # Disconnect locks it back cleanly
+            at.sidebar.button(key="cust_vault_gads_clear_btn").click().run()
+            self.assertEqual(len(at.exception), 0)
+            gads_btn_disconnected = next(b for b in at.button if "Refresh Live Campaigns" in b.label)
+            self.assertTrue(gads_btn_disconnected.disabled)
+
 
 if __name__ == "__main__":
     unittest.main()

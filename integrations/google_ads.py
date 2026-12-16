@@ -42,25 +42,123 @@ def _load_service_account_credentials(credentials_path: str = "credentials.json"
     )
 
 
-def get_access_token(credentials_path: str = "credentials.json") -> str:
-    """Authenticate with your Google Cloud Service Account and return an OAuth token."""
+OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+
+def _get_secret_or_env(key_name: str) -> str:
+    env_val = (os.getenv(key_name) or "").strip()
+    if env_val:
+        return env_val
+    try:
+        import streamlit as st
+        sec_val = st.secrets.get(key_name)
+        if sec_val is not None and str(sec_val).strip():
+            return str(sec_val).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def _sanitize_error_text(message: str, *secrets_to_redact: str | None) -> str:
+    cleaned = str(message or "")
+    for secret in secrets_to_redact:
+        s = (secret or "").strip()
+        if s and len(s) >= 6:
+            cleaned = cleaned.replace(s, "[REDACTED]")
+    return cleaned
+
+
+def exchange_refresh_token(
+    refresh_token: str,
+    client_id: str = "",
+    client_secret: str = "",
+) -> str:
+    """Resolve a customer's Google Ads OAuth token (direct ya29 access token or OAuth refresh token)."""
+    raw = (refresh_token or "").strip()
+    if raw.lower().startswith("bearer "):
+        raw = raw[7:].strip()
+    if not raw:
+        raise ValueError("Google Ads OAuth token cannot be empty.")
+
+    # Direct short-lived Google OAuth2 access token (e.g. from OAuth Playground)
+    if raw.startswith("ya29."):
+        return raw
+
+    cid = (client_id or "").strip() or _get_secret_or_env("GOOGLE_ADS_CLIENT_ID")
+    csec = (client_secret or "").strip() or _get_secret_or_env("GOOGLE_ADS_CLIENT_SECRET")
+    if not cid or not csec:
+        raise RuntimeError(
+            "Google Ads OAuth refresh token requires GOOGLE_ADS_CLIENT_ID and GOOGLE_ADS_CLIENT_SECRET "
+            "to be configured on the server — or paste a direct OAuth 2.0 Access Token (starting with 'ya29.')."
+        )
+
+    resp = requests.post(
+        OAUTH_TOKEN_URL,
+        data={
+            "client_id": cid,
+            "client_secret": csec,
+            "refresh_token": raw,
+            "grant_type": "refresh_token",
+        },
+        timeout=20,
+    )
+    if not resp.ok:
+        safe_body = _sanitize_error_text(resp.text, raw, csec)
+        raise RuntimeError(f"Google OAuth token refresh failed ({resp.status_code}): {safe_body}")
+
+    token = str(resp.json().get("access_token") or "").strip()
+    if not token:
+        raise RuntimeError("Google OAuth token endpoint returned no access_token.")
+    return token
+
+
+def get_access_token(
+    credentials_path: str = "credentials.json",
+    access_token: str | None = None,
+    refresh_token: str | None = None,
+) -> str:
+    """Return an OAuth Bearer token using per-workspace token when supplied, else Service Account."""
+    if access_token and str(access_token).strip():
+        return exchange_refresh_token(str(access_token).strip())
+    if refresh_token and str(refresh_token).strip():
+        return exchange_refresh_token(str(refresh_token).strip())
     creds = _load_service_account_credentials(credentials_path)
     creds.refresh(Request())
     return creds.token
 
 
-def _headers(login_customer_id: str, credentials_path: str = "credentials.json") -> dict:
-    return {
-        "Authorization": f"Bearer {get_access_token(credentials_path)}",
-        "login-customer-id": login_customer_id,
+def _headers(
+    login_customer_id: str,
+    credentials_path: str = "credentials.json",
+    access_token: str | None = None,
+    refresh_token: str | None = None,
+    developer_token: str | None = None,
+) -> dict:
+    bearer = get_access_token(
+        credentials_path=credentials_path,
+        access_token=access_token,
+        refresh_token=refresh_token,
+    )
+    headers = {
+        "Authorization": f"Bearer {bearer}",
         "Content-Type": "application/json",
     }
+    clean_login_cid = (login_customer_id or "").replace("-", "").strip()
+    if clean_login_cid:
+        headers["login-customer-id"] = clean_login_cid
+    dev_tok = (developer_token or "").strip() or _get_secret_or_env("GOOGLE_ADS_DEVELOPER_TOKEN")
+    if dev_tok:
+        headers["developer-token"] = dev_tok
+    return headers
 
 
 def _post_mutate(url: str, headers: dict, payload: dict, label: str) -> dict:
     resp = requests.post(url, headers=headers, json=payload, timeout=30)
     if not resp.ok:
-        raise RuntimeError(f"{label} failed ({resp.status_code}): {resp.text}")
+        auth_token = str(headers.get("Authorization", "")).replace("Bearer ", "").strip()
+        dev_token = str(headers.get("developer-token", "")).strip()
+        safe_body = _sanitize_error_text(resp.text, auth_token, dev_token)
+        raise RuntimeError(f"{label} failed ({resp.status_code}): {safe_body}")
     return resp.json()
 
 
@@ -69,17 +167,28 @@ def query_google_ads(
     login_customer_id: str,
     gaql_query: str,
     credentials_path: str = "credentials.json",
+    access_token: str | None = None,
+    refresh_token: str | None = None,
 ) -> list[dict]:
     """Run a GAQL query via the official Google Ads REST API (v26)."""
-    url = f"{BASE_URL}/customers/{customer_id}/googleAds:searchStream"
+    clean_cid = (customer_id or "").replace("-", "").strip()
+    url = f"{BASE_URL}/customers/{clean_cid}/googleAds:searchStream"
+    headers = _headers(
+        login_customer_id,
+        credentials_path,
+        access_token=access_token,
+        refresh_token=refresh_token,
+    )
     resp = requests.post(
         url,
-        headers=_headers(login_customer_id, credentials_path),
+        headers=headers,
         json={"query": gaql_query},
         timeout=30,
     )
     if not resp.ok:
-        raise RuntimeError(f"Google Ads API error {resp.status_code}: {resp.text}")
+        auth_token = str(headers.get("Authorization", "")).replace("Bearer ", "").strip()
+        safe_body = _sanitize_error_text(resp.text, auth_token, access_token, refresh_token)
+        raise RuntimeError(f"Google Ads API error {resp.status_code}: {safe_body}")
 
     rows = []
     for batch in resp.json():
@@ -291,6 +400,8 @@ def list_campaigns(
     login_customer_id: str,
     credentials_path: str = "credentials.json",
     limit: int = 50,
+    access_token: str | None = None,
+    refresh_token: str | None = None,
 ) -> list[dict]:
     """List campaigns in the account, then attach 30-day stats when the API allows it.
 
@@ -309,7 +420,17 @@ def list_campaigns(
         ORDER BY campaign.id DESC
         LIMIT {limit}
     """
-    rows = query_google_ads(customer_id, login_customer_id, base_query, credentials_path)
+    if access_token or refresh_token:
+        rows = query_google_ads(
+            customer_id,
+            login_customer_id,
+            base_query,
+            credentials_path,
+            access_token=access_token,
+            refresh_token=refresh_token,
+        )
+    else:
+        rows = query_google_ads(customer_id, login_customer_id, base_query, credentials_path)
     if not rows:
         return rows
 
@@ -332,7 +453,17 @@ def list_campaigns(
         LIMIT {limit}
     """
     try:
-        metric_rows = query_google_ads(customer_id, login_customer_id, metrics_query, credentials_path)
+        if access_token or refresh_token:
+            metric_rows = query_google_ads(
+                customer_id,
+                login_customer_id,
+                metrics_query,
+                credentials_path,
+                access_token=access_token,
+                refresh_token=refresh_token,
+            )
+        else:
+            metric_rows = query_google_ads(customer_id, login_customer_id, metrics_query, credentials_path)
     except RuntimeError:
         return rows
 

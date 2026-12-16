@@ -87,13 +87,30 @@ def _display_metric(value) -> str:
     return str(value)
 
 
-def fetch_account_campaigns(customer_id: str, login_customer_id: str, sample_limit: int = 50) -> list[dict]:
+def fetch_account_campaigns(
+    customer_id: str,
+    login_customer_id: str,
+    sample_limit: int = 50,
+    access_token: str | None = None,
+    refresh_token: str | None = None,
+) -> list[dict]:
     """Fetch live campaigns from Google Ads and format them for the dashboard."""
-    rows = list_campaigns(
-        customer_id=customer_id.replace("-", "").strip(),
-        login_customer_id=login_customer_id.replace("-", "").strip(),
-        limit=sample_limit,
-    )
+    clean_cid = (customer_id or "").replace("-", "").strip()
+    clean_lcid = (login_customer_id or "").replace("-", "").strip()
+    if access_token or refresh_token:
+        rows = list_campaigns(
+            customer_id=clean_cid,
+            login_customer_id=clean_lcid,
+            limit=sample_limit,
+            access_token=access_token,
+            refresh_token=refresh_token,
+        )
+    else:
+        rows = list_campaigns(
+            customer_id=clean_cid,
+            login_customer_id=clean_lcid,
+            limit=sample_limit,
+        )
     formatted = []
     for row in rows:
         camp = row.get("campaign", {})

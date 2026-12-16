@@ -108,6 +108,94 @@ class VaultAndPlansTests(unittest.TestCase):
         self.assertTrue(r_get.json()["integrations"]["has_instagram_token"])
         self.assertNotIn(secret, r_get.text)
 
+    def test_google_ads_vault_encrypted_isolated_api_safe_and_clearable(self):
+        ws_a = db.ensure_workspace("London Ads Studio", plan_tier="PRO", db_path=self.db_path)
+        ws_b = db.ensure_workspace("NYC Retail Co", plan_tier="FREE", db_path=self.db_path)
+        gads_secret = "1//0g_SUPER_PRIVATE_GADS_REFRESH_8844"
+
+        status = vault.save_workspace_integrations(
+            workspace_id=ws_a["id"],
+            instagram_account_id="17841400000000099",
+            instagram_access_token="EAA_KEEP_IG_INTACT_1122",
+            google_ads_customer_id="731-579-5729",
+            google_ads_login_customer_id="520-130-1135",
+            google_ads_refresh_token=gads_secret,
+            db_path=self.db_path,
+        )
+        self.assertTrue(status["has_google_ads_token"])
+        self.assertEqual(status["google_ads_token_masked"], "••••8844")
+        self.assertEqual(status["google_ads_customer_id"], "731-579-5729")
+        self.assertNotIn(gads_secret, str(status))
+
+        # Raw SQLite row must never contain plaintext Google Ads token
+        conn = sqlite3.connect(str(self.db_path))
+        row = conn.execute(
+            "SELECT google_ads_token_enc FROM workspace_integrations WHERE workspace_id = ?",
+            (ws_a["id"],),
+        ).fetchone()
+        conn.close()
+        self.assertTrue(row[0].startswith("fernet:"))
+        self.assertNotIn(gads_secret, row[0])
+
+        # Tenant isolation: Workspace A decrypts exact credentials, Workspace B gets None
+        tok_a, cid_a, lcid_a = vault.get_workspace_google_ads_credentials(ws_a["id"], db_path=self.db_path)
+        tok_b, cid_b, lcid_b = vault.get_workspace_google_ads_credentials(ws_b["id"], db_path=self.db_path)
+        self.assertEqual(tok_a, gads_secret)
+        self.assertEqual(cid_a, "731-579-5729")
+        self.assertEqual(lcid_a, "520-130-1135")
+        self.assertIsNone(tok_b)
+        self.assertEqual(cid_b, "")
+        self.assertEqual(lcid_b, "")
+
+        # API PUT/GET must store encrypted and NEVER return plaintext token
+        api_secret = "ya29.API_CUSTOMER_GADS_TOKEN_6633"
+        r_put = self.client.put(
+            f"/workspaces/{ws_a['id']}/integrations",
+            json={
+                "google_ads_customer_id": "999-888-7777",
+                "google_ads_refresh_token": api_secret,
+            },
+        )
+        self.assertEqual(r_put.status_code, 200)
+        self.assertNotIn(api_secret, r_put.text)
+        self.assertTrue(r_put.json()["integrations"]["has_google_ads_token"])
+        self.assertEqual(r_put.json()["integrations"]["google_ads_token_masked"], "••••6633")
+
+        # Disconnect Google Ads clears Google Ads fields while keeping Instagram untouched
+        cleared = vault.clear_workspace_google_ads_credentials(ws_a["id"], db_path=self.db_path)
+        self.assertFalse(cleared["has_google_ads_token"])
+        self.assertEqual(cleared["google_ads_customer_id"], "")
+        self.assertEqual(cleared["google_ads_token_masked"], "")
+        self.assertTrue(cleared["has_instagram_token"])
+
+    def test_init_vault_db_non_destructively_upgrades_legacy_table(self):
+        legacy_db = Path(self._tmp.name) / "legacy_vault.db"
+        db.init_db(legacy_db)
+        conn = sqlite3.connect(str(legacy_db))
+        conn.execute(
+            """
+            CREATE TABLE workspace_integrations (
+                workspace_id TEXT PRIMARY KEY,
+                instagram_account_id TEXT NOT NULL DEFAULT '',
+                instagram_token_enc TEXT NOT NULL DEFAULT '',
+                instagram_token_masked TEXT NOT NULL DEFAULT '',
+                google_ads_customer_id TEXT NOT NULL DEFAULT '',
+                google_ads_login_customer_id TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            "INSERT INTO workspace_integrations VALUES ('default', '17841400', '', '', '1234567890', '', '2026-12-01T00:00:00Z')"
+        )
+        conn.commit()
+        conn.close()
+
+        status = vault.get_workspace_integrations_status("default", db_path=legacy_db)
+        self.assertEqual(status["instagram_account_id"], "17841400")
+        self.assertEqual(status["google_ads_customer_id"], "1234567890")
+        self.assertFalse(status["has_google_ads_token"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,7 +36,9 @@ from database.db import (
     update_workspace_settings,
 )
 from database.vault import (
+    clear_workspace_google_ads_credentials,
     clear_workspace_instagram_token,
+    get_workspace_google_ads_credentials,
     get_workspace_instagram_credentials,
     get_workspace_integrations_status,
     save_workspace_integrations,
@@ -463,6 +465,8 @@ with st.sidebar:
         st.header("Google Ads Connection")
         login_customer_id = st.text_input("Manager Account ID", value="5201301135")
         customer_id = st.text_input("Client Account ID", value="7315795729")
+        active_gads_token = None
+        gads_can_use_live = True
 
         st.divider()
         st.header("Instagram Connection")
@@ -479,12 +483,18 @@ with st.sidebar:
         ig_can_use_live = True
         ig_token_available = is_instagram_configured()
     else:
-        login_customer_id = ""
-        customer_id = ""
         st.divider()
         st.header("Your Encrypted Ad Channels")
         ws_int = get_workspace_integrations_status(active_workspace_id, db_path=_db_path)
         cust_tok, cust_acc = get_workspace_instagram_credentials(active_workspace_id, db_path=_db_path)
+        cust_gads_tok, cust_gads_cid, cust_gads_lcid = get_workspace_google_ads_credentials(
+            active_workspace_id, db_path=_db_path
+        )
+        customer_id = cust_gads_cid
+        login_customer_id = cust_gads_lcid
+        active_gads_token = cust_gads_tok
+        gads_can_use_live = bool(cust_gads_cid and cust_gads_tok)
+
         ig_account_id = cust_acc or ""
         active_ig_token = cust_tok
         ig_can_use_live = bool(cust_tok)
@@ -523,6 +533,55 @@ with st.sidebar:
                 clear_workspace_instagram_token(active_workspace_id, db_path=_db_path)
                 st.session_state.pop("instagram_overview", None)
                 st.info("Disconnected your workspace Instagram token.")
+                st.rerun()
+
+        if ws_int.get("has_google_ads_token") and ws_int.get("google_ads_customer_id"):
+            st.success(
+                f"Own Google Ads connected ({ws_int['google_ads_customer_id']} · {ws_int['google_ads_token_masked']})"
+            )
+        else:
+            st.caption("Connect your own Google Ads account below (Fernet-encrypted at rest).")
+        with st.expander("Connect Your Own Google Ads (Encrypted)", expanded=False):
+            c_gads_cid = st.text_input(
+                "Your Google Ads Customer ID",
+                value=ws_int["google_ads_customer_id"],
+                placeholder="123-456-7890",
+                key="cust_vault_gads_cid",
+            )
+            c_gads_lcid = st.text_input(
+                "Optional Manager Account ID (MCC)",
+                value=ws_int["google_ads_login_customer_id"],
+                placeholder="Leave blank if standalone account",
+                key="cust_vault_gads_lcid",
+            )
+            c_gads_tok = st.text_input(
+                "Your Google Ads OAuth Token / Refresh Token",
+                type="password",
+                placeholder="Paste OAuth access token (ya29...) or refresh token",
+                key="cust_vault_gads_tok",
+            )
+            gc1, gc2 = st.columns(2)
+            if gc1.button("Save Encrypted", key="cust_vault_gads_save_btn"):
+                if not c_gads_cid.strip():
+                    st.error("Enter your Google Ads Customer ID first.")
+                elif not c_gads_tok.strip() and not ws_int.get("has_google_ads_token"):
+                    st.error("Enter a Google Ads OAuth Access Token or Refresh Token first.")
+                else:
+                    save_workspace_integrations(
+                        workspace_id=active_workspace_id,
+                        google_ads_customer_id=c_gads_cid.strip(),
+                        google_ads_login_customer_id=c_gads_lcid.strip(),
+                        google_ads_refresh_token=c_gads_tok.strip() or None,
+                        db_path=_db_path,
+                    )
+                    st.success("Saved encrypted Google Ads credentials for your workspace.")
+                    st.rerun()
+            if (ws_int.get("has_google_ads_token") or ws_int.get("google_ads_customer_id")) and gc2.button(
+                "Disconnect", key="cust_vault_gads_clear_btn"
+            ):
+                clear_workspace_google_ads_credentials(active_workspace_id, db_path=_db_path)
+                st.session_state.pop("live_campaigns", None)
+                st.info("Disconnected your workspace Google Ads credentials.")
                 st.rerun()
 
 strategy_config = current_strategy_config()
@@ -591,13 +650,13 @@ if submitted:
             except Exception:
                 pass
         live_rows = []
-        if is_admin_session and st.session_state.get("include_live_samples"):
+        if gads_can_use_live and st.session_state.get("include_live_samples"):
             live_rows = (st.session_state.get("live_campaigns") or [])[: strategy_config["sample_limit"]]
             if not live_rows:
                 st.warning("No live campaigns are loaded yet. Refresh the list at the bottom to include them in the next run.")
         ig_context_data = (
             st.session_state.get("instagram_overview")
-            if is_admin_session and st.session_state.get("include_instagram_context")
+            if ig_can_use_live and st.session_state.get("include_instagram_context")
             else None
         )
         with st.status("Running AI Marketing Agents...", expanded=True) as status_box:
@@ -955,20 +1014,23 @@ st.markdown(
     "**Approve & Launch** is a different action: it creates one new PAUSED search campaign only after you confirm."
 )
 sample_limit = int(st.session_state.get("sample_limit", 50))
-loaded = (st.session_state.get("live_campaigns") or []) if is_admin_session else []
+loaded = (st.session_state.get("live_campaigns") or []) if gads_can_use_live else []
 st.caption(
     f"Sample size is {sample_limit}. {len(loaded)} campaigns are loaded. "
     "With “Send live campaign samples to the agent” on, the next workflow receives these rows."
 )
-if not is_admin_session:
-    st.info("Live Google Ads account sync is restricted to Admin accounts until per-workspace OAuth is connected.")
-if st.button("Refresh Live Campaigns from Google Ads", disabled=not is_admin_session):
+if not gads_can_use_live:
+    st.info(
+        "Connect your own encrypted Google Ads Customer ID & OAuth token in the sidebar to sync your workspace's live campaigns (read-only)."
+    )
+if st.button("Refresh Live Campaigns from Google Ads", disabled=not gads_can_use_live):
     with st.spinner(f"Fetching up to {sample_limit} campaigns from Google Ads API..."):
         try:
             st.session_state["live_campaigns"] = fetch_account_campaigns(
                 customer_id,
                 login_customer_id,
                 sample_limit=sample_limit,
+                refresh_token=active_gads_token,
             )
             loaded = st.session_state["live_campaigns"]
         except Exception as e:

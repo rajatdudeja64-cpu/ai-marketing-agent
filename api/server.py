@@ -88,6 +88,7 @@ class WorkspaceIntegrationsUpdateRequest(BaseModel):
     instagram_access_token: str | None = Field(default=None, max_length=512)
     google_ads_customer_id: str | None = Field(default=None, max_length=32)
     google_ads_login_customer_id: str | None = Field(default=None, max_length=32)
+    google_ads_refresh_token: str | None = Field(default=None, max_length=1024)
 
 
 class BillingWebhookRequest(BaseModel):
@@ -148,7 +149,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.13",
+            "version": "5.15",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -349,6 +350,7 @@ async def workspace_integrations_put(request: Request) -> JSONResponse:
             instagram_access_token=req.instagram_access_token,
             google_ads_customer_id=req.google_ads_customer_id,
             google_ads_login_customer_id=req.google_ads_login_customer_id,
+            google_ads_refresh_token=req.google_ads_refresh_token,
             db_path=get_default_db_path(),
         )
     except ValidationError as exc:
