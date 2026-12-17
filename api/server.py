@@ -31,6 +31,7 @@ from database.billing import (
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     ensure_workspace,
+    get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
     list_content_calendar,
@@ -107,7 +108,7 @@ class BusinessInput(BaseModel):
     audience: str = Field(default="")
     goal: str = Field(default="Generate Leads")
     monthly_budget: float = Field(..., ge=0)
-    currency: str = Field(default="INR")
+    currency: str = Field(default="USD")
 
 
 class WorkflowRunRequest(BaseModel):
@@ -149,7 +150,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.15",
+            "version": "5.16",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -243,8 +244,19 @@ async def workspace_usage(request: Request) -> JSONResponse:
     if auth_err:
         return auth_err
     wid = request.path_params["workspace_id"]
-    usage = get_workspace_usage(wid, db_path=get_default_db_path())
-    return JSONResponse({"usage": usage})
+    db_path = get_default_db_path()
+    usage = get_workspace_usage(wid, db_path=db_path)
+    vault_status = get_workspace_integrations_status(wid, db_path=db_path)
+    has_channel = bool(
+        vault_status.get("has_instagram_token")
+        or (vault_status.get("has_google_ads_token") and vault_status.get("google_ads_customer_id"))
+    )
+    onboarding = get_workspace_onboarding_progress(
+        wid,
+        has_connected_channel=has_channel,
+        db_path=db_path,
+    )
+    return JSONResponse({"usage": usage, "onboarding": onboarding})
 
 
 async def workspace_runs(request: Request) -> JSONResponse:

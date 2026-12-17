@@ -154,6 +154,49 @@ class SaaSWorkspaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             db.update_workspace_settings(ws["id"], max_monthly_budget=500, db_path=self.db_path)
 
+    def test_new_workspace_defaults_to_usd_2000_and_tracks_4_step_onboarding_progress(self):
+        ws = db.ensure_workspace(name="Global SaaS Studio", plan_tier="FREE", db_path=self.db_path)
+        settings = db.get_workspace_settings(ws["id"], db_path=self.db_path)
+        self.assertEqual(settings["currency"], "USD")
+        self.assertEqual(settings["monthly_budget"], 2000.0)
+
+        p0 = db.get_workspace_onboarding_progress(ws["id"], has_connected_channel=False, db_path=self.db_path)
+        self.assertEqual(p0["completed_count"], 0)
+        self.assertEqual(p0["percent_complete"], 0)
+        self.assertFalse(p0["all_complete"])
+
+        db.update_workspace_settings(
+            ws["id"],
+            product="AI Analytics SaaS",
+            audience="B2B founders in US & UK",
+            db_path=self.db_path,
+        )
+        p1 = db.get_workspace_onboarding_progress(ws["id"], has_connected_channel=False, db_path=self.db_path)
+        self.assertEqual(p1["completed_count"], 1)
+
+        db.save_workflow_run(
+            business={"name": "Global SaaS Studio", "monthly_budget": 2000, "currency": "USD"},
+            strategy={"strategy_name": "S1", "google_ads_monthly_budget": 1000, "instagram_monthly_budget": 1000},
+            research={"high_intent_keywords": []},
+            content={"instagram_posts": []},
+            workspace_id=ws["id"],
+            db_path=self.db_path,
+        )
+        p2 = db.get_workspace_onboarding_progress(ws["id"], has_connected_channel=True, db_path=self.db_path)
+        self.assertEqual(p2["completed_count"], 3)
+        self.assertEqual(p2["percent_complete"], 75)
+
+        db.save_content_calendar_drafts(
+            business_name="Global SaaS Studio",
+            posts=[{"format": "Carousel", "caption": "7-day formula"}],
+            workspace_id=ws["id"],
+            db_path=self.db_path,
+        )
+        p4 = db.get_workspace_onboarding_progress(ws["id"], has_connected_channel=True, db_path=self.db_path)
+        self.assertEqual(p4["completed_count"], 4)
+        self.assertEqual(p4["percent_complete"], 100)
+        self.assertTrue(p4["all_complete"])
+
 
 if __name__ == "__main__":
     unittest.main()

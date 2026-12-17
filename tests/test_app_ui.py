@@ -260,6 +260,10 @@ class StreamlitAppTests(unittest.TestCase):
             self.assertEqual(at.session_state["auth_role"], "CUSTOMER")
 
             # Initially Google Ads Refresh is disabled until customer saves own credentials
+            self.assertEqual(at.session_state["biz_currency"], "USD")
+            self.assertEqual(at.session_state["biz_budget"], 2000)
+            self.assertTrue(any("Quick-Start Onboarding Checklist (0 / 4 Complete)" in e.label for e in at.expander))
+
             gads_btn_before = next(b for b in at.button if "Refresh Live Campaigns" in b.label)
             self.assertTrue(gads_btn_before.disabled)
 
@@ -270,7 +274,8 @@ class StreamlitAppTests(unittest.TestCase):
             at.sidebar.button(key="cust_vault_gads_save_btn").click().run()
             self.assertEqual(len(at.exception), 0)
 
-            # Read-only Google Ads sync unlocks; plaintext token never appears in UI
+            # Read-only Google Ads sync unlocks and onboarding checklist advances to 1 / 4; plaintext never shown
+            self.assertTrue(any("Quick-Start Onboarding Checklist (1 / 4 Complete)" in e.label for e in at.expander))
             gads_btn_after = next(b for b in at.button if "Refresh Live Campaigns" in b.label)
             self.assertFalse(gads_btn_after.disabled)
             success_msgs = [s.value for s in at.sidebar.success]

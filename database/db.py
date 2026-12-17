@@ -113,12 +113,12 @@ def init_db(db_path: Path | str | None = None) -> None:
         for tbl in ("workflow_runs", "performance_snapshots", "activity_events", "content_calendar"):
             conn.ensure_column(tbl, "workspace_id", "TEXT NOT NULL DEFAULT 'default'")
 
-        # Non-destructive Stage 5.7 upgrade: per-workspace saved business profile settings
+        # Non-destructive Stage 5.7/5.16 upgrade: per-workspace saved business profile settings (USD-first global defaults)
         conn.ensure_column("workspaces", "product", "TEXT NOT NULL DEFAULT ''")
         conn.ensure_column("workspaces", "audience", "TEXT NOT NULL DEFAULT ''")
         conn.ensure_column("workspaces", "goal", "TEXT NOT NULL DEFAULT 'Generate Leads'")
-        conn.ensure_column("workspaces", "monthly_budget", "DOUBLE PRECISION NOT NULL DEFAULT 15000.0")
-        conn.ensure_column("workspaces", "currency", "TEXT NOT NULL DEFAULT 'INR'")
+        conn.ensure_column("workspaces", "monthly_budget", "DOUBLE PRECISION NOT NULL DEFAULT 2000.0")
+        conn.ensure_column("workspaces", "currency", "TEXT NOT NULL DEFAULT 'USD'")
         conn.ensure_column("workspaces", "landing_url", "TEXT NOT NULL DEFAULT ''")
 
         # Ensure a default workspace always exists (works identically on SQLite & PostgreSQL)
@@ -127,12 +127,13 @@ def init_db(db_path: Path | str | None = None) -> None:
             """
             INSERT INTO workspaces (
                 id, name, plan_tier, monthly_run_limit,
-                max_monthly_budget, max_daily_budget, created_at
+                max_monthly_budget, max_daily_budget,
+                monthly_budget, currency, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO NOTHING
             """,
-            (DEFAULT_WORKSPACE_ID, "StrataMark AI (Default)", "PRO", PLAN_RUN_LIMITS["PRO"], 25000.0, 1000.0, now),
+            (DEFAULT_WORKSPACE_ID, "StrataMark AI (Default)", "PRO", PLAN_RUN_LIMITS["PRO"], 25000.0, 1000.0, 2000.0, "USD", now),
         )
 
 
@@ -142,6 +143,8 @@ def ensure_workspace(
     plan_tier: str = "FREE",
     max_monthly_budget: float = 25000.0,
     max_daily_budget: float = 1000.0,
+    monthly_budget: float = 2000.0,
+    currency: str = "USD",
     db_path: Path | str | None = None,
 ) -> dict:
     """Create a business workspace if missing (or update its plan/limits) and return it."""
@@ -149,6 +152,9 @@ def ensure_workspace(
     tier = str(plan_tier or "FREE").upper().strip()
     if tier not in PLAN_RUN_LIMITS:
         raise ValueError(f"Unsupported plan tier: {plan_tier!r}. Choose from {sorted(PLAN_RUN_LIMITS)}.")
+    cur = str(currency or "USD").upper().strip()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
     ws_id = slugify_workspace_id(workspace_id or name)
     ws_name = str(name or ws_id).strip()
     run_limit = PLAN_RUN_LIMITS[tier]
@@ -159,9 +165,10 @@ def ensure_workspace(
             """
             INSERT INTO workspaces (
                 id, name, plan_tier, monthly_run_limit,
-                max_monthly_budget, max_daily_budget, created_at
+                max_monthly_budget, max_daily_budget,
+                monthly_budget, currency, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
                 plan_tier = excluded.plan_tier,
@@ -169,7 +176,17 @@ def ensure_workspace(
                 max_monthly_budget = excluded.max_monthly_budget,
                 max_daily_budget = excluded.max_daily_budget
             """,
-            (ws_id, ws_name, tier, run_limit, float(max_monthly_budget), float(max_daily_budget), now),
+            (
+                ws_id,
+                ws_name,
+                tier,
+                run_limit,
+                float(max_monthly_budget),
+                float(max_daily_budget),
+                max(0.0, float(monthly_budget)),
+                cur,
+                now,
+            ),
         )
         row = conn.execute("SELECT * FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
     return dict(row)
@@ -201,11 +218,70 @@ def get_workspace_settings(
         "product": ws.get("product", "") or "",
         "audience": ws.get("audience", "") or "",
         "goal": ws.get("goal", "Generate Leads") or "Generate Leads",
-        "monthly_budget": float(ws.get("monthly_budget", 15000.0) or 0.0),
-        "currency": ws.get("currency", "INR") or "INR",
+        "monthly_budget": float(ws.get("monthly_budget", 2000.0) or 0.0),
+        "currency": ws.get("currency", "USD") or "USD",
         "landing_url": ws.get("landing_url", "") or "",
         "max_monthly_budget": float(ws.get("max_monthly_budget", 25000.0) or 25000.0),
         "max_daily_budget": float(ws.get("max_daily_budget", 1000.0) or 1000.0),
+    }
+
+
+def get_workspace_onboarding_progress(
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
+    has_connected_channel: bool = False,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Compute a 4-step self-serve onboarding checklist for a customer workspace (Stage 5.16)."""
+    init_db(db_path)
+    ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    with _connect(db_path) as conn:
+        runs_row = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM workflow_runs WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchone()
+        cal_row = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM content_calendar WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchone()
+    total_runs = int(runs_row["cnt"]) if runs_row else 0
+    total_cal = int(cal_row["cnt"]) if cal_row else 0
+
+    steps = [
+        {
+            "key": "brand_profile",
+            "title": "Save your brand profile & budget caps",
+            "done": bool(settings["product"].strip() and settings["audience"].strip()),
+            "hint": "Describe what you sell and your target audience, then save settings or run a workflow.",
+        },
+        {
+            "key": "first_workflow",
+            "title": "Run your first 7-agent marketing plan",
+            "done": total_runs > 0,
+            "hint": "Click 'Run Multi-Agent Workflow' below to generate strategy, Google Ads & Instagram copy.",
+        },
+        {
+            "key": "channel_vault",
+            "title": "Connect your own Instagram or Google Ads (Encrypted)",
+            "done": bool(has_connected_channel),
+            "hint": "Open 'Your Encrypted Ad Channels' in the left sidebar to link your account safely.",
+        },
+        {
+            "key": "content_calendar",
+            "title": "Save drafts to your 7-day Content Calendar",
+            "done": total_cal > 0,
+            "hint": "Open Tab 3 after your workflow run and click 'Save Drafts to 7-Day Content Calendar'.",
+        },
+    ]
+    completed = sum(1 for s in steps if s["done"])
+    total = len(steps)
+    return {
+        "workspace_id": ws_id,
+        "completed_count": completed,
+        "total_steps": total,
+        "percent_complete": int(round((completed / total) * 100)),
+        "all_complete": completed == total,
+        "steps": steps,
     }
 
 

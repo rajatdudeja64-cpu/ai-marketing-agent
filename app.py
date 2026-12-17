@@ -23,6 +23,7 @@ from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
     ensure_workspace,
+    get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
     list_content_calendar,
@@ -583,6 +584,21 @@ with st.sidebar:
                 st.session_state.pop("live_campaigns", None)
                 st.info("Disconnected your workspace Google Ads credentials.")
                 st.rerun()
+
+if not is_admin_session:
+    onboarding = get_workspace_onboarding_progress(
+        workspace_id=active_workspace_id,
+        has_connected_channel=bool(ig_can_use_live or gads_can_use_live),
+        db_path=_db_path,
+    )
+    with st.expander(
+        f"Quick-Start Onboarding Checklist ({onboarding['completed_count']} / {onboarding['total_steps']} Complete)",
+        expanded=not onboarding["all_complete"],
+    ):
+        st.progress(onboarding["percent_complete"] / 100.0)
+        for step in onboarding["steps"]:
+            marker = "✅" if step["done"] else "⬜"
+            st.markdown(f"{marker} **{step['title']}** — {step['hint']}")
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
