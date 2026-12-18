@@ -98,6 +98,7 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertFalse(at.session_state["last_result"]["blocked"])
         self.assertEqual(len(at.tabs), 5)
         self.assertEqual(len(at.error), 0)
+        self.assertTrue(any("1-Click Client Export Pack" in e.label for e in at.expander))
 
     def test_emergency_stop_blocks_workflow(self):
         at = AppTest.from_file(APP_PATH, default_timeout=10)

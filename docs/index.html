@@ -136,21 +136,29 @@
       </section>
 
       <section id="pricing" class="pricing-section">
-        <div class="pricing-header">
-          <h2>Simple, Guardrail-First Global Pricing</h2>
-          <p class="subtitle">Built for founders &amp; agencies worldwide (US · UK · Europe · India). Start free with zero credit card.</p>
+        <div class="pricing-header pricing-header-row">
+          <div>
+            <h2>Simple, Guardrail-First Global Pricing</h2>
+            <p class="subtitle">Built for founders &amp; agencies worldwide (US · UK · Europe · India). Start free with zero credit card.</p>
+          </div>
+          <div class="currency-switcher" role="group" aria-label="Display currency">
+            <button type="button" class="currency-btn active" data-currency="USD">USD ($)</button>
+            <button type="button" class="currency-btn" data-currency="GBP">GBP (£)</button>
+            <button type="button" class="currency-btn" data-currency="EUR">EUR (€)</button>
+            <button type="button" class="currency-btn" data-currency="INR">INR (₹)</button>
+          </div>
         </div>
         <div class="pricing-grid">
           <article class="price-card">
             <span class="tier-tag">FREE BETA</span>
             <h3>Free</h3>
-            <div class="price-value">$0 <span>/ month</span></div>
+            <div class="price-value" id="priceFree">$0 <span>/ month</span></div>
             <p class="price-note">For solo founders testing AI workflows safely</p>
             <ul class="price-list">
               <li>10 multi-agent workflow runs / month</li>
               <li>Isolated Cloud PostgreSQL workspace</li>
               <li>7-day Instagram content calendar (DRAFT)</li>
-              <li>Encrypted own-Instagram connection</li>
+              <li>Encrypted Google Ads &amp; Instagram vault</li>
             </ul>
             <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-outline price-btn">
               Start Free Workspace →
@@ -160,11 +168,11 @@
           <article class="price-card price-card-featured">
             <span class="tier-tag tier-tag-pro">MOST POPULAR · PRO</span>
             <h3>Pro Growth</h3>
-            <div class="price-value">$24 <span>/ mo · £19 · ₹1,999</span></div>
+            <div class="price-value" id="pricePro">$24 <span>/ month · USD</span></div>
             <p class="price-note">For growing e-commerce brands &amp; active advertisers</p>
             <ul class="price-list">
               <li>100 multi-agent workflow runs / month</li>
-              <li>Saved business profile &amp; hard spend caps</li>
+              <li>1-Click Google Ads CSV, IG CSV &amp; Strategy Report</li>
               <li>All 4 IG formats: Image, Carousel, Story &amp; Reel</li>
               <li>Cross-channel KPI Health Score Audits</li>
             </ul>
@@ -176,18 +184,50 @@
           <article class="price-card">
             <span class="tier-tag">AGENCY</span>
             <h3>Agency Scale</h3>
-            <div class="price-value">$79 <span>/ mo · £62 · ₹6,999</span></div>
+            <div class="price-value" id="priceAgency">$79 <span>/ month · USD</span></div>
             <p class="price-note">For teams &amp; agencies managing multiple clients</p>
             <ul class="price-list">
               <li>500 multi-agent workflow runs / month</li>
-              <li>Multi-client isolated workspace switching</li>
-              <li>REST API + HMAC-signed webhook automation</li>
+              <li>Multi-client isolated workspaces &amp; exports</li>
+              <li>REST API + signed billing webhook automation</li>
               <li>Priority financial guardrails &amp; audit logs</li>
             </ul>
             <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-outline price-btn">
               Launch Agency Workspace →
             </a>
           </article>
+        </div>
+
+        <div id="roiCalculator" class="card roi-card">
+          <div class="roi-grid">
+            <div class="roi-controls">
+              <span class="tier-tag tier-tag-pro">INTERACTIVE SAVINGS CALCULATOR</span>
+              <h3>Compare StrataMark AI vs. Traditional Agency Retainers</h3>
+              <p class="muted">Slide to your current monthly marketing agency or freelancer retainer to see instant annual savings.</p>
+              <label class="field">
+                <span>Current Monthly Agency / Freelancer Retainer: <strong id="roiAgencyLabel">$2,000</strong></span>
+                <input type="range" id="roiRetainerSlider" min="300" max="5000" step="100" value="2000" />
+              </label>
+              <div class="roi-plan-toggle" role="group" aria-label="Compare against plan">
+                <button type="button" class="roi-plan-btn active" data-plan="PRO">Compare with Pro ($24/mo)</button>
+                <button type="button" class="roi-plan-btn" data-plan="AGENCY">Compare with Agency ($79/mo)</button>
+              </div>
+            </div>
+            <div class="roi-output">
+              <div class="roi-stat">
+                <span>Estimated Monthly Savings</span>
+                <strong id="roiMonthlySavings" class="roi-green">$1,976 / mo</strong>
+              </div>
+              <div class="roi-stat">
+                <span>Estimated Annual Savings (12 Months)</span>
+                <strong id="roiAnnualSavings" class="roi-cyan">$23,712 / yr</strong>
+              </div>
+              <p id="roiNote" class="muted">Save 98.8% on retainer overhead while keeping PAUSED-by-default Google Ads &amp; hard spend caps.</p>
+              <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-cta price-btn">
+                Start Saving Free ($0/mo) →
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

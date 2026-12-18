@@ -995,7 +995,91 @@ function renderCampaignsTable() {
   `;
 }
 
+const PRICING_BY_CURRENCY = {
+  USD: { symbol: "$", pro: 24, agency: 79, minRetainer: 300, maxRetainer: 5000, step: 100, defaultRetainer: 2000 },
+  GBP: { symbol: "£", pro: 19, agency: 62, minRetainer: 250, maxRetainer: 4000, step: 50, defaultRetainer: 1500 },
+  EUR: { symbol: "€", pro: 22, agency: 72, minRetainer: 300, maxRetainer: 4500, step: 100, defaultRetainer: 1800 },
+  INR: { symbol: "₹", pro: 1999, agency: 6999, minRetainer: 15000, maxRetainer: 250000, step: 5000, defaultRetainer: 60000 },
+};
+
+let activePricingCurrency = "USD";
+let activeRoiPlan = "PRO";
+
+function formatMoney(amount, currencyCode) {
+  const meta = PRICING_BY_CURRENCY[currencyCode] || PRICING_BY_CURRENCY.USD;
+  return `${meta.symbol}${Number(amount).toLocaleString("en-US")}`;
+}
+
+function updatePricingAndRoi(resetSlider = false) {
+  const meta = PRICING_BY_CURRENCY[activePricingCurrency] || PRICING_BY_CURRENCY.USD;
+  const slider = $("roiRetainerSlider");
+  if (!slider) return;
+
+  if (resetSlider) {
+    slider.min = String(meta.minRetainer);
+    slider.max = String(meta.maxRetainer);
+    slider.step = String(meta.step);
+    slider.value = String(meta.defaultRetainer);
+  }
+
+  const freeEl = $("priceFree");
+  const proEl = $("pricePro");
+  const agencyEl = $("priceAgency");
+  if (freeEl) freeEl.innerHTML = `${meta.symbol}0 <span>/ month</span>`;
+  if (proEl) proEl.innerHTML = `${formatMoney(meta.pro, activePricingCurrency)} <span>/ month · ${activePricingCurrency}</span>`;
+  if (agencyEl) agencyEl.innerHTML = `${formatMoney(meta.agency, activePricingCurrency)} <span>/ month · ${activePricingCurrency}</span>`;
+
+  document.querySelectorAll(".roi-plan-btn").forEach((btn) => {
+    const plan = btn.dataset.plan;
+    const cost = plan === "AGENCY" ? meta.agency : meta.pro;
+    const label = plan === "AGENCY" ? "Agency" : "Pro";
+    btn.textContent = `Compare with ${label} (${formatMoney(cost, activePricingCurrency)}/mo)`;
+    btn.classList.toggle("active", plan === activeRoiPlan);
+  });
+
+  const retainer = Number(slider.value) || meta.defaultRetainer;
+  const planCost = activeRoiPlan === "AGENCY" ? meta.agency : meta.pro;
+  const monthlySavings = Math.max(0, retainer - planCost);
+  const annualSavings = monthlySavings * 12;
+  const pctSaved = retainer > 0 ? Math.max(0, ((retainer - planCost) / retainer) * 100) : 0;
+
+  const agencyLabel = $("roiAgencyLabel");
+  const mEl = $("roiMonthlySavings");
+  const yEl = $("roiAnnualSavings");
+  const noteEl = $("roiNote");
+  if (agencyLabel) agencyLabel.textContent = `${formatMoney(retainer, activePricingCurrency)} / mo`;
+  if (mEl) mEl.textContent = `${formatMoney(monthlySavings, activePricingCurrency)} / mo`;
+  if (yEl) yEl.textContent = `${formatMoney(annualSavings, activePricingCurrency)} / yr`;
+  if (noteEl) {
+    noteEl.textContent = `Save ${pctSaved.toFixed(1)}% vs. a traditional retainer while keeping PAUSED-by-default Google Ads & hard spend caps.`;
+  }
+}
+
+function initPricingAndRoi() {
+  document.querySelectorAll(".currency-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activePricingCurrency = btn.dataset.currency || "USD";
+      document.querySelectorAll(".currency-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      updatePricingAndRoi(true);
+    });
+  });
+
+  document.querySelectorAll(".roi-plan-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeRoiPlan = btn.dataset.plan || "PRO";
+      updatePricingAndRoi(false);
+    });
+  });
+
+  const slider = $("roiRetainerSlider");
+  if (slider) {
+    slider.addEventListener("input", () => updatePricingAndRoi(false));
+  }
+  updatePricingAndRoi(true);
+}
+
 function init() {
+  initPricingAndRoi();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {
     const opt = document.createElement("option");

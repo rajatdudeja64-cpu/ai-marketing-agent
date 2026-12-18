@@ -150,7 +150,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.16",
+            "version": "5.17",
             "storage": get_storage_status(get_default_db_path()),
         }
     )

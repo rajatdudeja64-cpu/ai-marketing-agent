@@ -703,7 +703,120 @@ th {
   color: #34d399;
 }
 
+.pricing-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.currency-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.currency-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.currency-btn.active {
+  background: #38bdf8;
+  color: #061220;
+}
+
+.roi-card {
+  margin-top: 20px;
+  background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 55%),
+              var(--surface);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.roi-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.roi-controls h3 {
+  margin: 10px 0 6px;
+  font-size: 1.15rem;
+}
+
+.roi-plan-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.roi-plan-btn {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roi-plan-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border-color: #38bdf8;
+}
+
+.roi-output {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roi-stat {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.roi-stat span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.roi-stat strong {
+  font-size: 1.45rem;
+}
+
+.roi-green {
+  color: #34d399;
+}
+
+.roi-cyan {
+  color: #38bdf8;
+}
+
 @media (max-width: 960px) {
+  .roi-grid {
+    grid-template-columns: 1fr;
+  }
   .layout {
     display: flex;
     flex-direction: column;

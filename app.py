@@ -46,6 +46,12 @@ from database.vault import (
 )
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
+from utils.exports import (
+    build_executive_report_html,
+    build_google_ads_editor_csv,
+    build_instagram_calendar_csv,
+    safe_export_slug,
+)
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -712,6 +718,42 @@ if result:
         strategy = result["strategy"]
         research = result["research"]
         content = result["content"]
+
+        export_slug = safe_export_slug(business.get("name", "client"))
+        export_url = st.session_state.get("ads_final_url", "")
+        with st.expander("1-Click Client Export Pack (Google Ads CSV · 7-Day Calendar CSV · Printable Report)", expanded=True):
+            st.caption("Download client-ready deliverables immediately — Google Ads exports always start PAUSED and Instagram drafts start as DRAFT.")
+            ex1, ex2, ex3 = st.columns(3)
+            ex1.download_button(
+                "Download Google Ads Editor CSV",
+                data=build_google_ads_editor_csv(business, result, final_url=export_url),
+                file_name=f"{export_slug}-google-ads-editor.csv",
+                mime="text/csv",
+                width="stretch",
+                key="dl_gads_csv",
+            )
+            ex2.download_button(
+                "Download 7-Day IG Calendar CSV",
+                data=build_instagram_calendar_csv(business, result),
+                file_name=f"{export_slug}-instagram-calendar.csv",
+                mime="text/csv",
+                width="stretch",
+                key="dl_ig_csv",
+            )
+            ex3.download_button(
+                "Download Executive Report (HTML / PDF)",
+                data=build_executive_report_html(
+                    business,
+                    result,
+                    max_monthly=float(max_monthly),
+                    max_daily=float(max_daily),
+                    final_url=export_url,
+                ),
+                file_name=f"{export_slug}-executive-strategy-report.html",
+                mime="text/html",
+                width="stretch",
+                key="dl_exec_html",
+            )
 
         tab1, tab2, tab3, tab4, tab5 = st.tabs([
             "1. Strategy",
