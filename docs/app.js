@@ -1174,6 +1174,271 @@ function runSpendLeakScanner() {
   $("leakNegBox").textContent = negatives.join(", ");
 }
 
+const CSV_FORMULA_PREFIXES = ["=", "+", "-", "@", "\t", "\r"];
+
+function safeExportSlug(name) {
+  const cleaned = String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return (cleaned || "stratamark-demo").slice(0, 48);
+}
+
+function safeCsvCell(value) {
+  let text = String(value === undefined || value === null ? "" : value).trim();
+  if (text && CSV_FORMULA_PREFIXES.includes(text[0])) {
+    text = `'${text}`;
+  }
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function toCsvLine(cells) {
+  return cells.map(safeCsvCell).join(",");
+}
+
+function downloadTextFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function flashButtonLabel(btn, tempText) {
+  if (!btn) return;
+  const original = btn.dataset.origLabel || btn.textContent;
+  btn.dataset.origLabel = original;
+  btn.textContent = tempText;
+  setTimeout(() => {
+    btn.textContent = original;
+  }, 1600);
+}
+
+function buildLeakNegativesCsv(negatives, industry) {
+  const campaignLabel = `All Search Campaigns (${String(industry || "General").trim()})`;
+  const rows = [toCsvLine(["Campaign", "Keyword", "Criterion Type"])];
+  const seen = new Set();
+  for (const raw of negatives || []) {
+    const term = String(raw || "").trim();
+    const key = term.toLowerCase();
+    if (!term || seen.has(key)) continue;
+    seen.add(key);
+    rows.push(toCsvLine([campaignLabel, term, "Campaign Negative Phrase"]));
+  }
+  return rows.join("\n") + "\n";
+}
+
+function buildDemoGoogleAdsCsv(business, result, finalUrl) {
+  const strategy = (result && result.strategy) || {};
+  const research = (result && result.research) || {};
+  const content = (result && result.content) || {};
+
+  const bizName = String((business && business.name) || "Business").trim();
+  const stratName = String(strategy.strategy_name || "AI Search").trim();
+  const campaignName = `${bizName} - ${stratName} - AI Search`;
+  const adGroupName = `${campaignName} - Main Ad Group`;
+
+  const gadsMonthly = Number(strategy.google_ads_monthly_budget || 0);
+  const dailyBudget = gadsMonthly > 0 ? Math.max(1, Number((gadsMonthly / 30).toFixed(2))) : 0;
+
+  const headlines = (content.google_ads_headlines || [])
+    .map((h) => String(h || "").trim().slice(0, 30))
+    .filter(Boolean);
+  const descriptions = (content.google_ads_descriptions || [])
+    .map((d) => String(d || "").trim().slice(0, 90))
+    .filter(Boolean);
+  const landing = String(finalUrl || state.landingUrl || "https://example.com").trim();
+
+  const rows = [
+    toCsvLine([
+      "Campaign",
+      "Campaign Status",
+      "Campaign Type",
+      "Budget",
+      "Ad Group",
+      "Keyword",
+      "Criterion Type",
+      "Headline 1",
+      "Headline 2",
+      "Headline 3",
+      "Description 1",
+      "Description 2",
+      "Final URL",
+    ]),
+    // Always PAUSED by default (financial guardrail)
+    toCsvLine([campaignName, "Paused", "Search", dailyBudget.toFixed(2), "", "", "", "", "", "", "", "", ""]),
+  ];
+
+  const seenPos = new Set();
+  for (const item of research.high_intent_keywords || []) {
+    const kw = String((item && item.keyword) || "").trim();
+    const rawMatch = String((item && item.match_type) || "Phrase").toUpperCase();
+    const criterion = rawMatch.includes("EXACT") ? "Exact" : "Phrase";
+    const key = `${kw.toLowerCase()}|${criterion}`;
+    if (!kw || seenPos.has(key)) continue;
+    seenPos.add(key);
+    rows.push(toCsvLine([campaignName, "", "", "", adGroupName, kw, criterion, "", "", "", "", "", ""]));
+  }
+
+  const seenNeg = new Set();
+  for (const rawNeg of research.negative_keywords || []) {
+    const neg = String(rawNeg || "").trim();
+    const key = neg.toLowerCase();
+    if (!neg || seenNeg.has(key)) continue;
+    seenNeg.add(key);
+    rows.push(toCsvLine([campaignName, "", "", "", "", neg, "Campaign Negative Phrase", "", "", "", "", "", ""]));
+  }
+
+  rows.push(
+    toCsvLine([
+      campaignName,
+      "",
+      "",
+      "",
+      adGroupName,
+      "",
+      "Responsive search ad",
+      headlines[0] || "",
+      headlines[1] || "",
+      headlines[2] || "",
+      descriptions[0] || "",
+      descriptions[1] || "",
+      landing,
+    ])
+  );
+
+  return rows.join("\n") + "\n";
+}
+
+function buildDemoInstagramCsv(business, result) {
+  const content = (result && result.content) || {};
+  const bizName = String((business && business.name) || "Business").trim();
+  const rows = [
+    toCsvLine([
+      "Day",
+      "Business",
+      "Format",
+      "Status",
+      "Visual Idea",
+      "Caption",
+      "Hashtags",
+      "Full Caption Ready to Paste",
+    ]),
+  ];
+  const posts = content.instagram_posts || [];
+  posts.forEach((p, idx) => {
+    const caption = String((p && p.caption) || "").trim();
+    const hashtags = ((p && p.hashtags) || []).map((h) => String(h || "").trim()).filter(Boolean).join(" ");
+    const fullCaption = hashtags ? `${caption}\n\n${hashtags}` : caption;
+    rows.push(
+      toCsvLine([
+        `Day ${idx + 1}`,
+        bizName,
+        String((p && p.format) || "Post").trim(),
+        "DRAFT",
+        String((p && p.visual_idea) || "").trim(),
+        caption,
+        hashtags,
+        fullCaption,
+      ])
+    );
+  });
+  return rows.join("\n") + "\n";
+}
+
+function buildDemoStrategyReportHtml(business, result) {
+  const strategy = (result && result.strategy) || {};
+  const research = (result && result.research) || {};
+  const content = (result && result.content) || {};
+  const bizName = String((business && business.name) || "Business").trim();
+  const cur = String((business && business.currency) || "USD").trim();
+  const gadsBudget = Number(strategy.google_ads_monthly_budget || 0).toLocaleString();
+  const igBudget = Number(strategy.instagram_monthly_budget || 0).toLocaleString();
+  const stepsHtml = (strategy.core_steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+  const kwHtml = (research.high_intent_keywords || [])
+    .map((k) => `<tr><td>${escapeHtml(k.keyword)}</td><td>${escapeHtml(k.match_type)}</td></tr>`)
+    .join("");
+  const negHtml = (research.negative_keywords || []).map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+  const hlHtml = (content.google_ads_headlines || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
+  const descHtml = (content.google_ads_descriptions || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("");
+  const igHtml = (content.instagram_posts || [])
+    .map(
+      (p, i) => `
+      <div class="card">
+        <strong>Day ${i + 1} · ${escapeHtml(p.format || "Post")} (DRAFT)</strong>
+        <p><strong>Visual Idea:</strong> ${escapeHtml(p.visual_idea || "")}</p>
+        <p><strong>Caption:</strong> ${escapeHtml(p.caption || "")}</p>
+        <p class="muted">${escapeHtml((p.hashtags || []).join(" "))}</p>
+      </div>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(bizName)} — StrataMark AI Strategy Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 860px; margin: 32px auto; padding: 0 20px; color: #0f172a; line-height: 1.55; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; }
+    .badge { display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
+    .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #f8fafc; }
+    .kpi span { display: block; font-size: 12px; color: #475569; }
+    .kpi strong { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 14px; }
+    th { background: #f1f5f9; }
+    .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .muted { color: #64748b; font-size: 13px; }
+    .print-btn { padding: 8px 14px; border-radius: 6px; border: 1px solid #0f172a; background: #0f172a; color: #fff; cursor: pointer; font-weight: 600; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <span class="badge">STRATAMARK AI · GUARDRAIL-PROTECTED REPORT</span>
+      <h1 style="margin: 8px 0 2px;">${escapeHtml(bizName)}</h1>
+      <div class="muted">${escapeHtml(strategy.strategy_name || "Growth Strategy")} · Generated via Browser Demo</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <h2>1. Strategy &amp; Budget Guardrails</h2>
+  <p><strong>Positioning:</strong> ${escapeHtml(strategy.positioning || "")}</p>
+  <p><strong>Ideal Buyer:</strong> ${escapeHtml(strategy.target_persona || "")}</p>
+  <p><strong>Offer:</strong> ${escapeHtml(strategy.offer || "")}</p>
+  <div class="kpis">
+    <div class="kpi"><span>Google Ads Monthly Cap (PAUSED Launch)</span><strong>${escapeHtml(cur)} ${escapeHtml(gadsBudget)}</strong></div>
+    <div class="kpi"><span>Instagram Monthly Cap (DRAFT Approval)</span><strong>${escapeHtml(cur)} ${escapeHtml(igBudget)}</strong></div>
+  </div>
+  <ol>${stepsHtml}</ol>
+
+  <h2>2. High-Intent Google Ads Keywords</h2>
+  <table><thead><tr><th>Keyword</th><th>Match Type</th></tr></thead><tbody>${kwHtml}</tbody></table>
+  <h3>Blocking Negative Keywords</h3>
+  <ul>${negHtml}</ul>
+
+  <h2>3. Validated Google Ads Copy</h2>
+  <h3>Headlines (&lt;=30 chars)</h3><ul>${hlHtml}</ul>
+  <h3>Descriptions (&lt;=90 chars)</h3><ul>${descHtml}</ul>
+
+  <h2>4. Instagram Content Calendar (All DRAFT)</h2>
+  ${igHtml}
+
+  <p class="muted" style="margin-top: 28px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
+    Generated by StrataMark AI (https://rajatdudeja64-cpu.github.io/ai-marketing-agent/). Every Google Ads export starts PAUSED and every Instagram post starts DRAFT.
+  </p>
+</body>
+</html>`;
+}
+
 function initSpendLeakScanner() {
   const btn = $("runLeakScanBtn");
   if (btn) btn.addEventListener("click", runSpendLeakScanner);
@@ -1191,15 +1456,68 @@ function initSpendLeakScanner() {
       }
     });
   }
+  const downloadLeakBtn = $("downloadLeakCsvBtn");
+  if (downloadLeakBtn) {
+    downloadLeakBtn.addEventListener("click", () => {
+      const txt = ($("leakNegBox") && $("leakNegBox").textContent) || "";
+      const negatives = txt.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!negatives.length) return;
+      const industry = ($("leakIndustry") && $("leakIndustry").value) || "General";
+      const csv = buildLeakNegativesCsv(negatives, industry);
+      const slug = safeExportSlug(industry);
+      downloadTextFile(`${slug}-negative-keywords-google-ads.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("DEMO_EXPORT_DOWNLOADED", { type: "spend_leak_negatives_csv", count: negatives.length }, "COMPLETED");
+      flashButtonLabel(downloadLeakBtn, "Downloaded CSV!");
+    });
+  }
   document.querySelectorAll(".currency-btn").forEach((b) => {
     b.addEventListener("click", () => runSpendLeakScanner());
   });
   runSpendLeakScanner();
 }
 
+function initDemoExportButtons() {
+  const gadsBtn = $("downloadDemoGadsBtn");
+  if (gadsBtn) {
+    gadsBtn.addEventListener("click", () => {
+      if (!state.lastResult || !state.lastBusiness) return;
+      const finalUrlInput = $("finalUrlInput");
+      const finalUrl = (finalUrlInput && finalUrlInput.value) || state.landingUrl;
+      const csv = buildDemoGoogleAdsCsv(state.lastBusiness, state.lastResult, finalUrl);
+      const slug = safeExportSlug(state.lastBusiness.name);
+      downloadTextFile(`${slug}-google-ads-paused.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("DEMO_EXPORT_DOWNLOADED", { type: "google_ads_paused_csv", business: state.lastBusiness.name }, "COMPLETED");
+      flashButtonLabel(gadsBtn, "Downloaded PAUSED CSV!");
+    });
+  }
+  const igBtn = $("downloadDemoIgBtn");
+  if (igBtn) {
+    igBtn.addEventListener("click", () => {
+      if (!state.lastResult || !state.lastBusiness) return;
+      const csv = buildDemoInstagramCsv(state.lastBusiness, state.lastResult);
+      const slug = safeExportSlug(state.lastBusiness.name);
+      downloadTextFile(`${slug}-instagram-calendar-draft.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("DEMO_EXPORT_DOWNLOADED", { type: "instagram_calendar_draft_csv", business: state.lastBusiness.name }, "COMPLETED");
+      flashButtonLabel(igBtn, "Downloaded DRAFT CSV!");
+    });
+  }
+  const reportBtn = $("downloadDemoReportBtn");
+  if (reportBtn) {
+    reportBtn.addEventListener("click", () => {
+      if (!state.lastResult || !state.lastBusiness) return;
+      const htmlDoc = buildDemoStrategyReportHtml(state.lastBusiness, state.lastResult);
+      const slug = safeExportSlug(state.lastBusiness.name);
+      downloadTextFile(`${slug}-strategy-report.html`, htmlDoc, "text/html;charset=utf-8");
+      logActivity("DEMO_EXPORT_DOWNLOADED", { type: "strategy_report_html", business: state.lastBusiness.name }, "COMPLETED");
+      flashButtonLabel(reportBtn, "Downloaded Report!");
+    });
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
+  initDemoExportButtons();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {
     const opt = document.createElement("option");

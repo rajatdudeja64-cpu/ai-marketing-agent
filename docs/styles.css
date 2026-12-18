@@ -885,6 +885,12 @@ th {
   font-size: 0.88rem;
 }
 
+.leak-neg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .leak-copy-btn {
   padding: 5px 12px;
   font-size: 0.78rem;
@@ -894,6 +900,37 @@ th {
   max-height: 110px;
   margin: 0;
   color: #a7f3d0;
+}
+
+.demo-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+.demo-export-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+}
+
+.demo-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-export-btn {
+  padding: 7px 12px;
+  font-size: 0.8rem;
 }
 
 @media (max-width: 960px) {

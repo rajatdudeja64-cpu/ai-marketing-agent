@@ -284,7 +284,10 @@
             <div class="leak-neg-wrap">
               <div class="leak-neg-bar">
                 <strong>Recommended Blocking Negative Keywords:</strong>
-                <button type="button" id="copyNegBtn" class="btn-secondary leak-copy-btn">Copy All Negatives</button>
+                <div class="leak-neg-actions">
+                  <button type="button" id="copyNegBtn" class="btn-secondary leak-copy-btn">Copy All Negatives</button>
+                  <button type="button" id="downloadLeakCsvBtn" class="btn-secondary leak-copy-btn">Download Negatives CSV</button>
+                </div>
               </div>
               <pre id="leakNegBox" class="code-box leak-neg-box"></pre>
             </div>
@@ -353,6 +356,18 @@
       <div id="guardrailResult" class="alert hidden"></div>
 
       <section id="resultsSection" class="card hidden">
+        <div class="demo-export-bar">
+          <div class="demo-export-meta">
+            <strong>1-Click Demo Export Pack</strong>
+            <span class="muted">Zero login · Always PAUSED Google Ads &amp; DRAFT Instagram posts</span>
+          </div>
+          <div class="demo-export-actions">
+            <button type="button" id="downloadDemoGadsBtn" class="btn-secondary demo-export-btn">Download Google Ads CSV (PAUSED)</button>
+            <button type="button" id="downloadDemoIgBtn" class="btn-secondary demo-export-btn">Download 7-Day IG CSV (DRAFT)</button>
+            <button type="button" id="downloadDemoReportBtn" class="btn-secondary demo-export-btn">Download Strategy Report (HTML)</button>
+          </div>
+        </div>
+
         <div class="tabs" role="tablist">
           <button class="tab active" data-tab="tab1">1. Strategy</button>
           <button class="tab" data-tab="tab2">2. Keywords &amp; Audience</button>

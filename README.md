@@ -1,5 +1,7 @@
 # StrataMark AI — Autonomous AI Marketing Manager (Google Ads + Instagram SaaS)
 
+[![CI Tests](https://github.com/rajatdudeja64-cpu/ai-marketing-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/rajatdudeja64-cpu/ai-marketing-agent/actions/workflows/ci.yml)
+
 ![StrataMark AI — Your 7-Agent AI Marketing Team](docs/assets/og-preview.jpg)
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
@@ -26,7 +28,7 @@
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
 - **Global Merchant of Record Billing (`database/billing.py`):** Multi-currency pricing (`$0 Free Beta · $24/mo Pro Growth · $79/mo Agency Scale` across `USD · GBP · EUR · INR`) with verified HMAC / Standard Webhooks support (**Dodo Payments**, Lemon Squeezy, Stripe, Razorpay) and idempotent receipt ledgers.
-- **1-Click Client Export Pack (`utils/exports.py`):** Instant formula-safe **Google Ads Editor CSV** (`PAUSED`), **7-Day Instagram Calendar CSV** (`DRAFT`), and XSS-safe **Printable Executive Strategy Report (HTML/PDF)**.
+- **1-Click Client Export Pack (`utils/exports.py` & Public Browser Demo):** Instant formula-safe **Google Ads Editor CSV** (`PAUSED`), **7-Day Instagram Calendar CSV** (`DRAFT`), and XSS-safe **Printable Executive Strategy Report (HTML/PDF)** — available inside both the Control Center and the zero-login browser demo.
 - **Zero-Cost Google Ads Spend-Leak & Negative Keyword Auditor (`agents/audit_agent.py`):** Instant efficiency scoring (`0–100`), estimated monthly & annual waste detection, broad/non-buyer keyword flagging, and 1-click negative keyword CSV export (live in both the Control Center and public website).
 - **KPI Trend Charts & Side-by-Side Strategy Comparison:** Track Health Score, Google Ads CTR, and Instagram engagement trends over time and compare any two saved workflow runs (`Run A` vs `Run B`) for budget and keyword deltas.
 
@@ -51,8 +53,9 @@
 ├── integrations/            # Official Google Ads API v26 & Meta Instagram Graph API v24.0
 ├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV & Printable Reports
-├── docs/                    # Public website (GitHub Pages), ROI Calculator, Leak Scanner & Legal pages
+├── docs/                    # Public website (GitHub Pages), ROI Calculator, Leak Scanner & 1-Click Demo Exports
 ├── tests/                   # 103 automated unit, API & Streamlit AppTest UI tests
+├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
