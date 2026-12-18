@@ -20,7 +20,14 @@ from starlette.routing import Route
 from agents.audit_agent import audit_google_ads_spend
 from agents.orchestrator import run_marketing_workflow
 from agents.strategy_presets import MARKETING_STRATEGIES
-from database.auth import authenticate_user, register_user
+from database.auth import (
+    authenticate_user,
+    invite_workspace_member,
+    list_workspace_members,
+    register_user,
+    remove_workspace_member,
+    update_workspace_member_role,
+)
 from database.backend import get_storage_status
 from database.billing import (
     SAAS_PLANS,
@@ -31,7 +38,9 @@ from database.billing import (
 )
 from database.db import (
     DEFAULT_WORKSPACE_ID,
+    compare_workflow_runs,
     ensure_workspace,
+    get_kpi_trend_series,
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
@@ -134,6 +143,17 @@ class SpendLeakAuditRequest(BaseModel):
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
+class WorkspaceMemberInviteRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120)
+    full_name: str = Field(..., min_length=1, max_length=80)
+    password: str = Field(..., min_length=8, max_length=128)
+    role: str = Field(default="EDITOR", max_length=20)
+
+
+class WorkspaceMemberRoleRequest(BaseModel):
+    role: str = Field(..., min_length=4, max_length=20)
+
+
 def _check_api_key(request: Request) -> JSONResponse | None:
     expected = (os.getenv("STRATAMARK_API_KEY") or "").strip()
     if not expected:
@@ -162,7 +182,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.18",
+            "version": "5.19",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -276,9 +296,105 @@ async def workspace_runs(request: Request) -> JSONResponse:
     if auth_err:
         return auth_err
     wid = request.path_params["workspace_id"]
-    runs = list_workflow_runs(limit=20, workspace_id=wid, db_path=get_default_db_path())
-    snapshots = list_performance_snapshots(limit=20, workspace_id=wid, db_path=get_default_db_path())
-    return JSONResponse({"workspace_id": wid, "workflow_runs": runs, "performance_snapshots": snapshots})
+    db_path = get_default_db_path()
+    runs = list_workflow_runs(limit=20, workspace_id=wid, db_path=db_path)
+    snapshots = list_performance_snapshots(limit=20, workspace_id=wid, db_path=db_path)
+    trends = get_kpi_trend_series(workspace_id=wid, limit=20, db_path=db_path)
+    return JSONResponse(
+        {
+            "workspace_id": wid,
+            "workflow_runs": runs,
+            "performance_snapshots": snapshots,
+            "kpi_trends": trends,
+        }
+    )
+
+
+async def workspace_runs_compare(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        run_a = int(request.query_params.get("run_a", ""))
+        run_b = int(request.query_params.get("run_b", ""))
+    except ValueError:
+        return JSONResponse({"error": "Query parameters run_a and run_b must be integers."}, status_code=400)
+    try:
+        comparison = compare_workflow_runs(run_a, run_b, workspace_id=wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=404)
+    return JSONResponse({"comparison": comparison}, status_code=200)
+
+
+async def workspace_members_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    members = list_workspace_members(wid, db_path=get_default_db_path())
+    return JSONResponse({"workspace_id": wid, "members": members})
+
+
+async def workspace_members_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceMemberInviteRequest(**body)
+        member = invite_workspace_member(
+            workspace_id=wid,
+            email=req.email,
+            full_name=req.full_name,
+            password=req.password,
+            role=req.role,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        msg = str(exc).lower()
+        status = 409 if "already exists" in msg else (404 if "not found" in msg else 400)
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"member": member}, status_code=201)
+
+
+async def workspace_member_role_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    email = request.path_params["email"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceMemberRoleRequest(**body)
+        updated = update_workspace_member_role(wid, email, req.role, db_path=get_default_db_path())
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"member": updated}, status_code=200)
+
+
+async def workspace_member_delete(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    email = request.path_params["email"]
+    try:
+        remove_workspace_member(wid, email, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"removed": True, "email": email}, status_code=200)
 
 
 async def workspace_calendar(request: Request) -> JSONResponse:
@@ -495,6 +611,11 @@ routes = [
     Route("/workspaces", create_workspace, methods=["POST"]),
     Route("/workspaces/{workspace_id}/usage", workspace_usage, methods=["GET"]),
     Route("/workspaces/{workspace_id}/runs", workspace_runs, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/runs/compare", workspace_runs_compare, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/members", workspace_members_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/members", workspace_members_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/members/{email}/role", workspace_member_role_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/members/{email}", workspace_member_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/calendar", workspace_calendar, methods=["GET"]),
     Route("/workspaces/{workspace_id}/settings", workspace_settings_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/settings", workspace_settings_put, methods=["PUT"]),

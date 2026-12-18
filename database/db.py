@@ -565,6 +565,163 @@ def list_workflow_runs(
     ]
 
 
+def get_workflow_run_detail(
+    run_id: int,
+    workspace_id: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict | None:
+    """Fetch a single saved workflow run including its decoded strategy/research/content JSON."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        if workspace_id:
+            row = conn.execute(
+                "SELECT * FROM workflow_runs WHERE id = ? AND workspace_id = ?",
+                (int(run_id), workspace_id),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT * FROM workflow_runs WHERE id = ?",
+                (int(run_id),),
+            ).fetchone()
+    if not row:
+        return None
+    try:
+        payload = json.loads(row["payload_json"] or "{}")
+    except json.JSONDecodeError:
+        payload = {}
+    return {
+        "id": int(row["id"]),
+        "workspace_id": row["workspace_id"],
+        "created_at": row["created_at"],
+        "business_name": row["business_name"],
+        "strategy_name": row["strategy_name"],
+        "currency": row["currency"],
+        "monthly_budget": float(row["monthly_budget"] or 0.0),
+        "google_ads_budget": float(row["google_ads_budget"] or 0.0),
+        "instagram_budget": float(row["instagram_budget"] or 0.0),
+        "keywords_count": int(row["keywords_count"] or 0),
+        "instagram_posts_count": int(row["instagram_posts_count"] or 0),
+        "payload": payload,
+    }
+
+
+def compare_workflow_runs(
+    run_a_id: int,
+    run_b_id: int,
+    workspace_id: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Compare two saved workflow runs side-by-side (budget split deltas & keyword diffs)."""
+    a = get_workflow_run_detail(run_a_id, workspace_id=workspace_id, db_path=db_path)
+    b = get_workflow_run_detail(run_b_id, workspace_id=workspace_id, db_path=db_path)
+    if not a or not b:
+        raise ValueError("Both selected workflow runs must exist in this workspace.")
+
+    def _kw_set(run_obj: dict) -> dict[str, str]:
+        kws = (run_obj.get("payload") or {}).get("research", {}).get("high_intent_keywords") or []
+        out = {}
+        for item in kws:
+            txt = str(item.get("keyword", "")).strip() if isinstance(item, dict) else str(item).strip()
+            if txt:
+                out[txt.lower()] = txt
+        return out
+
+    def _neg_set(run_obj: dict) -> dict[str, str]:
+        negs = (run_obj.get("payload") or {}).get("research", {}).get("negative_keywords") or []
+        out = {}
+        for item in negs:
+            txt = str(item).strip()
+            if txt:
+                out[txt.lower()] = txt
+        return out
+
+    kw_a, kw_b = _kw_set(a), _kw_set(b)
+    neg_a, neg_b = _neg_set(a), _neg_set(b)
+
+    def _summary(run_obj: dict) -> dict:
+        strat = (run_obj.get("payload") or {}).get("strategy") or {}
+        return {
+            "id": run_obj["id"],
+            "created_at": run_obj["created_at"][:19].replace("T", " "),
+            "business_name": run_obj["business_name"],
+            "strategy_name": run_obj["strategy_name"],
+            "currency": run_obj["currency"],
+            "monthly_budget": run_obj["monthly_budget"],
+            "google_ads_budget": run_obj["google_ads_budget"],
+            "instagram_budget": run_obj["instagram_budget"],
+            "keywords_count": run_obj["keywords_count"],
+            "instagram_posts_count": run_obj["instagram_posts_count"],
+            "positioning": str(strat.get("positioning", "")),
+            "offer": str(strat.get("offer", "")),
+        }
+
+    return {
+        "run_a": _summary(a),
+        "run_b": _summary(b),
+        "monthly_budget_delta": round(b["monthly_budget"] - a["monthly_budget"], 2),
+        "google_ads_budget_delta": round(b["google_ads_budget"] - a["google_ads_budget"], 2),
+        "instagram_budget_delta": round(b["instagram_budget"] - a["instagram_budget"], 2),
+        "added_keywords": [kw_b[k] for k in sorted(set(kw_b) - set(kw_a))],
+        "removed_keywords": [kw_a[k] for k in sorted(set(kw_a) - set(kw_b))],
+        "shared_keywords": [kw_b[k] for k in sorted(set(kw_a) & set(kw_b))],
+        "added_negatives": [neg_b[k] for k in sorted(set(neg_b) - set(neg_a))],
+        "removed_negatives": [neg_a[k] for k in sorted(set(neg_a) - set(neg_b))],
+    }
+
+
+def get_kpi_trend_series(
+    workspace_id: str | None = None,
+    limit: int = 20,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return chronological (oldest -> newest) numeric KPI points for trend charts."""
+    init_db(db_path)
+    safe_limit = max(1, min(int(limit), 100))
+    with _connect(db_path) as conn:
+        if workspace_id:
+            rows = conn.execute(
+                """
+                SELECT created_at, health_score, google_ads_ctr_percent,
+                       google_ads_clicks_30d, google_ads_cost_30d,
+                       instagram_followers, instagram_avg_engagement
+                FROM performance_snapshots
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (workspace_id, safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT created_at, health_score, google_ads_ctr_percent,
+                       google_ads_clicks_30d, google_ads_cost_30d,
+                       instagram_followers, instagram_avg_engagement
+                FROM performance_snapshots
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
+
+    # Reverse into chronological order (oldest -> newest)
+    points = []
+    for idx, r in enumerate(reversed(rows), 1):
+        label = f"#{idx} ({str(r['created_at'])[:16].replace('T', ' ')})"
+        points.append(
+            {
+                "Snapshot": label,
+                "Health Score": int(r["health_score"]) if r["health_score"] is not None else 0,
+                "Google Ads CTR (%)": round(float(r["google_ads_ctr_percent"] or 0.0), 2),
+                "Google Ads Clicks (30d)": int(r["google_ads_clicks_30d"] or 0),
+                "Google Ads Cost (30d)": round(float(r["google_ads_cost_30d"] or 0.0), 2),
+                "Instagram Followers": int(r["instagram_followers"] or 0),
+                "IG Avg Engagement": round(float(r["instagram_avg_engagement"] or 0.0), 2),
+            }
+        )
+    return points
+
+
 def list_performance_snapshots(
     limit: int = 15,
     workspace_id: str | None = None,

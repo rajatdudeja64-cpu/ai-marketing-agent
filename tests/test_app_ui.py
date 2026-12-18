@@ -300,6 +300,42 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertGreaterEqual(len(report["flagged_keywords"]), 2)
         self.assertTrue(any("Ad Efficiency Score" in m.label for m in at.metric))
 
+    def test_viewer_role_is_read_only_and_cannot_run_workflow_or_manage_team(self):
+        from database import auth
+
+        db_path = self.log_path.with_name("marketing_agent.db")
+        owner = auth.register_user(
+            email="agency.owner@test.co",
+            password="OwnerPass!123",
+            full_name="Agency Owner",
+            business_name="Client Agency",
+            plan_tier="AGENCY",
+            db_path=db_path,
+        )
+        auth.invite_workspace_member(
+            workspace_id=owner["workspace_id"],
+            email="client.viewer@test.co",
+            full_name="Client Viewer",
+            password="ViewerPass!123",
+            role="VIEWER",
+            db_path=db_path,
+        )
+
+        with mock.patch.dict("os.environ", {"APP_PASSCODE": "secret-123"}):
+            at = AppTest.from_file(APP_PATH, default_timeout=10)
+            at.run()
+            self.assertEqual(len(at.exception), 0)
+            at.text_input(key="cust_login_email").set_value("client.viewer@test.co")
+            at.text_input(key="cust_login_pass").set_value("ViewerPass!123")
+            at.button[1].click().run()
+
+            self.assertEqual(len(at.exception), 0)
+            self.assertEqual(at.session_state["auth_user"]["role"], "VIEWER")
+            run_btn = next(b for b in at.button if "Run Multi-Agent Workflow" in b.label)
+            self.assertTrue(run_btn.disabled)
+            self.assertFalse(any("Team Members & Roles" in e.label for e in at.sidebar.expander))
+            self.assertTrue(any("VIEWER (read-only)" in i.value for i in at.info))
+
 
 if __name__ == "__main__":
     unittest.main()

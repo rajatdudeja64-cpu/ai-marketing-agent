@@ -17,13 +17,24 @@ from agents.optimization_agent import (
     execute_approved_pause_campaign,
 )
 from agents.strategy_presets import BUSINESS_PROFILES
-from database.auth import authenticate_user, register_user
+from database.auth import (
+    WORKSPACE_ROLES,
+    authenticate_user,
+    can_role_perform,
+    invite_workspace_member,
+    list_workspace_members,
+    register_user,
+    remove_workspace_member,
+    update_workspace_member_role,
+)
 from database.backend import get_storage_status
 from database.billing import SAAS_PLANS, build_checkout_url, list_billing_events
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
+    compare_workflow_runs,
     ensure_workspace,
+    get_kpi_trend_series,
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
@@ -139,6 +150,16 @@ if _required_passcode and not st.session_state.get("admin_authenticated"):
     st.stop()
 
 is_admin_session = (not _required_passcode) or (st.session_state.get("auth_role", "ADMIN") == "ADMIN")
+workspace_role = (
+    "ADMIN"
+    if is_admin_session
+    else str((st.session_state.get("auth_user") or {}).get("role") or "OWNER").upper()
+)
+can_run_workflow = can_role_perform(workspace_role, "run_workflow")
+can_edit_settings = can_role_perform(workspace_role, "edit_settings")
+can_manage_team = can_role_perform(workspace_role, "manage_team")
+can_manage_channels = can_role_perform(workspace_role, "manage_channels")
+can_publish_live = can_role_perform(workspace_role, "publish_live")
 
 _header_storage = get_storage_status(get_default_db_path())
 _storage_short = "Cloud PostgreSQL" if _header_storage["persistent"] else "SQLite"
@@ -279,7 +300,7 @@ with st.sidebar:
         active_workspace_id = st.session_state["auth_user"]["workspace_id"]
         st.session_state["active_workspace_id"] = active_workspace_id
         ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
-        st.info(f"Isolated Workspace: **{ws_label}**")
+        st.info(f"Isolated Workspace: **{ws_label}** · Role: **{workspace_role}**")
     else:
         pending_ws = st.session_state.pop("_pending_workspace_id", None)
         if pending_ws and pending_ws in _ws_map:
@@ -347,6 +368,58 @@ with st.sidebar:
         if receipts:
             st.write("**Recent Receipts**")
             st.dataframe(receipts, width="stretch")
+
+    if can_manage_team:
+        with st.expander("Team Members & Roles (Owner / Editor / Viewer)", expanded=False):
+            st.caption("OWNER: full control · EDITOR: draft & export · VIEWER: read-only review.")
+            members = list_workspace_members(active_workspace_id, db_path=_db_path)
+            if members:
+                for m in members:
+                    st.write(f"- **{m['full_name']}** (`{m['email']}`) — `{m['role']}`")
+            else:
+                st.caption("No invited members in this workspace yet.")
+            inv_name = st.text_input("Member Name", placeholder="Jordan Lee", key="inv_mem_name")
+            inv_email = st.text_input("Member Email", placeholder="jordan@agency.com", key="inv_mem_email")
+            inv_pass = st.text_input("Temp Password (8+ chars)", type="password", key="inv_mem_pass")
+            inv_role = st.selectbox("Member Role", ["EDITOR", "VIEWER", "OWNER"], key="inv_mem_role")
+            if st.button("Add Team Member", key="invite_member_btn"):
+                try:
+                    added_m = invite_workspace_member(
+                        workspace_id=active_workspace_id,
+                        email=inv_email,
+                        full_name=inv_name,
+                        password=inv_pass,
+                        role=inv_role,
+                        db_path=_db_path,
+                    )
+                    log_activity(
+                        "WORKSPACE_MEMBER_INVITED",
+                        {"workspace_id": active_workspace_id, "email": added_m["email"], "role": added_m["role"]},
+                        status="COMPLETED",
+                    )
+                    st.success(f"Added {added_m['full_name']} as {added_m['role']}.")
+                    st.rerun()
+                except ValueError as err:
+                    st.error(str(err))
+            if members:
+                member_emails = [m["email"] for m in members]
+                sel_email = st.selectbox("Manage Member", member_emails, key="mgr_mem_email")
+                new_m_role = st.selectbox("Change Role To", list(WORKSPACE_ROLES), key="mgr_mem_role")
+                mc1, mc2 = st.columns(2)
+                if mc1.button("Update Role", key="update_member_role_btn"):
+                    try:
+                        upd = update_workspace_member_role(active_workspace_id, sel_email, new_m_role, db_path=_db_path)
+                        st.success(f"Updated {upd['email']} to {upd['role']}.")
+                        st.rerun()
+                    except ValueError as err:
+                        st.error(str(err))
+                if mc2.button("Remove", key="remove_member_btn"):
+                    try:
+                        remove_workspace_member(active_workspace_id, sel_email, db_path=_db_path)
+                        st.info(f"Removed {sel_email} from workspace.")
+                        st.rerun()
+                    except ValueError as err:
+                        st.error(str(err))
     if is_admin_session:
         storage_info = get_storage_status(_db_path)
         if storage_info["persistent"]:
@@ -397,7 +470,7 @@ with st.sidebar:
     max_daily = st.number_input("Hard Daily Spend Cap", min_value=100, step=100, key="max_daily")
     if emergency_stop:
         st.error("EMERGENCY STOP ACTIVE — All campaign actions are blocked.")
-    if st.button("Save Business & Budget Settings", key="save_ws_settings_btn", width="stretch"):
+    if st.button("Save Business & Budget Settings", key="save_ws_settings_btn", width="stretch", disabled=not can_edit_settings):
         try:
             update_workspace_settings(
                 workspace_id=active_workspace_id,
@@ -526,7 +599,7 @@ with st.sidebar:
                 key="cust_vault_ig_tok",
             )
             vc1, vc2 = st.columns(2)
-            if vc1.button("Save Encrypted", key="cust_vault_save_btn"):
+            if vc1.button("Save Encrypted", key="cust_vault_save_btn", disabled=not can_manage_channels):
                 if not c_ig_tok.strip() and not ws_int["has_instagram_token"]:
                     st.error("Enter an Instagram Access Token first.")
                 else:
@@ -538,7 +611,9 @@ with st.sidebar:
                     )
                     st.success("Saved encrypted Instagram credentials for your workspace.")
                     st.rerun()
-            if ws_int["has_instagram_token"] and vc2.button("Disconnect", key="cust_vault_clear_btn"):
+            if ws_int["has_instagram_token"] and vc2.button(
+                "Disconnect", key="cust_vault_clear_btn", disabled=not can_manage_channels
+            ):
                 clear_workspace_instagram_token(active_workspace_id, db_path=_db_path)
                 st.session_state.pop("instagram_overview", None)
                 st.info("Disconnected your workspace Instagram token.")
@@ -570,7 +645,7 @@ with st.sidebar:
                 key="cust_vault_gads_tok",
             )
             gc1, gc2 = st.columns(2)
-            if gc1.button("Save Encrypted", key="cust_vault_gads_save_btn"):
+            if gc1.button("Save Encrypted", key="cust_vault_gads_save_btn", disabled=not can_manage_channels):
                 if not c_gads_cid.strip():
                     st.error("Enter your Google Ads Customer ID first.")
                 elif not c_gads_tok.strip() and not ws_int.get("has_google_ads_token"):
@@ -586,7 +661,7 @@ with st.sidebar:
                     st.success("Saved encrypted Google Ads credentials for your workspace.")
                     st.rerun()
             if (ws_int.get("has_google_ads_token") or ws_int.get("google_ads_customer_id")) and gc2.button(
-                "Disconnect", key="cust_vault_gads_clear_btn"
+                "Disconnect", key="cust_vault_gads_clear_btn", disabled=not can_manage_channels
             ):
                 clear_workspace_google_ads_credentials(active_workspace_id, db_path=_db_path)
                 st.session_state.pop("live_campaigns", None)
@@ -642,7 +717,9 @@ with st.form("business_form"):
             monthly_budget = st.number_input("Requested Monthly Ad Budget", min_value=0, step=1000, key="biz_budget")
         with c2:
             currency = st.selectbox("Currency", CURRENCY_OPTIONS, key="biz_currency")
-    submitted = st.form_submit_button("Run Multi-Agent Workflow", type="primary")
+    submitted = st.form_submit_button("Run Multi-Agent Workflow", type="primary", disabled=not can_run_workflow)
+if not can_run_workflow:
+    st.info("Your workspace role is VIEWER (read-only). You can review history, charts, and download reports; ask an OWNER to run new plans or change spend caps.")
 
 if submitted:
     if not name.strip() or not product.strip():
@@ -1026,7 +1103,7 @@ if result:
                 )
                 if not ig_can_use_live:
                     st.info("Connect your own encrypted Instagram token in the sidebar to enable live publishing for your workspace.")
-                publish_disabled = emergency_stop or not ig_human_approved or not ig_token_available or not ig_can_use_live
+                publish_disabled = emergency_stop or not ig_human_approved or not ig_token_available or not ig_can_use_live or not can_publish_live
                 if st.button(f"Approve & Publish {fmt_labels[chosen_fmt]} to Instagram", type="primary", disabled=publish_disabled):
                     with st.spinner(f"Publishing approved {fmt_labels[chosen_fmt]} to Instagram Graph API (may take 10–30s for Carousels/Reels)..."):
                         try:
@@ -1210,7 +1287,7 @@ with st.expander("Direct Instagram Publisher (Image / Carousel / Story / Reel �
     )
     if not ig_can_use_live:
         st.info("Connect your own encrypted Instagram token in the sidebar to use Direct Instagram Publisher.")
-    direct_disabled = emergency_stop or not direct_approved or not ig_token_available or not ig_can_use_live
+    direct_disabled = emergency_stop or not direct_approved or not ig_token_available or not ig_can_use_live or not can_publish_live
     if st.button(
         f"Approve & Direct Publish {direct_fmt_labels[direct_fmt]}",
         type="primary",
@@ -1523,15 +1600,79 @@ with st.expander(f"Content Calendar & Approval Queue ({_storage_short})"):
     else:
         st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3, or load the recommended schedule above.")
 
-with st.expander(f"Saved History ({_storage_short} Database)"):
+with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
     db_path = get_default_db_path()
-    saved_runs = list_workflow_runs(limit=10, workspace_id=active_workspace_id, db_path=db_path)
-    saved_snaps = list_performance_snapshots(limit=10, workspace_id=active_workspace_id, db_path=db_path)
+    saved_runs = list_workflow_runs(limit=15, workspace_id=active_workspace_id, db_path=db_path)
+    saved_snaps = list_performance_snapshots(limit=15, workspace_id=active_workspace_id, db_path=db_path)
+    trend_points = get_kpi_trend_series(workspace_id=active_workspace_id, limit=20, db_path=db_path)
+
+    st.write("**KPI Trend Charts (Historical Performance)**")
+    if len(trend_points) >= 2:
+        tc1, tc2 = st.columns(2)
+        with tc1:
+            st.caption("Marketing Health Score & Google Ads CTR (%)")
+            st.line_chart(
+                trend_points,
+                x="Snapshot",
+                y=["Health Score", "Google Ads CTR (%)"],
+            )
+        with tc2:
+            st.caption("Instagram Followers & Avg Engagement")
+            st.line_chart(
+                trend_points,
+                x="Snapshot",
+                y=["Instagram Followers", "IG Avg Engagement"],
+            )
+    else:
+        st.caption("Save 2 or more Performance Audits above to unlock interactive KPI trend charts.")
+
     st.write("**Recent Workflow Runs**")
     if saved_runs:
         st.dataframe(saved_runs, width="stretch")
+        if len(saved_runs) >= 2:
+            st.write("**Side-by-Side Strategy Comparison**")
+            run_labels = {
+                r["Run ID"]: f"Run #{r['Run ID']} · {r['Strategy']} ({r['Total Budget']})"
+                for r in saved_runs
+            }
+            run_ids = list(run_labels)
+            sc1, sc2 = st.columns(2)
+            run_a_id = sc1.selectbox(
+                "Baseline Run (A)",
+                run_ids,
+                index=min(1, len(run_ids) - 1),
+                format_func=lambda rid: run_labels[rid],
+                key="compare_run_a",
+            )
+            run_b_id = sc2.selectbox(
+                "Candidate Run (B)",
+                run_ids,
+                index=0,
+                format_func=lambda rid: run_labels[rid],
+                key="compare_run_b",
+            )
+            if run_a_id != run_b_id:
+                try:
+                    diff = compare_workflow_runs(run_a_id, run_b_id, workspace_id=active_workspace_id, db_path=db_path)
+                    ra, rb = diff["run_a"], diff["run_b"]
+                    ccur = rb["currency"]
+                    dm1, dm2, dm3 = st.columns(3)
+                    dm1.metric("Monthly Budget", f"{ccur} {rb['monthly_budget']:,.0f}", f"{diff['monthly_budget_delta']:+,.0f}")
+                    dm2.metric("Google Ads Budget", f"{ccur} {rb['google_ads_budget']:,.0f}", f"{diff['google_ads_budget_delta']:+,.0f}")
+                    dm3.metric("Instagram Budget", f"{ccur} {rb['instagram_budget']:,.0f}", f"{diff['instagram_budget_delta']:+,.0f}")
+                    st.write(f"- **Baseline (Run #{ra['id']}):** {ra['strategy_name']} — {ra['offer']}")
+                    st.write(f"- **Candidate (Run #{rb['id']}):** {rb['strategy_name']} — {rb['offer']}")
+                    if diff["added_keywords"]:
+                        st.write("**Added Keywords in Run B:** " + ", ".join(diff["added_keywords"][:12]))
+                    if diff["removed_keywords"]:
+                        st.write("**Removed Keywords vs Run A:** " + ", ".join(diff["removed_keywords"][:12]))
+                except ValueError as err:
+                    st.warning(str(err))
+            else:
+                st.caption("Select two different runs above to view budget and keyword differences.")
     else:
-        st.caption("No workflow runs saved in SQLite yet. Run the multi-agent workflow above to save your first plan.")
+        st.caption("No workflow runs saved yet. Run the multi-agent workflow above to save your first plan.")
+
     st.write("**Saved Performance Snapshots**")
     if saved_snaps:
         st.dataframe(saved_snaps, width="stretch")
