@@ -1,0 +1,99 @@
+# StrataMark AI — Autonomous AI Marketing Manager (Google Ads + Instagram SaaS)
+
+![StrataMark AI — Your 7-Agent AI Marketing Team](docs/assets/og-preview.jpg)
+
+**StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
+
+### Live Production Links (`v5.19` · `103 / 103` Tests Passing)
+- **Public Global Website, ROI Calculator & Free Spend-Leak Scanner:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+- **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
+- **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
+- **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
+
+---
+
+## Core Safety Guardrails (Non-Negotiable)
+1. **Hard Daily & Monthly Spend Caps:** Every workflow run validates requested budgets against strict caps before calling any AI agent or ad API.
+2. **PAUSED by Default (Google Ads API v26):** Every live campaign launch AND every downloaded Google Ads Editor CSV starts `PAUSED` so humans inspect keywords, negative blockers, and ad copy before a single cent spends.
+3. **Human Approval Gate (Instagram Graph API v24.0):** Single Images, Carousels (2–10 slides), Stories, and Reels start as `DRAFT` and require explicit checkbox confirmation before publishing.
+4. **1-Click Emergency Stop:** Instantly blocks all workflow runs, campaign launches, and social publishing across the dashboard.
+5. **Fernet Encrypted Channel Vault:** Per-customer Instagram and Google Ads OAuth tokens are encrypted at rest (`AES-128-CBC + HMAC-SHA256`), masked in UI/API responses (`••••XXXX`), and disconnectable anytime.
+
+---
+
+## Key Platform Capabilities (`v5.19`)
+- **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
+- **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
+- **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
+- **Global Merchant of Record Billing (`database/billing.py`):** Multi-currency pricing (`$0 Free Beta · $24/mo Pro Growth · $79/mo Agency Scale` across `USD · GBP · EUR · INR`) with verified HMAC / Standard Webhooks support (**Dodo Payments**, Lemon Squeezy, Stripe, Razorpay) and idempotent receipt ledgers.
+- **1-Click Client Export Pack (`utils/exports.py`):** Instant formula-safe **Google Ads Editor CSV** (`PAUSED`), **7-Day Instagram Calendar CSV** (`DRAFT`), and XSS-safe **Printable Executive Strategy Report (HTML/PDF)**.
+- **Zero-Cost Google Ads Spend-Leak & Negative Keyword Auditor (`agents/audit_agent.py`):** Instant efficiency scoring (`0–100`), estimated monthly & annual waste detection, broad/non-buyer keyword flagging, and 1-click negative keyword CSV export (live in both the Control Center and public website).
+- **KPI Trend Charts & Side-by-Side Strategy Comparison:** Track Health Score, Google Ads CTR, and Instagram engagement trends over time and compare any two saved workflow runs (`Run A` vs `Run B`) for budget and keyword deltas.
+
+---
+
+## Architecture Overview
+
+```text
+├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
+├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.19)
+├── agents/                  # 7 AI agents + deterministic Google Ads Spend-Leak Auditor
+│   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
+│   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
+│   ├── research_agent.py    # Exact/Phrase buyer keywords & negative waste blockers
+│   ├── content_agent.py     # Character-validated RSA copy & 7-day Instagram plans
+│   ├── ads_agent.py         # PAUSED-by-default Google Ads campaign execution & sync
+│   ├── instagram_agent.py   # Approval-gated Image, Carousel, Story & Reel publishing
+│   ├── analytics_agent.py   # Cross-channel KPI Health Score & audit snapshots
+│   ├── optimization_agent.py# Human-approved pause & negative-keyword actions
+│   └── audit_agent.py       # Zero-cost Google Ads Spend-Leak & Negative Keyword Auditor
+├── database/                # Dual SQLite / Cloud PostgreSQL persistence, Auth, Vault & Billing
+├── integrations/            # Official Google Ads API v26 & Meta Instagram Graph API v24.0
+├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
+├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV & Printable Reports
+├── docs/                    # Public website (GitHub Pages), ROI Calculator, Leak Scanner & Legal pages
+├── tests/                   # 103 automated unit, API & Streamlit AppTest UI tests
+├── Dockerfile & render.yaml # Production container deployment config for Render
+```
+
+---
+
+## REST API Endpoints (`api/server.py` · `v5.19`)
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Service health, active version (`5.19`), and storage backend status |
+| `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
+| `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
+| `GET / POST` | `/workspaces` | List or create isolated multi-tenant client workspaces |
+| `GET / PUT` | `/workspaces/{id}/settings` | Read or persist workspace brand profile & hard spend caps |
+| `GET / PUT` | `/workspaces/{id}/integrations` | Save Fernet-encrypted Instagram & Google Ads credentials (masked only) |
+| `GET / POST / PUT / DELETE` | `/workspaces/{id}/members` | Manage workspace team roles (`OWNER / EDITOR / VIEWER`) |
+| `GET` | `/workspaces/{id}/usage` | Plan quota usage + 4-step onboarding checklist status |
+| `GET` | `/workspaces/{id}/runs`, `/runs/compare` | Saved runs, chronological KPI trend series & side-by-side run comparison |
+| `POST` | `/workflows/run` | Execute guardrail-protected multi-agent workflow |
+| `POST` | `/audit/spend-leak` | Instant zero-cost Google Ads spend-leak & negative keyword audit |
+| `POST` | `/billing/webhook` | Cryptographically verified global subscription & refund webhooks |
+
+---
+
+## Local Setup & Running All 103 Tests
+
+```bash
+# 1. Create virtual environment & install dependencies
+python3 -m venv venv
+./venv/bin/pip install -r requirements.txt
+
+# 2. Run the full automated test suite (103 unit, API & Streamlit UI tests)
+./venv/bin/python -m unittest discover -s tests -v
+
+# 3. Launch the Control Center locally
+./venv/bin/streamlit run app.py
+
+# 4. Launch the REST API server locally
+./venv/bin/uvicorn api.server:app --reload --port 8000
+```
+
+---
+
+Built by **Rajat Dudeja** · MBA International Business (University of Greenwich) · [@stratamark.ai](https://www.instagram.com/stratamark.ai/)
