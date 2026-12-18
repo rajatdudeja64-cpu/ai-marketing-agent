@@ -229,6 +229,67 @@
             </div>
           </div>
         </div>
+
+        <div id="spendLeakScanner" class="card leak-card">
+          <div class="leak-head">
+            <div>
+              <span class="tier-tag">FREE INSTANT TOOL · NO LOGIN NEEDED</span>
+              <h3>Google Ads Spend-Leak &amp; Negative Keyword Scanner</h3>
+              <p class="muted">Paste your monthly Google Ads numbers and keywords below to spot broad-match &amp; non-buyer leaks immediately.</p>
+            </div>
+          </div>
+          <div class="leak-inputs">
+            <label class="field">
+              <span>Monthly Ad Spend</span>
+              <input type="number" id="leakSpend" min="50" step="100" value="2000" />
+            </label>
+            <label class="field">
+              <span>Average CPC</span>
+              <input type="number" id="leakCpc" min="0.1" step="0.25" value="2.5" />
+            </label>
+            <label class="field">
+              <span>Average CTR (%)</span>
+              <input type="number" id="leakCtr" min="0" max="100" step="0.1" value="1.6" />
+            </label>
+            <label class="field">
+              <span>Conv. Rate (%)</span>
+              <input type="number" id="leakConv" min="0" max="100" step="0.1" value="1.8" />
+            </label>
+          </div>
+          <div class="leak-kw-row">
+            <label class="field">
+              <span>Industry</span>
+              <select id="leakIndustry">
+                <option value="SaaS / B2B">SaaS / B2B</option>
+                <option value="E-Commerce / D2C">E-Commerce / D2C</option>
+                <option value="Local Service">Local Service</option>
+                <option value="Agency / Consulting">Agency / Consulting</option>
+                <option value="General">General</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Active Keywords (comma or newline separated)</span>
+              <input type="text" id="leakKeywords" value="marketing, free ai marketing tool, google ads agency jobs, ai marketing manager for small business" />
+            </label>
+            <button type="button" id="runLeakScanBtn" class="btn-primary leak-scan-btn">Scan Spend Leaks</button>
+          </div>
+          <div id="leakResults" class="leak-results">
+            <div class="leak-kpis">
+              <div class="roi-stat"><span>Ad Efficiency Score</span><strong id="leakScore" class="roi-cyan">—</strong></div>
+              <div class="roi-stat"><span>Estimated Monthly Waste</span><strong id="leakMonthly" class="leak-red">—</strong></div>
+              <div class="roi-stat"><span>Estimated Annual Waste</span><strong id="leakAnnual" class="leak-red">—</strong></div>
+              <div class="roi-stat"><span>Wasted Clicks / Month</span><strong id="leakClicks">—</strong></div>
+            </div>
+            <div id="leakFlags" class="leak-flags"></div>
+            <div class="leak-neg-wrap">
+              <div class="leak-neg-bar">
+                <strong>Recommended Blocking Negative Keywords:</strong>
+                <button type="button" id="copyNegBtn" class="btn-secondary leak-copy-btn">Copy All Negatives</button>
+              </div>
+              <pre id="leakNegBox" class="code-box leak-neg-box"></pre>
+            </div>
+          </div>
+        </div>
       </section>
 
       <header class="page-header">

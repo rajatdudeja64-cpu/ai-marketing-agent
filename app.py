@@ -6,6 +6,7 @@ import streamlit as st
 from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
+from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
 from agents.instagram_agent import (
     build_instagram_caption,
     execute_approved_instagram_media,
@@ -50,6 +51,7 @@ from utils.exports import (
     build_executive_report_html,
     build_google_ads_editor_csv,
     build_instagram_calendar_csv,
+    build_negative_keywords_csv,
     safe_export_slug,
 )
 
@@ -1244,6 +1246,98 @@ with st.expander("Direct Instagram Publisher (Image / Carousel / Story / Reel �
             st.success(d_pub["message"])
         else:
             st.error(d_pub["message"])
+
+st.divider()
+with st.expander("Google Ads Spend-Leak & Negative Keyword Auditor ($0 Instant Scan)", expanded=False):
+    st.caption(
+        "Spot broad-match leaks, non-buyer search waste, and missing negative blockers in 5 seconds — "
+        "runs locally at $0 API cost without touching your live Google Ads account."
+    )
+    sa1, sa2, sa3, sa4 = st.columns(4)
+    audit_spend = sa1.number_input(
+        "Monthly Google Ads Spend",
+        min_value=10.0,
+        value=float(max(100.0, float(st.session_state.get("biz_budget", 2000)))),
+        step=100.0,
+        key="audit_monthly_spend",
+    )
+    audit_cpc = sa2.number_input(
+        "Average CPC",
+        min_value=0.05,
+        value=2.50,
+        step=0.25,
+        key="audit_avg_cpc",
+    )
+    audit_ctr = sa3.number_input(
+        "Average CTR (%)",
+        min_value=0.0,
+        max_value=100.0,
+        value=1.6,
+        step=0.1,
+        key="audit_ctr_pct",
+    )
+    audit_conv = sa4.number_input(
+        "Conversion Rate (%)",
+        min_value=0.0,
+        max_value=100.0,
+        value=1.8,
+        step=0.1,
+        key="audit_conv_pct",
+    )
+    sb1, sb2 = st.columns([1, 2])
+    audit_industry = sb1.selectbox("Business Industry", list(SUPPORTED_INDUSTRIES), key="audit_industry")
+    audit_keywords = sb2.text_area(
+        "Active Google Ads Keywords (comma or newline separated)",
+        value="marketing, free ai marketing tool, google ads agency jobs, ai marketing manager for small business",
+        height=85,
+        key="audit_keywords_input",
+    )
+    if st.button("Run Instant Spend-Leak Audit", type="primary", key="run_spend_audit_btn"):
+        try:
+            st.session_state["spend_leak_audit"] = audit_google_ads_spend(
+                monthly_spend=float(audit_spend),
+                avg_cpc=float(audit_cpc),
+                ctr_percent=float(audit_ctr),
+                conversion_rate_percent=float(audit_conv),
+                keywords=audit_keywords,
+                currency=str(st.session_state.get("biz_currency", "USD")),
+                industry=audit_industry,
+                workspace_id=active_workspace_id,
+            )
+        except ValueError as err:
+            st.error(str(err))
+
+    leak_report = st.session_state.get("spend_leak_audit")
+    if leak_report:
+        l_cur = leak_report["currency"]
+        lm1, lm2, lm3, lm4 = st.columns(4)
+        lm1.metric("Ad Efficiency Score", f"{leak_report['efficiency_score']} / 100", f"{leak_report['risk_level']} RISK")
+        lm2.metric("Est. Monthly Waste", f"{l_cur} {leak_report['estimated_monthly_waste']:,.2f}", f"{leak_report['waste_percent']}% leak")
+        lm3.metric("Est. Annual Waste", f"{l_cur} {leak_report['estimated_annual_waste']:,.0f}")
+        lm4.metric("Wasted Clicks / Mo", f"{leak_report['estimated_wasted_clicks']:,}")
+
+        if leak_report["flagged_keywords"]:
+            st.warning(f"Flagged {len(leak_report['flagged_keywords'])} Leaky Keyword(s) — Pause or Tighten Match Types:")
+            st.dataframe(leak_report["flagged_keywords"], width="stretch")
+
+        st.write("**Priority Guardrail Fixes**")
+        for idx, fix in enumerate(leak_report["priority_fixes"], 1):
+            st.write(f"{idx}. {fix}")
+
+        neg_list = leak_report["recommended_negative_keywords"]
+        st.write(f"**Recommended Blocking Negative Keywords ({len(neg_list)} ready to paste):**")
+        st.code("\n".join(neg_list), language="text")
+        neg_slug = safe_export_slug(st.session_state.get("biz_name", "client"))
+        st.download_button(
+            "Download Blocking Negative Keywords CSV (Google Ads Editor)",
+            data=build_negative_keywords_csv(
+                f"{st.session_state.get('biz_name', 'StrataMark AI')} - Negative Blockers",
+                neg_list,
+            ),
+            file_name=f"{neg_slug}-negative-keywords.csv",
+            mime="text/csv",
+            key="dl_audit_neg_csv",
+        )
 
 st.divider()
 st.subheader("Performance Monitor & AI Optimization (Read-Only)")

@@ -289,6 +289,17 @@ class StreamlitAppTests(unittest.TestCase):
             gads_btn_disconnected = next(b for b in at.button if "Refresh Live Campaigns" in b.label)
             self.assertTrue(gads_btn_disconnected.disabled)
 
+    def test_spend_leak_auditor_runs_and_displays_waste_metrics(self):
+        at = AppTest.from_file(APP_PATH, default_timeout=10)
+        at.run()
+        self.assertEqual(len(at.exception), 0)
+        at.button(key="run_spend_audit_btn").click().run()
+        self.assertEqual(len(at.exception), 0)
+        report = at.session_state["spend_leak_audit"]
+        self.assertGreater(report["estimated_monthly_waste"], 0)
+        self.assertGreaterEqual(len(report["flagged_keywords"]), 2)
+        self.assertTrue(any("Ad Efficiency Score" in m.label for m in at.metric))
+
 
 if __name__ == "__main__":
     unittest.main()

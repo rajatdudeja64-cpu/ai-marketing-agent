@@ -172,6 +172,24 @@ def build_google_ads_editor_csv(
     return "\ufeff" + buf.getvalue()
 
 
+def build_negative_keywords_csv(
+    campaign_name: str,
+    negative_keywords: list[str],
+) -> str:
+    """Build a Google Ads Editor CSV of Campaign Negative Phrase keywords (formula-safe)."""
+    camp = str(campaign_name or "StrataMark AI - Negative Blockers").strip()
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["Campaign", "Keyword", "Criterion Type"])
+    seen = set()
+    for raw in negative_keywords or []:
+        kw = str(raw).strip()
+        if kw and kw.lower() not in seen:
+            seen.add(kw.lower())
+            writer.writerow([_safe_csv_cell(camp), _safe_csv_cell(kw), "Campaign Negative Phrase"])
+    return "\ufeff" + buf.getvalue()
+
+
 def build_instagram_calendar_csv(business: dict, result: dict) -> str:
     """Build a 7-day Instagram content calendar CSV (all rows marked DRAFT for approval)."""
     content = result.get("content") or {}

@@ -1078,8 +1078,128 @@ function initPricingAndRoi() {
   updatePricingAndRoi(true);
 }
 
+const LEAK_TRIGGERS = [
+  "free", "job", "jobs", "salary", "internship", "career", "course",
+  "tutorial", "pdf", "diy", "cheap", "login", "youtube", "reddit",
+  "wiki", "definition", "what is", "how to", "template", "resume", "crack",
+];
+
+const LEAK_INDUSTRY_NEGATIVES = {
+  "SaaS / B2B": ["open source", "github", "student discount", "crack", "template", "api docs"],
+  "E-Commerce / D2C": ["diy", "second hand", "used", "wholesale", "alibaba", "cheap"],
+  "Local Service": ["diy", "how to fix", "training", "certification", "salary", "cheap"],
+  "Agency / Consulting": ["intern", "freelance jobs", "free template", "case study pdf", "course", "salary"],
+  "General": ["diy", "cheap", "template", "used", "what is", "how to"],
+};
+
+const LEAK_UNIVERSAL_NEGATIVES = [
+  "free", "jobs", "internship", "salary", "career", "tutorial", "course", "pdf", "youtube", "reddit", "definition", "login",
+];
+
+function runSpendLeakScanner() {
+  const spendEl = $("leakSpend");
+  if (!spendEl) return;
+  const spend = Math.max(10, Number(spendEl.value) || 2000);
+  const cpc = Math.max(0.05, Number($("leakCpc").value) || 2.5);
+  const ctr = Math.max(0, Math.min(100, Number($("leakCtr").value) || 0));
+  const conv = Math.max(0, Math.min(100, Number($("leakConv").value) || 0));
+  const industry = $("leakIndustry").value || "SaaS / B2B";
+  const rawKw = ($("leakKeywords").value || "")
+    .split(/[\n,]+/)
+    .map((k) => k.trim())
+    .filter(Boolean);
+
+  let wastePct = 6.0;
+  let broadCount = 0;
+  let triggerCount = 0;
+  const detectedTriggers = [];
+  const flags = [];
+
+  for (const kw of rawKw) {
+    const low = kw.toLowerCase();
+    const words = low.split(/\s+/).filter(Boolean);
+    const hit = LEAK_TRIGGERS.find((t) => low.includes(t));
+    if (hit) {
+      triggerCount += 1;
+      detectedTriggers.push(hit);
+      flags.push(`HIGH RISK — "${kw}": contains non-buyer term ("${hit}") draining clicks.`);
+    } else if (words.length === 1) {
+      broadCount += 1;
+      flags.push(`MEDIUM RISK — "${kw}": single-word broad term; narrow to 2–4 word Exact/Phrase intent.`);
+    }
+  }
+
+  if (rawKw.length > 0) {
+    if (broadCount > 0) wastePct += Math.min(18.0, 8.0 + (broadCount / rawKw.length) * 12.0);
+    if (triggerCount > 0) wastePct += Math.min(20.0, triggerCount * 7.0);
+  } else {
+    wastePct += 6.0;
+  }
+  if (ctr < 1.0) wastePct += 14.0;
+  else if (ctr < 2.0) wastePct += 8.0;
+
+  if (conv < 1.0) wastePct += 13.0;
+  else if (conv < 2.5) wastePct += 6.0;
+
+  wastePct = Math.round(Math.min(65.0, Math.max(5.0, wastePct)) * 10) / 10;
+  const score = Math.max(20, Math.min(96, Math.round(100 - wastePct * 1.15)));
+  const risk = wastePct >= 30 ? "HIGH RISK" : (wastePct >= 18 ? "MEDIUM RISK" : "LOW RISK");
+  const monthlyWaste = Math.round(spend * (wastePct / 100));
+  const annualWaste = monthlyWaste * 12;
+  const wastedClicks = Math.round(monthlyWaste / cpc);
+
+  const negSet = new Set();
+  const negatives = [];
+  for (const t of [...detectedTriggers, ...(LEAK_INDUSTRY_NEGATIVES[industry] || []), ...LEAK_UNIVERSAL_NEGATIVES]) {
+    const clean = String(t).trim().toLowerCase();
+    if (clean && !negSet.has(clean)) {
+      negSet.add(clean);
+      negatives.push(clean);
+    }
+  }
+
+  $("leakScore").textContent = `${score} / 100 (${risk})`;
+  $("leakMonthly").textContent = `${formatMoney(monthlyWaste, activePricingCurrency)} (${wastePct}%)`;
+  $("leakAnnual").textContent = `${formatMoney(annualWaste, activePricingCurrency)} / yr`;
+  $("leakClicks").textContent = `${wastedClicks.toLocaleString("en-US")} clicks`;
+
+  const flagsWrap = $("leakFlags");
+  flagsWrap.innerHTML = "";
+  for (const msg of flags) {
+    const div = document.createElement("div");
+    div.className = "leak-flag-item";
+    div.textContent = msg;
+    flagsWrap.append(div);
+  }
+  $("leakNegBox").textContent = negatives.join(", ");
+}
+
+function initSpendLeakScanner() {
+  const btn = $("runLeakScanBtn");
+  if (btn) btn.addEventListener("click", runSpendLeakScanner);
+  const copyBtn = $("copyNegBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const txt = ($("leakNegBox") && $("leakNegBox").textContent) || "";
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy All Negatives"; }, 1600);
+      } catch (_) {
+        copyBtn.textContent = "Select & Copy Above";
+      }
+    });
+  }
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.addEventListener("click", () => runSpendLeakScanner());
+  });
+  runSpendLeakScanner();
+}
+
 function init() {
   initPricingAndRoi();
+  initSpendLeakScanner();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {
     const opt = document.createElement("option");

@@ -17,6 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
+from agents.audit_agent import audit_google_ads_spend
 from agents.orchestrator import run_marketing_workflow
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import authenticate_user, register_user
@@ -122,6 +123,17 @@ class WorkflowRunRequest(BaseModel):
     emergency_stop: bool = Field(default=False)
 
 
+class SpendLeakAuditRequest(BaseModel):
+    monthly_spend: float = Field(..., gt=0)
+    avg_cpc: float = Field(..., gt=0)
+    ctr_percent: float = Field(default=1.8, ge=0, le=100)
+    conversion_rate_percent: float = Field(default=2.0, ge=0, le=100)
+    keywords: str | list[str] = Field(default="")
+    currency: str = Field(default="USD", max_length=10)
+    industry: str = Field(default="SaaS / B2B", max_length=64)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
 def _check_api_key(request: Request) -> JSONResponse | None:
     expected = (os.getenv("STRATAMARK_API_KEY") or "").strip()
     if not expected:
@@ -150,7 +162,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.17",
+            "version": "5.18",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -447,6 +459,32 @@ async def run_workflow_endpoint(request: Request) -> JSONResponse:
     return JSONResponse(result, status_code=status_code)
 
 
+async def spend_leak_audit_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = SpendLeakAuditRequest(**body)
+        report = audit_google_ads_spend(
+            monthly_spend=req.monthly_spend,
+            avg_cpc=req.avg_cpc,
+            ctr_percent=req.ctr_percent,
+            conversion_rate_percent=req.conversion_rate_percent,
+            keywords=req.keywords,
+            currency=req.currency,
+            industry=req.industry,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"audit": report}, status_code=200)
+
+
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
@@ -465,6 +503,7 @@ routes = [
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
+    Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
 ]
 
 app = Starlette(debug=False, routes=routes)

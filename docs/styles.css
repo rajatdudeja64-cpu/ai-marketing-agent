@@ -813,8 +813,94 @@ th {
   color: #38bdf8;
 }
 
+.leak-card {
+  margin-top: 18px;
+  border: 1px solid rgba(248, 113, 113, 0.32);
+  background: radial-gradient(circle at top left, rgba(239, 68, 68, 0.10), transparent 55%),
+              var(--surface);
+}
+
+.leak-card h3 {
+  margin: 10px 0 4px;
+  font-size: 1.15rem;
+}
+
+.leak-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.leak-kw-row {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 10px;
+}
+
+.leak-scan-btn {
+  height: 40px;
+  white-space: nowrap;
+}
+
+.leak-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.leak-red {
+  color: #f87171;
+}
+
+.leak-flags {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.leak-flag-item {
+  font-size: 0.84rem;
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #fecaca;
+}
+
+.leak-neg-wrap {
+  margin-top: 14px;
+}
+
+.leak-neg-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+}
+
+.leak-copy-btn {
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
+
+.leak-neg-box {
+  max-height: 110px;
+  margin: 0;
+  color: #a7f3d0;
+}
+
 @media (max-width: 960px) {
-  .roi-grid {
+  .roi-grid,
+  .leak-inputs,
+  .leak-kw-row,
+  .leak-kpis {
     grid-template-columns: 1fr;
   }
   .layout {
