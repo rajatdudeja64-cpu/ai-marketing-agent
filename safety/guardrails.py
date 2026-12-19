@@ -34,8 +34,11 @@ def log_activity(action: str, details: dict, status: str = "INFO") -> None:
     with LOG_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
     try:
-        from database.db import save_activity_event
-        save_activity_event(ts, status, action, details, db_path=get_default_db_path())
+        from database.db import DEFAULT_WORKSPACE_ID, save_activity_event
+        ws_id = DEFAULT_WORKSPACE_ID
+        if isinstance(details, dict) and details.get("workspace_id"):
+            ws_id = str(details.get("workspace_id")).strip() or DEFAULT_WORKSPACE_ID
+        save_activity_event(ts, status, action, details, workspace_id=ws_id, db_path=get_default_db_path())
     except Exception:
         pass
 

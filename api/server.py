@@ -14,7 +14,7 @@ import os
 from pydantic import BaseModel, Field, ValidationError
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from agents.audit_agent import audit_google_ads_spend
@@ -44,6 +44,7 @@ from database.db import (
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
+    list_activity_events,
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
@@ -56,6 +57,7 @@ from database.vault import (
     save_workspace_integrations,
 )
 from safety.guardrails import get_default_db_path
+from utils.exports import build_audit_log_csv, safe_export_slug
 
 
 class RegisterUserRequest(BaseModel):
@@ -182,7 +184,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.19",
+            "version": "5.21",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -575,6 +577,29 @@ async def run_workflow_endpoint(request: Request) -> JSONResponse:
     return JSONResponse(result, status_code=status_code)
 
 
+async def workspace_audit_export(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_limit = request.query_params.get("limit", "50")
+    try:
+        limit = max(1, min(int(raw_limit), 100))
+    except ValueError:
+        return JSONResponse({"error": "limit must be an integer between 1 and 100."}, status_code=400)
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    events = list_activity_events(limit=limit, workspace_id=wid, db_path=get_default_db_path())
+    csv_text = build_audit_log_csv(events, workspace_name=wid)
+    if fmt == "csv":
+        filename = f"{safe_export_slug(wid)}-audit-log.csv"
+        return Response(
+            content=csv_text,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse({"workspace_id": wid, "row_count": len(events), "events": events, "csv": csv_text})
+
+
 async def spend_leak_audit_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -623,6 +648,7 @@ routes = [
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
 ]

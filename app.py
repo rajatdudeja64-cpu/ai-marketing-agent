@@ -38,6 +38,7 @@ from database.db import (
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
+    list_activity_events,
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
@@ -59,6 +60,7 @@ from database.vault import (
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 from utils.exports import (
+    build_audit_log_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
     build_instagram_calendar_csv,
@@ -1680,9 +1682,46 @@ with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_sh
         st.caption("No performance snapshots saved yet. Run a Performance Audit above to start tracking trends.")
 
 with st.expander("Recent Activity Audit Log"):
+    audit_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+    ws_events = list_activity_events(limit=50, workspace_id=active_workspace_id, db_path=get_default_db_path())
     if not is_admin_session:
-        st.caption("Global system audit logs are restricted to Admin accounts. Your workspace's runs and drafts are listed above.")
+        st.caption("Showing isolated guardrail and activity logs for your workspace only.")
+        if ws_events:
+            ws_audit_csv = build_audit_log_csv(ws_events, workspace_name=audit_ws_label)
+            st.download_button(
+                "Download Workspace Audit Log CSV",
+                data=ws_audit_csv,
+                file_name=f"{safe_export_slug(audit_ws_label)}-audit-log.csv",
+                mime="text/csv",
+                key="dl_ws_audit_csv_customer",
+            )
+            st.dataframe(
+                [
+                    {
+                        "Timestamp": ev["timestamp"],
+                        "Action": ev["action"],
+                        "Status": ev["status"],
+                        "Details": json.dumps(ev["details"], ensure_ascii=False)[:180],
+                    }
+                    for ev in ws_events[:20]
+                ],
+                width="stretch",
+            )
+        else:
+            st.caption("No workspace activity events logged yet. Run a workflow or spend-leak audit above to generate your first compliance log.")
     else:
+        all_db_events = list_activity_events(limit=100, workspace_id=None, db_path=get_default_db_path())
+        export_source = ws_events if ws_events else all_db_events
+        if export_source:
+            export_label = audit_ws_label if ws_events else "all-workspaces"
+            admin_audit_csv = build_audit_log_csv(export_source, workspace_name=export_label)
+            st.download_button(
+                "Download Audit Log CSV (Compliance Export)",
+                data=admin_audit_csv,
+                file_name=f"{safe_export_slug(export_label)}-audit-log.csv",
+                mime="text/csv",
+                key="dl_ws_audit_csv_admin",
+            )
         log_path = Path("activity_log.jsonl")
         if log_path.exists():
             raw_lines = [line for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()][-10:]

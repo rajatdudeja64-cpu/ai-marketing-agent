@@ -6,7 +6,7 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.19` · `103 / 103` Tests Passing)
+### Live Production Links (`v5.21` · `107 / 107` Tests Passing)
 - **Public Global Website, ROI Calculator & Free Spend-Leak Scanner:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
@@ -23,13 +23,13 @@
 
 ---
 
-## Key Platform Capabilities (`v5.19`)
+## Key Platform Capabilities (`v5.21`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
 - **Global Merchant of Record Billing (`database/billing.py`):** Multi-currency pricing (`$0 Free Beta · $24/mo Pro Growth · $79/mo Agency Scale` across `USD · GBP · EUR · INR`) with verified HMAC / Standard Webhooks support (**Dodo Payments**, Lemon Squeezy, Stripe, Razorpay) and idempotent receipt ledgers.
-- **1-Click Client Export Pack (`utils/exports.py` & Public Browser Demo):** Instant formula-safe **Google Ads Editor CSV** (`PAUSED`), **7-Day Instagram Calendar CSV** (`DRAFT`), and XSS-safe **Printable Executive Strategy Report (HTML/PDF)** — available inside both the Control Center and the zero-login browser demo.
-- **Zero-Cost Google Ads Spend-Leak & Negative Keyword Auditor (`agents/audit_agent.py`):** Instant efficiency scoring (`0–100`), estimated monthly & annual waste detection, broad/non-buyer keyword flagging, and 1-click negative keyword CSV export (live in both the Control Center and public website).
+- **1-Click Client & Compliance Export Pack (`utils/exports.py` & Public Browser Demo):** Instant formula-safe **Google Ads Editor CSV** (`PAUSED`), **7-Day Instagram Calendar CSV** (`DRAFT`), **Workspace Compliance Audit Log CSV**, and XSS-safe **Printable Executive Strategy Report (HTML/PDF)** — available inside both the Control Center and the zero-login browser demo.
+- **Zero-Cost Google Ads Spend-Leak & Negative Keyword Auditor (`agents/audit_agent.py`):** Instant efficiency scoring (`0–100`), estimated monthly & annual waste detection, broad/non-buyer keyword flagging, 1-click negative keyword CSV export, and **1-Click Shareable Audit Links** (`?spend=...#spendLeakScanner`) live in both the Control Center and public website.
 - **KPI Trend Charts & Side-by-Side Strategy Comparison:** Track Health Score, Google Ads CTR, and Instagram engagement trends over time and compare any two saved workflow runs (`Run A` vs `Run B`) for budget and keyword deltas.
 
 ---
@@ -38,7 +38,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.19)
+├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.21)
 ├── agents/                  # 7 AI agents + deterministic Google Ads Spend-Leak Auditor
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -54,18 +54,18 @@
 ├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV & Printable Reports
 ├── docs/                    # Public website (GitHub Pages), ROI Calculator, Leak Scanner & 1-Click Demo Exports
-├── tests/                   # 103 automated unit, API & Streamlit AppTest UI tests
+├── tests/                   # 107 automated unit, API & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
 ---
 
-## REST API Endpoints (`api/server.py` · `v5.19`)
+## REST API Endpoints (`api/server.py` · `v5.21`)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Service health, active version (`5.19`), and storage backend status |
+| `GET` | `/health` | Service health, active version (`5.21`), and storage backend status |
 | `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
 | `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
 | `GET / POST` | `/workspaces` | List or create isolated multi-tenant client workspaces |
@@ -76,18 +76,19 @@
 | `GET` | `/workspaces/{id}/runs`, `/runs/compare` | Saved runs, chronological KPI trend series & side-by-side run comparison |
 | `POST` | `/workflows/run` | Execute guardrail-protected multi-agent workflow |
 | `POST` | `/audit/spend-leak` | Instant zero-cost Google Ads spend-leak & negative keyword audit |
+| `GET` | `/workspaces/{id}/audit-export` | Download isolated formula-safe workspace compliance audit logs (`JSON` or `CSV`) |
 | `POST` | `/billing/webhook` | Cryptographically verified global subscription & refund webhooks |
 
 ---
 
-## Local Setup & Running All 103 Tests
+## Local Setup & Running All 107 Tests
 
 ```bash
 # 1. Create virtual environment & install dependencies
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 
-# 2. Run the full automated test suite (103 unit, API & Streamlit UI tests)
+# 2. Run the full automated test suite (107 unit, API & Streamlit UI tests)
 ./venv/bin/python -m unittest discover -s tests -v
 
 # 3. Launch the Control Center locally

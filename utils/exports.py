@@ -11,6 +11,7 @@ import csv
 from datetime import datetime, timezone
 import html
 import io
+import json
 import re
 
 from agents.instagram_agent import build_instagram_caption
@@ -407,3 +408,30 @@ def build_executive_report_html(
 </body>
 </html>
 """
+
+
+def build_audit_log_csv(events: list[dict], workspace_name: str = "") -> str:
+    """Build a formula-safe CSV compliance export of workspace guardrail & action events."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["Timestamp", "Action", "Status", "Workspace", "Details"])
+
+    default_ws = str(workspace_name or "").strip()
+    for ev in events or []:
+        if not isinstance(ev, dict):
+            continue
+        ts = _safe_csv_cell(ev.get("timestamp", ""))
+        action = _safe_csv_cell(ev.get("action", ""))
+        status = _safe_csv_cell(ev.get("status", ""))
+        details_raw = ev.get("details", "")
+        ws = default_ws
+        if isinstance(details_raw, dict):
+            if not ws and details_raw.get("workspace_id"):
+                ws = str(details_raw.get("workspace_id")).strip()
+            details_text = json.dumps(details_raw, ensure_ascii=False, sort_keys=True)
+        elif isinstance(details_raw, list):
+            details_text = json.dumps(details_raw, ensure_ascii=False)
+        else:
+            details_text = str(details_raw if details_raw is not None else "")
+        writer.writerow([ts, action, status, _safe_csv_cell(ws), _safe_csv_cell(details_text)])
+    return buf.getvalue()

@@ -20,6 +20,7 @@ COPY agents ./agents
 COPY database ./database
 COPY integrations ./integrations
 COPY safety ./safety
+COPY utils ./utils
 
 # Run as non-root user for container security best practices
 RUN useradd --create-home --shell /bin/sh appuser && chown -R appuser:appuser /app

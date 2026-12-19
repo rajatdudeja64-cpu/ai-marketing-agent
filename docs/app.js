@@ -1439,6 +1439,88 @@ function buildDemoStrategyReportHtml(business, result) {
 </html>`;
 }
 
+const SUPPORTED_AUDIT_CURRENCIES = ["USD", "GBP", "EUR", "INR"];
+
+function buildShareableAuditUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  const spend = Math.max(10, Math.min(10000000, Number(params.spend) || 2000));
+  const cpc = Math.max(0.05, Math.min(1000, Number(params.cpc) || 2.5));
+  const ctr = Math.max(0, Math.min(100, Number(params.ctr) || 0));
+  const conv = Math.max(0, Math.min(100, Number(params.conv) || 0));
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.cur || "").toUpperCase())
+    ? String(params.cur).toUpperCase()
+    : "USD";
+  const industry = Object.prototype.hasOwnProperty.call(LEAK_INDUSTRY_NEGATIVES, params.industry)
+    ? params.industry
+    : "SaaS / B2B";
+  const kw = String(params.kw || "").trim().slice(0, 400);
+
+  qs.set("spend", String(spend));
+  qs.set("cpc", String(cpc));
+  qs.set("ctr", String(ctr));
+  qs.set("conv", String(conv));
+  qs.set("cur", cur);
+  qs.set("industry", industry);
+  if (kw) qs.set("kw", kw);
+  return `${cleanBase}?${qs.toString()}#spendLeakScanner`;
+}
+
+function parseSpendLeakSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  const hasAny = ["spend", "cpc", "ctr", "conv", "cur", "industry", "kw"].some((k) => qs.has(k));
+  if (!hasAny) return null;
+  const parsed = {};
+  if (qs.has("spend")) {
+    const n = Number(qs.get("spend"));
+    if (Number.isFinite(n) && n >= 10 && n <= 10000000) parsed.spend = n;
+  }
+  if (qs.has("cpc")) {
+    const n = Number(qs.get("cpc"));
+    if (Number.isFinite(n) && n >= 0.05 && n <= 1000) parsed.cpc = n;
+  }
+  if (qs.has("ctr")) {
+    const n = Number(qs.get("ctr"));
+    if (Number.isFinite(n) && n >= 0 && n <= 100) parsed.ctr = n;
+  }
+  if (qs.has("conv")) {
+    const n = Number(qs.get("conv"));
+    if (Number.isFinite(n) && n >= 0 && n <= 100) parsed.conv = n;
+  }
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) parsed.cur = c;
+  }
+  if (qs.has("industry")) {
+    const ind = String(qs.get("industry") || "").trim();
+    if (Object.prototype.hasOwnProperty.call(LEAK_INDUSTRY_NEGATIVES, ind)) parsed.industry = ind;
+  }
+  if (qs.has("kw")) {
+    parsed.kw = String(qs.get("kw") || "").trim().slice(0, 400);
+  }
+  return Object.keys(parsed).length ? parsed : null;
+}
+
+function applySpendLeakUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const parsed = parseSpendLeakSearchParams(window.location.search);
+  if (!parsed) return false;
+  if (parsed.cur) {
+    activePricingCurrency = parsed.cur;
+    document.querySelectorAll(".currency-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.currency === parsed.cur);
+    });
+    updatePricingAndRoi(true);
+  }
+  if (parsed.spend !== undefined && $("leakSpend")) $("leakSpend").value = String(parsed.spend);
+  if (parsed.cpc !== undefined && $("leakCpc")) $("leakCpc").value = String(parsed.cpc);
+  if (parsed.ctr !== undefined && $("leakCtr")) $("leakCtr").value = String(parsed.ctr);
+  if (parsed.conv !== undefined && $("leakConv")) $("leakConv").value = String(parsed.conv);
+  if (parsed.industry !== undefined && $("leakIndustry")) $("leakIndustry").value = parsed.industry;
+  if (parsed.kw !== undefined && $("leakKeywords")) $("leakKeywords").value = parsed.kw;
+  return true;
+}
+
 function initSpendLeakScanner() {
   const btn = $("runLeakScanBtn");
   if (btn) btn.addEventListener("click", runSpendLeakScanner);
@@ -1470,10 +1552,41 @@ function initSpendLeakScanner() {
       flashButtonLabel(downloadLeakBtn, "Downloaded CSV!");
     });
   }
+  const shareBtn = $("shareLeakLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const shareUrl = buildShareableAuditUrl(
+        `${window.location.origin}${window.location.pathname}`,
+        {
+          spend: $("leakSpend") && $("leakSpend").value,
+          cpc: $("leakCpc") && $("leakCpc").value,
+          ctr: $("leakCtr") && $("leakCtr").value,
+          conv: $("leakConv") && $("leakConv").value,
+          industry: $("leakIndustry") && $("leakIndustry").value,
+          cur: activePricingCurrency,
+          kw: $("leakKeywords") && $("leakKeywords").value,
+        }
+      );
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", shareUrl);
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        flashButtonLabel(shareBtn, "Audit Link Copied!");
+      } catch (_) {
+        flashButtonLabel(shareBtn, "URL Ready in Address Bar");
+      }
+      logActivity("SPEND_LEAK_LINK_SHARED", { currency: activePricingCurrency }, "COMPLETED");
+    });
+  }
   document.querySelectorAll(".currency-btn").forEach((b) => {
     b.addEventListener("click", () => runSpendLeakScanner());
   });
+  const loadedFromUrl = applySpendLeakUrlParams();
   runSpendLeakScanner();
+  if (loadedFromUrl && $("spendLeakScanner") && $("spendLeakScanner").scrollIntoView) {
+    setTimeout(() => $("spendLeakScanner").scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  }
 }
 
 function initDemoExportButtons() {
