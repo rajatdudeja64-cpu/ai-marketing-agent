@@ -1627,9 +1627,99 @@ function initDemoExportButtons() {
   }
 }
 
+function computeBudgetPacing(capRaw, spentRaw, dayRaw, totalDaysRaw) {
+  const cap = Math.max(10, Number(capRaw) || 2000);
+  const spent = Math.max(0, Number(spentRaw) || 0);
+  const totalDays = Math.max(28, Math.min(31, Math.round(Number(totalDaysRaw) || 30)));
+  const day = Math.max(1, Math.min(totalDays, Math.round(Number(dayRaw) || 1)));
+
+  const expected = cap * (day / totalDays);
+  const dailyBurn = spent / day;
+  const projected = dailyBurn * totalDays;
+  const pacingPct = expected > 0 ? Math.round((spent / expected) * 1000) / 10 : 0;
+  const remainingBudget = Math.max(0, cap - spent);
+  const remainingDays = Math.max(0, totalDays - day);
+  const safeDaily = remainingBudget <= 0 ? 0 : (remainingDays > 0 ? remainingBudget / remainingDays : remainingBudget);
+  const exhaustDays = remainingBudget <= 0 ? 0 : (dailyBurn > 0 ? Math.round((remainingBudget / dailyBurn) * 10) / 10 : null);
+  const overspendPct = Math.round(((projected - cap) / cap) * 1000) / 10;
+
+  let status = "ON_TRACK";
+  if (spent >= cap) status = "BUDGET_EXHAUSTED";
+  else if (pacingPct > 110) status = "OVER_PACING";
+  else if (pacingPct < 85) status = "UNDER_PACING";
+
+  return {
+    cap,
+    spent,
+    day,
+    totalDays,
+    remainingDays,
+    dailyBurn: Math.round(dailyBurn * 100) / 100,
+    projected: Math.round(projected),
+    variance: Math.round(projected - cap),
+    pacingPct,
+    overspendPct,
+    safeDaily: Math.round(safeDaily * 100) / 100,
+    exhaustDays,
+    status,
+    pauseRecommended: status === "BUDGET_EXHAUSTED" || overspendPct >= 20,
+  };
+}
+
+function runBudgetPacingForecaster() {
+  const capEl = $("paceCapInput");
+  if (!capEl) return;
+  const p = computeBudgetPacing(
+    capEl.value,
+    $("paceSpentInput") && $("paceSpentInput").value,
+    $("paceDayInput") && $("paceDayInput").value,
+    $("paceDaysInput") && $("paceDaysInput").value
+  );
+
+  $("paceStatusOut").textContent = `${p.status.replace("_", " ")} (${p.pacingPct}%)`;
+  $("paceProjectedOut").textContent = formatMoney(p.projected, activePricingCurrency);
+  $("paceSafeDailyOut").textContent = `${formatMoney(p.safeDaily, activePricingCurrency)}/day`;
+  $("paceExhaustOut").textContent =
+    p.exhaustDays === 0
+      ? "0 days (Cap Hit)"
+      : p.exhaustDays === null
+      ? "No spend yet"
+      : p.exhaustDays < p.remainingDays
+      ? `${p.exhaustDays} days (Early!)`
+      : `${p.exhaustDays} days (Safe)`;
+
+  const box = $("paceAdviceBox");
+  box.classList.remove("alert-error", "alert-warn", "alert-success", "alert-info");
+  if (p.status === "BUDGET_EXHAUSTED") {
+    box.classList.add("alert-error");
+    box.textContent = `CRITICAL GUARDRAIL ALERT: Your hard monthly cap (${formatMoney(p.cap, activePricingCurrency)}) is already reached. Pause active Google Ads campaigns immediately.`;
+  } else if (p.status === "OVER_PACING") {
+    box.classList.add(p.pauseRecommended ? "alert-error" : "alert-warn");
+    box.textContent = `OVER-PACING (+${p.overspendPct}% projected): Lower your daily cap from ${formatMoney(p.dailyBurn, activePricingCurrency)}/day to ${formatMoney(p.safeDaily, activePricingCurrency)}/day to finish inside your hard limit.`;
+  } else if (p.status === "UNDER_PACING") {
+    box.classList.add("alert-info");
+    box.textContent = `UNDER-PACING (${p.pacingPct}% of target): You can safely raise daily spend up to ${formatMoney(p.safeDaily, activePricingCurrency)}/day on winning Exact/Phrase keywords.`;
+  } else {
+    box.classList.add("alert-success");
+    box.textContent = `ON TRACK (${p.pacingPct}% of target): Maintain ~${formatMoney(p.safeDaily, activePricingCurrency)}/day for the remaining ${p.remainingDays} days.`;
+  }
+}
+
+function initBudgetPacingForecaster() {
+  ["paceCapInput", "paceSpentInput", "paceDayInput", "paceDaysInput"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runBudgetPacingForecaster);
+  });
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.addEventListener("click", () => runBudgetPacingForecaster());
+  });
+  runBudgetPacingForecaster();
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
+  initBudgetPacingForecaster();
   initDemoExportButtons();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {

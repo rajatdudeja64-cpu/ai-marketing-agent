@@ -18,7 +18,9 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from agents.audit_agent import audit_google_ads_spend
+from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.orchestrator import run_marketing_workflow
+from agents.pacing_agent import forecast_budget_pacing
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import (
     authenticate_user,
@@ -57,7 +59,7 @@ from database.vault import (
     save_workspace_integrations,
 )
 from safety.guardrails import get_default_db_path
-from utils.exports import build_audit_log_csv, safe_export_slug
+from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
 
 
 class RegisterUserRequest(BaseModel):
@@ -145,6 +147,42 @@ class SpendLeakAuditRequest(BaseModel):
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
+class BudgetPacingRequest(BaseModel):
+    monthly_budget_cap: float = Field(..., gt=0)
+    spend_to_date: float = Field(..., ge=0)
+    current_day: int = Field(..., ge=1, le=31)
+    days_in_month: int = Field(default=30, ge=28, le=31)
+    conversions_to_date: int = Field(default=0, ge=0)
+    currency: str = Field(default="USD", max_length=10)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class LandingPageAuditRequest(BaseModel):
+    landing_url: str = Field(..., min_length=4, max_length=500)
+    target_keyword: str = Field(..., min_length=1, max_length=200)
+    ad_headline: str = Field(..., min_length=1, max_length=120)
+    page_h1: str = Field(..., min_length=1, max_length=250)
+    page_cta: str = Field(default="", max_length=120)
+    page_copy: str = Field(default="", max_length=2000)
+    form_fields_count: int = Field(default=3, ge=0, le=30)
+    has_social_proof: bool = Field(default=True)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class AgencyProposalRequest(BaseModel):
+    prospect_name: str = Field(..., min_length=1, max_length=120)
+    agency_name: str = Field(default="StrataMark AI Partner", max_length=120)
+    industry: str = Field(default="SaaS / B2B", max_length=64)
+    currency: str = Field(default="USD", max_length=10)
+    monthly_ad_spend: float = Field(default=2500.0, ge=0)
+    current_retainer: float = Field(default=1500.0, ge=0)
+    stratamark_plan: str = Field(default="AGENCY", max_length=20)
+    spend_leak_report: dict | None = Field(default=None)
+    pacing_report: dict | None = Field(default=None)
+    landing_report: dict | None = Field(default=None)
+    notes: str = Field(default="", max_length=1000)
+
+
 class WorkspaceMemberInviteRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     full_name: str = Field(..., min_length=1, max_length=80)
@@ -184,7 +222,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.21",
+            "version": "5.22",
             "storage": get_storage_status(get_default_db_path()),
         }
     )
@@ -626,6 +664,96 @@ async def spend_leak_audit_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"audit": report}, status_code=200)
 
 
+async def budget_pacing_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = BudgetPacingRequest(**body)
+        report = forecast_budget_pacing(
+            monthly_budget_cap=req.monthly_budget_cap,
+            spend_to_date=req.spend_to_date,
+            current_day=req.current_day,
+            days_in_month=req.days_in_month,
+            conversions_to_date=req.conversions_to_date,
+            currency=req.currency,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"pacing": report}, status_code=200)
+
+
+async def landing_page_audit_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = LandingPageAuditRequest(**body)
+        report = audit_landing_page_readiness(
+            landing_url=req.landing_url,
+            target_keyword=req.target_keyword,
+            ad_headline=req.ad_headline,
+            page_h1=req.page_h1,
+            page_cta=req.page_cta,
+            page_copy=req.page_copy,
+            form_fields_count=req.form_fields_count,
+            has_social_proof=req.has_social_proof,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"landing_audit": report}, status_code=200)
+
+
+async def generate_proposal_endpoint(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = AgencyProposalRequest(**body)
+        html_doc = build_agency_proposal_html(
+            prospect_name=req.prospect_name,
+            agency_name=req.agency_name,
+            industry=req.industry,
+            currency=req.currency,
+            monthly_ad_spend=req.monthly_ad_spend,
+            current_retainer=req.current_retainer,
+            stratamark_plan=req.stratamark_plan,
+            spend_leak_report=req.spend_leak_report,
+            pacing_report=req.pacing_report,
+            landing_report=req.landing_report,
+            notes=req.notes,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    filename = f"{safe_export_slug(req.prospect_name)}-growth-proposal.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse({"filename": filename, "html": html_doc}, status_code=200)
+
+
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
@@ -651,6 +779,9 @@ routes = [
     Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
+    Route("/audit/budget-pacing", budget_pacing_endpoint, methods=["POST"]),
+    Route("/audit/landing-page", landing_page_audit_endpoint, methods=["POST"]),
+    Route("/proposals/generate", generate_proposal_endpoint, methods=["POST"]),
 ]
 
 app = Starlette(debug=False, routes=routes)

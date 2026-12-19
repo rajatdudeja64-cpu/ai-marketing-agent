@@ -294,6 +294,41 @@
             </div>
           </div>
         </div>
+
+        <div id="budgetPacingTool" class="card leak-card pacing-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE GUARDRAIL CALCULATOR · NO LOGIN NEEDED</span>
+              <h3>Smart Google Ads Budget Pacing &amp; Overspend Forecaster</h3>
+              <p class="muted">Enter your monthly cap, spend so far, and day of month to spot runaway burn rates before blowing your budget.</p>
+            </div>
+          </div>
+          <div class="leak-inputs">
+            <label class="field">
+              <span>Monthly Budget Cap</span>
+              <input type="number" id="paceCapInput" min="50" step="100" value="2000" />
+            </label>
+            <label class="field">
+              <span>Spend So Far</span>
+              <input type="number" id="paceSpentInput" min="0" step="50" value="1350" />
+            </label>
+            <label class="field">
+              <span>Current Day of Month</span>
+              <input type="number" id="paceDayInput" min="1" max="31" step="1" value="15" />
+            </label>
+            <label class="field">
+              <span>Days in Month</span>
+              <input type="number" id="paceDaysInput" min="28" max="31" step="1" value="30" />
+            </label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>Pacing Status</span><strong id="paceStatusOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Projected Month-End</span><strong id="paceProjectedOut" class="leak-red">—</strong></div>
+            <div class="roi-stat"><span>Safe Daily Cap</span><strong id="paceSafeDailyOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Budget Runs Out In</span><strong id="paceExhaustOut">—</strong></div>
+          </div>
+          <div id="paceAdviceBox" class="alert alert-warn pacing-advice"></div>
+        </div>
       </section>
 
       <header class="page-header">

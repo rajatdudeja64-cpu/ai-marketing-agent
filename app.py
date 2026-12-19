@@ -7,6 +7,8 @@ from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
+from agents.landing_audit_agent import audit_landing_page_readiness
+from agents.pacing_agent import forecast_budget_pacing
 from agents.instagram_agent import (
     build_instagram_caption,
     execute_approved_instagram_media,
@@ -60,6 +62,7 @@ from database.vault import (
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 from utils.exports import (
+    build_agency_proposal_html,
     build_audit_log_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
@@ -1417,6 +1420,130 @@ with st.expander("Google Ads Spend-Leak & Negative Keyword Auditor ($0 Instant S
             mime="text/csv",
             key="dl_audit_neg_csv",
         )
+
+with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
+    st.caption(
+        "Three instant deterministic tools: forecast Google Ads overspend pacing, audit landing-page message match, "
+        "and generate a branded 1-click Agency Client Pitch Proposal (HTML / Save-as-PDF)."
+    )
+    gtab1, gtab2, gtab3 = st.tabs(
+        ["1. Budget Pacing Forecaster", "2. Landing Page Message-Match", "3. Agency Pitch Proposal PDF"]
+    )
+
+    with gtab1:
+        pc1, pc2, pc3, pc4, pc5 = st.columns(5)
+        pace_cap = pc1.number_input("Monthly Budget Cap", min_value=50.0, value=float(max(50.0, max_monthly)), step=100.0, key="pace_cap_in")
+        pace_spent = pc2.number_input("Spend So Far", min_value=0.0, value=round(float(max(50.0, max_monthly)) * 0.62, 2), step=50.0, key="pace_spent_in")
+        pace_day = pc3.number_input("Current Day of Month", min_value=1, max_value=31, value=15, step=1, key="pace_day_in")
+        pace_days = pc4.number_input("Days in Month", min_value=28, max_value=31, value=30, step=1, key="pace_days_in")
+        pace_convs = pc5.number_input("Conversions So Far", min_value=0, value=18, step=1, key="pace_convs_in")
+        if st.button("Forecast Budget Pacing", type="primary", key="run_pacing_btn"):
+            try:
+                st.session_state["pacing_report"] = forecast_budget_pacing(
+                    monthly_budget_cap=float(pace_cap),
+                    spend_to_date=float(pace_spent),
+                    current_day=int(pace_day),
+                    days_in_month=int(pace_days),
+                    conversions_to_date=int(pace_convs),
+                    currency=st.session_state.get("biz_currency", "USD"),
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+
+        pace_rep = st.session_state.get("pacing_report")
+        if pace_rep:
+            pcur = pace_rep["currency"]
+            pm1, pm2, pm3, pm4 = st.columns(4)
+            pm1.metric("Pacing Status", f"{pace_rep['status']} ({pace_rep['pacing_index_pct']}%)")
+            pm2.metric("Projected Month-End", f"{pcur} {pace_rep['projected_month_end_spend']:,.0f}")
+            pm3.metric("Safe Daily Cap", f"{pcur} {pace_rep['recommended_daily_cap']:,.2f}/day")
+            exhaust_txt = "0 days" if pace_rep["days_until_exhaustion"] == 0 else (
+                f"{pace_rep['days_until_exhaustion']} days" if pace_rep["days_until_exhaustion"] is not None else "No spend"
+            )
+            pm4.metric("Budget Runs Out In", exhaust_txt)
+            if pace_rep["pause_recommended"]:
+                st.error("GUARDRAIL ALERT: Overspend risk detected — pause broad campaigns or lower daily cap immediately.")
+            for rec in pace_rep["recommendations"]:
+                st.info(rec)
+
+    with gtab2:
+        lc1, lc2 = st.columns(2)
+        lp_url = lc1.text_input("Landing Page URL", value=st.session_state.get("landing_url", "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/"), key="lp_url_in")
+        lp_kw = lc2.text_input("Target Google Ads Keyword", value="ai marketing manager for small business", key="lp_kw_in")
+        lc3, lc4 = st.columns(2)
+        lp_ad_hl = lc3.text_input("Primary Google Ad Headline", value="AI Marketing Manager | Hard Caps", key="lp_ad_hl_in")
+        lp_h1 = lc4.text_input("Landing Page H1 Headline", value="StrataMark AI — Your 7-Agent AI Marketing Manager", key="lp_h1_in")
+        lc5, lc6, lc7 = st.columns([2, 1, 1])
+        lp_cta = lc5.text_input("Primary Above-the-Fold CTA", value="Start Free Workspace", key="lp_cta_in")
+        lp_fields = lc6.number_input("Lead Form Fields", min_value=0, max_value=30, value=3, step=1, key="lp_fields_in")
+        lp_proof = lc7.checkbox("Has Social Proof / Trust Bar", value=True, key="lp_proof_in")
+        lp_copy = st.text_area(
+            "Hero Subheadline / Supporting Offer Copy",
+            value="Plan Google Ads and Instagram in 60 seconds with hard spend caps, PAUSED-by-default launches, and no credit card required.",
+            height=70,
+            key="lp_copy_in",
+        )
+        if st.button("Audit Landing Page Message-Match", type="primary", key="run_lp_audit_btn"):
+            try:
+                st.session_state["landing_audit_report"] = audit_landing_page_readiness(
+                    landing_url=lp_url,
+                    target_keyword=lp_kw,
+                    ad_headline=lp_ad_hl,
+                    page_h1=lp_h1,
+                    page_cta=lp_cta,
+                    page_copy=lp_copy,
+                    form_fields_count=int(lp_fields),
+                    has_social_proof=bool(lp_proof),
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+
+        lp_rep = st.session_state.get("landing_audit_report")
+        if lp_rep:
+            lm1, lm2, lm3 = st.columns(3)
+            lm1.metric("Readiness Score", f"{lp_rep['readiness_score']} / 100 ({lp_rep['grade']})")
+            lm2.metric("Keyword Match", f"{lp_rep['keyword_match_pct']}%")
+            lm3.metric("Estimated Quality Score", lp_rep["estimated_qs_band"].split(" (")[0])
+            st.dataframe(lp_rep["checks"], width="stretch")
+            st.write("**Prioritized Fix Checklist:**")
+            for idx_fix, fix_item in enumerate(lp_rep["fix_checklist"], start=1):
+                st.write(f"{idx_fix}. {fix_item}")
+
+    with gtab3:
+        pr1, pr2, pr3 = st.columns(3)
+        prop_prospect = pr1.text_input("Prospect / Client Business Name", value="Acme Dental Clinic", key="prop_prospect_in")
+        prop_agency = pr2.text_input("Your Agency / Studio Name", value=st.session_state.get("biz_name", "StrataMark AI Partner"), key="prop_agency_in")
+        prop_industry = pr3.selectbox("Prospect Industry", list(SUPPORTED_INDUSTRIES), key="prop_industry_in")
+        pr4, pr5, pr6, pr7 = st.columns(4)
+        prop_cur = pr4.selectbox("Currency", ["USD", "GBP", "EUR", "INR"], key="prop_cur_in")
+        prop_ad_spend = pr5.number_input("Prospect Monthly Ad Spend", min_value=0.0, value=3000.0, step=250.0, key="prop_spend_in")
+        prop_retainer = pr6.number_input("Current Monthly Agency Retainer", min_value=0.0, value=1500.0, step=100.0, key="prop_retainer_in")
+        prop_plan = pr7.selectbox("StrataMark Tier", ["AGENCY", "PRO"], key="prop_plan_in")
+        prop_notes = st.text_input("Optional Custom Pitch Note", value="", placeholder="e.g., Focus Week 1 on pausing broad-match mobile leaks.", key="prop_notes_in")
+        if prop_prospect.strip():
+            proposal_html = build_agency_proposal_html(
+                prospect_name=prop_prospect,
+                agency_name=prop_agency,
+                industry=prop_industry,
+                currency=prop_cur,
+                monthly_ad_spend=float(prop_ad_spend),
+                current_retainer=float(prop_retainer),
+                stratamark_plan=prop_plan,
+                spend_leak_report=st.session_state.get("spend_leak_audit"),
+                pacing_report=st.session_state.get("pacing_report"),
+                landing_report=st.session_state.get("landing_audit_report"),
+                notes=prop_notes,
+            )
+            st.download_button(
+                "Download Branded Client Pitch Proposal (HTML / Save as PDF)",
+                data=proposal_html,
+                file_name=f"{safe_export_slug(prop_prospect)}-growth-proposal.html",
+                mime="text/html",
+                key="dl_agency_proposal_html",
+            )
+            st.caption("Automatically embeds any Spend-Leak, Budget Pacing, or Landing Page audits run in this session.")
 
 st.divider()
 st.subheader("Performance Monitor & AI Optimization (Read-Only)")

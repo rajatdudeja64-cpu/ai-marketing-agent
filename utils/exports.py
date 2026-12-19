@@ -435,3 +435,197 @@ def build_audit_log_csv(events: list[dict], workspace_name: str = "") -> str:
             details_text = str(details_raw if details_raw is not None else "")
         writer.writerow([ts, action, status, _safe_csv_cell(ws), _safe_csv_cell(details_text)])
     return buf.getvalue()
+
+
+_PROPOSAL_PLAN_COST = {
+    "USD": {"PRO": 24.0, "AGENCY": 79.0, "symbol": "$"},
+    "GBP": {"PRO": 19.0, "AGENCY": 64.0, "symbol": "£"},
+    "EUR": {"PRO": 22.0, "AGENCY": 74.0, "symbol": "€"},
+    "INR": {"PRO": 1999.0, "AGENCY": 6999.0, "symbol": "INR "},
+}
+
+
+def build_agency_proposal_html(
+    prospect_name: str,
+    agency_name: str = "StrataMark AI Partner",
+    industry: str = "SaaS / B2B",
+    currency: str = "USD",
+    monthly_ad_spend: float = 2500.0,
+    current_retainer: float = 1500.0,
+    stratamark_plan: str = "AGENCY",
+    spend_leak_report: dict | None = None,
+    pacing_report: dict | None = None,
+    landing_report: dict | None = None,
+    notes: str = "",
+) -> str:
+    """Build a branded, XSS-safe printable Agency Client Pitch Proposal (HTML / Save-as-PDF)."""
+    prospect = str(prospect_name or "").strip()
+    if not prospect:
+        raise ValueError("Prospect / client business name is required.")
+    agency = str(agency_name or "StrataMark AI Partner").strip() or "StrataMark AI Partner"
+    ind = str(industry or "General").strip() or "General"
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _PROPOSAL_PLAN_COST:
+        cur = "USD"
+    plan_key = "PRO" if str(stratamark_plan or "").strip().upper() == "PRO" else "AGENCY"
+
+    ad_spend = max(0.0, float(monthly_ad_spend))
+    retainer = max(0.0, float(current_retainer))
+    cfg = _PROPOSAL_PLAN_COST[cur]
+    sym = cfg["symbol"]
+    platform_cost = cfg[plan_key]
+    monthly_savings = max(0.0, round(retainer - platform_cost, 2))
+    annual_savings = round(monthly_savings * 12.0, 2)
+    savings_pct = round((monthly_savings / retainer) * 100.0, 1) if retainer > 0 else 0.0
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    esc = html.escape
+
+    diagnostics_cards: list[str] = []
+    if isinstance(spend_leak_report, dict) and spend_leak_report.get("estimated_monthly_waste") is not None:
+        waste_mo = float(spend_leak_report.get("estimated_monthly_waste") or 0)
+        waste_yr = float(spend_leak_report.get("estimated_annual_waste") or waste_mo * 12)
+        eff_score = spend_leak_report.get("efficiency_score", "N/A")
+        negs = ", ".join(
+            str(n)
+            for n in (
+                spend_leak_report.get("recommended_negative_keywords")
+                or spend_leak_report.get("recommended_negatives")
+                or []
+            )[:10]
+        )
+        diagnostics_cards.append(
+            f"""<div class="diag-card">
+              <h3>Google Ads Spend-Leak Audit</h3>
+              <p><strong>Efficiency Score:</strong> {esc(str(eff_score))} / 100 · <strong>Est. Waste:</strong> {esc(sym)}{waste_mo:,.0f}/mo ({esc(sym)}{waste_yr:,.0f}/yr)</p>
+              <p class="muted"><strong>First Blocking Negatives:</strong> {esc(negs or 'Exact/Phrase negative shield included')}</p>
+            </div>"""
+        )
+
+    if isinstance(pacing_report, dict) and pacing_report.get("status"):
+        p_status = str(pacing_report.get("status"))
+        p_proj = float(pacing_report.get("projected_month_end_spend") or 0)
+        p_cap = float(pacing_report.get("recommended_daily_cap") or 0)
+        diagnostics_cards.append(
+            f"""<div class="diag-card">
+              <h3>Budget Pacing &amp; Overspend Forecast</h3>
+              <p><strong>Status:</strong> {esc(p_status)} · <strong>Projected Month-End:</strong> {esc(sym)}{p_proj:,.2f}</p>
+              <p class="muted"><strong>Recommended Safe Daily Cap:</strong> {esc(sym)}{p_cap:,.2f}/day</p>
+            </div>"""
+        )
+
+    if isinstance(landing_report, dict) and landing_report.get("readiness_score") is not None:
+        l_score = landing_report.get("readiness_score")
+        l_grade = str(landing_report.get("grade") or "")
+        l_qs = str(landing_report.get("estimated_qs_band") or "")
+        top_fix = (landing_report.get("fix_checklist") or [""])[0]
+        diagnostics_cards.append(
+            f"""<div class="diag-card">
+              <h3>Landing Page Message-Match Audit</h3>
+              <p><strong>Readiness Score:</strong> {esc(str(l_score))} / 100 ({esc(l_grade)}) · <strong>Est. QS:</strong> {esc(l_qs)}</p>
+              <p class="muted"><strong>Priority Fix:</strong> {esc(str(top_fix))}</p>
+            </div>"""
+        )
+
+    if not diagnostics_cards:
+        est_waste_low = round(ad_spend * 0.22, 0)
+        diagnostics_cards.append(
+            f"""<div class="diag-card">
+              <h3>Baseline Waste-Reduction Opportunity</h3>
+              <p>Small business Search accounts typically leak 20–35% of spend on broad terms and non-buyer clicks (~{esc(sym)}{est_waste_low:,.0f}/mo on {esc(sym)}{ad_spend:,.0f} spend).</p>
+              <p class="muted">Week 1 deploys a full Negative Keyword Shield and PAUSED Exact/Phrase campaign rebuild before increasing spend.</p>
+            </div>"""
+        )
+
+    custom_notes_html = (
+        f"<div class='notes-box'><strong>Custom Account Notes:</strong><p>{esc(str(notes).strip())}</p></div>"
+        if str(notes or "").strip()
+        else ""
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{esc(prospect)} — Growth &amp; Guardrail Proposal ({esc(agency)})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.55; }}
+    .wrap {{ max-width: 900px; margin: 28px auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(15,23,42,0.08); }}
+    .hero {{ background: linear-gradient(135deg, #0b1220 0%, #162447 55%, #064e3b 100%); color: #f8fafc; padding: 30px 34px; }}
+    .hero-top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }}
+    .pill {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6ee7b7; font-weight: 700; }}
+    .print-btn {{ background: #10b981; color: #052e16; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }}
+    .hero h1 {{ margin: 10px 0 4px; font-size: 28px; }}
+    .hero p {{ margin: 0; color: #cbd5e1; font-size: 14px; }}
+    .body {{ padding: 28px 34px; }}
+    h2 {{ font-size: 18px; margin: 24px 0 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; color: #0f172a; }}
+    .kpis {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }}
+    .kpi {{ background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }}
+    .kpi span {{ display: block; font-size: 11px; color: #475569; text-transform: uppercase; }}
+    .kpi strong {{ font-size: 19px; color: #0f172a; }}
+    .kpi.green strong {{ color: #047857; }}
+    .diag-card {{ background: #f8fafc; border-left: 4px solid #0ea5e9; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }}
+    .diag-card h3 {{ margin: 0 0 6px; font-size: 15px; }}
+    .diag-card p {{ margin: 4px 0; font-size: 14px; }}
+    .muted {{ color: #475569; font-size: 13px; }}
+    .roadmap {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }}
+    .week {{ border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; background: #ffffff; }}
+    .week strong {{ display: block; color: #0369a1; margin-bottom: 4px; }}
+    .guard-grid {{ background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 14px; }}
+    .guard-grid ul {{ margin: 6px 0 0 18px; padding: 0; }}
+    .notes-box {{ background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 14px; }}
+    .footer {{ background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 34px; display: flex; justify-content: space-between; font-size: 12px; color: #64748b; flex-wrap: wrap; gap: 8px; }}
+    @media print {{ body {{ background: #fff; }} .wrap {{ margin: 0; border: none; box-shadow: none; }} .print-btn {{ display: none; }} }}
+    @media (max-width: 720px) {{ .kpis, .roadmap {{ grid-template-columns: 1fr; }} }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill">{esc(agency)} · Powered by StrataMark AI Guardrails</span>
+        <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <h1>30-Day Growth &amp; Ad-Spend Protection Proposal</h1>
+      <p>Prepared exclusively for <strong>{esc(prospect)}</strong> ({esc(ind)}) · Generated {esc(generated_at)}</p>
+    </header>
+
+    <main class="body">
+      <h2>1. Executive ROI &amp; Retainer Savings Summary</h2>
+      <div class="kpis">
+        <div class="kpi"><span>Monthly Ad Spend Protected</span><strong>{esc(sym)}{ad_spend:,.0f}</strong></div>
+        <div class="kpi"><span>Current Monthly Retainer</span><strong>{esc(sym)}{retainer:,.0f}</strong></div>
+        <div class="kpi green"><span>Est. Monthly Savings</span><strong>{esc(sym)}{monthly_savings:,.0f} ({savings_pct:.0f}%)</strong></div>
+        <div class="kpi green"><span>Est. 12-Month Savings</span><strong>{esc(sym)}{annual_savings:,.0f}</strong></div>
+      </div>
+
+      <h2>2. Account Diagnostics &amp; Opportunity Findings</h2>
+      {"".join(diagnostics_cards)}
+      {custom_notes_html}
+
+      <h2>3. 30-Day Guardrail-First Execution Roadmap</h2>
+      <div class="roadmap">
+        <div class="week"><strong>Week 1 · Spend-Leak Shield &amp; Audit</strong>Deploy blocking negative keywords, lock hard daily/monthly spend caps, and fix landing-page message match before scaling clicks.</div>
+        <div class="week"><strong>Week 2 · PAUSED Search Campaign Build</strong>Launch Exact &amp; Phrase buyer-intent campaigns in PAUSED state with validated <=30/<=90 char ad copy for client review.</div>
+        <div class="week"><strong>Week 3 · 7-Day Instagram Content Engine</strong>Generate weekly Reels, Carousels, and Story drafts saved in DRAFT status for 1-click human approval.</div>
+        <div class="week"><strong>Week 4 · KPI Health Score &amp; Optimization</strong>Deliver cross-channel Health Score trends, side-by-side run comparisons, and downloadable compliance audit logs.</div>
+      </div>
+
+      <div class="guard-grid">
+        <strong>Non-Negotiable Client Safety Guarantees (Enforced in Code)</strong>
+        <ul>
+          <li>Hard daily and monthly budget caps verified before every workflow run or ad action.</li>
+          <li>Every Google Ads campaign launch and Google Ads Editor CSV starts <strong>PAUSED</strong> by default.</li>
+          <li>Every Instagram post starts as <strong>DRAFT</strong> behind explicit human approval.</li>
+          <li>Per-workspace Fernet-encrypted credentials, Viewer/Editor client roles, and 1-click Emergency Stop.</li>
+        </ul>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Prepared by {esc(agency)} · Platform Tier: {esc(plan_key)} ({esc(cur)})</span>
+      <span>Zero unauthorized ad spend · Powered by StrataMark AI</span>
+    </footer>
+  </div>
+</body>
+</html>"""

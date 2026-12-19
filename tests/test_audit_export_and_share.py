@@ -95,10 +95,10 @@ class AuditExportTests(unittest.TestCase):
             )
             self.assertEqual(r_bad.status_code, 400)
 
-    def test_health_endpoint_reports_v5_21(self):
+    def test_health_endpoint_reports_active_version(self):
         resp = self.client.get("/health")
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.json()["version"], "5.21")
+        self.assertEqual(resp.json()["version"], "5.22")
 
 
 if __name__ == "__main__":
