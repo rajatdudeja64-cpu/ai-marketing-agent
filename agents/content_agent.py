@@ -1,5 +1,6 @@
 from agents.llm import ask_gemini_json
 from safety.guardrails import log_activity, validate_google_ads_copy
+from utils.telemetry import trace_tool_span
 
 
 def run_content_agent(
@@ -38,10 +39,19 @@ Connected Instagram account and recent posts (match brand voice and avoid repeat
 {instagram_context or "None loaded."}
 """
     result = ask_gemini_json(prompt)
-    issues = validate_google_ads_copy(
-        result.get("google_ads_headlines", []),
-        result.get("google_ads_descriptions", []),
-    )
+    with trace_tool_span(
+        "validate_google_ads_copy",
+        description="Enforce Google Ads RSA <=30-char headline and <=90-char description rules",
+        tool_input={
+            "headlines_count": len(result.get("google_ads_headlines", [])),
+            "descriptions_count": len(result.get("google_ads_descriptions", [])),
+        },
+    ) as set_val_out:
+        issues = validate_google_ads_copy(
+            result.get("google_ads_headlines", []),
+            result.get("google_ads_descriptions", []),
+        )
+        set_val_out({"issues_count": len(issues), "issues": issues[:5]})
     result["validation_issues"] = issues
     log_activity(
         "CONTENT_AGENT",

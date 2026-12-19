@@ -70,6 +70,9 @@ from utils.exports import (
     build_negative_keywords_csv,
     safe_export_slug,
 )
+from utils.telemetry import init_sentry_telemetry
+
+init_sentry_telemetry(release="stratamark-ai@5.23")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 

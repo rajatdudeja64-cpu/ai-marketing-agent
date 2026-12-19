@@ -60,6 +60,9 @@ from database.vault import (
 )
 from safety.guardrails import get_default_db_path
 from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
+from utils.telemetry import get_telemetry_status, init_sentry_telemetry
+
+init_sentry_telemetry(release="stratamark-ai@5.23")
 
 
 class RegisterUserRequest(BaseModel):
@@ -134,6 +137,8 @@ class WorkflowRunRequest(BaseModel):
     google_ads_share: int = Field(default=45, ge=10, le=90)
     agent_notes: str = Field(default="")
     emergency_stop: bool = Field(default=False)
+    conversation_id: str | None = Field(default=None, max_length=64)
+    optimize_context: bool = Field(default=True)
 
 
 class SpendLeakAuditRequest(BaseModel):
@@ -222,8 +227,9 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.22",
+            "version": "5.23",
             "storage": get_storage_status(get_default_db_path()),
+            "telemetry": get_telemetry_status(),
         }
     )
 
@@ -610,6 +616,8 @@ async def run_workflow_endpoint(request: Request) -> JSONResponse:
         strategy_config=strategy_config,
         workspace_id=req.workspace_id,
         emergency_stop=req.emergency_stop,
+        conversation_id=req.conversation_id,
+        optimize_context=req.optimize_context,
     )
     status_code = 403 if result.get("blocked") else 200
     return JSONResponse(result, status_code=status_code)

@@ -5,10 +5,21 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from utils.telemetry import attach_llm_diagnostics, init_sentry_telemetry
+
 load_dotenv()
 
 MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 _RETRYABLE_ERROR_MARKERS = ("503", "429", "500", "504", "RESOURCE_EXHAUSTED", "UNAVAILABLE")
+
+
+def _active_models() -> list[str]:
+    override = (os.getenv("GEMINI_MODELS") or "").strip()
+    if override:
+        parsed = [m.strip() for m in override.split(",") if m.strip()]
+        if parsed:
+            return parsed
+    return list(MODELS)
 
 
 def _parse_json_object(raw_text: str) -> dict:
@@ -41,15 +52,17 @@ def _get_gemini_api_key() -> str | None:
 
 
 def ask_gemini_json(prompt: str) -> dict:
-    """Call Gemini with automatic retry and model fallback, returning parsed JSON."""
+    """Call Gemini with automatic retry, model fallback, and Sentry GenAI diagnostics."""
+    init_sentry_telemetry()
     api_key = _get_gemini_api_key()
     if not api_key:
         raise ValueError("GEMINI_API_KEY is missing in your .env file or Streamlit secrets.")
 
     client = genai.Client(api_key=api_key)
+    models_to_try = _active_models()
     last_error = None
 
-    for model_id in MODELS:
+    for model_idx, model_id in enumerate(models_to_try):
         for attempt in range(3):
             try:
                 response = client.models.generate_content(
@@ -58,6 +71,17 @@ def ask_gemini_json(prompt: str) -> dict:
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
                     ),
+                )
+                usage = getattr(response, "usage_metadata", None)
+                in_toks = getattr(usage, "prompt_token_count", None) if usage else None
+                out_toks = getattr(usage, "candidates_token_count", None) if usage else None
+                attach_llm_diagnostics(
+                    model_id=model_id,
+                    attempt=attempt + 1,
+                    fallback_used=model_idx > 0,
+                    prompt_chars=len(prompt or ""),
+                    input_tokens=in_toks,
+                    output_tokens=out_toks,
                 )
                 return _parse_json_object(response.text)
             except (json.JSONDecodeError, ValueError) as e:
