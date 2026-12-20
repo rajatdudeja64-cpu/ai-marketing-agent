@@ -1716,10 +1716,170 @@ function initBudgetPacingForecaster() {
   runBudgetPacingForecaster();
 }
 
+const LP_STOP_WORDS = new Set([
+  "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "into",
+  "is", "it", "of", "on", "or", "our", "that", "the", "this", "to", "with", "your", "you",
+]);
+const LP_STRONG_CTAS = ["start", "book", "get", "claim", "try", "schedule", "free", "audit", "quote", "demo", "buy", "order", "download", "launch", "calculate", "scan"];
+const LP_WEAK_CTAS = ["submit", "click here", "learn more", "read more", "send", "ok", "go", "continue"];
+const LP_TRUST_CUES = ["%", "guarantee", "review", "rated", "clients", "customers", "founders", "certified", "verified", "cancel", "no credit card", "paused", "cap", "caps", "encrypted", "refund", "trusted", "100%", "case study"];
+
+function tokenizeLp(text) {
+  const matches = String(text || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+  return new Set(matches.filter((w) => w.length > 1 && !LP_STOP_WORDS.has(w)));
+}
+
+function computeLandingPageAudit(input) {
+  const url = String(input.url || "").trim();
+  const keyword = String(input.keyword || "").trim();
+  const adHeadline = String(input.adHeadline || "").trim();
+  const h1 = String(input.h1 || "").trim();
+  const cta = String(input.cta || "").trim();
+  const copy = String(input.copy || "").trim();
+  const fields = Math.max(0, Math.min(30, Number(input.fields) || 0));
+  const hasProof = Boolean(input.hasProof);
+
+  let score = 0;
+  const fixes = [];
+
+  if (url.toLowerCase().startsWith("https://")) {
+    score += 15;
+  } else {
+    score += 3;
+    fixes.push("HIGH RISK — Switch your landing page URL to HTTPS before launching Google Ads.");
+  }
+
+  const kwTokens = tokenizeLp(keyword);
+  const adTokens = tokenizeLp(adHeadline);
+  const h1Tokens = tokenizeLp(h1);
+  const pageAll = new Set([...h1Tokens, ...tokenizeLp(copy)]);
+
+  let kwMatched = 0;
+  const missingTerms = [];
+  kwTokens.forEach((t) => {
+    if (pageAll.has(t)) kwMatched += 1;
+    else missingTerms.push(t);
+  });
+  const kwRatio = kwTokens.size ? kwMatched / kwTokens.size : 1;
+
+  const targetUnion = new Set([...kwTokens, ...adTokens]);
+  let h1Overlap = 0;
+  targetUnion.forEach((t) => {
+    if (h1Tokens.has(t)) h1Overlap += 1;
+  });
+  const h1Ratio = targetUnion.size ? h1Overlap / targetUnion.size : 1;
+  const msgPts = Math.round(kwRatio * 18 + h1Ratio * 12);
+  score += msgPts;
+  if (msgPts < 22) {
+    fixes.push(
+      missingTerms.length
+        ? `MESSAGE MATCH — Add missing keyword terms to your H1/hero: ${missingTerms.slice(0, 5).join(", ")}.`
+        : "MESSAGE MATCH — Mirror your primary Google Ad headline more directly inside your landing page H1."
+    );
+  }
+
+  const ctaLow = cta.toLowerCase();
+  if (!cta) {
+    fixes.push("CTA MISSING — Add a clear above-the-fold CTA button (e.g., 'Start Free Workspace').");
+  } else if (LP_STRONG_CTAS.some((w) => ctaLow.includes(w)) && cta.length <= 40) {
+    score += 20;
+  } else if (LP_WEAK_CTAS.some((w) => ctaLow.includes(w))) {
+    score += 8;
+    fixes.push(`WEAK CTA — Replace generic "${cta}" with an outcome button like "Start Free Trial" or "Get Free Audit".`);
+  } else {
+    score += 14;
+    fixes.push("CTA POLISH — Lead your CTA button with an active verb (Start, Book, Get, Claim).");
+  }
+
+  const combinedLow = `${h1} ${cta} ${copy}`.toLowerCase();
+  const hasTrustCue = LP_TRUST_CUES.some((c) => combinedLow.includes(c));
+  if (hasProof && hasTrustCue) {
+    score += 15;
+  } else if (hasProof || hasTrustCue) {
+    score += 10;
+    fixes.push("TRUST SIGNAL — Add specific proof numbers, reviews, or 'No credit card required' right under your hero.");
+  } else {
+    score += 2;
+    fixes.push("HIGH FRICTION — Add testimonials, ratings, or a clear risk-reversal guarantee above the fold.");
+  }
+
+  if (fields <= 4) {
+    score += 10;
+  } else if (fields <= 7) {
+    score += 6;
+    fixes.push(`FORM FRICTION — Trim lead form from ${fields} fields down to 3–4 essentials.`);
+  } else {
+    score += 2;
+    fixes.push(`HIGH FORM FRICTION — ${fields} fields hurts mobile conversion; cut to <=4 fields.`);
+  }
+
+  if (h1.length > 0 && h1.length <= 85) score += 5;
+  else fixes.push("SCANNABILITY — Keep your landing page H1 concise (<=85 characters).");
+  if (copy.length >= 30) score += 5;
+  else fixes.push("OFFER CLARITY — Add a 1–2 sentence subheadline explaining the offer and next step.");
+
+  score = Math.max(0, Math.min(100, score));
+  const grade = score >= 80 ? "STRONG" : (score >= 55 ? "NEEDS WORK" : "HIGH FRICTION");
+  const qsBand = score >= 80 ? "8–10 / 10" : (score >= 55 ? "5–7 / 10" : "1–4 / 10");
+  return {
+    score,
+    grade,
+    qsBand,
+    kwMatchPct: Math.round(kwRatio * 1000) / 10,
+    fixes,
+  };
+}
+
+function runLandingPageAuditor() {
+  const urlEl = $("lpUrlInput");
+  if (!urlEl) return;
+  const rep = computeLandingPageAudit({
+    url: urlEl.value,
+    keyword: $("lpKeywordInput") && $("lpKeywordInput").value,
+    adHeadline: $("lpAdHeadlineInput") && $("lpAdHeadlineInput").value,
+    h1: $("lpH1Input") && $("lpH1Input").value,
+    cta: $("lpCtaInput") && $("lpCtaInput").value,
+    copy: $("lpCopyInput") && $("lpCopyInput").value,
+    fields: $("lpFieldsInput") && $("lpFieldsInput").value,
+    hasProof: $("lpProofInput") && $("lpProofInput").checked,
+  });
+
+  $("lpScoreOut").textContent = `${rep.score} / 100 (${rep.grade})`;
+  $("lpQsOut").textContent = rep.qsBand;
+  $("lpKwMatchOut").textContent = `${rep.kwMatchPct}%`;
+
+  const list = $("lpChecklistOut");
+  list.innerHTML = "";
+  if (!rep.fixes.length) {
+    const okDiv = document.createElement("div");
+    okDiv.className = "lp-check-pass";
+    okDiv.textContent = "PASS — Strong message-match, HTTPS trust, action CTA, and low form friction. Ready for PAUSED Search launch!";
+    list.append(okDiv);
+  } else {
+    for (const msg of rep.fixes) {
+      const div = document.createElement("div");
+      div.className = "leak-flag-item";
+      div.textContent = msg;
+      list.append(div);
+    }
+  }
+}
+
+function initLandingPageAuditor() {
+  ["lpUrlInput", "lpKeywordInput", "lpAdHeadlineInput", "lpH1Input", "lpCtaInput", "lpFieldsInput", "lpCopyInput"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runLandingPageAuditor);
+  });
+  const proofEl = $("lpProofInput");
+  if (proofEl) proofEl.addEventListener("change", runLandingPageAuditor);
+  runLandingPageAuditor();
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
   initBudgetPacingForecaster();
+  initLandingPageAuditor();
   initDemoExportButtons();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {

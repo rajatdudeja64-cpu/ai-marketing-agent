@@ -70,9 +70,9 @@ from utils.exports import (
     build_negative_keywords_csv,
     safe_export_slug,
 )
-from utils.telemetry import init_sentry_telemetry
+from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.23")
+init_sentry_telemetry(release="stratamark-ai@5.24")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -800,6 +800,18 @@ if result:
         st.error(result["guardrail_message"])
     else:
         st.success(result["guardrail_message"])
+        telem = get_telemetry_status()
+        ctx_stats = result.get("context_stats") or {}
+        conv_id = result.get("conversation_id") or ""
+        telem_label = "Sentry AI Tracing LIVE" if telem.get("enabled") else "Sentry AI Tracing Ready"
+        if ctx_stats.get("chars_saved", 0) > 0:
+            ctx_note = (
+                f"Scoped Context Optimizer saved {ctx_stats['chars_saved']:,} chars "
+                f"({ctx_stats['reduction_pct']}% reduction)"
+            )
+        else:
+            ctx_note = "Scoped Context Optimizer active"
+        st.caption(f"Observability: {telem_label} · {ctx_note}" + (f" · Conversation: `{conv_id}`" if conv_id else ""))
         business = st.session_state["last_business"]
         cur = business["currency"]
         strategy = result["strategy"]

@@ -329,6 +329,58 @@
           </div>
           <div id="paceAdviceBox" class="alert alert-warn pacing-advice"></div>
         </div>
+
+        <div id="landingAuditTool" class="card leak-card pacing-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE QUALITY SCORE CHECK · NO LOGIN NEEDED</span>
+              <h3>Google Ads Landing Page Message-Match &amp; Quality Score Auditor</h3>
+              <p class="muted">Check if your landing page headline, CTA, and trust cues match your Google Search Ad before paying for clicks.</p>
+            </div>
+          </div>
+          <div class="landing-grid">
+            <label class="field">
+              <span>Landing Page URL</span>
+              <input type="text" id="lpUrlInput" value="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/" />
+            </label>
+            <label class="field">
+              <span>Target Google Ads Keyword</span>
+              <input type="text" id="lpKeywordInput" value="ai marketing manager for small business" />
+            </label>
+            <label class="field">
+              <span>Primary Google Ad Headline</span>
+              <input type="text" id="lpAdHeadlineInput" value="AI Marketing Manager | Hard Caps" />
+            </label>
+            <label class="field">
+              <span>Landing Page H1 Headline</span>
+              <input type="text" id="lpH1Input" value="StrataMark AI — Your 7-Agent AI Marketing Manager" />
+            </label>
+          </div>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Primary Above-the-Fold CTA</span>
+              <input type="text" id="lpCtaInput" value="Start Free Workspace" />
+            </label>
+            <label class="field">
+              <span>Lead Form Fields</span>
+              <input type="number" id="lpFieldsInput" min="0" max="30" step="1" value="3" />
+            </label>
+            <label class="field lp-check-field">
+              <span>Trust &amp; Social Proof</span>
+              <span class="lp-check-wrap"><input type="checkbox" id="lpProofInput" checked /> Social proof visible above fold</span>
+            </label>
+          </div>
+          <label class="field" style="margin-top: 8px;">
+            <span>Hero Subheadline / Supporting Offer Copy</span>
+            <input type="text" id="lpCopyInput" value="Plan Google Ads and Instagram in 60 seconds with hard spend caps, PAUSED-by-default launches, and no credit card required." />
+          </label>
+          <div class="lp-kpis">
+            <div class="roi-stat"><span>Readiness Score</span><strong id="lpScoreOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Estimated Quality Score</span><strong id="lpQsOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Keyword Match</span><strong id="lpKwMatchOut">—</strong></div>
+          </div>
+          <div id="lpChecklistOut" class="leak-flags"></div>
+        </div>
       </section>
 
       <header class="page-header">

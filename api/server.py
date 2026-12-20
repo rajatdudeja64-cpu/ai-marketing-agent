@@ -62,7 +62,7 @@ from safety.guardrails import get_default_db_path
 from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.23")
+init_sentry_telemetry(release="stratamark-ai@5.24")
 
 
 class RegisterUserRequest(BaseModel):
@@ -227,7 +227,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.23",
+            "version": "5.24",
             "storage": get_storage_status(get_default_db_path()),
             "telemetry": get_telemetry_status(),
         }

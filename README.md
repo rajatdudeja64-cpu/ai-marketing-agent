@@ -6,7 +6,7 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.23` · `121 / 121` Tests Passing)
+### Live Production Links (`v5.24` · `125 / 125` Tests Passing)
 - **Public Global Website, ROI Calculator & Free Spend-Leak Scanner:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
@@ -23,7 +23,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.23`)
+## Key Platform Capabilities (`v5.24`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -32,7 +32,7 @@
 - **Zero-Cost Guardrail Diagnostics Suite (`agents/audit_agent.py`, `agents/pacing_agent.py`, `agents/landing_audit_agent.py`):**
   - **Google Ads Spend-Leak & Negative Keyword Auditor** (`0–100` score, waste detector, negative CSV export & **1-Click Shareable Audit Links**)
   - **Smart Budget Pacing & Overspend Forecaster** (projected month-end bill, early budget exhaustion alert & safe daily cap calculator — live on both Control Center & public website)
-  - **Landing Page Message-Match & Quality Score Auditor** (HTTPS, keyword-to-H1 alignment, CTA clarity, trust signals & form friction checklist)
+  - **Landing Page Message-Match & Quality Score Auditor** (HTTPS, keyword-to-H1 alignment, CTA clarity, trust signals & form friction checklist — live in both Control Center & public website)
 - **KPI Trend Charts & Side-by-Side Strategy Comparison:** Track Health Score, Google Ads CTR, and Instagram engagement trends over time and compare any two saved workflow runs (`Run A` vs `Run B`) for budget and keyword deltas.
 - **Sentry AI Agent Tracing, Conversations & Scoped Context Optimizer (`utils/telemetry.py`):** Native `sentry-sdk 3.x` `GoogleGenAIIntegration()`, `gen_ai.invoke_agent`, `gen_ai.execute_tool`, and `gen_ai.conversation.id` session tracing — plus role-scoped context pruning that cuts multi-agent prompt bloat by **60%+** on large 50-campaign agency accounts.
 
@@ -42,7 +42,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.23)
+├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.24)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -61,18 +61,18 @@
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
 ├── docs/                    # Public website (GitHub Pages), ROI Calculator, Leak & Pacing Tools
-├── tests/                   # 121 automated unit, API & Streamlit AppTest UI tests
+├── tests/                   # 125 automated unit, API & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
 ---
 
-## REST API Endpoints (`api/server.py` · `v5.23`)
+## REST API Endpoints (`api/server.py` · `v5.24`)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Service health, active version (`5.23`), storage & Sentry telemetry status |
+| `GET` | `/health` | Service health, active version (`5.24`), storage & Sentry telemetry status |
 | `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
 | `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
 | `GET / POST` | `/workspaces` | List or create isolated multi-tenant client workspaces |
@@ -91,14 +91,14 @@
 
 ---
 
-## Local Setup & Running All 121 Tests
+## Local Setup & Running All 125 Tests
 
 ```bash
 # 1. Create virtual environment & install dependencies
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 
-# 2. Run the full automated test suite (121 unit, API & Streamlit UI tests)
+# 2. Run the full automated test suite (125 unit, API & Streamlit UI tests)
 ./venv/bin/python -m unittest discover -s tests -v
 
 # 3. Launch the Control Center locally

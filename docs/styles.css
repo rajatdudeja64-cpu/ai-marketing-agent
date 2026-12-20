@@ -943,11 +943,60 @@ th {
   font-size: 0.88rem;
 }
 
+.landing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.landing-sub-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 10px;
+  margin-top: 8px;
+  align-items: end;
+}
+
+.lp-check-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text);
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.lp-check-wrap input {
+  width: auto;
+}
+
+.lp-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.lp-check-pass {
+  font-size: 0.84rem;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #a7f3d0;
+}
+
 @media (max-width: 960px) {
   .roi-grid,
   .leak-inputs,
   .leak-kw-row,
-  .leak-kpis {
+  .leak-kpis,
+  .landing-grid,
+  .landing-sub-grid,
+  .lp-kpis {
     grid-template-columns: 1fr;
   }
   .layout {

@@ -32,16 +32,33 @@ except Exception:  # pragma: no cover - optional runtime dependency fallback
 _SENTRY_INITIALIZED = False
 
 
+def sanitize_sentry_dsn(raw: str | None) -> str:
+    """Clean accidental quotes, trailing commas, or SENTRY_DSN=/dsn= prefixes from env values."""
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    for prefix in ("SENTRY_DSN=", "sentry_dsn=", "dsn=", "DSN="):
+        if text.startswith(prefix):
+            text = text[len(prefix) :].strip()
+            break
+    text = text.strip().rstrip(",;").strip()
+    while len(text) >= 2 and text[0] == text[-1] and text[0] in ('"', "'"):
+        text = text[1:-1].strip()
+    if not text.startswith(("https://", "http://")):
+        return ""
+    return text
+
+
 def _get_sentry_dsn() -> str:
-    dsn = (os.getenv("SENTRY_DSN") or "").strip()
+    dsn = sanitize_sentry_dsn(os.getenv("SENTRY_DSN"))
     if dsn:
         return dsn
     try:
         import streamlit as st
 
-        secret_dsn = st.secrets.get("SENTRY_DSN")
+        secret_dsn = sanitize_sentry_dsn(st.secrets.get("SENTRY_DSN"))
         if secret_dsn:
-            return str(secret_dsn).strip()
+            return secret_dsn
     except Exception:
         pass
     return ""
@@ -63,17 +80,17 @@ def _safe_compact_json(value: Any, max_len: int = 800) -> str:
 def init_sentry_telemetry(
     dsn: str | None = None,
     environment: str | None = None,
-    release: str = "stratamark-ai@5.23",
+    release: str = "stratamark-ai@5.24",
     traces_sample_rate: float = 1.0,
 ) -> bool:
-    """Initialize Sentry AI Agent Tracing with GoogleGenAIIntegration once when DSN is set."""
+    """Initialize Sentry AI Agent Tracing with GoogleGenAIIntegration once when DSN is valid."""
     global _SENTRY_INITIALIZED
     if not _HAS_SENTRY:
         return False
     if _SENTRY_INITIALIZED:
         return True
 
-    resolved_dsn = (dsn if dsn is not None else _get_sentry_dsn()).strip()
+    resolved_dsn = sanitize_sentry_dsn(dsn) if dsn is not None else _get_sentry_dsn()
     if not resolved_dsn:
         return False
 
@@ -82,14 +99,17 @@ def init_sentry_telemetry(
     if GoogleGenAIIntegration is not None:
         integrations.append(GoogleGenAIIntegration())
 
-    sentry_sdk.init(
-        dsn=resolved_dsn,
-        environment=env_name,
-        release=release,
-        traces_sample_rate=float(traces_sample_rate),
-        data_collection={"gen_ai": {"inputs": True, "outputs": True}},
-        integrations=integrations,
-    )
+    try:
+        sentry_sdk.init(
+            dsn=resolved_dsn,
+            environment=env_name,
+            release=release,
+            traces_sample_rate=float(traces_sample_rate),
+            data_collection={"gen_ai": {"inputs": True, "outputs": True}},
+            integrations=integrations,
+        )
+    except Exception:
+        return False
     _SENTRY_INITIALIZED = True
     return True
 
