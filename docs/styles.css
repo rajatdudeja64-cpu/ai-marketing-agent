@@ -1048,6 +1048,70 @@ th {
   margin-top: 12px;
 }
 
+.rsa-card {
+  border-color: rgba(56, 189, 248, 0.40);
+  background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 55%),
+              var(--surface);
+}
+
+.rsa-serp-preview {
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #0b1220;
+  border: 1px solid rgba(148, 163, 184, 0.30);
+}
+
+.rsa-serp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+}
+
+.rsa-sponsored {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.rsa-domain {
+  color: #94a3b8;
+  word-break: break-all;
+}
+
+.rsa-serp-headline {
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #60a5fa;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+
+.rsa-serp-desc {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+.rsa-headline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.char-counter {
+  font-weight: 700;
+  margin-left: 6px;
+  color: #34d399;
+}
+
+.char-counter.over {
+  color: #f87171;
+}
+
 .status-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1119,7 +1183,8 @@ th {
   .landing-grid,
   .landing-sub-grid,
   .lp-kpis,
-  .status-grid {
+  .status-grid,
+  .rsa-headline-grid {
     grid-template-columns: 1fr;
   }
   .layout {

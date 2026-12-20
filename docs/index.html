@@ -231,11 +231,12 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">4 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">5 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
           <a href="#proposalTool" class="free-tool-pill">4. Agency Proposal Generator</a>
+          <a href="#rsaCopyTool" class="free-tool-pill">5. Google Ad Preview</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -454,6 +455,77 @@
             <button type="button" id="downloadProposalBtn" class="btn-cta">Download Printable Proposal (HTML / PDF)</button>
             <button type="button" id="copyProposalPitchBtn" class="btn-secondary">Copy Executive Pitch Summary</button>
             <button type="button" id="shareProposalLinkBtn" class="btn-secondary">Copy Shareable Proposal Link</button>
+          </div>
+        </div>
+
+        <div id="rsaCopyTool" class="card leak-card pacing-card rsa-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE GOOGLE AD PREVIEW · NO LOGIN NEEDED</span>
+              <h3>Live Google Search RSA Ad Preview &amp; Character-Limit Validator</h3>
+              <p class="muted">Preview your Responsive Search Ad live, catch Google Ads character or policy rejections before uploading, and export a PAUSED Editor CSV.</p>
+            </div>
+          </div>
+
+          <div class="rsa-serp-preview" aria-label="Live Google Search Ad Preview">
+            <div class="rsa-serp-top">
+              <span class="rsa-sponsored">Sponsored</span>
+              <span id="rsaSerpDomain" class="rsa-domain">rajatdudeja64-cpu.github.io › google-ads › free-audit</span>
+            </div>
+            <div id="rsaSerpHeadlines" class="rsa-serp-headline">AI Marketing Manager | Hard Google Ads Spend Caps | Start Free Workspace ($0)</div>
+            <div id="rsaSerpDesc" class="rsa-serp-desc">Plan Google Ads &amp; Instagram in 60s. Every campaign launches PAUSED with hard caps. Audit spend leaks, budget pacing &amp; landing pages free. Zero credit card required.</div>
+          </div>
+
+          <div class="landing-sub-grid" style="margin-top: 12px;">
+            <label class="field">
+              <span>Final URL (HTTPS)</span>
+              <input type="text" id="rsaUrlInput" value="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/" />
+            </label>
+            <label class="field">
+              <span>Path 1 <small id="rsaPath1Count" class="char-counter">10 / 15</small></span>
+              <input type="text" id="rsaPath1Input" value="google-ads" />
+            </label>
+            <label class="field">
+              <span>Path 2 <small id="rsaPath2Count" class="char-counter">10 / 15</small></span>
+              <input type="text" id="rsaPath2Input" value="free-audit" />
+            </label>
+          </div>
+
+          <div class="rsa-headline-grid">
+            <label class="field">
+              <span>Headline 1 <small id="rsaH1Count" class="char-counter">20 / 30</small></span>
+              <input type="text" id="rsaH1Input" value="AI Marketing Manager" />
+            </label>
+            <label class="field">
+              <span>Headline 2 <small id="rsaH2Count" class="char-counter">26 / 30</small></span>
+              <input type="text" id="rsaH2Input" value="Hard Google Ads Spend Caps" />
+            </label>
+            <label class="field">
+              <span>Headline 3 <small id="rsaH3Count" class="char-counter">25 / 30</small></span>
+              <input type="text" id="rsaH3Input" value="Start Free Workspace ($0)" />
+            </label>
+          </div>
+
+          <div class="landing-grid" style="margin-top: 8px;">
+            <label class="field">
+              <span>Description 1 <small id="rsaD1Count" class="char-counter">82 / 90</small></span>
+              <input type="text" id="rsaD1Input" value="Plan Google Ads &amp; Instagram in 60s. Every campaign launches PAUSED with hard caps." />
+            </label>
+            <label class="field">
+              <span>Description 2 <small id="rsaD2Count" class="char-counter">81 / 90</small></span>
+              <input type="text" id="rsaD2Input" value="Audit spend leaks, budget pacing &amp; landing pages free. Zero credit card required." />
+            </label>
+          </div>
+
+          <div class="lp-kpis">
+            <div class="roi-stat"><span>Ad Readiness Score</span><strong id="rsaScoreOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Character Compliance</span><strong id="rsaCharStatusOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Policy Risk Check</span><strong id="rsaPolicyOut">—</strong></div>
+          </div>
+          <div id="rsaFlagsOut" class="leak-flags"></div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadRsaCsvBtn" class="btn-cta">Download PAUSED Google Ads CSV</button>
+            <button type="button" id="shareRsaLinkBtn" class="btn-secondary">Copy Shareable Ad Preview Link</button>
           </div>
         </div>
       </section>

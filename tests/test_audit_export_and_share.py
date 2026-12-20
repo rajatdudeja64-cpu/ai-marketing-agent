@@ -98,7 +98,7 @@ class AuditExportTests(unittest.TestCase):
     def test_health_endpoint_reports_active_version(self):
         resp = self.client.get("/health")
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.json()["version"], "5.26")
+        self.assertEqual(resp.json()["version"], "5.27")
 
 
 if __name__ == "__main__":

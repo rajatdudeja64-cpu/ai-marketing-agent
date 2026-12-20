@@ -2344,12 +2344,298 @@ function initAgencyProposalTool() {
   }
 }
 
+const RSA_POLICY_RISK_PHRASES = [
+  "#1", "number 1", "best in the world", "100% guaranteed", "guaranteed results",
+  "click here", "miracle", "get rich quick", "free money",
+];
+
+function extractDisplayDomain(urlRaw) {
+  const raw = String(urlRaw || "").trim();
+  try {
+    const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+    return u.hostname || "yourdomain.com";
+  } catch (_) {
+    return "yourdomain.com";
+  }
+}
+
+function validateRsaAdCopy(input) {
+  const url = String(input.url || "").trim();
+  const path1 = String(input.path1 || "").trim();
+  const path2 = String(input.path2 || "").trim();
+  const headlines = [
+    String(input.h1 || "").trim(),
+    String(input.h2 || "").trim(),
+    String(input.h3 || "").trim(),
+  ];
+  const descriptions = [
+    String(input.d1 || "").trim(),
+    String(input.d2 || "").trim(),
+  ];
+
+  let score = 100;
+  const flags = [];
+  let charErrors = 0;
+  let policyFlags = 0;
+
+  if (!url.toLowerCase().startsWith("https://")) {
+    score -= 15;
+    policyFlags += 1;
+    flags.push("URL POLICY — Use a valid https:// Final URL before launching Google Ads.");
+  }
+
+  headlines.forEach((h, i) => {
+    if (!h) {
+      score -= 12;
+      charErrors += 1;
+      flags.push(`HEADLINE ${i + 1} MISSING — Fill all 3 headlines for optimal Ad Strength.`);
+      return;
+    }
+    if (h.length > 30) {
+      score -= 18;
+      charErrors += 1;
+      flags.push(`HEADLINE ${i + 1} TOO LONG (${h.length}/30 chars) — Google Ads strictly rejects headlines over 30 characters.`);
+    }
+    if (h.includes("!")) {
+      score -= 12;
+      policyFlags += 1;
+      flags.push(`HEADLINE ${i + 1} POLICY — Remove exclamation marks ('!') from headlines (disapproved by Google Ads policy).`);
+    }
+    const letters = h.replace(/[^A-Za-z]/g, "");
+    if (letters.length >= 6 && letters === letters.toUpperCase()) {
+      score -= 10;
+      policyFlags += 1;
+      flags.push(`HEADLINE ${i + 1} CAPS — Avoid ALL CAPS shouting; Google Ads flags excessive capitalization.`);
+    }
+  });
+
+  descriptions.forEach((d, i) => {
+    if (!d) {
+      score -= 10;
+      charErrors += 1;
+      flags.push(`DESCRIPTION ${i + 1} MISSING — Provide at least 2 descriptions (up to 90 chars each).`);
+      return;
+    }
+    if (d.length > 90) {
+      score -= 18;
+      charErrors += 1;
+      flags.push(`DESCRIPTION ${i + 1} TOO LONG (${d.length}/90 chars) — Trim to 90 characters or fewer.`);
+    }
+    if (d.includes("!!")) {
+      score -= 10;
+      policyFlags += 1;
+      flags.push(`DESCRIPTION ${i + 1} POLICY — Avoid repeated exclamation marks ('!!').`);
+    }
+  });
+
+  if (path1.length > 15 || path2.length > 15) {
+    score -= 10;
+    charErrors += 1;
+    flags.push("DISPLAY PATH TOO LONG — Each display URL path must be <= 15 characters.");
+  }
+
+  const combinedLower = [...headlines, ...descriptions].join(" ").toLowerCase();
+  const hitPhrase = RSA_POLICY_RISK_PHRASES.find((p) => combinedLower.includes(p));
+  if (hitPhrase) {
+    score -= 14;
+    policyFlags += 1;
+    flags.push(`POLICY RISK — Phrase "${hitPhrase}" often triggers Google Ads disapproval unless substantiated on-page.`);
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  const grade = score >= 85 && charErrors === 0 ? "LAUNCH READY" : (charErrors > 0 ? "FIX LIMITS" : "REVIEW POLICY");
+  return {
+    score,
+    grade,
+    charErrors,
+    policyFlags,
+    flags,
+    domain: extractDisplayDomain(url),
+    displayPath: [extractDisplayDomain(url), path1, path2].filter(Boolean).join(" › "),
+    headlinePreview: headlines.filter(Boolean).join(" | ") || "Enter your Google Ads headlines below",
+    descPreview: descriptions.filter(Boolean).join(" ") || "Enter your Google Ads descriptions below",
+  };
+}
+
+function buildRsaGoogleAdsCsv(input) {
+  const rows = [
+    toCsvLine([
+      "Campaign",
+      "Campaign Status",
+      "Ad Group",
+      "Ad Type",
+      "Ad Status",
+      "Final URL",
+      "Path 1",
+      "Path 2",
+      "Headline 1",
+      "Headline 2",
+      "Headline 3",
+      "Description 1",
+      "Description 2",
+    ]),
+    toCsvLine([
+      "StrataMark RSA Preview Campaign",
+      "Paused",
+      "High-Intent Search",
+      "Responsive search ad",
+      "Paused",
+      String(input.url || "").trim(),
+      String(input.path1 || "").trim().slice(0, 15),
+      String(input.path2 || "").trim().slice(0, 15),
+      String(input.h1 || "").trim().slice(0, 30),
+      String(input.h2 || "").trim().slice(0, 30),
+      String(input.h3 || "").trim().slice(0, 30),
+      String(input.d1 || "").trim().slice(0, 90),
+      String(input.d2 || "").trim().slice(0, 90),
+    ]),
+  ];
+  return rows.join("\n") + "\n";
+}
+
+function buildShareableRsaUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "rsa");
+  if (params.url) qs.set("rurl", String(params.url).trim().slice(0, 240));
+  if (params.path1) qs.set("rp1", String(params.path1).trim().slice(0, 20));
+  if (params.path2) qs.set("rp2", String(params.path2).trim().slice(0, 20));
+  if (params.h1) qs.set("rh1", String(params.h1).trim().slice(0, 50));
+  if (params.h2) qs.set("rh2", String(params.h2).trim().slice(0, 50));
+  if (params.h3) qs.set("rh3", String(params.h3).trim().slice(0, 50));
+  if (params.d1) qs.set("rd1", String(params.d1).trim().slice(0, 120));
+  if (params.d2) qs.set("rd2", String(params.d2).trim().slice(0, 120));
+  return `${cleanBase}?${qs.toString()}#rsaCopyTool`;
+}
+
+function parseRsaSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "rsa" && !["rh1", "rd1", "rurl"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("rurl")) out.url = String(qs.get("rurl") || "").trim().slice(0, 240);
+  if (qs.has("rp1")) out.path1 = String(qs.get("rp1") || "").trim().slice(0, 20);
+  if (qs.has("rp2")) out.path2 = String(qs.get("rp2") || "").trim().slice(0, 20);
+  if (qs.has("rh1")) out.h1 = String(qs.get("rh1") || "").trim().slice(0, 50);
+  if (qs.has("rh2")) out.h2 = String(qs.get("rh2") || "").trim().slice(0, 50);
+  if (qs.has("rh3")) out.h3 = String(qs.get("rh3") || "").trim().slice(0, 50);
+  if (qs.has("rd1")) out.d1 = String(qs.get("rd1") || "").trim().slice(0, 120);
+  if (qs.has("rd2")) out.d2 = String(qs.get("rd2") || "").trim().slice(0, 120);
+  return Object.keys(out).length ? out : null;
+}
+
+function getRsaInputsFromDom() {
+  return {
+    url: ($("rsaUrlInput") && $("rsaUrlInput").value) || "",
+    path1: ($("rsaPath1Input") && $("rsaPath1Input").value) || "",
+    path2: ($("rsaPath2Input") && $("rsaPath2Input").value) || "",
+    h1: ($("rsaH1Input") && $("rsaH1Input").value) || "",
+    h2: ($("rsaH2Input") && $("rsaH2Input").value) || "",
+    h3: ($("rsaH3Input") && $("rsaH3Input").value) || "",
+    d1: ($("rsaD1Input") && $("rsaD1Input").value) || "",
+    d2: ($("rsaD2Input") && $("rsaD2Input").value) || "",
+  };
+}
+
+function updateCharCounter(elId, text, limit) {
+  const el = $(elId);
+  if (!el) return;
+  const len = String(text || "").trim().length;
+  el.textContent = `${len} / ${limit}`;
+  el.classList.toggle("over", len > limit);
+}
+
+function runRsaCopyValidator() {
+  if (!$("rsaH1Input")) return;
+  const inputs = getRsaInputsFromDom();
+  const res = validateRsaAdCopy(inputs);
+
+  updateCharCounter("rsaPath1Count", inputs.path1, 15);
+  updateCharCounter("rsaPath2Count", inputs.path2, 15);
+  updateCharCounter("rsaH1Count", inputs.h1, 30);
+  updateCharCounter("rsaH2Count", inputs.h2, 30);
+  updateCharCounter("rsaH3Count", inputs.h3, 30);
+  updateCharCounter("rsaD1Count", inputs.d1, 90);
+  updateCharCounter("rsaD2Count", inputs.d2, 90);
+
+  if ($("rsaSerpDomain")) $("rsaSerpDomain").textContent = res.displayPath;
+  if ($("rsaSerpHeadlines")) $("rsaSerpHeadlines").textContent = res.headlinePreview;
+  if ($("rsaSerpDesc")) $("rsaSerpDesc").textContent = res.descPreview;
+
+  if ($("rsaScoreOut")) $("rsaScoreOut").textContent = `${res.score} / 100 (${res.grade})`;
+  if ($("rsaCharStatusOut")) $("rsaCharStatusOut").textContent = res.charErrors === 0 ? "ALL PASS (<=30/<=90)" : `${res.charErrors} Limit Issue(s)`;
+  if ($("rsaPolicyOut")) $("rsaPolicyOut").textContent = res.policyFlags === 0 ? "CLEAN (0 Flags)" : `${res.policyFlags} Warning(s)`;
+
+  const list = $("rsaFlagsOut");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!res.flags.length) {
+    const ok = document.createElement("div");
+    ok.className = "lp-check-pass";
+    ok.textContent = "PASS — All 3 headlines (<=30 chars), 2 descriptions (<=90 chars), HTTPS URL, and Google Ads policy rules passed. Ready for PAUSED Editor CSV export!";
+    list.append(ok);
+  } else {
+    for (const msg of res.flags) {
+      const div = document.createElement("div");
+      div.className = "leak-flag-item";
+      div.textContent = msg;
+      list.append(div);
+    }
+  }
+}
+
+function applyRsaUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseRsaSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.url !== undefined && $("rsaUrlInput")) $("rsaUrlInput").value = p.url;
+  if (p.path1 !== undefined && $("rsaPath1Input")) $("rsaPath1Input").value = p.path1;
+  if (p.path2 !== undefined && $("rsaPath2Input")) $("rsaPath2Input").value = p.path2;
+  if (p.h1 !== undefined && $("rsaH1Input")) $("rsaH1Input").value = p.h1;
+  if (p.h2 !== undefined && $("rsaH2Input")) $("rsaH2Input").value = p.h2;
+  if (p.h3 !== undefined && $("rsaH3Input")) $("rsaH3Input").value = p.h3;
+  if (p.d1 !== undefined && $("rsaD1Input")) $("rsaD1Input").value = p.d1;
+  if (p.d2 !== undefined && $("rsaD2Input")) $("rsaD2Input").value = p.d2;
+  return true;
+}
+
+function initRsaCopyValidator() {
+  ["rsaUrlInput", "rsaPath1Input", "rsaPath2Input", "rsaH1Input", "rsaH2Input", "rsaH3Input", "rsaD1Input", "rsaD2Input"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runRsaCopyValidator);
+  });
+  const dlBtn = $("downloadRsaCsvBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const inputs = getRsaInputsFromDom();
+      const csv = buildRsaGoogleAdsCsv(inputs);
+      const slug = safeExportSlug(inputs.h1 || "google-ads-rsa");
+      downloadTextFile(`${slug}-google-ads-rsa-paused.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("RSA_PAUSED_CSV_DOWNLOADED", { headline: inputs.h1 }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Downloaded PAUSED CSV!");
+    });
+  }
+  const shareBtn = $("shareRsaLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const inputs = getRsaInputsFromDom();
+      const shareUrl = buildShareableRsaUrl(`${window.location.origin}${window.location.pathname}`, inputs);
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Ad Preview Link Copied!", "RSA_PREVIEW_LINK_SHARED", {});
+    });
+  }
+  const loadedFromUrl = applyRsaUrlParams();
+  runRsaCopyValidator();
+  if (loadedFromUrl && $("rsaCopyTool") && $("rsaCopyTool").scrollIntoView) {
+    setTimeout(() => $("rsaCopyTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
   initBudgetPacingForecaster();
   initLandingPageAuditor();
   initAgencyProposalTool();
+  initRsaCopyValidator();
   initDemoExportButtons();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {
