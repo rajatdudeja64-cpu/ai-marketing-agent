@@ -15,12 +15,12 @@ class Stage527RsaPreviewToolTests(unittest.TestCase):
         client = TestClient(app)
         res = client.get("/health")
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json()["version"], "5.28")
+        self.assertEqual(res.json()["version"], "5.29")
 
     def test_index_html_includes_rsa_preview_tool_and_fifth_nav_pill(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for token in [
-            "5 Free Browser Tools (Zero Login):",
+            "Free Browser Tools (Zero Login):",
             'href="#rsaCopyTool"',
             'id="rsaCopyTool"',
             'id="rsaSerpHeadlines"',

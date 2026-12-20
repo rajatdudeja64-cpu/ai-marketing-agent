@@ -231,12 +231,13 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">5 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">6 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
           <a href="#proposalTool" class="free-tool-pill">4. Agency Proposal Generator</a>
           <a href="#rsaCopyTool" class="free-tool-pill">5. Google Ad Preview</a>
+          <a href="#keywordCleanerTool" class="free-tool-pill">6. Keyword Match Cleaner</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -526,6 +527,74 @@
           <div class="proposal-actions">
             <button type="button" id="downloadRsaCsvBtn" class="btn-cta">Download PAUSED Google Ads CSV</button>
             <button type="button" id="shareRsaLinkBtn" class="btn-secondary">Copy Shareable Ad Preview Link</button>
+          </div>
+        </div>
+
+        <div id="keywordCleanerTool" class="card leak-card pacing-card kw-clean-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE PPC KEYWORD UTILITY · NO LOGIN NEEDED</span>
+              <h3>Google Ads Keyword Match-Type Wrapper, Duplicate Cleaner &amp; Negative Splitter</h3>
+              <p class="muted">Paste any messy keyword list to deduplicate, wrap clean [Exact] and &quot;Phrase&quot; terms, auto-split non-buyer waste into negatives, and export a PAUSED Editor CSV.</p>
+            </div>
+          </div>
+          <div class="landing-grid">
+            <label class="field">
+              <span>Campaign Name</span>
+              <input type="text" id="kwCampaignInput" value="High-Intent Search Campaign" maxlength="100" />
+            </label>
+            <label class="field">
+              <span>Ad Group Name</span>
+              <input type="text" id="kwAdGroupInput" value="Core Buyer Terms" maxlength="100" />
+            </label>
+          </div>
+          <label class="field" style="margin-top: 8px;">
+            <span>Raw Keyword List (one per line or comma separated)</span>
+            <textarea id="kwRawInput" rows="4">ai marketing manager for small business
+[AI Marketing Manager for Small Business]
+google ads management agency
+"google ads management agency"
+free google ads tool
+ppc manager jobs
+marketing</textarea>
+          </label>
+          <div class="kw-check-bar">
+            <label class="lp-check-wrap"><input type="checkbox" id="kwExactCheck" checked /> Wrap [Exact Match]</label>
+            <label class="lp-check-wrap"><input type="checkbox" id="kwPhraseCheck" checked /> Wrap &quot;Phrase Match&quot;</label>
+            <label class="lp-check-wrap"><input type="checkbox" id="kwAutoNegCheck" checked /> Auto-Split Non-Buyer Waste to Negatives</label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>Clean Unique Terms</span><strong id="kwCleanCountOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Duplicates Removed</span><strong id="kwDupCountOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Broad 1-Word Warnings</span><strong id="kwBroadCountOut" class="leak-red">—</strong></div>
+            <div class="roi-stat"><span>Auto-Split Negatives</span><strong id="kwNegCountOut">—</strong></div>
+          </div>
+          <div class="kw-output-grid">
+            <div class="kw-out-col">
+              <div class="leak-neg-bar">
+                <strong>[Exact Match]</strong>
+                <button type="button" id="copyKwExactBtn" class="btn-secondary leak-copy-btn">Copy Exact</button>
+              </div>
+              <pre id="kwExactOut" class="code-box kw-out-box"></pre>
+            </div>
+            <div class="kw-out-col">
+              <div class="leak-neg-bar">
+                <strong>&quot;Phrase Match&quot;</strong>
+                <button type="button" id="copyKwPhraseBtn" class="btn-secondary leak-copy-btn">Copy Phrase</button>
+              </div>
+              <pre id="kwPhraseOut" class="code-box kw-out-box"></pre>
+            </div>
+            <div class="kw-out-col">
+              <div class="leak-neg-bar">
+                <strong>Blocking Negatives</strong>
+                <button type="button" id="copyKwNegBtn" class="btn-secondary leak-copy-btn">Copy Negatives</button>
+              </div>
+              <pre id="kwNegOut" class="code-box kw-out-box"></pre>
+            </div>
+          </div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadKwCleanCsvBtn" class="btn-cta">Download PAUSED Google Ads CSV</button>
+            <button type="button" id="shareKwCleanLinkBtn" class="btn-secondary">Copy Shareable Keyword List Link</button>
           </div>
         </div>
 

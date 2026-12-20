@@ -2830,6 +2830,198 @@ function initUnifiedScorecard() {
   refreshUnifiedScorecard();
 }
 
+const KW_NON_BUYER_TRIGGERS = [
+  "free", "jobs", "job", "salary", "internship", "career", "tutorial", "course",
+  "pdf", "cheap", "diy", "reddit", "youtube", "login", "definition",
+];
+
+function normalizeRawKeyword(raw) {
+  let s = String(raw || "").trim().toLowerCase().replace(/^-+/, "").trim();
+  if ((s.startsWith("[") && s.endsWith("]")) || (s.startsWith('"') && s.endsWith('"'))) {
+    s = s.slice(1, -1).trim();
+  }
+  return s.replace(/\s+/g, " ");
+}
+
+function cleanAndWrapKeywords(input) {
+  const pieces = String(input.raw || "").split(/[\n,]+/);
+  const includeExact = input.includeExact !== false;
+  const includePhrase = input.includePhrase !== false;
+  const autoSplitNegatives = input.autoSplitNegatives !== false;
+
+  const seen = new Set();
+  let duplicatesRemoved = 0;
+  const cleanTerms = [];
+  const negativeTerms = [];
+  const broadWarnings = [];
+
+  for (const piece of pieces) {
+    const norm = normalizeRawKeyword(piece);
+    if (!norm) continue;
+    if (seen.has(norm)) {
+      duplicatesRemoved += 1;
+      continue;
+    }
+    seen.add(norm);
+    const words = norm.split(" ");
+    const isNonBuyer = KW_NON_BUYER_TRIGGERS.some((t) => words.includes(t) || (t.length >= 4 && norm.includes(t)));
+    if (autoSplitNegatives && isNonBuyer) {
+      negativeTerms.push(norm);
+      continue;
+    }
+    cleanTerms.push(norm);
+    if (words.length === 1) broadWarnings.push(norm);
+  }
+
+  return {
+    cleanTerms,
+    negativeTerms,
+    broadWarnings,
+    duplicatesRemoved,
+    exactWrapped: includeExact ? cleanTerms.map((t) => `[${t}]`) : [],
+    phraseWrapped: includePhrase ? cleanTerms.map((t) => `"${t}"`) : [],
+    negativeWrapped: negativeTerms.map((n) => `-"${n}"`),
+  };
+}
+
+function buildKeywordCleanerCsv(input) {
+  const camp = String(input.campaign || "High-Intent Search Campaign").trim() || "High-Intent Search Campaign";
+  const ag = String(input.adGroup || "Core Buyer Terms").trim() || "Core Buyer Terms";
+  const includeExact = input.includeExact !== false;
+  const includePhrase = input.includePhrase !== false;
+  const res = cleanAndWrapKeywords(input);
+
+  const rows = [
+    toCsvLine(["Campaign", "Campaign Status", "Ad Group", "Keyword", "Criterion Type", "Status"]),
+  ];
+  for (const term of res.cleanTerms) {
+    if (includeExact) rows.push(toCsvLine([camp, "Paused", ag, term, "Exact", "Paused"]));
+    if (includePhrase) rows.push(toCsvLine([camp, "Paused", ag, term, "Phrase", "Paused"]));
+  }
+  for (const neg of res.negativeTerms) {
+    rows.push(toCsvLine([camp, "Paused", "", neg, "Campaign Negative Phrase", "Enabled"]));
+  }
+  return rows.join("\n") + "\n";
+}
+
+function buildShareableKeywordCleanerUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "keywords");
+  if (params.campaign) qs.set("kcamp", String(params.campaign).trim().slice(0, 100));
+  if (params.adGroup) qs.set("kag", String(params.adGroup).trim().slice(0, 100));
+  if (params.raw) qs.set("kraw", String(params.raw).trim().slice(0, 500));
+  qs.set("kex", params.includeExact !== false ? "1" : "0");
+  qs.set("kph", params.includePhrase !== false ? "1" : "0");
+  qs.set("kneg", params.autoSplitNegatives !== false ? "1" : "0");
+  return `${cleanBase}?${qs.toString()}#keywordCleanerTool`;
+}
+
+function parseKeywordCleanerSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "keywords" && !["kraw", "kcamp"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("kcamp")) out.campaign = String(qs.get("kcamp") || "").trim().slice(0, 100);
+  if (qs.has("kag")) out.adGroup = String(qs.get("kag") || "").trim().slice(0, 100);
+  if (qs.has("kraw")) out.raw = String(qs.get("kraw") || "").trim().slice(0, 500);
+  if (qs.has("kex")) out.includeExact = qs.get("kex") !== "0";
+  if (qs.has("kph")) out.includePhrase = qs.get("kph") !== "0";
+  if (qs.has("kneg")) out.autoSplitNegatives = qs.get("kneg") !== "0";
+  return Object.keys(out).length ? out : null;
+}
+
+function getKeywordCleanerInputsFromDom() {
+  return {
+    campaign: ($("kwCampaignInput") && $("kwCampaignInput").value) || "High-Intent Search Campaign",
+    adGroup: ($("kwAdGroupInput") && $("kwAdGroupInput").value) || "Core Buyer Terms",
+    raw: ($("kwRawInput") && $("kwRawInput").value) || "",
+    includeExact: $("kwExactCheck") ? $("kwExactCheck").checked : true,
+    includePhrase: $("kwPhraseCheck") ? $("kwPhraseCheck").checked : true,
+    autoSplitNegatives: $("kwAutoNegCheck") ? $("kwAutoNegCheck").checked : true,
+  };
+}
+
+function runKeywordCleanerTool() {
+  if (!$("kwRawInput")) return;
+  const inputs = getKeywordCleanerInputsFromDom();
+  const res = cleanAndWrapKeywords(inputs);
+  if ($("kwCleanCountOut")) $("kwCleanCountOut").textContent = String(res.cleanTerms.length);
+  if ($("kwDupCountOut")) $("kwDupCountOut").textContent = String(res.duplicatesRemoved);
+  if ($("kwBroadCountOut")) $("kwBroadCountOut").textContent = String(res.broadWarnings.length);
+  if ($("kwNegCountOut")) $("kwNegCountOut").textContent = String(res.negativeTerms.length);
+
+  if ($("kwExactOut")) $("kwExactOut").textContent = res.exactWrapped.join("\n") || "(Exact match disabled)";
+  if ($("kwPhraseOut")) $("kwPhraseOut").textContent = res.phraseWrapped.join("\n") || "(Phrase match disabled)";
+  if ($("kwNegOut")) $("kwNegOut").textContent = res.negativeWrapped.join("\n") || "(0 non-buyer waste terms detected)";
+}
+
+function applyKeywordCleanerUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseKeywordCleanerSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.campaign !== undefined && $("kwCampaignInput")) $("kwCampaignInput").value = p.campaign;
+  if (p.adGroup !== undefined && $("kwAdGroupInput")) $("kwAdGroupInput").value = p.adGroup;
+  if (p.raw !== undefined && $("kwRawInput")) $("kwRawInput").value = p.raw;
+  if (p.includeExact !== undefined && $("kwExactCheck")) $("kwExactCheck").checked = p.includeExact;
+  if (p.includePhrase !== undefined && $("kwPhraseCheck")) $("kwPhraseCheck").checked = p.includePhrase;
+  if (p.autoSplitNegatives !== undefined && $("kwAutoNegCheck")) $("kwAutoNegCheck").checked = p.autoSplitNegatives;
+  return true;
+}
+
+function wireBoxCopy(btnId, boxId, copiedText) {
+  const btn = $(btnId);
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    const txt = ($(boxId) && $(boxId).textContent) || "";
+    if (!txt || txt.startsWith("(")) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      flashButtonLabel(btn, copiedText);
+    } catch (_) {
+      flashButtonLabel(btn, "Select & Copy Below");
+    }
+  });
+}
+
+function initKeywordCleanerTool() {
+  ["kwCampaignInput", "kwAdGroupInput", "kwRawInput"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runKeywordCleanerTool);
+  });
+  ["kwExactCheck", "kwPhraseCheck", "kwAutoNegCheck"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("change", runKeywordCleanerTool);
+  });
+  wireBoxCopy("copyKwExactBtn", "kwExactOut", "Copied Exact!");
+  wireBoxCopy("copyKwPhraseBtn", "kwPhraseOut", "Copied Phrase!");
+  wireBoxCopy("copyKwNegBtn", "kwNegOut", "Copied Negatives!");
+
+  const dlBtn = $("downloadKwCleanCsvBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const inputs = getKeywordCleanerInputsFromDom();
+      const csv = buildKeywordCleanerCsv(inputs);
+      const slug = safeExportSlug(inputs.campaign || "keywords");
+      downloadTextFile(`${slug}-cleaned-keywords-paused.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("KEYWORD_CLEANER_PAUSED_CSV_DOWNLOADED", { campaign: inputs.campaign }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Downloaded PAUSED CSV!");
+    });
+  }
+  const shareBtn = $("shareKwCleanLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const inputs = getKeywordCleanerInputsFromDom();
+      const shareUrl = buildShareableKeywordCleanerUrl(`${window.location.origin}${window.location.pathname}`, inputs);
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Keyword Link Copied!", "KEYWORD_CLEANER_LINK_SHARED", {});
+    });
+  }
+  const loadedFromUrl = applyKeywordCleanerUrlParams();
+  runKeywordCleanerTool();
+  if (loadedFromUrl && $("keywordCleanerTool") && $("keywordCleanerTool").scrollIntoView) {
+    setTimeout(() => $("keywordCleanerTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -2837,6 +3029,7 @@ function init() {
   initLandingPageAuditor();
   initAgencyProposalTool();
   initRsaCopyValidator();
+  initKeywordCleanerTool();
   initUnifiedScorecard();
   initDemoExportButtons();
   const select = $("profileChoice");

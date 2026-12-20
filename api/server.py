@@ -20,6 +20,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from agents.audit_agent import audit_google_ads_spend
+from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.orchestrator import run_marketing_workflow
 from agents.pacing_agent import forecast_budget_pacing
@@ -65,7 +66,7 @@ from safety.guardrails import get_default_db_path
 from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.28")
+init_sentry_telemetry(release="stratamark-ai@5.29")
 
 
 class RegisterUserRequest(BaseModel):
@@ -200,6 +201,16 @@ class RsaCopyAuditRequest(BaseModel):
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
+class KeywordCleanerRequest(BaseModel):
+    raw_keywords: str | list[str] = Field(...)
+    campaign_name: str = Field(default="High-Intent Search Campaign", max_length=120)
+    ad_group: str = Field(default="Core Buyer Terms", max_length=120)
+    include_exact: bool = Field(default=True)
+    include_phrase: bool = Field(default=True)
+    auto_split_negatives: bool = Field(default=True)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
 class WorkspaceMemberInviteRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     full_name: str = Field(..., min_length=1, max_length=80)
@@ -239,7 +250,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.28",
+            "version": "5.29",
             "storage": get_storage_status(get_default_db_path()),
             "telemetry": get_telemetry_status(),
         }
@@ -798,6 +809,31 @@ async def rsa_copy_audit_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"rsa_audit": report}, status_code=200)
 
 
+async def keyword_cleaner_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = KeywordCleanerRequest(**body)
+        report = clean_and_wrap_google_keywords(
+            raw_keywords=req.raw_keywords,
+            campaign_name=req.campaign_name,
+            ad_group=req.ad_group,
+            include_exact=req.include_exact,
+            include_phrase=req.include_phrase,
+            auto_split_negatives=req.auto_split_negatives,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"keyword_cleaner": report}, status_code=200)
+
+
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
@@ -826,6 +862,7 @@ routes = [
     Route("/audit/budget-pacing", budget_pacing_endpoint, methods=["POST"]),
     Route("/audit/landing-page", landing_page_audit_endpoint, methods=["POST"]),
     Route("/audit/rsa-copy", rsa_copy_audit_endpoint, methods=["POST"]),
+    Route("/audit/keywords-clean", keyword_cleaner_endpoint, methods=["POST"]),
     Route("/proposals/generate", generate_proposal_endpoint, methods=["POST"]),
 ]
 
