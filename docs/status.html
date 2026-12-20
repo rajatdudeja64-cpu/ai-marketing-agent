@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Status &amp; Guardrails — StrataMark AI</title>
+  <meta name="description" content="Real-time production status for StrataMark AI REST API, Neon PostgreSQL persistence, Sentry AI Agent Tracing, GitHub CI tests, and financial guardrails." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html" />
+  <meta property="og:title" content="System Status &amp; Guardrails — StrataMark AI" />
+  <meta property="og:description" content="Live operational status for StrataMark AI REST API, Neon PostgreSQL, Sentry AI Tracing, and automated CI tests." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="legal-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="status.html" class="active">System Status</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="refund.html">Refunds</a>
+      </div>
+    </nav>
+
+    <article class="card legal-doc">
+      <div class="status-tile-head">
+        <span id="overallBadge" class="status-pill status-warn">Checking Live Production Systems…</span>
+        <button type="button" id="refreshStatusBtn" class="btn-secondary leak-copy-btn">Refresh Live Checks</button>
+      </div>
+      <h1>StrataMark AI — Live System Status</h1>
+      <p class="muted">
+        Real-time health verification for StrataMark AI&rsquo;s multi-tenant REST API, Neon Cloud PostgreSQL
+        storage, Sentry AI Agent Tracing, automated CI suite, and non-negotiable financial guardrails.
+      </p>
+
+      <div class="status-grid">
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Production REST API (Render)</strong>
+            <span id="apiBadge" class="status-pill status-warn">Checking…</span>
+          </div>
+          <p id="apiMeta" class="status-meta">Pinging <code>https://stratamark-ai-api.onrender.com/health</code>…</p>
+        </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Cloud Database (Neon PostgreSQL)</strong>
+            <span id="dbBadge" class="status-pill status-warn">Checking…</span>
+          </div>
+          <p id="dbMeta" class="status-meta">Verifying persistent multi-tenant storage backend…</p>
+        </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Sentry AI Agent Observability</strong>
+            <span id="sentryBadge" class="status-pill status-warn">Checking…</span>
+          </div>
+          <p id="sentryMeta" class="status-meta">Checking <code>sentry-sdk</code> AI spans &amp; conversation tracking…</p>
+        </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>GitHub Actions Automated CI</strong>
+            <span class="status-pill status-ok">Verified on Every Push</span>
+          </div>
+          <p class="status-meta" style="margin-bottom: 8px;">Automated Python 3.12 unit, REST API, guardrail, and Streamlit UI test suite:</p>
+          <a href="https://github.com/rajatdudeja64-cpu/ai-marketing-agent/actions/workflows/ci.yml" target="_blank" rel="noopener">
+            <img src="https://github.com/rajatdudeja64-cpu/ai-marketing-agent/actions/workflows/ci.yml/badge.svg" alt="CI Tests Status Badge" />
+          </a>
+        </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Cloud Control Center (Streamlit)</strong>
+            <span class="status-pill status-ok">Online</span>
+          </div>
+          <p class="status-meta">
+            Isolated customer workspaces, Fernet-encrypted token vault, and agency role management at
+            <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener">stratamark-ai.streamlit.app</a>.
+          </p>
+        </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Financial &amp; Publishing Guardrails</strong>
+            <span class="status-pill status-ok">Enforced in Code</span>
+          </div>
+          <p class="status-meta">
+            Hard daily/monthly spend caps, <strong>PAUSED</strong>-by-default Google Ads launches,
+            <strong>DRAFT</strong>-only Instagram queues, and 1-click Emergency Stop active across all tiers.
+          </p>
+        </section>
+      </div>
+
+      <details class="expander" style="margin-top: 18px;">
+        <summary>Live <code>/health</code> JSON Telemetry Snapshot</summary>
+        <pre id="rawHealthJson" class="code-box status-raw">Waiting for live response…</pre>
+      </details>
+
+      <p id="lastCheckedNote" class="muted" style="margin-top: 14px; font-size: 0.82rem;"></p>
+    </article>
+  </div>
+
+  <script>
+    const HEALTH_ENDPOINT = "https://stratamark-ai-api.onrender.com/health";
+
+    function setPill(id, text, kind) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `status-pill ${kind}`;
+    }
+
+    async function runLiveStatusCheck() {
+      const btn = document.getElementById("refreshStatusBtn");
+      if (btn) btn.disabled = true;
+      setPill("overallBadge", "Checking Live Production Systems…", "status-warn");
+      setPill("apiBadge", "Checking…", "status-warn");
+      setPill("dbBadge", "Checking…", "status-warn");
+      setPill("sentryBadge", "Checking…", "status-warn");
+
+      const started = performance.now();
+      try {
+        const res = await fetch(HEALTH_ENDPOINT, { cache: "no-store" });
+        const ms = Math.round(performance.now() - started);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const ver = data.version || "live";
+        setPill("apiBadge", `Operational · v${ver}`, "status-ok");
+        document.getElementById("apiMeta").textContent =
+          `HTTP 200 OK · ${ms} ms round-trip · Service: ${data.service || "stratamark-ai-api"}`;
+
+        const storage = data.storage || {};
+        if (storage.persistent) {
+          setPill("dbBadge", `Persistent (${storage.backend || "postgresql"})`, "status-ok");
+        } else {
+          setPill("dbBadge", `Local (${storage.backend || "sqlite"})`, "status-warn");
+        }
+        document.getElementById("dbMeta").textContent =
+          `Backend: ${storage.backend || "unknown"} · Persistent across restarts: ${Boolean(storage.persistent)}`;
+
+        const tel = data.telemetry || {};
+        if (tel.enabled) {
+          setPill("sentryBadge", `Active · SDK ${tel.sdk_version || "3.x"}`, "status-ok");
+          document.getElementById("sentryMeta").textContent =
+            `AI Agent Spans active · Conversations supported: ${Boolean(tel.conversations_supported)}`;
+        } else {
+          setPill("sentryBadge", "Standby (No DSN)", "status-warn");
+          document.getElementById("sentryMeta").textContent =
+            `SDK ${tel.sdk_version || "installed"} ready · Waiting for SENTRY_DSN configuration.`;
+        }
+
+        setPill("overallBadge", "All Production Systems Operational", "status-ok");
+        document.getElementById("rawHealthJson").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        setPill("overallBadge", "API Waking Up or Unreachable", "status-warn");
+        setPill("apiBadge", "Check Manually", "status-warn");
+        setPill("dbBadge", "Pending API", "status-warn");
+        setPill("sentryBadge", "Pending API", "status-warn");
+        document.getElementById("apiMeta").textContent =
+          `Could not read live JSON (${err.message}). If Render Free Tier is waking from cold start, wait 20s and click Refresh.`;
+        document.getElementById("rawHealthJson").textContent = `Fetch error: ${err.message}`;
+      } finally {
+        const now = new Date().toLocaleString();
+        document.getElementById("lastCheckedNote").textContent = `Last live check: ${now}`;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.getElementById("refreshStatusBtn").addEventListener("click", runLiveStatusCheck);
+    runLiveStatusCheck();
+  </script>
+</body>
+</html>

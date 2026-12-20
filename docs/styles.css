@@ -989,6 +989,82 @@ th {
   color: #a7f3d0;
 }
 
+.proposal-card {
+  border-color: rgba(52, 211, 153, 0.38);
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 55%),
+              var(--surface);
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.status-tile {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.status-tile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.status-ok {
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.status-warn {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.status-err {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+}
+
+.status-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.status-raw {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  max-height: 220px;
+}
+
 @media (max-width: 960px) {
   .roi-grid,
   .leak-inputs,
@@ -996,7 +1072,8 @@ th {
   .leak-kpis,
   .landing-grid,
   .landing-sub-grid,
-  .lp-kpis {
+  .lp-kpis,
+  .status-grid {
     grid-template-columns: 1fr;
   }
   .layout {

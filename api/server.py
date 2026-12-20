@@ -13,6 +13,8 @@ import json
 import os
 from pydantic import BaseModel, Field, ValidationError
 from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
@@ -62,7 +64,7 @@ from safety.guardrails import get_default_db_path
 from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.24")
+init_sentry_telemetry(release="stratamark-ai@5.25")
 
 
 class RegisterUserRequest(BaseModel):
@@ -227,7 +229,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.24",
+            "version": "5.25",
             "storage": get_storage_status(get_default_db_path()),
             "telemetry": get_telemetry_status(),
         }
@@ -792,4 +794,31 @@ routes = [
     Route("/proposals/generate", generate_proposal_endpoint, methods=["POST"]),
 ]
 
-app = Starlette(debug=False, routes=routes)
+DEFAULT_CORS_ORIGINS = [
+    "https://rajatdudeja64-cpu.github.io",
+    "https://stratamark-ai.streamlit.app",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:8501",
+    "http://127.0.0.1:8501",
+]
+
+
+def _get_cors_origins() -> list[str]:
+    raw = (os.getenv("STRATAMARK_CORS_ORIGINS") or "").strip()
+    if not raw:
+        return list(DEFAULT_CORS_ORIGINS)
+    parsed = [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
+    return parsed or list(DEFAULT_CORS_ORIGINS)
+
+
+middleware = [
+    Middleware(
+        CORSMiddleware,
+        allow_origins=_get_cors_origins(),
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-API-Key"],
+    )
+]
+
+app = Starlette(debug=False, routes=routes, middleware=middleware)

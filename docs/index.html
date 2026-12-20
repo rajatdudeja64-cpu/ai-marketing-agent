@@ -381,6 +381,66 @@
           </div>
           <div id="lpChecklistOut" class="leak-flags"></div>
         </div>
+
+        <div id="proposalTool" class="card leak-card pacing-card proposal-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE AGENCY PITCH TOOL · NO LOGIN NEEDED</span>
+              <h3>1-Click White-Label Agency Growth &amp; Guardrail Proposal Generator</h3>
+              <p class="muted">Bundle live Spend-Leak, Budget Pacing, and Landing Page scores into a printable client-ready HTML/PDF pitch deck in seconds.</p>
+            </div>
+          </div>
+          <div class="landing-grid">
+            <label class="field">
+              <span>Your Agency / Consultant Name</span>
+              <input type="text" id="propAgencyInput" value="GrowthCraft Digital" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Client / Prospect Business Name</span>
+              <input type="text" id="propProspectInput" value="Apex Dental Studio" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Client Industry</span>
+              <select id="propIndustryInput">
+                <option value="SaaS / B2B">SaaS / B2B</option>
+                <option value="E-Commerce / D2C">E-Commerce / D2C</option>
+                <option value="Local Service" selected>Local Service</option>
+                <option value="Agency / Consulting">Agency / Consulting</option>
+                <option value="General">General</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>StrataMark Platform Tier</span>
+              <select id="propPlanInput">
+                <option value="PRO">Pro Growth ($24/mo equivalent)</option>
+                <option value="AGENCY" selected>Agency Scale ($79/mo equivalent)</option>
+              </select>
+            </label>
+          </div>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Client Monthly Ad Spend</span>
+              <input type="number" id="propAdSpendInput" min="100" step="100" value="3500" />
+            </label>
+            <label class="field">
+              <span>Current Monthly Retainer</span>
+              <input type="number" id="propRetainerInput" min="0" step="100" value="2200" />
+            </label>
+            <label class="field">
+              <span>Custom Proposal Notes (Optional)</span>
+              <input type="text" id="propNotesInput" value="Launch PAUSED Exact/Phrase campaigns in Week 1 and deploy 7-day Instagram drafts." maxlength="300" />
+            </label>
+          </div>
+          <div class="lp-kpis">
+            <div class="roi-stat"><span>Ad Spend Protected</span><strong id="propSpendOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Monthly Retainer Savings</span><strong id="propMonthlySaveOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Est. 12-Month Savings</span><strong id="propAnnualSaveOut" class="roi-green">—</strong></div>
+          </div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadProposalBtn" class="btn-cta">Download Printable Proposal (HTML / PDF)</button>
+            <button type="button" id="copyProposalPitchBtn" class="btn-secondary">Copy Executive Pitch Summary</button>
+          </div>
+        </div>
       </section>
 
       <header class="page-header">
@@ -507,6 +567,8 @@
         </div>
         <div class="footer-links">
           <a href="#pricing">Pricing</a>
+          <a href="#proposalTool">Free Audit &amp; Proposal Tools</a>
+          <a href="status.html">System Status</a>
           <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener">Cloud App</a>
           <a href="terms.html">Terms of Service</a>
           <a href="privacy.html">Privacy Policy</a>
