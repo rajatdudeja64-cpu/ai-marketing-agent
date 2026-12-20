@@ -230,6 +230,14 @@
           </div>
         </div>
 
+        <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
+          <span class="free-tools-label">4 Free Browser Tools (Zero Login):</span>
+          <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
+          <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
+          <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
+          <a href="#proposalTool" class="free-tool-pill">4. Agency Proposal Generator</a>
+        </nav>
+
         <div id="spendLeakScanner" class="card leak-card">
           <div class="leak-head">
             <div>
@@ -328,6 +336,9 @@
             <div class="roi-stat"><span>Budget Runs Out In</span><strong id="paceExhaustOut">—</strong></div>
           </div>
           <div id="paceAdviceBox" class="alert alert-warn pacing-advice"></div>
+          <div class="tool-share-row">
+            <button type="button" id="sharePacingLinkBtn" class="btn-secondary leak-copy-btn">Copy Shareable Pacing Link</button>
+          </div>
         </div>
 
         <div id="landingAuditTool" class="card leak-card pacing-card">
@@ -380,6 +391,9 @@
             <div class="roi-stat"><span>Keyword Match</span><strong id="lpKwMatchOut">—</strong></div>
           </div>
           <div id="lpChecklistOut" class="leak-flags"></div>
+          <div class="tool-share-row">
+            <button type="button" id="shareLandingLinkBtn" class="btn-secondary leak-copy-btn">Copy Shareable Audit Link</button>
+          </div>
         </div>
 
         <div id="proposalTool" class="card leak-card pacing-card proposal-card">
@@ -439,6 +453,7 @@
           <div class="proposal-actions">
             <button type="button" id="downloadProposalBtn" class="btn-cta">Download Printable Proposal (HTML / PDF)</button>
             <button type="button" id="copyProposalPitchBtn" class="btn-secondary">Copy Executive Pitch Summary</button>
+            <button type="button" id="shareProposalLinkBtn" class="btn-secondary">Copy Shareable Proposal Link</button>
           </div>
         </div>
       </section>

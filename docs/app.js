@@ -1468,6 +1468,8 @@ function buildShareableAuditUrl(baseOriginPath, params) {
 
 function parseSpendLeakSearchParams(searchString) {
   const qs = new URLSearchParams(String(searchString || ""));
+  const explicitTool = String(qs.get("tool") || "").trim().toLowerCase();
+  if (explicitTool && explicitTool !== "leak") return null;
   const hasAny = ["spend", "cpc", "ctr", "conv", "cur", "industry", "kw"].some((k) => qs.has(k));
   if (!hasAny) return null;
   const parsed = {};
@@ -1705,6 +1707,86 @@ function runBudgetPacingForecaster() {
   }
 }
 
+function applySharedCurrency(curCode) {
+  if (!curCode || !SUPPORTED_AUDIT_CURRENCIES.includes(curCode)) return;
+  activePricingCurrency = curCode;
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.currency === curCode);
+  });
+  updatePricingAndRoi(true);
+}
+
+async function copyAndSyncShareUrl(shareUrl, btnEl, successText, eventName, meta) {
+  try {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", shareUrl);
+    }
+    await navigator.clipboard.writeText(shareUrl);
+    flashButtonLabel(btnEl, successText);
+  } catch (_) {
+    flashButtonLabel(btnEl, "URL Ready in Address Bar");
+  }
+  logActivity(eventName, meta || {}, "COMPLETED");
+}
+
+function buildShareablePacingUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  const cap = Math.max(10, Math.min(10000000, Number(params.cap) || 2000));
+  const spent = Math.max(0, Math.min(10000000, Number(params.spent) || 0));
+  const days = Math.max(28, Math.min(31, Math.round(Number(params.days) || 30)));
+  const day = Math.max(1, Math.min(days, Math.round(Number(params.day) || 15)));
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.cur || "").toUpperCase())
+    ? String(params.cur).toUpperCase()
+    : "USD";
+  qs.set("tool", "pacing");
+  qs.set("pcap", String(cap));
+  qs.set("pspent", String(spent));
+  qs.set("pday", String(day));
+  qs.set("pdays", String(days));
+  qs.set("cur", cur);
+  return `${cleanBase}?${qs.toString()}#budgetPacingTool`;
+}
+
+function parsePacingSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "pacing" && !["pcap", "pspent", "pday", "pdays"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("pcap")) {
+    const n = Number(qs.get("pcap"));
+    if (Number.isFinite(n) && n >= 10 && n <= 10000000) out.cap = n;
+  }
+  if (qs.has("pspent")) {
+    const n = Number(qs.get("pspent"));
+    if (Number.isFinite(n) && n >= 0 && n <= 10000000) out.spent = n;
+  }
+  if (qs.has("pdays")) {
+    const n = Math.round(Number(qs.get("pdays")));
+    if (Number.isFinite(n) && n >= 28 && n <= 31) out.days = n;
+  }
+  if (qs.has("pday")) {
+    const n = Math.round(Number(qs.get("pday")));
+    if (Number.isFinite(n) && n >= 1 && n <= 31) out.day = n;
+  }
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) out.cur = c;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function applyPacingUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parsePacingSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.cur) applySharedCurrency(p.cur);
+  if (p.cap !== undefined && $("paceCapInput")) $("paceCapInput").value = String(p.cap);
+  if (p.spent !== undefined && $("paceSpentInput")) $("paceSpentInput").value = String(p.spent);
+  if (p.days !== undefined && $("paceDaysInput")) $("paceDaysInput").value = String(p.days);
+  if (p.day !== undefined && $("paceDayInput")) $("paceDayInput").value = String(p.day);
+  return true;
+}
+
 function initBudgetPacingForecaster() {
   ["paceCapInput", "paceSpentInput", "paceDayInput", "paceDaysInput"].forEach((id) => {
     const el = $(id);
@@ -1713,7 +1795,24 @@ function initBudgetPacingForecaster() {
   document.querySelectorAll(".currency-btn").forEach((b) => {
     b.addEventListener("click", () => runBudgetPacingForecaster());
   });
+  const shareBtn = $("sharePacingLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareablePacingUrl(`${window.location.origin}${window.location.pathname}`, {
+        cap: $("paceCapInput") && $("paceCapInput").value,
+        spent: $("paceSpentInput") && $("paceSpentInput").value,
+        day: $("paceDayInput") && $("paceDayInput").value,
+        days: $("paceDaysInput") && $("paceDaysInput").value,
+        cur: activePricingCurrency,
+      });
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Pacing Link Copied!", "PACING_LINK_SHARED", { currency: activePricingCurrency });
+    });
+  }
+  const loadedFromUrl = applyPacingUrlParams();
   runBudgetPacingForecaster();
+  if (loadedFromUrl && $("budgetPacingTool") && $("budgetPacingTool").scrollIntoView) {
+    setTimeout(() => $("budgetPacingTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
 }
 
 const LP_STOP_WORDS = new Set([
@@ -1865,6 +1964,55 @@ function runLandingPageAuditor() {
   }
 }
 
+function buildShareableLandingUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  const fields = Math.max(0, Math.min(30, Math.round(Number(params.fields) || 0)));
+  qs.set("tool", "landing");
+  if (params.url) qs.set("lpurl", String(params.url).trim().slice(0, 240));
+  if (params.keyword) qs.set("lpkw", String(params.keyword).trim().slice(0, 120));
+  if (params.adHeadline) qs.set("lpad", String(params.adHeadline).trim().slice(0, 100));
+  if (params.h1) qs.set("lph1", String(params.h1).trim().slice(0, 140));
+  if (params.cta) qs.set("lpcta", String(params.cta).trim().slice(0, 60));
+  if (params.copy) qs.set("lpcopy", String(params.copy).trim().slice(0, 260));
+  qs.set("lpfields", String(fields));
+  qs.set("lpproof", params.hasProof ? "1" : "0");
+  return `${cleanBase}?${qs.toString()}#landingAuditTool`;
+}
+
+function parseLandingSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "landing" && !["lpurl", "lpkw", "lph1"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("lpurl")) out.url = String(qs.get("lpurl") || "").trim().slice(0, 240);
+  if (qs.has("lpkw")) out.keyword = String(qs.get("lpkw") || "").trim().slice(0, 120);
+  if (qs.has("lpad")) out.adHeadline = String(qs.get("lpad") || "").trim().slice(0, 100);
+  if (qs.has("lph1")) out.h1 = String(qs.get("lph1") || "").trim().slice(0, 140);
+  if (qs.has("lpcta")) out.cta = String(qs.get("lpcta") || "").trim().slice(0, 60);
+  if (qs.has("lpcopy")) out.copy = String(qs.get("lpcopy") || "").trim().slice(0, 260);
+  if (qs.has("lpfields")) {
+    const n = Math.round(Number(qs.get("lpfields")));
+    if (Number.isFinite(n) && n >= 0 && n <= 30) out.fields = n;
+  }
+  if (qs.has("lpproof")) out.hasProof = qs.get("lpproof") !== "0";
+  return Object.keys(out).length ? out : null;
+}
+
+function applyLandingUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseLandingSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.url !== undefined && $("lpUrlInput")) $("lpUrlInput").value = p.url;
+  if (p.keyword !== undefined && $("lpKeywordInput")) $("lpKeywordInput").value = p.keyword;
+  if (p.adHeadline !== undefined && $("lpAdHeadlineInput")) $("lpAdHeadlineInput").value = p.adHeadline;
+  if (p.h1 !== undefined && $("lpH1Input")) $("lpH1Input").value = p.h1;
+  if (p.cta !== undefined && $("lpCtaInput")) $("lpCtaInput").value = p.cta;
+  if (p.copy !== undefined && $("lpCopyInput")) $("lpCopyInput").value = p.copy;
+  if (p.fields !== undefined && $("lpFieldsInput")) $("lpFieldsInput").value = String(p.fields);
+  if (p.hasProof !== undefined && $("lpProofInput")) $("lpProofInput").checked = p.hasProof;
+  return true;
+}
+
 function initLandingPageAuditor() {
   ["lpUrlInput", "lpKeywordInput", "lpAdHeadlineInput", "lpH1Input", "lpCtaInput", "lpFieldsInput", "lpCopyInput"].forEach((id) => {
     const el = $(id);
@@ -1872,7 +2020,27 @@ function initLandingPageAuditor() {
   });
   const proofEl = $("lpProofInput");
   if (proofEl) proofEl.addEventListener("change", runLandingPageAuditor);
+  const shareBtn = $("shareLandingLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareableLandingUrl(`${window.location.origin}${window.location.pathname}`, {
+        url: $("lpUrlInput") && $("lpUrlInput").value,
+        keyword: $("lpKeywordInput") && $("lpKeywordInput").value,
+        adHeadline: $("lpAdHeadlineInput") && $("lpAdHeadlineInput").value,
+        h1: $("lpH1Input") && $("lpH1Input").value,
+        cta: $("lpCtaInput") && $("lpCtaInput").value,
+        copy: $("lpCopyInput") && $("lpCopyInput").value,
+        fields: $("lpFieldsInput") && $("lpFieldsInput").value,
+        hasProof: $("lpProofInput") && $("lpProofInput").checked,
+      });
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Landing Audit Link Copied!", "LANDING_AUDIT_LINK_SHARED", {});
+    });
+  }
+  const loadedFromUrl = applyLandingUrlParams();
   runLandingPageAuditor();
+  if (loadedFromUrl && $("landingAuditTool") && $("landingAuditTool").scrollIntoView) {
+    setTimeout(() => $("landingAuditTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
 }
 
 function computeAgencyProposalSummary(inputs) {
@@ -2047,6 +2215,75 @@ function runAgencyProposalTool() {
   if (annEl) annEl.textContent = `${formatMoney(s.annualSavings, s.currency)} / yr`;
 }
 
+function buildShareableProposalUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.currency || "").toUpperCase())
+    ? String(params.currency).toUpperCase()
+    : "USD";
+  const industry = Object.prototype.hasOwnProperty.call(LEAK_INDUSTRY_NEGATIVES, params.industry)
+    ? params.industry
+    : "Local Service";
+  const plan = String(params.plan || "AGENCY").toUpperCase() === "PRO" ? "PRO" : "AGENCY";
+  const adSpend = Math.max(0, Math.min(10000000, Number(params.adSpend) || 3500));
+  const retainer = Math.max(0, Math.min(10000000, Number(params.retainer) || 2200));
+  qs.set("tool", "proposal");
+  if (params.agency) qs.set("pagency", String(params.agency).trim().slice(0, 80));
+  if (params.prospect) qs.set("pprospect", String(params.prospect).trim().slice(0, 80));
+  qs.set("pind", industry);
+  qs.set("pplan", plan);
+  qs.set("padspend", String(adSpend));
+  qs.set("pretainer", String(retainer));
+  qs.set("cur", cur);
+  if (params.notes) qs.set("pnotes", String(params.notes).trim().slice(0, 260));
+  return `${cleanBase}?${qs.toString()}#proposalTool`;
+}
+
+function parseProposalSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "proposal" && !["pagency", "pprospect", "padspend"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("pagency")) out.agency = String(qs.get("pagency") || "").trim().slice(0, 80);
+  if (qs.has("pprospect")) out.prospect = String(qs.get("pprospect") || "").trim().slice(0, 80);
+  if (qs.has("pind")) {
+    const ind = String(qs.get("pind") || "").trim();
+    if (Object.prototype.hasOwnProperty.call(LEAK_INDUSTRY_NEGATIVES, ind)) out.industry = ind;
+  }
+  if (qs.has("pplan")) {
+    const pl = String(qs.get("pplan") || "").trim().toUpperCase();
+    if (pl === "PRO" || pl === "AGENCY") out.plan = pl;
+  }
+  if (qs.has("padspend")) {
+    const n = Number(qs.get("padspend"));
+    if (Number.isFinite(n) && n >= 0 && n <= 10000000) out.adSpend = n;
+  }
+  if (qs.has("pretainer")) {
+    const n = Number(qs.get("pretainer"));
+    if (Number.isFinite(n) && n >= 0 && n <= 10000000) out.retainer = n;
+  }
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) out.currency = c;
+  }
+  if (qs.has("pnotes")) out.notes = String(qs.get("pnotes") || "").trim().slice(0, 260);
+  return Object.keys(out).length ? out : null;
+}
+
+function applyProposalUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseProposalSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.currency) applySharedCurrency(p.currency);
+  if (p.agency !== undefined && $("propAgencyInput")) $("propAgencyInput").value = p.agency;
+  if (p.prospect !== undefined && $("propProspectInput")) $("propProspectInput").value = p.prospect;
+  if (p.industry !== undefined && $("propIndustryInput")) $("propIndustryInput").value = p.industry;
+  if (p.plan !== undefined && $("propPlanInput")) $("propPlanInput").value = p.plan;
+  if (p.adSpend !== undefined && $("propAdSpendInput")) $("propAdSpendInput").value = String(p.adSpend);
+  if (p.retainer !== undefined && $("propRetainerInput")) $("propRetainerInput").value = String(p.retainer);
+  if (p.notes !== undefined && $("propNotesInput")) $("propNotesInput").value = p.notes;
+  return true;
+}
+
 function initAgencyProposalTool() {
   ["propAgencyInput", "propProspectInput", "propIndustryInput", "propPlanInput", "propAdSpendInput", "propRetainerInput", "propNotesInput"].forEach((id) => {
     const el = $(id);
@@ -2089,7 +2326,22 @@ function initAgencyProposalTool() {
       }
     });
   }
+  const shareBtn = $("shareProposalLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const inputs = getProposalInputsFromDom();
+      const shareUrl = buildShareableProposalUrl(`${window.location.origin}${window.location.pathname}`, inputs);
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Proposal Link Copied!", "PROPOSAL_LINK_SHARED", {
+        prospect: inputs.prospect,
+        currency: activePricingCurrency,
+      });
+    });
+  }
+  const loadedFromUrl = applyProposalUrlParams();
   runAgencyProposalTool();
+  if (loadedFromUrl && $("proposalTool") && $("proposalTool").scrollIntoView) {
+    setTimeout(() => $("proposalTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
 }
 
 function init() {

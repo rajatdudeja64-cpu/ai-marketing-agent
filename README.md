@@ -6,7 +6,7 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.25` · `130 / 130` Tests Passing)
+### Live Production Links (`v5.26` · `133 / 133` Tests Passing)
 - **Public Global Website, ROI Calculator & 4 Free Google Ads / Agency Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
@@ -24,7 +24,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.25`)
+## Key Platform Capabilities (`v5.26`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -43,7 +43,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.25)
+├── api/server.py            # Production Starlette + Pydantic REST API & Billing Webhooks (v5.26)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -62,7 +62,7 @@
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
 ├── docs/                    # Public website (GitHub Pages), 4 Free Audit/Proposal Tools & status.html
-├── tests/                   # 130 automated unit, API & Streamlit AppTest UI tests
+├── tests/                   # 133 automated unit, API & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
