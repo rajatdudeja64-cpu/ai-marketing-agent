@@ -2629,6 +2629,207 @@ function initRsaCopyValidator() {
   }
 }
 
+function extractFirstScore(text, fallback = 75) {
+  const m = String(text || "").match(/(\d+(?:\.\d+)?)\s*\/\s*100/);
+  if (!m) return fallback;
+  return Math.max(0, Math.min(100, Math.round(Number(m[1]))));
+}
+
+function pacingStatusToScore(statusText) {
+  const up = String(statusText || "").toUpperCase();
+  if (up.includes("EXHAUSTED")) return 15;
+  if (up.includes("OVER")) return 48;
+  if (up.includes("UNDER")) return 76;
+  return 95;
+}
+
+function computeUnifiedReadinessScorecard(parts) {
+  const leakScore = Math.max(0, Math.min(100, Math.round(Number(parts.leakScore) || 0)));
+  const paceScore = Math.max(0, Math.min(100, Math.round(Number(parts.paceScore) || 0)));
+  const lpScore = Math.max(0, Math.min(100, Math.round(Number(parts.lpScore) || 0)));
+  const rsaScore = Math.max(0, Math.min(100, Math.round(Number(parts.rsaScore) || 0)));
+
+  const overall = Math.round(leakScore * 0.30 + paceScore * 0.20 + lpScore * 0.25 + rsaScore * 0.25);
+  const grade = overall >= 85 ? "A" : (overall >= 72 ? "B" : (overall >= 58 ? "C" : (overall >= 42 ? "D" : "F")));
+  const verdict = overall >= 80
+    ? "READY (PAUSED LAUNCH)"
+    : (overall >= 60 ? "FIX WARNINGS FIRST" : "HOLD SPEND — FIX LEAKS");
+
+  return { overall, grade, verdict, leakScore, paceScore, lpScore, rsaScore };
+}
+
+function buildCombinedFourAuditReportHtml(ctx) {
+  const s = computeUnifiedReadinessScorecard(ctx);
+  const generatedAt = new Date().toISOString().slice(0, 10);
+  const prospect = String(ctx.prospect || "Google Ads Account").trim() || "Google Ads Account";
+  const negs = String(ctx.negatives || "free, jobs, salary, tutorial").trim();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(prospect)} — Combined 4-Audit Google Ads Report (StrataMark AI)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    .wrap { max-width: 900px; margin: 28px auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
+    .hero { background: linear-gradient(135deg, #0b1220 0%, #162447 55%, #064e3b 100%); color: #f8fafc; padding: 28px 34px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pill { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #6ee7b7; font-weight: 700; }
+    .print-btn { background: #10b981; color: #052e16; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+    .body { padding: 26px 34px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 20px; }
+    .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+    .kpi span { display: block; font-size: 11px; color: #475569; text-transform: uppercase; }
+    .kpi strong { font-size: 20px; }
+    .section { background: #f8fafc; border-left: 4px solid #0ea5e9; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+    .section h3 { margin: 0 0 6px; font-size: 15px; }
+    .section p { margin: 4px 0; font-size: 14px; }
+    .code { background: #0f172a; color: #a7f3d0; padding: 10px 12px; border-radius: 8px; font-family: monospace; font-size: 12px; word-break: break-word; }
+    .guard { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 14px; }
+    .footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 34px; font-size: 12px; color: #64748b; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    @media print { body { background: #fff; } .wrap { margin: 0; border: none; box-shadow: none; } .print-btn { display: none; } }
+    @media (max-width: 720px) { .kpis { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="top">
+        <span class="pill">StrataMark AI · Unified 4-Audit Diagnostic Report</span>
+        <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <h1 style="margin: 10px 0 4px; font-size: 27px;">Google Ads Readiness Scorecard: ${s.overall} / 100 (Grade ${escapeHtml(s.grade)})</h1>
+      <p style="margin: 0; color: #cbd5e1; font-size: 14px;">Account: <strong>${escapeHtml(prospect)}</strong> · Verdict: <strong>${escapeHtml(s.verdict)}</strong> · Generated ${escapeHtml(generatedAt)}</p>
+    </header>
+    <main class="body">
+      <div class="kpis">
+        <div class="kpi"><span>Spend-Leak Score</span><strong>${s.leakScore} / 100</strong></div>
+        <div class="kpi"><span>Budget Pacing</span><strong>${s.paceScore} / 100</strong></div>
+        <div class="kpi"><span>Landing Page</span><strong>${s.lpScore} / 100</strong></div>
+        <div class="kpi"><span>RSA Ad Copy</span><strong>${s.rsaScore} / 100</strong></div>
+      </div>
+
+      <div class="section">
+        <h3>1. Spend-Leak &amp; Negative Keyword Audit</h3>
+        <p>Efficiency: <strong>${escapeHtml(ctx.leakScoreText || "")}</strong> · Est. Monthly Waste: <strong>${escapeHtml(ctx.leakMonthlyText || "")}</strong></p>
+        <div class="code">${escapeHtml(negs)}</div>
+      </div>
+      <div class="section">
+        <h3>2. Smart Budget Pacing &amp; Daily Cap Forecast</h3>
+        <p>Status: <strong>${escapeHtml(ctx.paceStatusText || "")}</strong> · Safe Daily Cap: <strong>${escapeHtml(ctx.paceSafeText || "")}</strong></p>
+      </div>
+      <div class="section">
+        <h3>3. Landing Page Message-Match &amp; Quality Score Readiness</h3>
+        <p>Readiness: <strong>${escapeHtml(ctx.lpScoreText || "")}</strong> · Est. Quality Score: <strong>${escapeHtml(ctx.lpQsText || "")}</strong></p>
+      </div>
+      <div class="section">
+        <h3>4. Google Search RSA Ad Preview &amp; Policy Validation</h3>
+        <p>Ad Readiness: <strong>${escapeHtml(ctx.rsaScoreText || "")}</strong> · Policy: <strong>${escapeHtml(ctx.rsaPolicyText || "")}</strong></p>
+        <p><strong>${escapeHtml(ctx.rsaHeadlines || "")}</strong><br />${escapeHtml(ctx.rsaDesc || "")}</p>
+      </div>
+
+      <div class="guard">
+        <strong>StrataMark AI Pre-Launch Guardrail Protocol:</strong>
+        Always import campaigns in <strong>PAUSED</strong> status, apply blocking negative keywords first, lock hard daily/monthly caps, and require explicit human approval before enabling live ad spend.
+      </div>
+    </main>
+    <footer class="footer">
+      <span>Generated Free with StrataMark AI (https://rajatdudeja64-cpu.github.io/ai-marketing-agent/)</span>
+      <span>Hard Spend Caps · PAUSED Google Ads · DRAFT Instagram</span>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+function getUnifiedScorecardContextFromDom() {
+  const leakScoreText = ($("leakScore") && $("leakScore").textContent) || "75 / 100";
+  const paceStatusText = ($("paceStatusOut") && $("paceStatusOut").textContent) || "ON TRACK";
+  const lpScoreText = ($("lpScoreOut") && $("lpScoreOut").textContent) || "85 / 100";
+  const rsaScoreText = ($("rsaScoreOut") && $("rsaScoreOut").textContent) || "100 / 100";
+  return {
+    prospect: ($("propProspectInput") && $("propProspectInput").value) || "Google Ads Account",
+    leakScore: extractFirstScore(leakScoreText, 75),
+    paceScore: pacingStatusToScore(paceStatusText),
+    lpScore: extractFirstScore(lpScoreText, 85),
+    rsaScore: extractFirstScore(rsaScoreText, 100),
+    leakScoreText,
+    leakMonthlyText: ($("leakMonthly") && $("leakMonthly").textContent) || "",
+    negatives: ($("leakNegBox") && $("leakNegBox").textContent) || "",
+    paceStatusText,
+    paceSafeText: ($("paceSafeDailyOut") && $("paceSafeDailyOut").textContent) || "",
+    lpScoreText,
+    lpQsText: ($("lpQsOut") && $("lpQsOut").textContent) || "",
+    rsaScoreText,
+    rsaPolicyText: ($("rsaPolicyOut") && $("rsaPolicyOut").textContent) || "",
+    rsaHeadlines: ($("rsaSerpHeadlines") && $("rsaSerpHeadlines").textContent) || "",
+    rsaDesc: ($("rsaSerpDesc") && $("rsaSerpDesc").textContent) || "",
+  };
+}
+
+function refreshUnifiedScorecard() {
+  if (!$("uniOverallOut")) return;
+  const ctx = getUnifiedScorecardContextFromDom();
+  const s = computeUnifiedReadinessScorecard(ctx);
+  $("uniOverallOut").textContent = `${s.overall} / 100 (Grade ${s.grade})`;
+  $("uniSpendPaceOut").textContent = `${s.leakScore} / ${s.paceScore}`;
+  $("uniLpRsaOut").textContent = `${s.lpScore} / ${s.rsaScore}`;
+  $("uniVerdictOut").textContent = s.verdict;
+}
+
+function initUnifiedScorecard() {
+  const watchIds = [
+    "leakSpend", "leakCpc", "leakCtr", "leakConv", "leakIndustry", "leakKeywords",
+    "paceCapInput", "paceSpentInput", "paceDayInput", "paceDaysInput",
+    "lpUrlInput", "lpKeywordInput", "lpAdHeadlineInput", "lpH1Input", "lpCtaInput", "lpFieldsInput", "lpCopyInput", "lpProofInput",
+    "rsaUrlInput", "rsaPath1Input", "rsaPath2Input", "rsaH1Input", "rsaH2Input", "rsaH3Input", "rsaD1Input", "rsaD2Input",
+  ];
+  watchIds.forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("input", () => setTimeout(refreshUnifiedScorecard, 0));
+    el.addEventListener("change", () => setTimeout(refreshUnifiedScorecard, 0));
+  });
+  const scanBtn = $("runLeakScanBtn");
+  if (scanBtn) scanBtn.addEventListener("click", () => setTimeout(refreshUnifiedScorecard, 0));
+
+  const dlBtn = $("downloadCombinedAuditBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const ctx = getUnifiedScorecardContextFromDom();
+      const htmlDoc = buildCombinedFourAuditReportHtml(ctx);
+      const slug = safeExportSlug(ctx.prospect || "google-ads-audit");
+      downloadTextFile(`${slug}-combined-4-audit-report.html`, htmlDoc, "text/html;charset=utf-8");
+      logActivity("COMBINED_AUDIT_REPORT_DOWNLOADED", { prospect: ctx.prospect }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Combined Report Downloaded!");
+    });
+  }
+  const copyBtn = $("copyCombinedAuditBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const ctx = getUnifiedScorecardContextFromDom();
+      const s = computeUnifiedReadinessScorecard(ctx);
+      const summary = [
+        `StrataMark AI Combined Google Ads Readiness Scorecard (${ctx.prospect})`,
+        `- Overall Score: ${s.overall}/100 (Grade ${s.grade}) — ${s.verdict}`,
+        `- 1. Spend-Leak Audit: ${ctx.leakScoreText} | Est. Monthly Waste: ${ctx.leakMonthlyText}`,
+        `- 2. Budget Pacing: ${ctx.paceStatusText} | Safe Daily Cap: ${ctx.paceSafeText}`,
+        `- 3. Landing Page Match: ${ctx.lpScoreText} | Est. QS: ${ctx.lpQsText}`,
+        `- 4. Google Search RSA Copy: ${ctx.rsaScoreText} | Policy: ${ctx.rsaPolicyText}`,
+        `- Next Step: Apply blocking negative keywords, lock hard daily caps, and import campaigns PAUSED.`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(summary);
+        flashButtonLabel(copyBtn, "4-Audit Summary Copied!");
+      } catch (_) {
+        flashButtonLabel(copyBtn, "Download Report Above");
+      }
+    });
+  }
+  refreshUnifiedScorecard();
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -2636,6 +2837,7 @@ function init() {
   initLandingPageAuditor();
   initAgencyProposalTool();
   initRsaCopyValidator();
+  initUnifiedScorecard();
   initDemoExportButtons();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {

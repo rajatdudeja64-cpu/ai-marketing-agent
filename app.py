@@ -9,6 +9,7 @@ from agents.analytics_agent import compute_performance_snapshot, run_analytics_a
 from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.pacing_agent import forecast_budget_pacing
+from agents.rsa_audit_agent import audit_google_rsa_copy
 from agents.instagram_agent import (
     build_instagram_caption,
     execute_approved_instagram_media,
@@ -72,7 +73,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.27")
+init_sentry_telemetry(release="stratamark-ai@5.28")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1438,11 +1439,16 @@ with st.expander("Google Ads Spend-Leak & Negative Keyword Auditor ($0 Instant S
 
 with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
     st.caption(
-        "Three instant deterministic tools: forecast Google Ads overspend pacing, audit landing-page message match, "
-        "and generate a branded 1-click Agency Client Pitch Proposal (HTML / Save-as-PDF)."
+        "Four instant deterministic tools: forecast Google Ads overspend pacing, audit landing-page message match, "
+        "generate a branded 1-click Agency Client Pitch Proposal (HTML / PDF), and validate Google Search RSA copy."
     )
-    gtab1, gtab2, gtab3 = st.tabs(
-        ["1. Budget Pacing Forecaster", "2. Landing Page Message-Match", "3. Agency Pitch Proposal PDF"]
+    gtab1, gtab2, gtab3, gtab4 = st.tabs(
+        [
+            "1. Budget Pacing Forecaster",
+            "2. Landing Page Message-Match",
+            "3. Agency Pitch Proposal PDF",
+            "4. Google Search RSA Validator",
+        ]
     )
 
     with gtab1:
@@ -1557,6 +1563,45 @@ with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
                 file_name=f"{safe_export_slug(prop_prospect)}-growth-proposal.html",
                 mime="text/html",
                 key="dl_agency_proposal_html",
+            )
+
+    with gtab4:
+        rc1, rc2, rc3 = st.columns([2, 1, 1])
+        rsa_url = rc1.text_input("Final URL (HTTPS)", value=st.session_state.get("landing_url", "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/"), key="rsa_url_in")
+        rsa_p1 = rc2.text_input("Path 1 (<=15)", value="google-ads", key="rsa_p1_in")
+        rsa_p2 = rc3.text_input("Path 2 (<=15)", value="free-audit", key="rsa_p2_in")
+        rh1, rh2, rh3 = st.columns(3)
+        rsa_h1 = rh1.text_input("Headline 1 (<=30)", value="AI Marketing Manager", key="rsa_h1_in")
+        rsa_h2 = rh2.text_input("Headline 2 (<=30)", value="Hard Google Ads Spend Caps", key="rsa_h2_in")
+        rsa_h3 = rh3.text_input("Headline 3 (<=30)", value="Start Free Workspace ($0)", key="rsa_h3_in")
+        rd1, rd2 = st.columns(2)
+        rsa_d1 = rd1.text_input("Description 1 (<=90)", value="Plan Google Ads & Instagram in 60s. Every campaign launches PAUSED with hard caps.", key="rsa_d1_in")
+        rsa_d2 = rd2.text_input("Description 2 (<=90)", value="Audit spend leaks, budget pacing & landing pages free. Zero credit card required.", key="rsa_d2_in")
+        if st.button("Validate Google Search RSA Copy", type="primary", key="run_rsa_audit_btn"):
+            st.session_state["rsa_audit_report"] = audit_google_rsa_copy(
+                final_url=rsa_url,
+                headlines=[rsa_h1, rsa_h2, rsa_h3],
+                descriptions=[rsa_d1, rsa_d2],
+                path1=rsa_p1,
+                path2=rsa_p2,
+                workspace_id=active_workspace_id,
+            )
+        rsa_rep = st.session_state.get("rsa_audit_report")
+        if rsa_rep:
+            rm1, rm2, rm3 = st.columns(3)
+            rm1.metric("Ad Readiness Score", f"{rsa_rep['readiness_score']} / 100", rsa_rep["grade"])
+            rm2.metric("Char Limit Errors", str(rsa_rep["char_error_count"]))
+            rm3.metric("Policy Risk Flags", str(rsa_rep["policy_warning_count"]))
+            st.info(f"**SERP Preview:** {rsa_rep['display_path']}  \n**{rsa_rep['headline_preview']}**  \n{rsa_rep['description_preview']}")
+            st.dataframe(rsa_rep["checks"], width="stretch")
+            for idx_r, fix_r in enumerate(rsa_rep["fix_checklist"], start=1):
+                st.warning(f"{idx_r}. {fix_r}")
+            st.download_button(
+                "Download PAUSED Google Ads Editor RSA CSV",
+                data=rsa_rep["paused_editor_csv"],
+                file_name=f"{safe_export_slug(rsa_h1 or 'google-ads-rsa')}-paused.csv",
+                mime="text/csv",
+                key="dl_rsa_paused_csv",
             )
             st.caption("Automatically embeds any Spend-Leak, Budget Pacing, or Landing Page audits run in this session.")
 

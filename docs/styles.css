@@ -1112,6 +1112,13 @@ th {
   color: #f87171;
 }
 
+.unified-card {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 55%),
+              radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.10), transparent 55%),
+              var(--surface);
+}
+
 .status-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
