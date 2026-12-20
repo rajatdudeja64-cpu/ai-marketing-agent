@@ -1,0 +1,263 @@
+"""Zero-dependency OpenAPI 3.0.3 spec & Interactive HTML API Explorer for StrataMark AI."""
+
+from __future__ import annotations
+
+API_VERSION = "5.30"
+
+
+def build_openapi_spec(version: str = API_VERSION) -> dict:
+    """Return a clean OpenAPI 3.0.3 specification describing StrataMark AI endpoints."""
+    return {
+        "openapi": "3.0.3",
+        "info": {
+            "title": "StrataMark AI REST API",
+            "version": version,
+            "description": (
+                "Multi-tenant B2B Autonomous AI Marketing Manager REST API (Google Ads + Instagram). "
+                "Enforces hard daily/monthly spend caps, PAUSED Google Ads launches, DRAFT Instagram approvals, "
+                "Fernet-encrypted vaults, and zero-cost deterministic Google Ads diagnostic endpoints."
+            ),
+            "contact": {
+                "name": "StrataMark AI",
+                "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
+            },
+        },
+        "servers": [
+            {"url": "https://stratamark-ai-api.onrender.com", "description": "Production API (Render)"},
+            {"url": "http://127.0.0.1:8000", "description": "Local Development"},
+        ],
+        "components": {
+            "securitySchemes": {
+                "ApiKeyAuth": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-API-Key",
+                }
+            }
+        },
+        "paths": {
+            "/health": {
+                "get": {
+                    "tags": ["System"],
+                    "summary": "Live health, storage persistence, and Sentry AI telemetry status",
+                    "responses": {"200": {"description": "Service operational telemetry JSON"}},
+                }
+            },
+            "/pricing": {
+                "get": {
+                    "tags": ["System"],
+                    "summary": "Global multi-currency SaaS plans (USD/GBP/EUR/INR) and supported billing webhooks",
+                    "responses": {"200": {"description": "SaaS plans and webhook catalog"}},
+                }
+            },
+            "/openapi.json": {
+                "get": {
+                    "tags": ["System"],
+                    "summary": "Machine-readable OpenAPI 3.0.3 schema",
+                    "responses": {"200": {"description": "OpenAPI JSON schema"}},
+                }
+            },
+            "/docs": {
+                "get": {
+                    "tags": ["System"],
+                    "summary": "Interactive HTML API Explorer",
+                    "responses": {"200": {"description": "HTML documentation page"}},
+                }
+            },
+            "/audit/spend-leak": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Audit Google Ads keywords for non-buyer waste & generate blocking negatives",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Efficiency score, waste estimate, and negative blockers"}},
+                }
+            },
+            "/audit/budget-pacing": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Forecast month-end Google Ads spend, exhaustion days, and safe daily cap",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Budget pacing forecast and guardrail alerts"}},
+                }
+            },
+            "/audit/landing-page": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Audit landing-page HTTPS, keyword-to-H1 match, CTA clarity, and Quality Score band",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Landing page readiness score and fix checklist"}},
+                }
+            },
+            "/audit/rsa-copy": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Validate Google Search RSA <=30/<=90 limits, policy risks, and export PAUSED CSV",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "RSA readiness report and PAUSED Editor CSV"}},
+                }
+            },
+            "/audit/keywords-clean": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Deduplicate keywords, wrap [Exact]/\"Phrase\", split negatives, and export PAUSED CSV",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Cleaned match-type lists and PAUSED Editor CSV"}},
+                }
+            },
+            "/proposals/generate": {
+                "post": {
+                    "tags": ["Agency Exports"],
+                    "summary": "Generate white-label printable HTML/PDF agency growth & guardrail proposal",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "HTML proposal document (JSON or attachment via ?format=html)"}},
+                }
+            },
+            "/workflows/run": {
+                "post": {
+                    "tags": ["Multi-Agent Orchestrator"],
+                    "summary": "Run guardrail-enforced 7-agent strategy, keyword research, and content workflow",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Multi-agent marketing plan or guardrail block details"}},
+                }
+            },
+            "/workspaces": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "List isolated customer workspaces",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace list"}},
+                },
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Create or ensure a multi-tenant customer workspace",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"201": {"description": "Created workspace record"}},
+                },
+            },
+            "/workspaces/{workspace_id}/audit-export": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Download formula-safe workspace compliance audit log CSV",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "text/csv compliance export"}},
+                }
+            },
+            "/billing/webhook": {
+                "post": {
+                    "tags": ["Global Billing"],
+                    "summary": "Signed Merchant-of-Record webhook receiver (Dodo Payments, Lemon Squeezy, Stripe, Razorpay)",
+                    "responses": {"200": {"description": "Idempotent webhook processing receipt"}},
+                }
+            },
+        },
+    }
+
+
+def build_api_docs_html(version: str = API_VERSION) -> str:
+    """Render a sleek zero-dependency interactive API Explorer HTML page."""
+    spec = build_openapi_spec(version=version)
+    rows_html = []
+    for path, methods in spec["paths"].items():
+        for method, meta in methods.items():
+            m_up = method.upper()
+            badge_cls = "m-get" if m_up == "GET" else "m-post"
+            tag = (meta.get("tags") or ["API"])[0]
+            summary = meta.get("summary", "")
+            auth = "X-API-Key" if meta.get("security") else "Public"
+            rows_html.append(
+                f"""<tr>
+                  <td><span class="badge {badge_cls}">{m_up}</span></td>
+                  <td><code>{path}</code></td>
+                  <td>{tag}</td>
+                  <td>{summary}</td>
+                  <td><span class="auth-pill">{auth}</span></td>
+                </tr>"""
+            )
+    table_body = "\n".join(rows_html)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StrataMark AI REST API Docs (v{version})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #070d19; color: #e2e8f0; line-height: 1.55; }}
+    .wrap {{ max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }}
+    .hero {{ background: linear-gradient(135deg, #0f172a 0%, #132544 60%, #064e3b 100%); border: 1px solid #1e293b; border-radius: 16px; padding: 28px 30px; margin-bottom: 22px; }}
+    .pill {{ display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #6ee7b7; text-transform: uppercase; }}
+    h1 {{ margin: 8px 0 8px; font-size: 28px; color: #f8fafc; }}
+    .sub {{ margin: 0 0 16px; color: #cbd5e1; font-size: 14px; }}
+    .actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+    .btn {{ display: inline-block; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; text-decoration: none; cursor: pointer; border: none; }}
+    .btn-primary {{ background: #10b981; color: #052e16; }}
+    .btn-outline {{ background: rgba(56,189,248,0.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }}
+    .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; overflow-x: auto; }}
+    h2 {{ margin: 0 0 12px; font-size: 18px; color: #38bdf8; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+    th, td {{ text-align: left; padding: 10px 10px; border-bottom: 1px solid #1e293b; vertical-align: top; }}
+    th {{ color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }}
+    code {{ color: #a7f3d0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }}
+    .badge {{ display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }}
+    .m-get {{ background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }}
+    .m-post {{ background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }}
+    .auth-pill {{ font-size: 11px; color: #cbd5e1; background: #1e293b; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
+    pre {{ background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 12px; color: #a7f3d0; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="pill">StrataMark AI · Production OpenAPI 3.0.3 · v{version}</span>
+      <h1>REST API Explorer &amp; Guardrail Endpoints</h1>
+      <p class="sub">
+        Multi-tenant workspaces, 7-agent orchestration, deterministic Google Ads diagnostic audits, signed Merchant-of-Record billing webhooks, and compliance exports.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/openapi.json" target="_blank" rel="noopener">View OpenAPI JSON</a>
+        <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html" target="_blank" rel="noopener">Live System Status</a>
+        <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/" target="_blank" rel="noopener">6 Free Browser Tools</a>
+        <button type="button" class="btn btn-outline" id="tryHealthBtn">Try Live GET /health</button>
+      </div>
+    </header>
+
+    <section class="card" id="liveResultCard" style="display:none;">
+      <h2>Live Response: <code>GET /health</code></h2>
+      <pre id="liveResultPre">Loading...</pre>
+    </section>
+
+    <section class="card">
+      <h2>Endpoints ({len(rows_html)} Core Routes)</h2>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Category</th><th>Description</th><th>Auth</th></tr></thead>
+        <tbody>{table_body}</tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Quick Start Example (cURL)</h2>
+      <pre>curl -s https://stratamark-ai-api.onrender.com/health
+
+curl -s -X POST https://stratamark-ai-api.onrender.com/audit/keywords-clean \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: YOUR_API_KEY" \\
+  -d '{{"raw_keywords": "ai marketing agency\\n[AI Marketing Agency]\\nfree marketing jobs"}}'</pre>
+    </section>
+  </div>
+  <script>
+    document.getElementById("tryHealthBtn").addEventListener("click", async () => {{
+      const card = document.getElementById("liveResultCard");
+      const pre = document.getElementById("liveResultPre");
+      card.style.display = "block";
+      pre.textContent = "Fetching /health...";
+      try {{
+        const res = await fetch("/health");
+        const data = await res.json();
+        pre.textContent = JSON.stringify(data, null, 2);
+      }} catch (err) {{
+        pre.textContent = "Error: " + err.message;
+      }}
+    }});
+  </script>
+</body>
+</html>"""

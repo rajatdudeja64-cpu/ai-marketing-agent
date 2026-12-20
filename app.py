@@ -7,6 +7,7 @@ from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
+from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.pacing_agent import forecast_budget_pacing
 from agents.rsa_audit_agent import audit_google_rsa_copy
@@ -73,7 +74,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.29")
+init_sentry_telemetry(release="stratamark-ai@5.30")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1439,15 +1440,16 @@ with st.expander("Google Ads Spend-Leak & Negative Keyword Auditor ($0 Instant S
 
 with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
     st.caption(
-        "Four instant deterministic tools: forecast Google Ads overspend pacing, audit landing-page message match, "
-        "generate a branded 1-click Agency Client Pitch Proposal (HTML / PDF), and validate Google Search RSA copy."
+        "Five instant deterministic tools: forecast Google Ads overspend pacing, audit landing-page message match, "
+        "generate a branded 1-click Agency Client Pitch Proposal (HTML / PDF), validate RSA ad copy, and clean keyword match types."
     )
-    gtab1, gtab2, gtab3, gtab4 = st.tabs(
+    gtab1, gtab2, gtab3, gtab4, gtab5 = st.tabs(
         [
             "1. Budget Pacing Forecaster",
             "2. Landing Page Message-Match",
             "3. Agency Pitch Proposal PDF",
             "4. Google Search RSA Validator",
+            "5. Keyword Match-Type Cleaner",
         ]
     )
 
@@ -1602,6 +1604,49 @@ with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
                 file_name=f"{safe_export_slug(rsa_h1 or 'google-ads-rsa')}-paused.csv",
                 mime="text/csv",
                 key="dl_rsa_paused_csv",
+            )
+
+    with gtab5:
+        kc1, kc2 = st.columns(2)
+        kw_camp = kc1.text_input("Campaign Name", value="High-Intent Search Campaign", key="kw_clean_camp_in")
+        kw_ag = kc2.text_input("Ad Group Name", value="Core Buyer Terms", key="kw_clean_ag_in")
+        kw_raw_in = st.text_area(
+            "Raw Keywords (one per line or comma separated)",
+            value="ai marketing manager for small business\n[AI Marketing Manager for Small Business]\ngoogle ads management agency\nfree google ads tool\nppc manager jobs",
+            height=95,
+            key="kw_clean_raw_in",
+        )
+        ko1, ko2, ko3 = st.columns(3)
+        kw_inc_ex = ko1.checkbox("Wrap [Exact Match]", value=True, key="kw_clean_exact_in")
+        kw_inc_ph = ko2.checkbox('Wrap "Phrase Match"', value=True, key="kw_clean_phrase_in")
+        kw_auto_neg = ko3.checkbox("Auto-Split Non-Buyer Waste", value=True, key="kw_clean_autoneg_in")
+        if st.button("Clean & Wrap Keywords", type="primary", key="run_kw_clean_btn"):
+            st.session_state["kw_cleaner_report"] = clean_and_wrap_google_keywords(
+                raw_keywords=kw_raw_in,
+                campaign_name=kw_camp,
+                ad_group=kw_ag,
+                include_exact=bool(kw_inc_ex),
+                include_phrase=bool(kw_inc_ph),
+                auto_split_negatives=bool(kw_auto_neg),
+                workspace_id=active_workspace_id,
+            )
+        kw_rep = st.session_state.get("kw_cleaner_report")
+        if kw_rep:
+            km1, km2, km3, km4 = st.columns(4)
+            km1.metric("Clean Terms", str(kw_rep["clean_count"]))
+            km2.metric("Duplicates Removed", str(kw_rep["duplicates_removed"]))
+            km3.metric("Broad 1-Word Warnings", str(len(kw_rep["broad_warnings"])))
+            km4.metric("Auto-Split Negatives", str(kw_rep["negatives_count"]))
+            ko_c1, ko_c2, ko_c3 = st.columns(3)
+            ko_c1.code("\n".join(kw_rep["exact_wrapped"]) or "(none)", language="text")
+            ko_c2.code("\n".join(kw_rep["phrase_wrapped"]) or "(none)", language="text")
+            ko_c3.code("\n".join(kw_rep["negative_wrapped"]) or "(none)", language="text")
+            st.download_button(
+                "Download PAUSED Google Ads Keywords CSV",
+                data=kw_rep["paused_editor_csv"],
+                file_name=f"{safe_export_slug(kw_camp or 'keywords')}-paused.csv",
+                mime="text/csv",
+                key="dl_kw_clean_paused_csv",
             )
             st.caption("Automatically embeds any Spend-Leak, Budget Pacing, or Landing Page audits run in this session.")
 

@@ -16,8 +16,10 @@ from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Route
+
+from api.openapi_docs import API_VERSION, build_api_docs_html, build_openapi_spec
 
 from agents.audit_agent import audit_google_ads_spend
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
@@ -66,7 +68,7 @@ from safety.guardrails import get_default_db_path
 from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.29")
+init_sentry_telemetry(release=f"stratamark-ai@{API_VERSION}")
 
 
 class RegisterUserRequest(BaseModel):
@@ -250,7 +252,7 @@ async def health(request: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "StrataMark AI API",
-            "version": "5.29",
+            "version": API_VERSION,
             "storage": get_storage_status(get_default_db_path()),
             "telemetry": get_telemetry_status(),
         }
@@ -834,9 +836,19 @@ async def keyword_cleaner_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"keyword_cleaner": report}, status_code=200)
 
 
+async def openapi_schema_endpoint(request: Request) -> JSONResponse:
+    return JSONResponse(build_openapi_spec(version=API_VERSION))
+
+
+async def api_docs_endpoint(request: Request) -> HTMLResponse:
+    return HTMLResponse(build_api_docs_html(version=API_VERSION))
+
+
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
+    Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
+    Route("/docs", api_docs_endpoint, methods=["GET"]),
     Route("/billing/webhook", billing_webhook, methods=["POST"]),
     Route("/auth/register", auth_register, methods=["POST"]),
     Route("/auth/login", auth_login, methods=["POST"]),
