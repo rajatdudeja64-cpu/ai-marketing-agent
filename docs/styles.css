@@ -1200,6 +1200,118 @@ th {
               var(--surface);
 }
 
+.budget-split-card {
+  border-color: rgba(16, 185, 129, 0.44);
+  background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.13), transparent 55%),
+              radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.10), transparent 55%),
+              var(--surface);
+}
+
+.free-tool-pill-hub {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #a7f3d0;
+}
+
+.tools-hub-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.tools-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+
+.tools-filter-btn {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tools-filter-btn.active,
+.tools-filter-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  color: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+.tools-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tool-hub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tool-hub-card:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  transform: translateY(-2px);
+}
+
+.tool-hub-card.hidden {
+  display: none;
+}
+
+.tool-hub-cat {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.tool-hub-card h2 {
+  margin: 8px 0 6px;
+  font-size: 1.1rem;
+  color: #f8fafc;
+}
+
+.tool-hub-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+
+.tool-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.tool-hub-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
 .status-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1275,7 +1387,8 @@ th {
   .rsa-headline-grid,
   .kw-output-grid,
   .roas-input-grid,
-  .lead-form-grid {
+  .lead-form-grid,
+  .tools-hub-grid {
     grid-template-columns: 1fr;
   }
   .layout {

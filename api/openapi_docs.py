@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.33"
+API_VERSION = "5.34"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -126,6 +126,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Audit Instagram engagement rate, save/share virality, Reel cadence, and Bio-CTA safety",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Instagram Account Health Score and 7-day blueprint"}},
+                }
+            },
+            "/audit/budget-split": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Allocate monthly budget across Google Ads (PAUSED) & Instagram (DRAFT) with hard daily caps",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Cross-channel budget allocation, hard daily caps, and guardrail CSV"}},
                 }
             },
             "/reports/weekly-digest": {
@@ -263,7 +271,7 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
       <div class="actions">
         <a class="btn btn-primary" href="/openapi.json" target="_blank" rel="noopener">View OpenAPI JSON</a>
         <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html" target="_blank" rel="noopener">Live System Status</a>
-        <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/" target="_blank" rel="noopener">6 Free Browser Tools</a>
+        <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/tools.html" target="_blank" rel="noopener">10 Free Browser Tools</a>
         <button type="button" class="btn btn-outline" id="tryHealthBtn">Try Live GET /health</button>
       </div>
     </header>

@@ -29,7 +29,7 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
-        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 8 free browser Google Ads audit tools.",
+        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 10 free browser marketing audit tools.",
         "offers": [
           { "@type": "Offer", "name": "Free Beta", "price": "0", "priceCurrency": "USD" },
           { "@type": "Offer", "name": "Pro Growth", "price": "24", "priceCurrency": "USD" },
@@ -49,10 +49,10 @@
           },
           {
             "@type": "Question",
-            "name": "Are the 8 Google Ads audit and UTM tools free without login?",
+            "name": "Are all 10 Google Ads, Instagram, and agency audit tools free without login?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, and GA4 UTM Builder all run free in your browser with zero signup."
+              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, GA4 UTM Builder, Instagram Account Health Auditor, and Cross-Channel Budget Allocator all run free in your browser with zero signup."
             }
           }
         ]
@@ -273,7 +273,7 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">9 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">10 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
@@ -283,6 +283,8 @@
           <a href="#roasCalcTool" class="free-tool-pill">7. Break-Even ROAS &amp; CPC</a>
           <a href="#utmBuilderTool" class="free-tool-pill">8. GA4 UTM &amp; ValueTrack</a>
           <a href="#igAuditTool" class="free-tool-pill">9. Instagram Health Auditor</a>
+          <a href="#budgetSplitTool" class="free-tool-pill">10. Cross-Channel Budget Split</a>
+          <a href="tools.html" class="free-tool-pill free-tool-pill-hub">All 10 Tools Directory →</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -786,6 +788,60 @@ marketing</textarea>
           </div>
         </div>
 
+        <div id="budgetSplitTool" class="card leak-card pacing-card budget-split-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE CROSS-CHANNEL ALLOCATOR · TOOL #10 · NO LOGIN NEEDED</span>
+              <h3>Google Ads (PAUSED) vs. Instagram (DRAFT) Budget Allocator &amp; Hard Cap Planner</h3>
+              <p class="muted">Split your monthly marketing budget across Google Search &amp; Instagram Reels/Carousels with strict daily spend caps and a downloadable launch plan CSV.</p>
+            </div>
+          </div>
+          <div class="leak-inputs">
+            <label class="field">
+              <span>Monthly Marketing Budget</span>
+              <input type="number" id="splitBudgetInput" min="50" step="100" value="2000" />
+            </label>
+            <label class="field">
+              <span>Primary Goal</span>
+              <select id="splitGoalSelect">
+                <option value="LEADS" selected>Generate Leads</option>
+                <option value="SALES">Direct Sales / Conversions</option>
+                <option value="BRAND_AWARENESS">Brand Awareness &amp; Discovery</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Business Type</span>
+              <select id="splitBizSelect">
+                <option value="LOCAL_SERVICE" selected>Local Service / Clinic</option>
+                <option value="SAAS_B2B">SaaS / B2B</option>
+                <option value="ECOMMERCE">E-Commerce / D2C</option>
+                <option value="COACH_CREATOR">Coach / Creator / Studio</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Estimated Google Avg CPC</span>
+              <input type="number" id="splitCpcInput" min="0.05" step="0.25" value="2.50" />
+            </label>
+          </div>
+          <div class="kw-check-bar">
+            <label class="lp-check-wrap">
+              <input type="checkbox" id="splitVideoCheck" checked />
+              <span>We can publish 15–20s vertical Instagram Reels weekly</span>
+            </label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>Google Ads Cap (PAUSED)</span><strong id="splitGoogleOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Instagram Cap (DRAFT)</span><strong id="splitIgOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Est. Monthly Search Clicks</span><strong id="splitClicksOut">—</strong></div>
+            <div class="roi-stat"><span>Est. Monthly IG Reach</span><strong id="splitReachOut">—</strong></div>
+          </div>
+          <div id="splitNotesOut" class="leak-flags"></div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadSplitCsvBtn" class="btn-cta">Download Guardrail Budget Plan CSV</button>
+            <button type="button" id="shareSplitLinkBtn" class="btn-secondary">Copy Shareable Budget Split Link</button>
+          </div>
+        </div>
+
         <div id="unifiedScorecard" class="card leak-card pacing-card unified-card">
           <div class="leak-head">
             <div>
@@ -957,7 +1013,7 @@ marketing</textarea>
         </div>
         <div class="footer-links">
           <a href="#pricing">Pricing</a>
-          <a href="#proposalTool">Free Audit &amp; Proposal Tools</a>
+          <a href="tools.html">All 10 Free Tools</a>
           <a href="status.html">System Status</a>
           <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener">Cloud App</a>
           <a href="terms.html">Terms of Service</a>

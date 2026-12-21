@@ -3622,6 +3622,231 @@ function initIgAuditTool() {
   }
 }
 
+const SPLIT_BASE_GOOGLE = {
+  LOCAL_SERVICE: 70,
+  SAAS_B2B: 65,
+  ECOMMERCE: 55,
+  COACH_CREATOR: 35,
+};
+const SPLIT_GOAL_DELTA = {
+  LEADS: 5,
+  SALES: 0,
+  BRAND_AWARENESS: -20,
+};
+
+function computeCrossChannelBudgetSplit(input) {
+  const budget = Math.max(50, Math.min(10000000, Number(input.budget) || 2000));
+  const cpc = Math.max(0.05, Math.min(1000, Number(input.cpc) || 2.5));
+  const goalRaw = String(input.goal || "LEADS").trim().toUpperCase();
+  const goal = Object.prototype.hasOwnProperty.call(SPLIT_GOAL_DELTA, goalRaw) ? goalRaw : "LEADS";
+  const bizRaw = String(input.businessType || "LOCAL_SERVICE").trim().toUpperCase();
+  const businessType = Object.prototype.hasOwnProperty.call(SPLIT_BASE_GOOGLE, bizRaw) ? bizRaw : "LOCAL_SERVICE";
+  const curRaw = String(input.cur || "USD").trim().toUpperCase();
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(curRaw) ? curRaw : "USD";
+  const hasVideo = input.hasVideo !== undefined ? Boolean(input.hasVideo) : true;
+
+  let googlePct = SPLIT_BASE_GOOGLE[businessType] + SPLIT_GOAL_DELTA[goal] + (hasVideo ? 0 : 10);
+  googlePct = Math.max(20, Math.min(85, Math.round(googlePct)));
+  const igPct = 100 - googlePct;
+
+  const googleMonthly = Math.round(budget * (googlePct / 100) * 100) / 100;
+  const igMonthly = Math.round((budget - googleMonthly) * 100) / 100;
+  const googleDaily = Math.round((googleMonthly / 30) * 100) / 100;
+  const igDaily = Math.round((igMonthly / 30) * 100) / 100;
+
+  const estClicks = Math.round(googleMonthly / cpc);
+  const cpmFactor = cur === "INR" ? 220 : 6;
+  const estReach = Math.round((igMonthly / cpmFactor) * 1000);
+
+  const warnings = [];
+  if (budget < 300 && cur !== "INR") {
+    warnings.push("LEAN BUDGET — Under 300/month, focus paid spend on [Exact] Google Search and publish organic Instagram Reels before paid boosts.");
+  }
+  if (!hasVideo) {
+    warnings.push("NO SHORT VIDEO — Shifted +10% to high-intent Google Search; pair with saveable 5-slide Instagram Carousels.");
+  }
+  if (cpc > googleDaily && googleDaily > 0) {
+    warnings.push(`CPC > DAILY CAP — Avg CPC (${formatMoney(cpc, cur)}) exceeds Google daily cap (${formatMoney(googleDaily, cur)}); target tighter long-tail [Exact] terms.`);
+  }
+
+  return {
+    budget,
+    cpc,
+    goal,
+    businessType,
+    cur,
+    hasVideo,
+    googlePct,
+    igPct,
+    googleMonthly,
+    igMonthly,
+    googleDaily,
+    igDaily,
+    estClicks,
+    estReach,
+    warnings,
+  };
+}
+
+function buildBudgetSplitCsv(split) {
+  const rows = [
+    ["Channel", "Allocation (%)", "Hard Monthly Cap", "Hard Daily Cap", "Currency", "Default Launch State", "Recommended Mix"],
+    [
+      "Google Ads (Search)",
+      `${split.googlePct}%`,
+      split.googleMonthly.toFixed(2),
+      split.googleDaily.toFixed(2),
+      split.cur,
+      "PAUSED",
+      split.goal === "BRAND_AWARENESS" ? "Brand & Category Search (Hard Daily Cap)" : "High-Intent [Exact] & \"Phrase\" + Blocking Negatives",
+    ],
+    [
+      "Instagram (Reels & Carousels)",
+      `${split.igPct}%`,
+      split.igMonthly.toFixed(2),
+      split.igDaily.toFixed(2),
+      split.cur,
+      "DRAFT",
+      split.hasVideo ? "2 Reels + 1 Carousel + 3 Stories/wk (Link in Bio)" : "2 Carousels + 3 Interactive Stories/wk (Link in Bio)",
+    ],
+  ];
+  return rows.map((r) => toCsvLine(r)).join("\n");
+}
+
+function buildShareableBudgetSplitUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "split");
+  qs.set("sbud", String(Math.max(50, Math.min(10000000, Number(params.budget) || 2000))));
+  qs.set("scpc", String(Math.max(0.05, Math.min(1000, Number(params.cpc) || 2.5))));
+  const goal = Object.prototype.hasOwnProperty.call(SPLIT_GOAL_DELTA, String(params.goal || "").toUpperCase())
+    ? String(params.goal).toUpperCase()
+    : "LEADS";
+  const biz = Object.prototype.hasOwnProperty.call(SPLIT_BASE_GOOGLE, String(params.businessType || "").toUpperCase())
+    ? String(params.businessType).toUpperCase()
+    : "LOCAL_SERVICE";
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.cur || "").toUpperCase())
+    ? String(params.cur).toUpperCase()
+    : "USD";
+  qs.set("sgoal", goal);
+  qs.set("sbiz", biz);
+  qs.set("svid", params.hasVideo ? "1" : "0");
+  qs.set("cur", cur);
+  return `${cleanBase}?${qs.toString()}#budgetSplitTool`;
+}
+
+function parseBudgetSplitSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "split" && !["sbud", "sgoal", "sbiz"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("sbud")) {
+    const n = Number(qs.get("sbud"));
+    if (Number.isFinite(n) && n >= 50 && n <= 10000000) out.budget = n;
+  }
+  if (qs.has("scpc")) {
+    const n = Number(qs.get("scpc"));
+    if (Number.isFinite(n) && n >= 0.05 && n <= 1000) out.cpc = n;
+  }
+  if (qs.has("sgoal")) {
+    const g = String(qs.get("sgoal") || "").trim().toUpperCase();
+    if (Object.prototype.hasOwnProperty.call(SPLIT_GOAL_DELTA, g)) out.goal = g;
+  }
+  if (qs.has("sbiz")) {
+    const b = String(qs.get("sbiz") || "").trim().toUpperCase();
+    if (Object.prototype.hasOwnProperty.call(SPLIT_BASE_GOOGLE, b)) out.businessType = b;
+  }
+  if (qs.has("svid")) out.hasVideo = qs.get("svid") !== "0";
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) out.cur = c;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function getBudgetSplitInputsFromDom() {
+  return {
+    budget: ($("splitBudgetInput") && $("splitBudgetInput").value) || 2000,
+    goal: ($("splitGoalSelect") && $("splitGoalSelect").value) || "LEADS",
+    businessType: ($("splitBizSelect") && $("splitBizSelect").value) || "LOCAL_SERVICE",
+    cpc: ($("splitCpcInput") && $("splitCpcInput").value) || 2.5,
+    hasVideo: $("splitVideoCheck") ? Boolean($("splitVideoCheck").checked) : true,
+    cur: activePricingCurrency,
+  };
+}
+
+function runBudgetSplitTool() {
+  if (!$("splitBudgetInput")) return;
+  const s = computeCrossChannelBudgetSplit(getBudgetSplitInputsFromDom());
+  if ($("splitGoogleOut")) $("splitGoogleOut").textContent = `${s.googlePct}% · ${formatMoney(s.googleMonthly, s.cur)} (${formatMoney(s.googleDaily, s.cur)}/day)`;
+  if ($("splitIgOut")) $("splitIgOut").textContent = `${s.igPct}% · ${formatMoney(s.igMonthly, s.cur)} (${formatMoney(s.igDaily, s.cur)}/day)`;
+  if ($("splitClicksOut")) $("splitClicksOut").textContent = `~${s.estClicks.toLocaleString("en-US")} clicks/mo`;
+  if ($("splitReachOut")) $("splitReachOut").textContent = `~${s.estReach.toLocaleString("en-US")} reach/mo`;
+
+  const wrap = $("splitNotesOut");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (!s.warnings.length) {
+    const ok = document.createElement("div");
+    ok.className = "lp-check-pass";
+    ok.textContent = `GUARDRAIL READY — Google Ads starts PAUSED at ${formatMoney(s.googleDaily, s.cur)}/day cap and Instagram calendar starts DRAFT (Link-in-Bio CTA).`;
+    wrap.append(ok);
+  } else {
+    for (const msg of s.warnings) {
+      const div = document.createElement("div");
+      div.className = "leak-flag-item";
+      div.textContent = msg;
+      wrap.append(div);
+    }
+  }
+}
+
+function applyBudgetSplitUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseBudgetSplitSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.cur) applySharedCurrency(p.cur);
+  if (p.budget !== undefined && $("splitBudgetInput")) $("splitBudgetInput").value = String(p.budget);
+  if (p.cpc !== undefined && $("splitCpcInput")) $("splitCpcInput").value = String(p.cpc);
+  if (p.goal !== undefined && $("splitGoalSelect")) $("splitGoalSelect").value = p.goal;
+  if (p.businessType !== undefined && $("splitBizSelect")) $("splitBizSelect").value = p.businessType;
+  if (p.hasVideo !== undefined && $("splitVideoCheck")) $("splitVideoCheck").checked = p.hasVideo;
+  return true;
+}
+
+function initBudgetSplitTool() {
+  ["splitBudgetInput", "splitGoalSelect", "splitBizSelect", "splitCpcInput", "splitVideoCheck"].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("input", runBudgetSplitTool);
+    el.addEventListener("change", runBudgetSplitTool);
+  });
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.addEventListener("click", () => runBudgetSplitTool());
+  });
+  const dlBtn = $("downloadSplitCsvBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const split = computeCrossChannelBudgetSplit(getBudgetSplitInputsFromDom());
+      const csv = buildBudgetSplitCsv(split);
+      downloadTextFile(`${safeExportSlug(split.businessType)}-budget-split-guardrail.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("BUDGET_SPLIT_CSV_DOWNLOADED", { goal: split.goal, googlePct: split.googlePct }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Downloaded Budget Plan CSV!");
+    });
+  }
+  const shareBtn = $("shareSplitLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareableBudgetSplitUrl(`${window.location.origin}${window.location.pathname}`, getBudgetSplitInputsFromDom());
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Budget Split Link Copied!", "BUDGET_SPLIT_LINK_SHARED", { currency: activePricingCurrency });
+    });
+  }
+  const loadedFromUrl = applyBudgetSplitUrlParams();
+  runBudgetSplitTool();
+  if (loadedFromUrl && $("budgetSplitTool") && $("budgetSplitTool").scrollIntoView) {
+    setTimeout(() => $("budgetSplitTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -3633,6 +3858,7 @@ function init() {
   initRoasCalculator();
   initUtmBuilderTool();
   initIgAuditTool();
+  initBudgetSplitTool();
   initUnifiedScorecard();
   initEarlyAccessLeadCapture();
   initDemoExportButtons();

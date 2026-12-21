@@ -22,6 +22,7 @@ from starlette.routing import Route
 from api.openapi_docs import API_VERSION, build_api_docs_html, build_openapi_spec
 
 from agents.audit_agent import audit_google_ads_spend
+from agents.budget_split_agent import allocate_cross_channel_budget
 from agents.ig_audit_agent import audit_instagram_account_health
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
@@ -248,6 +249,17 @@ class InstagramHealthAuditRequest(BaseModel):
     weekly_reels: int = Field(default=2, ge=0, le=21)
     weekly_carousels: int = Field(default=1, ge=0, le=21)
     cta_mode: str = Field(default="LINK_IN_BIO", max_length=32)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class BudgetSplitRequest(BaseModel):
+    monthly_budget: float = Field(..., ge=50, le=10_000_000)
+    goal: str = Field(default="LEADS", max_length=32)
+    business_type: str = Field(default="LOCAL_SERVICE", max_length=32)
+    currency: str = Field(default="USD", max_length=10)
+    avg_cpc: float = Field(default=2.5, gt=0, le=1000)
+    has_video_assets: bool = Field(default=True)
+    hard_daily_cap_override: float | None = Field(default=None, gt=0, le=500_000)
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
@@ -971,6 +983,32 @@ async def instagram_health_audit_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"instagram_audit": report}, status_code=200)
 
 
+async def budget_split_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = BudgetSplitRequest(**body)
+        report = allocate_cross_channel_budget(
+            monthly_budget=req.monthly_budget,
+            goal=req.goal,
+            business_type=req.business_type,
+            currency=req.currency,
+            avg_cpc=req.avg_cpc,
+            has_video_assets=req.has_video_assets,
+            hard_daily_cap_override=req.hard_daily_cap_override,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"budget_split": report}, status_code=200)
+
+
 async def weekly_digest_endpoint(request: Request) -> Response:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1087,6 +1125,7 @@ routes = [
     Route("/audit/roas-profit", roas_profit_endpoint, methods=["POST"]),
     Route("/audit/utm-links", utm_links_endpoint, methods=["POST"]),
     Route("/audit/instagram-health", instagram_health_audit_endpoint, methods=["POST"]),
+    Route("/audit/budget-split", budget_split_endpoint, methods=["POST"]),
     Route("/reports/weekly-digest", weekly_digest_endpoint, methods=["POST"]),
     Route("/leads/capture", capture_lead_endpoint, methods=["POST"]),
     Route("/leads", list_leads_endpoint, methods=["GET"]),

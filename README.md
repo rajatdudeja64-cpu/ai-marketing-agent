@@ -6,10 +6,11 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.33` · `180 / 180` Tests Passing)
-- **Public Global Website, ROI Calculator & 9 Free Google Ads / Instagram Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+### Live Production Links (`v5.34` · `190 / 190` Tests Passing)
+- **Public Global Website, ROI Calculator & 10 Free Marketing Audit Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+- **All 10 Free Browser Tools Directory (Filterable SEO Hub):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/tools.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 21 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
@@ -25,7 +26,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.33`)
+## Key Platform Capabilities (`v5.34`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -44,7 +45,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.33)
+├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.34)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -61,25 +62,26 @@
 │   ├── keyword_cleaner_agent.py # Keyword Match-Type Wrapper, Deduper & Negative Splitter
 │   ├── roas_agent.py        # Google Ads Break-Even ROAS & Max-CPC Profit Calculator
 │   ├── utm_agent.py         # GA4 Multi-Channel UTM Builder & Google Ads ValueTrack Generator
-│   └── ig_audit_agent.py    # Instagram Engagement Rate, Virality & Bio-CTA Safety Auditor
+│   ├── ig_audit_agent.py    # Instagram Engagement Rate, Virality & Bio-CTA Safety Auditor
+│   └── budget_split_agent.py # Cross-Channel Google Ads (PAUSED) vs. Instagram (DRAFT) Allocator
 ├── database/                # Dual SQLite / Cloud PostgreSQL persistence, Auth, Vault & Billing
 ├── integrations/            # Official Google Ads API v26 & Meta Instagram Graph API v24.0
 ├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
-├── docs/                    # Public website (GitHub Pages), 9 Free Tools, SEO (sitemap/JSON-LD) & status.html
-├── tests/                   # 180 automated unit, API, Node VM & Streamlit AppTest UI tests
+├── docs/                    # Public website (GitHub Pages), 10 Free Tools, tools.html SEO hub & status.html
+├── tests/                   # 190 automated unit, API, Node VM & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
 ---
 
-## REST API Endpoints (`api/server.py` · `v5.24`)
+## REST API Endpoints (`api/server.py` · `v5.34` · `21` OpenAPI Routes)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Service health, active version (`5.24`), storage & Sentry telemetry status |
+| `GET` | `/health`, `/docs`, `/openapi.json` | Service health (`v5.34`), storage & Sentry status + Interactive OpenAPI 3.0.3 Explorer |
 | `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
 | `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
 | `GET / POST` | `/workspaces` | List or create isolated multi-tenant client workspaces |
@@ -89,23 +91,24 @@
 | `GET` | `/workspaces/{id}/usage` | Plan quota usage + 4-step onboarding checklist status |
 | `GET` | `/workspaces/{id}/runs`, `/runs/compare` | Saved runs, chronological KPI trend series & side-by-side run comparison |
 | `POST` | `/workflows/run` | Execute guardrail-protected multi-agent workflow |
-| `POST` | `/audit/spend-leak` | Instant zero-cost Google Ads spend-leak & negative keyword audit |
-| `POST` | `/audit/budget-pacing` | Smart end-of-month Google Ads overspend & safe daily cap forecast |
-| `POST` | `/audit/landing-page` | Landing page message-match, Quality Score band & fix checklist |
-| `POST` | `/proposals/generate` | Generate branded XSS-safe Agency Client Pitch Proposal (`JSON` or `HTML`) |
+| `POST` | `/audit/spend-leak`, `/budget-pacing`, `/landing-page` | Zero-cost Google Ads Spend-Leak, Pacing & Landing Page Quality Score audits |
+| `POST` | `/audit/rsa-copy`, `/keywords-clean`, `/roas-profit`, `/utm-links` | RSA Ad Validator, Keyword Match Cleaner, Break-Even ROAS & GA4 UTM Builder |
+| `POST` | `/audit/instagram-health`, `/audit/budget-split` | Instagram Account Health Auditor & Cross-Channel Budget Allocator (`PAUSED` / `DRAFT`) |
+| `POST` | `/proposals/generate`, `/reports/weekly-digest` | White-label Agency Pitch Proposals & Weekly Client Executive Digests (`JSON` or `HTML`) |
+| `POST / GET` | `/leads/capture`, `/leads` | Public CORS early-bird lead capture & admin lead export |
 | `GET` | `/workspaces/{id}/audit-export` | Download isolated formula-safe workspace compliance audit logs (`JSON` or `CSV`) |
 | `POST` | `/billing/webhook` | Cryptographically verified global subscription & refund webhooks |
 
 ---
 
-## Local Setup & Running All 125 Tests
+## Local Setup & Running All 190 Tests
 
 ```bash
 # 1. Create virtual environment & install dependencies
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 
-# 2. Run the full automated test suite (125 unit, API & Streamlit UI tests)
+# 2. Run the full automated test suite (190 unit, API, Node VM & Streamlit UI tests)
 ./venv/bin/python -m unittest discover -s tests -v
 
 # 3. Launch the Control Center locally

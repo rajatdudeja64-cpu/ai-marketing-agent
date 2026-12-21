@@ -15,7 +15,7 @@ class Stage525ProposalAndStatusTests(unittest.TestCase):
         res = client.get("/health", headers={"Origin": "https://rajatdudeja64-cpu.github.io"})
         self.assertEqual(res.status_code, 200)
         body = res.json()
-        self.assertEqual(body["version"], "5.33")
+        self.assertEqual(body["version"], "5.34")
         self.assertEqual(
             res.headers.get("access-control-allow-origin"),
             "https://rajatdudeja64-cpu.github.io",

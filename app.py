@@ -7,6 +7,8 @@ from agents.orchestrator import run_marketing_workflow
 from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account_campaigns
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
+from agents.budget_split_agent import allocate_cross_channel_budget
+from agents.ig_audit_agent import audit_instagram_account_health
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.pacing_agent import forecast_budget_pacing
@@ -78,7 +80,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.33")
+init_sentry_telemetry(release="stratamark-ai@5.34")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1715,6 +1717,80 @@ with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
             )
             st.caption("Automatically embeds any Spend-Leak, Budget Pacing, or Landing Page audits run in this session.")
 
+        st.divider()
+        st.write("**C. Instagram Account Health & Bio-CTA Safety Auditor**")
+        igc1, igc2, igc3, igc4 = st.columns(4)
+        ig_fol = igc1.number_input("Followers", min_value=1, value=5000, step=100, key="ig_audit_fol_in")
+        ig_lik = igc2.number_input("Avg Likes / Post", min_value=0, value=95, step=5, key="ig_audit_lik_in")
+        ig_com = igc3.number_input("Avg Comments / Post", min_value=0, value=12, step=1, key="ig_audit_com_in")
+        ig_sav = igc4.number_input("Avg Saves + Shares", min_value=0, value=38, step=2, key="ig_audit_sav_in")
+        igc5, igc6, igc7 = st.columns(3)
+        ig_reels = igc5.number_input("Reels / Week", min_value=0, max_value=21, value=2, step=1, key="ig_audit_reels_in")
+        ig_cars = igc6.number_input("Carousels / Week", min_value=0, max_value=21, value=1, step=1, key="ig_audit_cars_in")
+        ig_cta = igc7.selectbox("Primary CTA Style", ["LINK_IN_BIO", "DM_KEYWORD", "NONE"], key="ig_audit_cta_in")
+        if st.button("Audit Instagram Account Health", key="run_ig_health_btn"):
+            try:
+                st.session_state["ig_health_report"] = audit_instagram_account_health(
+                    followers=int(ig_fol),
+                    avg_likes=float(ig_lik),
+                    avg_comments=float(ig_com),
+                    avg_saves_shares=float(ig_sav),
+                    weekly_reels=int(ig_reels),
+                    weekly_carousels=int(ig_cars),
+                    cta_mode=str(ig_cta),
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+        ig_rep = st.session_state.get("ig_health_report")
+        if ig_rep:
+            im1, im2, im3, im4 = st.columns(4)
+            im1.metric("IG Health Score", f"{ig_rep['health_score']} / 100", f"Grade {ig_rep['grade']}")
+            im2.metric("Engagement Rate", f"{ig_rep['engagement_rate_pct']:.2f}%")
+            im3.metric("Save / Share Virality", f"{ig_rep['save_share_virality_pct']:.1f}%")
+            im4.metric("Est. Reel Reach", f"~{ig_rep['estimated_reel_reach']:,}")
+            for fix_ig in ig_rep["priority_fixes"]:
+                st.warning(fix_ig)
+
+        st.divider()
+        st.write("**D. Cross-Channel Budget Allocator (Google Ads PAUSED vs. Instagram DRAFT)**")
+        bs1, bs2, bs3, bs4 = st.columns(4)
+        bs_budget = bs1.number_input("Monthly Budget", min_value=50.0, value=float(st.session_state.get("biz_budget", 2000)), step=100.0, key="bs_budget_in")
+        bs_goal = bs2.selectbox("Primary Goal", ["LEADS", "SALES", "BRAND_AWARENESS"], key="bs_goal_in")
+        bs_biz = bs3.selectbox("Business Type", ["LOCAL_SERVICE", "SAAS_B2B", "ECOMMERCE", "COACH_CREATOR"], key="bs_biz_in")
+        bs_cpc = bs4.number_input("Avg Google CPC", min_value=0.05, value=2.50, step=0.25, key="bs_cpc_in")
+        bs_vid = st.checkbox("We can publish short vertical Reels (15–20s)", value=True, key="bs_vid_in")
+        if st.button("Allocate Cross-Channel Hard Caps", key="run_budget_split_btn"):
+            try:
+                st.session_state["budget_split_report"] = allocate_cross_channel_budget(
+                    monthly_budget=float(bs_budget),
+                    goal=str(bs_goal),
+                    business_type=str(bs_biz),
+                    currency=st.session_state.get("biz_currency", "USD"),
+                    avg_cpc=float(bs_cpc),
+                    has_video_assets=bool(bs_vid),
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+        bs_rep = st.session_state.get("budget_split_report")
+        if bs_rep:
+            bcur = bs_rep["currency"]
+            bm1, bm2, bm3, bm4 = st.columns(4)
+            bm1.metric("Google Ads Split (PAUSED)", f"{bs_rep['google_ads_share_pct']}%", f"{bcur} {bs_rep['google_daily_cap']:.2f}/day")
+            bm2.metric("Instagram Split (DRAFT)", f"{bs_rep['instagram_share_pct']}%", f"{bcur} {bs_rep['instagram_daily_cap']:.2f}/day")
+            bm3.metric("Est. Monthly Search Clicks", f"~{bs_rep['estimated_monthly_google_clicks']:,}")
+            bm4.metric("Est. Monthly IG Reach", f"~{bs_rep['estimated_monthly_ig_reach']:,}")
+            for w_bs in bs_rep["guardrail_warnings"]:
+                st.warning(w_bs)
+            st.download_button(
+                "Download Guardrail Budget Plan CSV",
+                data=bs_rep["budget_plan_csv"],
+                file_name=f"{safe_export_slug(bs_biz)}-budget-split-plan.csv",
+                mime="text/csv",
+                key="dl_budget_split_csv",
+            )
+
 st.divider()
 st.subheader("Performance Monitor & AI Optimization (Read-Only)")
 st.markdown(
@@ -1915,6 +1991,7 @@ with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_sh
         kpi_snapshot=saved_snaps[0] if saved_snaps else None,
         spend_leak_report=st.session_state.get("spend_leak_audit"),
         pacing_report=st.session_state.get("pacing_report"),
+        ig_health_report=st.session_state.get("ig_health_report"),
         runs_count=len(saved_runs),
         drafts_count=len(digest_cal),
         leads_count=digest_leads_count,
