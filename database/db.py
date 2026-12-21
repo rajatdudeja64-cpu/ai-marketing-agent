@@ -1643,6 +1643,109 @@ def list_workspace_cap_history(
     return out
 
 
+def get_agency_portfolio_overview(db_path: Path | str | None = None) -> dict:
+    """Aggregate a secret-safe portfolio command view across all workspaces (Admin/Agency rollup)."""
+    init_db(db_path)
+    all_ws = list_workspaces(db_path=db_path)
+    plan_breakdown = {"FREE": 0, "PRO": 0, "AGENCY": 0}
+    rows: list[dict] = []
+
+    total_runs = 0
+    total_limit = 0
+    total_caps = 0.0
+    ig_connected_ws = 0
+    gads_connected_ws = 0
+    total_drafts = 0
+    total_signoffs = 0
+    total_cap_changes = 0
+    total_negatives = 0
+    total_templates = 0
+    health_scores: list[int] = []
+
+    for ws in all_ws:
+        wid = ws["id"]
+        summary = get_workspace_executive_summary(wid, db_path=db_path)
+        signoffs = list_campaign_signoffs(wid, limit=100, db_path=db_path)
+        cap_hist = list_workspace_cap_history(wid, limit=100, db_path=db_path)
+        negs = list_workspace_negative_keywords(wid, db_path=db_path)
+        tpls = list_workspace_strategy_templates(wid, db_path=db_path)
+
+        tier = str(summary["plan_tier"]).upper()
+        plan_breakdown[tier] = plan_breakdown.get(tier, 0) + 1
+
+        runs_m = int(summary["usage"]["runs_this_month"])
+        lim_m = int(summary["usage"]["monthly_run_limit"])
+        cap_m = float(summary["hard_caps"]["max_monthly_budget"])
+        cap_d = float(summary["hard_caps"]["max_daily_budget"])
+        ig_ok = bool(summary["channels"]["instagram_connected"])
+        gads_ok = bool(summary["channels"]["google_ads_connected"])
+        drafts_cnt = int(summary["usage"]["pending_calendar_drafts"])
+        h_score = summary["latest_health_score"]
+
+        total_runs += runs_m
+        total_limit += lim_m
+        total_caps += cap_m
+        if ig_ok:
+            ig_connected_ws += 1
+        if gads_ok:
+            gads_connected_ws += 1
+        total_drafts += drafts_cnt
+        total_signoffs += len(signoffs)
+        total_cap_changes += len(cap_hist)
+        total_negatives += len(negs)
+        total_templates += len(tpls)
+        if h_score is not None:
+            health_scores.append(int(h_score))
+
+        rows.append(
+            {
+                "workspace_id": wid,
+                "business_name": summary["business_name"],
+                "plan_tier": tier,
+                "currency": summary["currency"],
+                "max_monthly_budget": cap_m,
+                "max_daily_budget": cap_d,
+                "runs_this_month": runs_m,
+                "monthly_run_limit": lim_m,
+                "utilization_pct": summary["usage"]["utilization_pct"],
+                "connected_channels": int(ig_ok) + int(gads_ok),
+                "instagram_connected": ig_ok,
+                "google_ads_connected": gads_ok,
+                "pending_drafts": drafts_cnt,
+                "signoffs_count": len(signoffs),
+                "cap_changes_count": len(cap_hist),
+                "negatives_count": len(negs),
+                "templates_count": len(tpls),
+                "latest_health_score": h_score,
+                "guardrail_lock": "PAUSED/DRAFT",
+            }
+        )
+
+    port_util = round((total_runs / total_limit) * 100.0, 1) if total_limit > 0 else 0.0
+    avg_health = round(sum(health_scores) / len(health_scores), 1) if health_scores else None
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "total_workspaces": len(rows),
+        "plan_breakdown": plan_breakdown,
+        "total_runs_this_month": total_runs,
+        "total_monthly_run_limit": total_limit,
+        "portfolio_utilization_pct": port_util,
+        "total_hard_monthly_caps": round(total_caps, 2),
+        "connected_channels_total": ig_connected_ws + gads_connected_ws,
+        "instagram_connected_workspaces": ig_connected_ws,
+        "google_ads_connected_workspaces": gads_connected_ws,
+        "total_pending_drafts": total_drafts,
+        "total_campaign_signoffs": total_signoffs,
+        "total_cap_changes": total_cap_changes,
+        "total_saved_negatives": total_negatives,
+        "total_strategy_templates": total_templates,
+        "avg_health_score": avg_health,
+        "guardrails_enforced": True,
+        "workspaces": rows,
+    }
+
+
 def save_activity_event(
     timestamp: str,
     status: str,

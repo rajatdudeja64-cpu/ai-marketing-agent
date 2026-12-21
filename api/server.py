@@ -60,6 +60,7 @@ from database.db import (
     delete_workspace_strategy_template,
     ensure_workspace,
     evaluate_workspace_alert_rules,
+    get_agency_portfolio_overview,
     get_kpi_trend_series,
     get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
@@ -89,6 +90,7 @@ from database.vault import (
 from database.leads import capture_lead, list_leads
 from safety.guardrails import get_default_db_path, log_activity
 from utils.exports import (
+    build_agency_portfolio_csv,
     build_agency_proposal_html,
     build_audit_log_csv,
     build_campaign_signoffs_csv,
@@ -1216,6 +1218,24 @@ async def workspace_cap_history_get(request: Request) -> Response:
     return JSONResponse({"workspace_id": wid, "count": len(history), "cap_history": history}, status_code=200)
 
 
+async def workspaces_portfolio_overview_get(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    overview = get_agency_portfolio_overview(db_path=get_default_db_path())
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        csv_body = build_agency_portfolio_csv(overview)
+        return Response(
+            content=csv_body,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="stratamark-agency-portfolio-overview.csv"',
+            },
+        )
+    return JSONResponse({"portfolio": overview}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1704,6 +1724,7 @@ routes = [
     Route("/auth/login", auth_login, methods=["POST"]),
     Route("/workspaces", get_workspaces, methods=["GET"]),
     Route("/workspaces", create_workspace, methods=["POST"]),
+    Route("/workspaces/portfolio/overview", workspaces_portfolio_overview_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/usage", workspace_usage, methods=["GET"]),
     Route("/workspaces/{workspace_id}/runs", workspace_runs, methods=["GET"]),
     Route("/workspaces/{workspace_id}/runs/compare", workspace_runs_compare, methods=["GET"]),

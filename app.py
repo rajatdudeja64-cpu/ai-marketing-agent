@@ -51,6 +51,7 @@ from database.db import (
     delete_workspace_strategy_template,
     ensure_workspace,
     evaluate_workspace_alert_rules,
+    get_agency_portfolio_overview,
     get_kpi_trend_series,
     get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
@@ -87,6 +88,7 @@ from database.vault import (
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 from utils.exports import (
+    build_agency_portfolio_csv,
     build_agency_proposal_html,
     build_audit_log_csv,
     build_campaign_signoffs_csv,
@@ -102,7 +104,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.44")
+init_sentry_telemetry(release="stratamark-ai@5.45")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2593,6 +2595,34 @@ with st.expander("Recent Activity Audit Log & Compliance Trail"):
                 st.json(entries)
 
 if is_admin_session:
+    with st.expander(f"Agency Multi-Client Portfolio Overview ({_storage_short})"):
+        st.caption(
+            "Admin-only secret-safe command view across every client workspace: quota utilization, hard spend caps, "
+            "encrypted channel counts, human sign-offs, and latest Health Scores."
+        )
+        try:
+            _port = get_agency_portfolio_overview(db_path=get_default_db_path())
+            pm1, pm2, pm3, pm4 = st.columns(4)
+            pm1.metric("Total Workspaces", f"{_port['total_workspaces']}")
+            pm2.metric("Connected Channels", f"{_port['connected_channels_total']}")
+            pm3.metric("Human Sign-Offs", f"{_port['total_campaign_signoffs']}")
+            pm4.metric(
+                "Avg Health Score",
+                f"{_port['avg_health_score']} / 100" if _port["avg_health_score"] is not None else "N/A",
+            )
+            if _port["workspaces"]:
+                if st.checkbox("Show Full Multi-Client Portfolio Table", value=False, key="show_agency_portfolio_tbl"):
+                    st.dataframe(_port["workspaces"], width="stretch")
+                st.download_button(
+                    "Download Agency Portfolio Overview CSV",
+                    data=build_agency_portfolio_csv(_port),
+                    file_name="stratamark-agency-portfolio-overview.csv",
+                    mime="text/csv",
+                    key="dl_agency_portfolio_csv",
+                )
+        except Exception as exc:
+            st.caption(f"Portfolio overview unavailable: {exc}")
+
     with st.expander(f"Early-Bird Website Leads & Waitlist ({_storage_short})"):
         st.caption(
             "Admin-only view of optional early-bird signups submitted via your public website tools "

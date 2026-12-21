@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.44"
+API_VERSION = "5.45"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -323,6 +323,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Immutable timeline of hard monthly & daily spend-cap changes (JSON or ?format=csv)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace spend-cap change ledger JSON or text/csv export"}},
+                }
+            },
+            "/workspaces/portfolio/overview": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Secret-safe multi-client agency portfolio rollup across all workspaces (JSON or ?format=csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Agency portfolio totals, channels, sign-offs, caps & workspace rows"}},
                 }
             },
             "/billing/webhook": {

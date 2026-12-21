@@ -927,3 +927,53 @@ def build_cap_history_csv(workspace_name: str, history: list[dict]) -> str:
             ]
         )
     return "\ufeff" + buf.getvalue()
+
+
+def build_agency_portfolio_csv(overview: dict) -> str:
+    """Build a formula-safe CSV rollup of all client workspaces in an agency portfolio."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Workspace ID",
+            "Business Name",
+            "Plan Tier",
+            "Currency",
+            "Hard Monthly Cap",
+            "Hard Daily Cap",
+            "Runs This Month",
+            "Monthly Run Limit",
+            "Quota Utilization %",
+            "Connected Channels",
+            "Pending IG Drafts",
+            "Human Sign-Offs",
+            "Cap Changes",
+            "Saved Negatives",
+            "Strategy Templates",
+            "Latest Health Score",
+            "Guardrail Lock",
+        ]
+    )
+    for row in overview.get("workspaces") or []:
+        writer.writerow(
+            [
+                _safe_csv_cell(row.get("workspace_id", "")),
+                _safe_csv_cell(row.get("business_name", "")),
+                _safe_csv_cell(row.get("plan_tier", "")),
+                _safe_csv_cell(row.get("currency", "USD")),
+                f"{float(row.get('max_monthly_budget') or 0.0):.2f}",
+                f"{float(row.get('max_daily_budget') or 0.0):.2f}",
+                int(row.get("runs_this_month") or 0),
+                int(row.get("monthly_run_limit") or 0),
+                f"{float(row.get('utilization_pct') or 0.0):.1f}",
+                int(row.get("connected_channels") or 0),
+                int(row.get("pending_drafts") or 0),
+                int(row.get("signoffs_count") or 0),
+                int(row.get("cap_changes_count") or 0),
+                int(row.get("negatives_count") or 0),
+                int(row.get("templates_count") or 0),
+                row.get("latest_health_score") if row.get("latest_health_score") is not None else "",
+                _safe_csv_cell(row.get("guardrail_lock", "PAUSED/DRAFT")),
+            ]
+        )
+    return "\ufeff" + buf.getvalue()

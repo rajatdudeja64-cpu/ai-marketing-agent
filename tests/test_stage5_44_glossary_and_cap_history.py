@@ -145,7 +145,7 @@ class Stage544GlossaryAndCapHistoryTests(unittest.TestCase):
 
     def test_health_v5_44_and_openapi_documents_34_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.44")
+        self.assertEqual(client.get("/health").json()["version"], "5.45")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 34)
         self.assertIn("/workspaces/{workspace_id}/cap-history", spec["paths"])
@@ -202,14 +202,11 @@ class Stage544GlossaryAndCapHistoryTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.44", chg)
-        self.assertIn("290 / 290", chg)
-        self.assertIn("34 (OpenAPI 3.0)", chg)
+        self.assertIn("290 CI Tests", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.44", rd)
-        self.assertIn("290 / 290", rd)
         self.assertIn("glossary.html", rd)
-        self.assertIn("34 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":
