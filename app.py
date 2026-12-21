@@ -58,11 +58,13 @@ from database.db import (
     get_workspace_settings,
     get_workspace_usage,
     list_activity_events,
+    list_campaign_signoffs,
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
     list_workspace_negative_keywords,
     list_workspaces,
+    record_campaign_signoff,
     save_content_calendar_drafts,
     seed_calm_instagram_schedule,
     update_calendar_item_status,
@@ -83,6 +85,7 @@ from safety.guardrails import get_default_db_path, log_activity, validate_landin
 from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_campaign_signoffs_csv,
     build_compliance_audit_trail_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
@@ -94,7 +97,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.41")
+init_sentry_telemetry(release="stratamark-ai@5.42")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2285,6 +2288,52 @@ with st.expander(f"Workspace Spend-Threshold & KPI Alert Rules ({_storage_short}
                 st.dataframe(ev_res["alerts"], width="stretch")
     except Exception as exc:
         st.caption(f"Alert rules unavailable: {exc}")
+
+with st.expander(f"Human Campaign Sign-Off & Approval Ledger ({_storage_short})"):
+    st.caption(
+        "Record immutable human sign-off receipts (OWNER/EDITOR only) before toggling PAUSED Google Ads campaigns "
+        "or DRAFT Instagram schedules live. Included automatically in your workspace Compliance Audit Trail."
+    )
+    so_db = get_default_db_path()
+    so_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+    so_c1, so_c2, so_c3 = st.columns([2, 1, 1])
+    so_camp = so_c1.text_input("Campaign / Schedule Name", value=f"{so_ws_label} - High-Intent Search", key="so_camp_in")
+    so_chan = so_c2.selectbox("Channel", ["Google Ads", "Instagram", "Cross-Channel"], key="so_chan_in")
+    so_pf = so_c3.number_input("Pre-Flight Score", min_value=0, max_value=100, value=95, step=1, key="so_pf_in")
+    so_c4, so_c5, so_c6 = st.columns([2, 1, 2])
+    so_appr = so_c4.text_input("Approver Full Name", value="Workspace Owner", key="so_appr_in")
+    so_role = so_c5.selectbox("Approver Role", ["OWNER", "EDITOR"], key="so_role_in")
+    so_notes = so_c6.text_input("Sign-Off Notes", placeholder="Verified daily cap & negative keywords", key="so_notes_in")
+    if st.button("Record Human Launch Sign-Off", type="primary", key="so_record_btn"):
+        try:
+            rec = record_campaign_signoff(
+                workspace_id=active_workspace_id,
+                campaign_name=so_camp,
+                approver_name=so_appr,
+                channel=so_chan,
+                approver_role=so_role,
+                preflight_score=int(so_pf),
+                notes=so_notes,
+                db_path=so_db,
+            )
+            st.success(
+                f"Recorded Sign-Off #{rec['id']} for '{rec['campaign_name']}' ({rec['launch_status']} default · approved by {rec['approver_name']})."
+            )
+        except (ValueError, PermissionError) as err:
+            st.error(str(err))
+
+    saved_so = list_campaign_signoffs(active_workspace_id, limit=25, db_path=so_db)
+    if saved_so:
+        st.dataframe(saved_so, width="stretch")
+        st.download_button(
+            "Download Campaign Sign-Off Ledger CSV",
+            data=build_campaign_signoffs_csv(so_ws_label, saved_so),
+            file_name=f"{safe_export_slug(so_ws_label)}-campaign-signoffs.csv",
+            mime="text/csv",
+            key="dl_ws_signoffs_csv",
+        )
+    else:
+        st.caption("No human launch sign-offs recorded yet for this workspace.")
 
 with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
     db_path = get_default_db_path()

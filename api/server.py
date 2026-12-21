@@ -67,11 +67,13 @@ from database.db import (
     get_workspace_settings,
     get_workspace_usage,
     list_activity_events,
+    list_campaign_signoffs,
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
     list_workspace_negative_keywords,
     list_workspaces,
+    record_campaign_signoff,
     update_workspace_alert_rules,
     update_workspace_plan,
     update_workspace_settings,
@@ -85,6 +87,7 @@ from safety.guardrails import get_default_db_path, log_activity
 from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_campaign_signoffs_csv,
     build_compliance_audit_trail_csv,
     build_weekly_executive_digest_html,
     build_workspace_negative_library_csv,
@@ -364,6 +367,17 @@ class WorkspaceAlertEvaluateRequest(BaseModel):
     health_score: int | None = Field(default=None, ge=0, le=100)
     current_cpa: float | None = Field(default=None, ge=0.0)
     monthly_budget_cap: float | None = Field(default=None, gt=0.0)
+
+
+class CampaignSignoffCreateRequest(BaseModel):
+    campaign_name: str = Field(..., min_length=1, max_length=140)
+    approver_name: str = Field(..., min_length=1, max_length=100)
+    channel: str = Field(default="Google Ads", max_length=32)
+    approver_role: str = Field(default="OWNER", max_length=16)
+    monthly_cap: float | None = Field(default=None, gt=0.0)
+    daily_cap: float | None = Field(default=None, gt=0.0)
+    preflight_score: int = Field(default=100, ge=0, le=100)
+    notes: str = Field(default="", max_length=400)
 
 
 def _check_api_key(request: Request) -> JSONResponse | None:
@@ -1012,6 +1026,80 @@ async def workspace_alerts_evaluate_post(request: Request) -> JSONResponse:
     return JSONResponse({"evaluation": result}, status_code=200)
 
 
+async def workspace_signoffs_get(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        limit = int(request.query_params.get("limit", "50"))
+    except ValueError:
+        limit = 50
+    try:
+        rows = list_campaign_signoffs(wid, limit=limit, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        settings = get_workspace_settings(wid, db_path=get_default_db_path())
+        biz = settings.get("business_name") or wid
+        csv_body = build_campaign_signoffs_csv(biz, rows)
+        slug = safe_export_slug(biz)
+        return Response(
+            content=csv_body,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{slug}-campaign-signoffs.csv"',
+            },
+        )
+    return JSONResponse({"workspace_id": wid, "count": len(rows), "signoffs": rows}, status_code=200)
+
+
+async def workspace_signoffs_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = CampaignSignoffCreateRequest(**body)
+        receipt = record_campaign_signoff(
+            workspace_id=wid,
+            campaign_name=req.campaign_name,
+            approver_name=req.approver_name,
+            channel=req.channel,
+            approver_role=req.approver_role,
+            monthly_cap=req.monthly_cap,
+            daily_cap=req.daily_cap,
+            preflight_score=req.preflight_score,
+            notes=req.notes,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except PermissionError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=403)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "CAMPAIGN_LAUNCH_SIGNED_OFF",
+        {
+            "workspace_id": wid,
+            "signoff_id": receipt["id"],
+            "campaign_name": receipt["campaign_name"],
+            "approver_role": receipt["approver_role"],
+            "launch_status": receipt["launch_status"],
+        },
+        status="APPROVED",
+    )
+    return JSONResponse({"signoff": receipt}, status_code=201)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1522,6 +1610,8 @@ routes = [
     Route("/workspaces/{workspace_id}/alerts", workspace_alerts_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/alerts", workspace_alerts_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/alerts/evaluate", workspace_alerts_evaluate_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),

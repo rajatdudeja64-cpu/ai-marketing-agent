@@ -127,6 +127,22 @@ def init_db(db_path: Path | str | None = None) -> None:
                 updated_at TEXT NOT NULL
             )
             """,
+            f"""
+            CREATE TABLE IF NOT EXISTS campaign_signoffs (
+                id {pk},
+                workspace_id TEXT NOT NULL DEFAULT 'default',
+                campaign_name TEXT NOT NULL,
+                channel TEXT NOT NULL DEFAULT 'Google Ads',
+                approver_name TEXT NOT NULL,
+                approver_role TEXT NOT NULL DEFAULT 'OWNER',
+                monthly_cap DOUBLE PRECISION NOT NULL,
+                daily_cap DOUBLE PRECISION NOT NULL,
+                preflight_score INTEGER NOT NULL DEFAULT 100,
+                launch_status TEXT NOT NULL DEFAULT 'PAUSED',
+                notes TEXT NOT NULL DEFAULT '',
+                signed_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -693,6 +709,7 @@ def get_workspace_compliance_audit_trail(
             pass
 
     raw_events = list_activity_events(limit=safe_limit, workspace_id=ws_id, db_path=db_path)
+    signoffs_preview = list_campaign_signoffs(ws_id, limit=25, db_path=db_path)
     safe_events = [
         {
             "id": ev["id"],
@@ -763,6 +780,10 @@ def get_workspace_compliance_audit_trail(
             "blocked_events": blocked_cnt,
             "completed_events": completed_cnt,
             "recent_events": safe_events,
+        },
+        "campaign_signoffs": {
+            "total_signoffs": len(signoffs_preview),
+            "recent_signoffs": signoffs_preview[:5],
         },
     }
 
@@ -1177,6 +1198,157 @@ def evaluate_workspace_alert_rules(
             "auto_freeze_on_critical": rules["auto_freeze_on_critical"],
         },
     }
+
+
+_ALLOWED_SIGNOFF_ROLES = {"OWNER", "EDITOR"}
+_ALLOWED_SIGNOFF_CHANNELS = {"Google Ads", "Instagram", "Cross-Channel"}
+
+
+def record_campaign_signoff(
+    workspace_id: str,
+    campaign_name: str,
+    approver_name: str,
+    channel: str = "Google Ads",
+    approver_role: str = "OWNER",
+    monthly_cap: float | None = None,
+    daily_cap: float | None = None,
+    preflight_score: int = 100,
+    notes: str = "",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Record an immutable human approval receipt for a PAUSED/DRAFT campaign launch."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    clean_camp = str(campaign_name or "").strip()[:140]
+    clean_approver = str(approver_name or "").strip()[:100]
+    if not clean_camp:
+        raise ValueError("campaign_name is required.")
+    if not clean_approver:
+        raise ValueError("approver_name is required.")
+
+    role_up = str(approver_role or "OWNER").upper().strip()
+    if role_up not in _ALLOWED_SIGNOFF_ROLES:
+        raise PermissionError(
+            f"Role '{role_up}' cannot sign off campaign launches. Only OWNER or EDITOR roles may approve."
+        )
+
+    chan_clean = str(channel or "Google Ads").strip()
+    if chan_clean not in _ALLOWED_SIGNOFF_CHANNELS:
+        raise ValueError(f"Unsupported channel: {channel!r}. Choose from {sorted(_ALLOWED_SIGNOFF_CHANNELS)}.")
+
+    pf = int(preflight_score)
+    if pf < 0 or pf > 100:
+        raise ValueError("preflight_score must be between 0 and 100.")
+
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        ws_max_m = float(ws["max_monthly_budget"] or 25000.0)
+        ws_max_d = float(ws["max_daily_budget"] or 1000.0)
+
+        m_cap = float(monthly_cap) if monthly_cap is not None else ws_max_m
+        d_cap = float(daily_cap) if daily_cap is not None else ws_max_d
+        if m_cap <= 0 or d_cap <= 0:
+            raise ValueError("monthly_cap and daily_cap must be greater than 0.")
+        if m_cap > ws_max_m or d_cap > ws_max_d:
+            raise ValueError(
+                f"Sign-off caps ({m_cap:,.2f}/mo, {d_cap:,.2f}/day) exceed workspace hard caps "
+                f"({ws_max_m:,.2f}/mo, {ws_max_d:,.2f}/day)."
+            )
+
+        # Non-negotiable guardrail: Google Ads/Cross-Channel always start PAUSED; Instagram starts DRAFT
+        launch_status = "DRAFT" if chan_clean == "Instagram" else "PAUSED"
+        signed_at = datetime.now(timezone.utc).isoformat()
+        clean_notes = str(notes or "").strip()[:400]
+
+        new_id = conn.insert_returning_id(
+            """
+            INSERT INTO campaign_signoffs (
+                workspace_id, campaign_name, channel, approver_name, approver_role,
+                monthly_cap, daily_cap, preflight_score, launch_status, notes, signed_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                ws_id,
+                clean_camp,
+                chan_clean,
+                clean_approver,
+                role_up,
+                m_cap,
+                d_cap,
+                pf,
+                launch_status,
+                clean_notes,
+                signed_at,
+            ),
+        )
+
+    return {
+        "id": int(new_id),
+        "workspace_id": ws_id,
+        "campaign_name": clean_camp,
+        "channel": chan_clean,
+        "approver_name": clean_approver,
+        "approver_role": role_up,
+        "monthly_cap": m_cap,
+        "daily_cap": d_cap,
+        "preflight_score": pf,
+        "launch_status": launch_status,
+        "notes": clean_notes,
+        "signed_at": signed_at,
+    }
+
+
+def list_campaign_signoffs(
+    workspace_id: str,
+    limit: int = 50,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return isolated human campaign sign-off receipts for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    safe_limit = max(1, min(int(limit), 100))
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        rows = conn.execute(
+            """
+            SELECT id, workspace_id, campaign_name, channel, approver_name, approver_role,
+                   monthly_cap, daily_cap, preflight_score, launch_status, notes, signed_at
+            FROM campaign_signoffs
+            WHERE workspace_id = ?
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (ws_id, safe_limit),
+        ).fetchall()
+    return [
+        {
+            "id": int(r["id"]),
+            "workspace_id": str(r["workspace_id"]),
+            "campaign_name": str(r["campaign_name"]),
+            "channel": str(r["channel"]),
+            "approver_name": str(r["approver_name"]),
+            "approver_role": str(r["approver_role"]),
+            "monthly_cap": float(r["monthly_cap"]),
+            "daily_cap": float(r["daily_cap"]),
+            "preflight_score": int(r["preflight_score"]),
+            "launch_status": str(r["launch_status"]),
+            "notes": str(r["notes"]),
+            "signed_at": str(r["signed_at"]),
+        }
+        for r in rows
+    ]
 
 
 def save_activity_event(

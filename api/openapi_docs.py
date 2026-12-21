@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.41"
+API_VERSION = "5.42"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -280,6 +280,20 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "OK / WARNING / CRITICAL status, alerts & auto-freeze signal"}},
                 }
+            },
+            "/workspaces/{workspace_id}/signoffs": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "List immutable human campaign sign-off receipts or download formula-safe CSV (?format=csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace sign-off ledger JSON or text/csv export"}},
+                },
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Record RBAC-enforced (OWNER/EDITOR only) human approval for a PAUSED/DRAFT campaign launch",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"201": {"description": "Persisted immutable campaign sign-off receipt"}},
+                },
             },
             "/billing/webhook": {
                 "post": {

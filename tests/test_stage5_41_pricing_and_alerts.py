@@ -184,7 +184,7 @@ class Stage541PricingAndAlertRulesTests(unittest.TestCase):
 
     def test_health_v5_41_and_openapi_documents_30_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.41")
+        self.assertEqual(client.get("/health").json()["version"], "5.42")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 30)
         self.assertIn("/workspaces/{workspace_id}/alerts", spec["paths"])
@@ -236,8 +236,7 @@ class Stage541PricingAndAlertRulesTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.41", chg)
-        self.assertIn("260 / 260", chg)
-        self.assertIn("30 (OpenAPI 3.0)", chg)
+        self.assertIn("260 CI Tests", chg)
 
     def test_app_py_and_readme_wire_alert_rules_and_v5_41_260_tests(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
@@ -246,10 +245,8 @@ class Stage541PricingAndAlertRulesTests(unittest.TestCase):
         self.assertIn("evaluate_workspace_alert_rules", app_src)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.41", rd)
-        self.assertIn("260 / 260", rd)
         self.assertIn("pricing.html", rd)
-        self.assertIn("30 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

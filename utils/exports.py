@@ -843,3 +843,44 @@ def build_compliance_audit_trail_csv(trail: dict) -> str:
             ]
         )
     return buf.getvalue()
+
+
+def build_campaign_signoffs_csv(workspace_name: str, signoffs: list[dict]) -> str:
+    """Build a formula-safe CSV ledger of human campaign launch sign-off receipts."""
+    ws = str(workspace_name or "StrataMark AI Workspace").strip()
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Workspace",
+            "Sign-Off ID",
+            "Signed At (UTC)",
+            "Campaign Name",
+            "Channel",
+            "Approver",
+            "Role",
+            "Monthly Cap",
+            "Daily Cap",
+            "Pre-Flight Score",
+            "Default Launch Status",
+            "Notes",
+        ]
+    )
+    for row in signoffs or []:
+        writer.writerow(
+            [
+                _safe_csv_cell(ws),
+                row.get("id", ""),
+                _safe_csv_cell(row.get("signed_at", "")),
+                _safe_csv_cell(row.get("campaign_name", "")),
+                _safe_csv_cell(row.get("channel", "")),
+                _safe_csv_cell(row.get("approver_name", "")),
+                _safe_csv_cell(row.get("approver_role", "")),
+                f"{float(row.get('monthly_cap') or 0.0):.2f}",
+                f"{float(row.get('daily_cap') or 0.0):.2f}",
+                int(row.get("preflight_score") or 0),
+                _safe_csv_cell(row.get("launch_status", "PAUSED")),
+                _safe_csv_cell(row.get("notes", "")),
+            ]
+        )
+    return "\ufeff" + buf.getvalue()
