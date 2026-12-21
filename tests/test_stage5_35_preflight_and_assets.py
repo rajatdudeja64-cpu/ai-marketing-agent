@@ -119,7 +119,8 @@ vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
 const allOn = {};
-for (const s of ctx.PREFLIGHT_SPECS) allOn[s.key] = true;
+const specs = vm.runInContext("PREFLIGHT_SPECS", ctx);
+for (const s of specs) allOn[s.key] = true;
 const ready = ctx.computePreflightAudit({ businessName: "Acme <script>x</script>", agencyName: "Agency", cap: 2500, cur: "USD", checks: allOn });
 const cert = ctx.buildPreflightCertificateHtml(ready);
 const shareUrl = ctx.buildShareablePreflightUrl("https://example.com/", { businessName: "Bright Dental", agencyName: "Partner", cap: 2000, cur: "GBP", checks: allOn });
