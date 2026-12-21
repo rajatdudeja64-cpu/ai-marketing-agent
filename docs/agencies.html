@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StrataMark AI for Marketing Agencies ($79/mo) — Multi-Client Guardrail SaaS</title>
+  <meta name="description" content="Scale your PPC and Instagram agency to 10–50 clients at $79/month flat. Isolated client workspaces, OWNER/EDITOR/VIEWER roles, 1-click zero-credential workspace cloning, white-label proposals, Weekly Client Digests, and 25 REST API endpoints." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agencies.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agencies.html" />
+  <meta property="og:title" content="StrataMark AI for Agencies — Isolated Workspaces, White-Label Proposals & Hard Spend Caps" />
+  <meta property="og:description" content="Onboard new agency clients in 10 seconds with zero-credential workspace cloning, PAUSED Google Ads launches, and 1-click Weekly Executive Digests." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does StrataMark AI isolate credentials and data between agency clients?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every client gets an isolated workspace with its own Fernet AES-128 encrypted OAuth vault, scoped audit logs, content calendar, and hard daily/monthly spend caps."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the 1-click Workspace Template Cloner copy client OAuth tokens or history?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Never. Workspace cloning copies only safe brand template defaults and hard budget caps into a brand-new workspace ID. Encrypted credentials, team members, billing receipts, and run history are strictly excluded."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can agencies generate white-label client pitch decks and weekly reports?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both the public tools and Control Center generate printable HTML/Save-as-PDF 30-day Agency Pitch Proposals, 12-Point Launch Readiness Certificates, and Weekly Client Executive Digests."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="agencies.html" class="active">For Agencies</a>
+        <a href="compare.html">Compare</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">Agency Scale · $79/mo Flat (£62 · €72 · ₹6,999) · 500 Runs/Mo</span>
+      <h1>Deliver Safer Google Ads &amp; Instagram Results Across Every Client</h1>
+      <p class="hero-sub">
+        Built for boutique PPC agencies, social media managers, and fractional CMOs. Onboard clients in 10 seconds with
+        <strong>zero-credential workspace cloning</strong>, <strong>VIEWER client logins</strong>, white-label HTML/PDF proposals, and <strong>25 REST API endpoints</strong>.
+      </p>
+      <div class="hero-actions">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-cta">Launch Agency Workspace Free ($0 Beta) →</a>
+        <a href="index.html#proposalTool" class="btn-secondary">Try White-Label Proposal Generator</a>
+      </div>
+    </section>
+
+    <section class="card roi-card" style="margin-top: 22px;">
+      <div class="pricing-header-row">
+        <div>
+          <span class="roi-eyebrow">INTERACTIVE AGENCY UNIT-ECONOMICS CALCULATOR</span>
+          <h2 style="margin: 6px 0 4px;">Calculate Your Agency Margin &amp; Hours Saved</h2>
+          <p class="muted" style="margin: 0;">Flat Agency Scale pricing means your software cost stays locked while you add 5, 15, or 50 retainer clients.</p>
+        </div>
+        <div class="currency-switcher" role="group" aria-label="Choose currency">
+          <button type="button" class="currency-btn ag-cur-btn active" data-cur="USD">USD ($)</button>
+          <button type="button" class="currency-btn ag-cur-btn" data-cur="GBP">GBP (£)</button>
+          <button type="button" class="currency-btn ag-cur-btn" data-cur="EUR">EUR (€)</button>
+          <button type="button" class="currency-btn ag-cur-btn" data-cur="INR">INR (₹)</button>
+        </div>
+      </div>
+
+      <div class="roi-grid" style="margin-top: 16px;">
+        <div class="roi-controls">
+          <label class="field">
+            <span>Active Retainer Clients: <strong id="agClientsLabel">10 clients</strong></span>
+            <input type="range" id="agClientsSlider" min="3" max="50" step="1" value="10" />
+          </label>
+          <label class="field" style="margin-top: 12px;">
+            <span>Avg Monthly Retainer / Client: <strong id="agRetainerLabel">$1,500 / mo</strong></span>
+            <input type="range" id="agRetainerSlider" min="300" max="5000" step="100" value="1500" />
+          </label>
+        </div>
+        <div class="leak-kpis" style="margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr));">
+          <div class="roi-stat"><span>Monthly Agency Revenue</span><strong id="agRevOut" class="roi-green">$15,000</strong></div>
+          <div class="roi-stat"><span>StrataMark Agency Cost</span><strong id="agCostOut" class="roi-cyan">$79 / mo</strong></div>
+          <div class="roi-stat"><span>Gross Software Margin</span><strong id="agMarginOut" class="roi-green">99.5%</strong></div>
+          <div class="roi-stat"><span>Est. Reporting Hours Saved</span><strong id="agHoursOut">60 hrs/mo</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tools-hub-grid" style="margin-top: 22px;">
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Step 1 · 10-Second Onboarding</span>
+          <h2>1-Click Workspace Template Cloner</h2>
+          <p>Clone your proven vertical spend caps &amp; brand defaults into a new client workspace via Control Center or <code>POST /workspaces/{id}/clone</code> — encrypted tokens and prior client history are never copied.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Step 2 · Prospecting Hook</span>
+          <h2>12 Free Shareable Browser Audit Tools</h2>
+          <p>Run Spend-Leak, Pacing, Landing Page, RSA, ROAS, and Instagram audits live on discovery calls and email prospects a 1-click pre-filled shareable audit link.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Step 3 · Boardroom Retention</span>
+          <h2>White-Label Proposals &amp; Weekly Executive Digests</h2>
+          <p>Export printable HTML/PDF 30-day growth proposals, 12-point Launch Readiness Certificates, and Weekly Client Executive Digests in one click.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Step 4 · Zero-Risk Client Access</span>
+          <h2>OWNER / EDITOR / VIEWER Roles + 25 REST APIs</h2>
+          <p>Give clients read-only <code>VIEWER</code> access to trends &amp; compliance CSV logs while hard spend caps, PAUSED Google Ads defaults, and 1-click Emergency Stop protect every dollar.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top: 22px;">
+      <h2 style="margin: 0 0 8px;">Ready to Onboard Your Next Client With Zero Ad-Spend Risk?</h2>
+      <p class="muted" style="margin: 0 0 14px;">Start in Free Beta ($0/mo, zero credit card), test all 12 browser tools &amp; 25 OpenAPI endpoints, and upgrade to Agency Scale ($79/mo) only when ready.</p>
+      <div class="hero-actions">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-cta">Open Control Center Free →</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-secondary">Explore 25 REST API Endpoints</a>
+        <a href="compare.html" class="btn-secondary">Compare vs. Legacy Tools</a>
+      </div>
+    </section>
+
+    <footer class="site-footer" style="margin-top: 32px;">
+      <div class="footer-brand">
+        <strong>StrataMark AI for Agencies</strong> · Isolated Multi-Tenant Guardrail SaaS · USD · GBP · EUR · INR
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="compare.html">Compare</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const META = {
+        USD: { sym: "$", agCost: 79, minR: 300, maxR: 5000, stepR: 100, defR: 1500 },
+        GBP: { sym: "£", agCost: 62, minR: 250, maxR: 4000, stepR: 50, defR: 1200 },
+        EUR: { sym: "€", agCost: 72, minR: 300, maxR: 4500, stepR: 100, defR: 1400 },
+        INR: { sym: "₹", agCost: 6999, minR: 15000, maxR: 200000, stepR: 5000, defR: 45000 },
+      };
+      let cur = "USD";
+      const cSlider = document.getElementById("agClientsSlider");
+      const rSlider = document.getElementById("agRetainerSlider");
+      const cLbl = document.getElementById("agClientsLabel");
+      const rLbl = document.getElementById("agRetainerLabel");
+      const revOut = document.getElementById("agRevOut");
+      const costOut = document.getElementById("agCostOut");
+      const marginOut = document.getElementById("agMarginOut");
+      const hoursOut = document.getElementById("agHoursOut");
+
+      function fmt(val, sym) {
+        return sym + Math.max(0, Math.round(val)).toLocaleString("en-US");
+      }
+      function update(reset) {
+        const m = META[cur];
+        if (reset) {
+          rSlider.min = String(m.minR);
+          rSlider.max = String(m.maxR);
+          rSlider.step = String(m.stepR);
+          rSlider.value = String(m.defR);
+        }
+        const clients = Math.max(1, Number(cSlider.value) || 10);
+        const retainer = Number(rSlider.value) || m.defR;
+        const revenue = clients * retainer;
+        const margin = revenue > 0 ? Math.max(0, ((revenue - m.agCost) / revenue) * 100) : 0;
+        cLbl.textContent = clients + " clients";
+        rLbl.textContent = fmt(retainer, m.sym) + " / mo";
+        revOut.textContent = fmt(revenue, m.sym);
+        costOut.textContent = fmt(m.agCost, m.sym) + " / mo";
+        marginOut.textContent = margin.toFixed(1) + "%";
+        hoursOut.textContent = (clients * 6) + " hrs/mo";
+      }
+      document.querySelectorAll(".ag-cur-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cur = btn.dataset.cur || "USD";
+          document.querySelectorAll(".ag-cur-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          update(true);
+        });
+      });
+      cSlider.addEventListener("input", () => update(false));
+      rSlider.addEventListener("input", () => update(false));
+      update(true);
+    })();
+  </script>
+</body>
+</html>

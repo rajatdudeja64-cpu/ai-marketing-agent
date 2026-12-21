@@ -484,6 +484,93 @@ def get_workspace_usage(workspace_id: str = DEFAULT_WORKSPACE_ID, db_path: Path 
     }
 
 
+def get_workspace_executive_summary(
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Return a unified, secret-safe executive snapshot for one client workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT * FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+        latest_snap = conn.execute(
+            "SELECT health_score, created_at FROM performance_snapshots WHERE workspace_id = ? ORDER BY id DESC LIMIT 1",
+            (ws_id,),
+        ).fetchone()
+
+        has_ig = False
+        has_gads = False
+        try:
+            integ = conn.execute(
+                "SELECT instagram_token_enc, google_ads_token_enc FROM workspace_integrations WHERE workspace_id = ?",
+                (ws_id,),
+            ).fetchone()
+            if integ:
+                has_ig = bool(integ.get("instagram_token_enc"))
+                has_gads = bool(integ.get("google_ads_token_enc"))
+        except Exception:
+            pass
+
+        team_members_count = 0
+        try:
+            m_row = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM workspace_members WHERE workspace_id = ?",
+                (ws_id,),
+            ).fetchone()
+            team_members_count = int(m_row["cnt"]) if m_row else 0
+        except Exception:
+            team_members_count = 0
+
+    usage = get_workspace_usage(ws_id, db_path=db_path)
+    onboarding = get_workspace_onboarding_progress(
+        workspace_id=ws_id,
+        has_connected_channel=bool(has_ig or has_gads),
+        db_path=db_path,
+    )
+    limit = int(usage["monthly_run_limit"])
+    util_pct = round((usage["runs_this_month"] / limit) * 100.0, 1) if limit > 0 else 0.0
+
+    return {
+        "workspace_id": ws["id"],
+        "business_name": ws["name"],
+        "plan_tier": ws["plan_tier"],
+        "currency": ws.get("currency", "USD") or "USD",
+        "hard_caps": {
+            "max_monthly_budget": float(ws.get("max_monthly_budget") or 25000.0),
+            "max_daily_budget": float(ws.get("max_daily_budget") or 1000.0),
+            "requested_monthly_budget": float(ws.get("monthly_budget") or 2000.0),
+        },
+        "usage": {
+            **usage,
+            "utilization_pct": util_pct,
+        },
+        "onboarding": {
+            "completed_count": onboarding["completed_count"],
+            "total_steps": onboarding["total_steps"],
+            "percent_complete": onboarding["percent_complete"],
+            "all_complete": onboarding["all_complete"],
+        },
+        "channels": {
+            "instagram_connected": has_ig,
+            "google_ads_connected": has_gads,
+            "connected_count": int(has_ig) + int(has_gads),
+        },
+        "team_members_count": team_members_count,
+        "latest_health_score": int(latest_snap["health_score"]) if latest_snap and latest_snap["health_score"] is not None else None,
+        "guardrails": {
+            "hard_caps_enforced": True,
+            "google_ads_default_status": "PAUSED",
+            "instagram_default_status": "DRAFT",
+        },
+    }
+
+
 def save_activity_event(
     timestamp: str,
     status: str,

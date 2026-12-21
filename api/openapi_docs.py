@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.37"
+API_VERSION = "5.38"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -219,6 +219,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Clone workspace brand template & hard spend caps into a new isolated client workspace (zero credentials copied)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"201": {"description": "Cloned workspace record and isolated settings"}},
+                }
+            },
+            "/workspaces/{workspace_id}/summary": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Unified secret-safe workspace executive snapshot (quota, onboarding %, encrypted channels, caps & health score)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace executive summary JSON"}},
                 }
             },
             "/billing/webhook": {

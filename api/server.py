@@ -56,6 +56,7 @@ from database.db import (
     compare_workflow_runs,
     ensure_workspace,
     get_kpi_trend_series,
+    get_workspace_executive_summary,
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
@@ -757,6 +758,19 @@ async def workspace_clone_post(request: Request) -> JSONResponse:
     return JSONResponse(cloned, status_code=201)
 
 
+async def workspace_summary_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        summary = get_workspace_executive_summary(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"summary": summary}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1261,6 +1275,7 @@ routes = [
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
     Route("/audit/budget-pacing", budget_pacing_endpoint, methods=["POST"]),

@@ -47,6 +47,7 @@ from database.db import (
     compare_workflow_runs,
     ensure_workspace,
     get_kpi_trend_series,
+    get_workspace_executive_summary,
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
@@ -83,7 +84,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.37")
+init_sentry_telemetry(release="stratamark-ai@5.38")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -732,6 +733,18 @@ if not is_admin_session:
         for step in onboarding["steps"]:
             marker = "✅" if step["done"] else "⬜"
             st.markdown(f"{marker} **{step['title']}** — {step['hint']}")
+
+try:
+    ws_summary = get_workspace_executive_summary(active_workspace_id, db_path=_db_path)
+    with st.expander("Workspace Executive Summary & Guardrail Status", expanded=False):
+        es1, es2, es3, es4, es5 = st.columns(5)
+        es1.metric("Plan & Quota", f"{ws_summary['plan_tier']}", f"{ws_summary['usage']['runs_this_month']}/{ws_summary['usage']['monthly_run_limit']} runs")
+        es2.metric("Onboarding", f"{ws_summary['onboarding']['percent_complete']}%", f"{ws_summary['onboarding']['completed_count']}/{ws_summary['onboarding']['total_steps']} steps")
+        es3.metric("Encrypted Channels", f"{ws_summary['channels']['connected_count']} / 2")
+        es4.metric("Hard Monthly Cap", f"{ws_summary['currency']} {ws_summary['hard_caps']['max_monthly_budget']:,.0f}")
+        es5.metric("Latest Health Score", f"{ws_summary['latest_health_score']}/100" if ws_summary["latest_health_score"] is not None else "Pending")
+except ValueError:
+    pass
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
