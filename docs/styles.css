@@ -1273,6 +1273,42 @@ th {
   line-height: 1.55;
 }
 
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.compare-table th,
+.compare-table td {
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.compare-table th {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.compare-table th.cmp-hl {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.compare-table td.cmp-yes {
+  color: #a7f3d0;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.compare-table td.cmp-no {
+  color: #fca5a5;
+}
+
 .preflight-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

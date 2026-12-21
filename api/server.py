@@ -52,6 +52,7 @@ from database.billing import (
 )
 from database.db import (
     DEFAULT_WORKSPACE_ID,
+    clone_workspace_template,
     compare_workflow_runs,
     ensure_workspace,
     get_kpi_trend_series,
@@ -71,7 +72,7 @@ from database.vault import (
     save_workspace_integrations,
 )
 from database.leads import capture_lead, list_leads
-from safety.guardrails import get_default_db_path
+from safety.guardrails import get_default_db_path, log_activity
 from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
@@ -101,6 +102,14 @@ class WorkspaceCreateRequest(BaseModel):
     plan_tier: str = Field(default="FREE")
     max_monthly_budget: float = Field(default=25000.0, gt=0)
     max_daily_budget: float = Field(default=1000.0, gt=0)
+
+
+class WorkspaceCloneRequest(BaseModel):
+    new_name: str = Field(..., min_length=1, max_length=80)
+    new_workspace_id: str | None = Field(default=None, max_length=48)
+    plan_tier: str | None = Field(default=None, max_length=20)
+    copy_budget_caps: bool = Field(default=True)
+    copy_brand_profile: bool = Field(default=True)
 
 
 class WorkspaceSettingsUpdateRequest(BaseModel):
@@ -711,6 +720,43 @@ async def workspace_billing(request: Request) -> JSONResponse:
     return JSONResponse({"workspace_id": wid, "billing_events": events})
 
 
+async def workspace_clone_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    src_wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceCloneRequest(**body)
+        cloned = clone_workspace_template(
+            source_workspace_id=src_wid,
+            new_name=req.new_name,
+            new_workspace_id=req.new_workspace_id,
+            plan_tier=req.plan_tier,
+            copy_budget_caps=req.copy_budget_caps,
+            copy_brand_profile=req.copy_brand_profile,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        msg = str(exc).lower()
+        status = 404 if "not found" in msg else (409 if "already exists" in msg else 400)
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_TEMPLATE_CLONED",
+        {
+            "workspace_id": cloned["workspace"]["id"],
+            "source_workspace_id": src_wid,
+            "credentials_copied": False,
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse(cloned, status_code=201)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1214,6 +1260,7 @@ routes = [
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
     Route("/audit/budget-pacing", budget_pacing_endpoint, methods=["POST"]),

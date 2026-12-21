@@ -15,7 +15,7 @@ class Stage527RsaPreviewToolTests(unittest.TestCase):
         client = TestClient(app)
         res = client.get("/health")
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json()["version"], "5.36")
+        self.assertEqual(res.json()["version"], "5.37")
 
     def test_index_html_includes_rsa_preview_tool_and_fifth_nav_pill(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")

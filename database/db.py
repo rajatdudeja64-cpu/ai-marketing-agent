@@ -200,6 +200,81 @@ def list_workspaces(db_path: Path | str | None = None) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def clone_workspace_template(
+    source_workspace_id: str,
+    new_name: str,
+    new_workspace_id: str | None = None,
+    plan_tier: str | None = None,
+    copy_budget_caps: bool = True,
+    copy_brand_profile: bool = True,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Clone a workspace's safe brand profile & hard spend caps into a brand-new isolated client workspace.
+
+    Security invariant: NEVER copies encrypted OAuth tokens, team members, billing receipts, or run history.
+    """
+    init_db(db_path)
+    src_id = str(source_workspace_id or "").strip()
+    clean_new_name = str(new_name or "").strip()
+    if not src_id:
+        raise ValueError("source_workspace_id is required.")
+    if not clean_new_name:
+        raise ValueError("new_name must be a non-empty string.")
+
+    target_id = slugify_workspace_id(new_workspace_id or clean_new_name)
+    if target_id == src_id:
+        raise ValueError("Target workspace ID must differ from source workspace ID.")
+
+    with _connect(db_path) as conn:
+        src_row = conn.execute("SELECT * FROM workspaces WHERE id = ?", (src_id,)).fetchone()
+        if not src_row:
+            raise ValueError(f"Source workspace '{src_id}' not found.")
+        dup_row = conn.execute("SELECT id FROM workspaces WHERE id = ?", (target_id,)).fetchone()
+        if dup_row:
+            raise ValueError(f"Workspace '{target_id}' already exists.")
+
+    src = dict(src_row)
+    tier = str(plan_tier or src.get("plan_tier") or "FREE").upper().strip()
+    if tier not in PLAN_RUN_LIMITS:
+        raise ValueError(f"Unsupported plan tier: {tier!r}. Choose from {sorted(PLAN_RUN_LIMITS)}.")
+
+    max_monthly = float(src.get("max_monthly_budget") or 25000.0) if copy_budget_caps else 25000.0
+    max_daily = float(src.get("max_daily_budget") or 1000.0) if copy_budget_caps else 1000.0
+    monthly_budget = float(src.get("monthly_budget") or 2000.0) if copy_brand_profile else 2000.0
+    currency = str(src.get("currency") or "USD").upper().strip() if copy_brand_profile else "USD"
+
+    created = ensure_workspace(
+        name=clean_new_name,
+        workspace_id=target_id,
+        plan_tier=tier,
+        max_monthly_budget=max_monthly,
+        max_daily_budget=max_daily,
+        monthly_budget=monthly_budget,
+        currency=currency,
+        db_path=db_path,
+    )
+    settings = update_workspace_settings(
+        workspace_id=created["id"],
+        business_name=clean_new_name,
+        product=(src.get("product") or "") if copy_brand_profile else "",
+        audience=(src.get("audience") or "") if copy_brand_profile else "",
+        goal=(src.get("goal") or "Generate Leads") if copy_brand_profile else "Generate Leads",
+        monthly_budget=monthly_budget,
+        currency=currency,
+        landing_url=(src.get("landing_url") or "") if copy_brand_profile else "",
+        max_monthly_budget=max_monthly,
+        max_daily_budget=max_daily,
+        db_path=db_path,
+    )
+    return {
+        "workspace": created,
+        "settings": settings,
+        "cloned_from": src_id,
+        "credentials_copied": False,
+        "history_copied": False,
+    }
+
+
 def get_workspace_settings(
     workspace_id: str = DEFAULT_WORKSPACE_ID,
     db_path: Path | str | None = None,

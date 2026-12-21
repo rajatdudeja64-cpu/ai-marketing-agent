@@ -43,6 +43,7 @@ from database.leads import build_leads_csv, list_leads
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
+    clone_workspace_template,
     compare_workflow_runs,
     ensure_workspace,
     get_kpi_trend_series,
@@ -82,7 +83,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.36")
+init_sentry_telemetry(release="stratamark-ai@5.37")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -460,6 +461,37 @@ with st.sidebar:
                     st.session_state["_pending_workspace_id"] = created_ws["id"]
                     st.success(f"Workspace '{created_ws['name']}' ready ({created_ws['plan_tier']} plan).")
                     st.rerun()
+        with st.expander("Clone Active Workspace as Client Template", expanded=False):
+            st.caption("Copies brand template & hard spend caps only — encrypted tokens & client history are never copied.")
+            clone_ws_name = st.text_input("New Client Workspace Name", placeholder="Northstar Dental", key="clone_ws_name")
+            clone_copy_caps = st.checkbox("Copy hard daily & monthly spend caps", value=True, key="clone_ws_caps")
+            clone_copy_brand = st.checkbox("Copy brand profile & currency defaults", value=True, key="clone_ws_brand")
+            if st.button("Clone Workspace Template", key="clone_ws_btn"):
+                if not clone_ws_name.strip():
+                    st.error("Enter a new client workspace name first.")
+                else:
+                    try:
+                        cloned = clone_workspace_template(
+                            source_workspace_id=active_workspace_id,
+                            new_name=clone_ws_name.strip(),
+                            copy_budget_caps=bool(clone_copy_caps),
+                            copy_brand_profile=bool(clone_copy_brand),
+                            db_path=_db_path,
+                        )
+                        log_activity(
+                            "WORKSPACE_TEMPLATE_CLONED",
+                            {
+                                "workspace_id": cloned["workspace"]["id"],
+                                "source_workspace_id": active_workspace_id,
+                                "credentials_copied": False,
+                            },
+                            status="COMPLETED",
+                        )
+                        st.session_state["_pending_workspace_id"] = cloned["workspace"]["id"]
+                        st.success(f"Cloned '{cloned['workspace']['name']}' cleanly (zero credentials copied).")
+                        st.rerun()
+                    except ValueError as err:
+                        st.error(str(err))
         with st.expander("Manage Client Plan Tier", expanded=False):
             tier_list = list(PLAN_RUN_LIMITS)
             cur_tier = ws_usage.get("plan_tier", "FREE")
