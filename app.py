@@ -8,6 +8,7 @@ from agents.ads_agent import execute_approved_google_ads_campaign, fetch_account
 from agents.analytics_agent import compute_performance_snapshot, run_analytics_agent
 from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
 from agents.budget_split_agent import allocate_cross_channel_budget
+from agents.competitor_agent import analyze_competitor_positioning
 from agents.ig_audit_agent import audit_instagram_account_health
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
@@ -81,7 +82,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.35")
+init_sentry_telemetry(release="stratamark-ai@5.36")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1827,6 +1828,54 @@ with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
                 file_name=f"{safe_export_slug(pf_rep['business_name'])}-preflight-certificate.html",
                 mime="text/html",
                 key="dl_preflight_cert_html",
+            )
+
+        st.divider()
+        st.write("**F. Competitor Offer & Google Ads Angle Matrix**")
+        cm1, cm2, cm3 = st.columns(3)
+        cm_brand = cm1.text_input("Your Brand", value=st.session_state.get("biz_name", "StrataMark AI") or "StrataMark AI", key="cm_brand_in")
+        cm_price = cm2.number_input("Your Monthly Price", min_value=0.0, value=24.0, step=10.0, key="cm_price_in")
+        cm_usp = cm3.text_input("Your Core USP", value="Hard spend caps & PAUSED launch", key="cm_usp_in")
+        cm_offer = st.text_input("Your Offer Summary", value="7-agent Google Ads & Instagram SaaS", key="cm_offer_in")
+        cc1, cc2, cc3 = st.columns(3)
+        cm_c1_name = cc1.text_input("Competitor 1", value="Traditional PPC Agency", key="cm_c1_name_in")
+        cm_c1_price = cc2.number_input("Comp 1 Price / Mo", min_value=0.0, value=2000.0, step=100.0, key="cm_c1_price_in")
+        cm_c1_weak = cc3.text_input("Comp 1 Weakness", value="Long retainers & slow reporting", key="cm_c1_weak_in")
+        cc4, cc5, cc6 = st.columns(3)
+        cm_c2_name = cc4.text_input("Competitor 2 (Optional)", value="Generic AI Wrapper", key="cm_c2_name_in")
+        cm_c2_price = cc5.number_input("Comp 2 Price / Mo", min_value=0.0, value=99.0, step=10.0, key="cm_c2_price_in")
+        cm_c2_weak = cc6.text_input("Comp 2 Weakness", value="Zero hard budget guardrails", key="cm_c2_weak_in")
+        if st.button("Generate Competitor Positioning Matrix", key="run_comp_matrix_btn"):
+            try:
+                st.session_state["comp_matrix_report"] = analyze_competitor_positioning(
+                    brand_name=cm_brand,
+                    your_offer=cm_offer,
+                    your_price_monthly=float(cm_price),
+                    your_usp=cm_usp,
+                    competitor_1_name=cm_c1_name,
+                    competitor_1_price=float(cm_c1_price),
+                    competitor_1_weakness=cm_c1_weak,
+                    competitor_2_name=cm_c2_name,
+                    competitor_2_price=float(cm_c2_price),
+                    competitor_2_weakness=cm_c2_weak,
+                    currency=st.session_state.get("biz_currency", "USD"),
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+        cm_rep = st.session_state.get("comp_matrix_report")
+        if cm_rep:
+            cmm1, cmm2, cmm3 = st.columns(3)
+            cmm1.metric("Differentiation Score", f"{cm_rep['differentiation_score']} / 100", f"Grade {cm_rep['grade']}")
+            cmm2.metric("Price Advantage", f"{cm_rep['price_advantage_pct']:.1f}%")
+            cmm3.metric("Annual Buyer Savings", f"{cm_rep['currency']} {cm_rep['annual_price_advantage']:,.0f}")
+            st.write("**Policy-Safe RSA Headline Angles (<=30 chars):** " + " | ".join(cm_rep["rsa_headline_angles"]))
+            st.download_button(
+                "Download Competitive Positioning Brief (HTML / Save as PDF)",
+                data=cm_rep["positioning_brief_html"],
+                file_name=f"{safe_export_slug(cm_rep['brand_name'])}-positioning-brief.html",
+                mime="text/html",
+                key="dl_comp_matrix_html",
             )
 
 st.divider()

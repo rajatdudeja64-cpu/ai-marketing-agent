@@ -23,6 +23,7 @@ from api.openapi_docs import API_VERSION, build_api_docs_html, build_openapi_spe
 
 from agents.audit_agent import audit_google_ads_spend
 from agents.budget_split_agent import allocate_cross_channel_budget
+from agents.competitor_agent import analyze_competitor_positioning
 from agents.ig_audit_agent import audit_instagram_account_health
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
@@ -270,6 +271,21 @@ class PreflightAuditRequest(BaseModel):
     currency: str = Field(default="USD", max_length=10)
     monthly_budget_cap: float = Field(default=2000.0, gt=0, le=10_000_000)
     checks: dict[str, bool] = Field(default_factory=dict)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class CompetitorMatrixRequest(BaseModel):
+    brand_name: str = Field(..., min_length=1, max_length=100)
+    your_offer: str = Field(..., min_length=1, max_length=200)
+    your_price_monthly: float = Field(..., ge=0, le=1_000_000)
+    your_usp: str = Field(default="", max_length=200)
+    competitor_1_name: str = Field(..., min_length=1, max_length=100)
+    competitor_1_price: float = Field(..., ge=0, le=1_000_000)
+    competitor_1_weakness: str = Field(default="", max_length=200)
+    competitor_2_name: str = Field(default="", max_length=100)
+    competitor_2_price: float = Field(default=0.0, ge=0, le=1_000_000)
+    competitor_2_weakness: str = Field(default="", max_length=200)
+    currency: str = Field(default="USD", max_length=10)
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
@@ -1052,6 +1068,45 @@ async def preflight_audit_endpoint(request: Request) -> Response:
     return JSONResponse({"filename": filename, "preflight": report}, status_code=200)
 
 
+async def competitor_matrix_endpoint(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = CompetitorMatrixRequest(**body)
+        report = analyze_competitor_positioning(
+            brand_name=req.brand_name,
+            your_offer=req.your_offer,
+            your_price_monthly=req.your_price_monthly,
+            your_usp=req.your_usp,
+            competitor_1_name=req.competitor_1_name,
+            competitor_1_price=req.competitor_1_price,
+            competitor_1_weakness=req.competitor_1_weakness,
+            competitor_2_name=req.competitor_2_name,
+            competitor_2_price=req.competitor_2_price,
+            competitor_2_weakness=req.competitor_2_weakness,
+            currency=req.currency,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    filename = f"{safe_export_slug(req.brand_name)}-positioning-brief.html"
+    if fmt == "html":
+        return Response(
+            content=report["positioning_brief_html"],
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse({"filename": filename, "competitor_matrix": report}, status_code=200)
+
+
 async def weekly_digest_endpoint(request: Request) -> Response:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1170,6 +1225,7 @@ routes = [
     Route("/audit/instagram-health", instagram_health_audit_endpoint, methods=["POST"]),
     Route("/audit/budget-split", budget_split_endpoint, methods=["POST"]),
     Route("/audit/preflight", preflight_audit_endpoint, methods=["POST"]),
+    Route("/audit/competitor-matrix", competitor_matrix_endpoint, methods=["POST"]),
     Route("/reports/weekly-digest", weekly_digest_endpoint, methods=["POST"]),
     Route("/leads/capture", capture_lead_endpoint, methods=["POST"]),
     Route("/leads", list_leads_endpoint, methods=["GET"]),

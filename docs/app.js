@@ -4136,6 +4136,332 @@ function initPreflightTool() {
   }
 }
 
+function trimAdTextLimit(text, limit) {
+  const cleaned = String(text || "").replace(/!/g, "").replace(/\s+/g, " ").trim();
+  if (cleaned.length <= limit) return cleaned;
+  const sub = cleaned.slice(0, limit);
+  const lastSpace = sub.lastIndexOf(" ");
+  if (lastSpace >= Math.max(8, Math.floor(limit / 2))) {
+    return sub.slice(0, lastSpace).trim();
+  }
+  return sub.trim();
+}
+
+function computeCompetitorMatrix(input) {
+  const brandName = String((input && input.brandName) || "Your Brand").trim() || "Your Brand";
+  const yourOffer = String((input && input.yourOffer) || "Autonomous AI Marketing Platform").trim() || "Autonomous AI Marketing Platform";
+  const yourUsp = String((input && input.yourUsp) || "").trim();
+  const yourPrice = Math.max(0, Math.min(1000000, Number(input && input.yourPrice) || 0));
+  const c1Name = String((input && input.c1Name) || "Legacy Agency").trim() || "Legacy Agency";
+  const c1Price = Math.max(0, Math.min(1000000, Number(input && input.c1Price) || 0));
+  const c1Weak = String((input && input.c1Weak) || "High retainers & slow execution").trim();
+  const c2Name = String((input && input.c2Name) || "").trim();
+  const c2Price = Math.max(0, Math.min(1000000, Number(input && input.c2Price) || 0));
+  const c2Weak = String((input && input.c2Weak) || "").trim();
+  const curRaw = String((input && input.cur) || "USD").trim().toUpperCase();
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(curRaw) ? curRaw : "USD";
+
+  const competitors = [{ name: c1Name, price: c1Price, weakness: c1Weak || "Slow execution" }];
+  if (c2Name) competitors.push({ name: c2Name, price: c2Price, weakness: c2Weak || "Generic workflow" });
+
+  const paidComps = competitors.filter((c) => c.price > 0);
+  const avgCompPrice = paidComps.length
+    ? Math.round((paidComps.reduce((acc, c) => acc + c.price, 0) / paidComps.length) * 100) / 100
+    : 0;
+  const monthlyAdv = Math.round(Math.max(0, avgCompPrice - yourPrice) * 100) / 100;
+  const annualAdv = Math.round(monthlyAdv * 12 * 100) / 100;
+  const advPct = avgCompPrice > 0 ? Math.round((monthlyAdv / avgCompPrice) * 1000) / 10 : 0;
+
+  let score = 35;
+  const gaps = [];
+  if (advPct >= 50) {
+    score += 30;
+    gaps.push(`PRICE DISRUPTION — ${formatMoney(yourPrice, cur)}/mo undercuts competitor average (${formatMoney(avgCompPrice, cur)}/mo) by ${advPct}% (${formatMoney(annualAdv, cur)}/yr saved).`);
+  } else if (advPct >= 20) {
+    score += 22;
+    gaps.push(`CLEAR VALUE EDGE — Save buyers ${formatMoney(monthlyAdv, cur)}/mo (${advPct}%) versus incumbent options.`);
+  } else if (yourPrice <= avgCompPrice && avgCompPrice > 0) {
+    score += 14;
+    gaps.push("COMPETITIVE PRICING — Lead with speed, safety guardrails, and zero lock-in rather than discounting.");
+  } else {
+    score += 10;
+    gaps.push("PREMIUM POSITIONING — Anchor on superior ROI, dedicated guardrails, and measurable time saved.");
+  }
+
+  if (yourUsp.length >= 18) {
+    score += 20;
+    gaps.push(`OWNABLE USP — Put '${yourUsp}' directly inside your landing page H1 and Ad Headline 2.`);
+  } else {
+    score += 8;
+    gaps.push("SHARPEN USP — Add one measurable outcome or guardrail (e.g., 'Hard Spend Caps' or 'Launch in 60s').");
+  }
+
+  const weakCount = competitors.filter((c) => c.weakness.length >= 10).length;
+  score += weakCount >= 2 ? 15 : (weakCount === 1 ? 11 : 5);
+  for (const c of competitors) {
+    if (c.weakness) {
+      gaps.push(`EXPLOIT GAP VS ${c.name.toUpperCase()} — Contrast directly against '${c.weakness}' without trademark stuffing.`);
+    }
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  const grade = score >= 85 ? "A" : (score >= 72 ? "B" : (score >= 58 ? "C" : (score >= 42 ? "D" : "F")));
+
+  const priceTag = yourPrice === 0 ? "Start Free" : `From ${formatMoney(yourPrice, cur)}/mo`;
+  const headlines = [
+    trimAdTextLimit(`${brandName} - ${priceTag}`, 30),
+    trimAdTextLimit(yourUsp || yourOffer, 30),
+    trimAdTextLimit(advPct >= 25 ? `Save ${Math.round(advPct)}% vs Retainers` : `Switch to ${brandName} Today`, 30),
+  ];
+  const descriptions = [
+    trimAdTextLimit(`${yourOffer}. ${yourUsp || "Built with strict spend guardrails & transparent pricing."}`, 90),
+    trimAdTextLimit(
+      monthlyAdv > 0
+        ? `Cut overhead by ${formatMoney(monthlyAdv, cur)}/mo vs legacy tools. Start in 60 seconds with zero lock-in.`
+        : `Upgrade from slow legacy tools. Launch ${brandName} in 60 seconds with transparent pricing.`,
+      90
+    ),
+  ];
+
+  return {
+    brandName,
+    yourOffer,
+    yourUsp,
+    yourPrice,
+    cur,
+    competitors,
+    avgCompPrice,
+    monthlyAdv,
+    annualAdv,
+    advPct,
+    score,
+    grade,
+    headlines,
+    descriptions,
+    gaps,
+  };
+}
+
+function buildCompetitorBriefHtml(rep) {
+  const generated = new Date().toISOString().slice(0, 10);
+  const rows = [
+    `<tr class="you-row"><td><strong>${escapeHtml(rep.brandName)} (You)</strong></td><td><strong>${escapeHtml(formatMoney(rep.yourPrice, rep.cur))}/mo</strong></td><td>${escapeHtml(rep.yourUsp || rep.yourOffer)}</td></tr>`,
+    ...rep.competitors.map(
+      (c) => `<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(formatMoney(c.price, rep.cur))}/mo</td><td>Weakness: ${escapeHtml(c.weakness)}</td></tr>`
+    ),
+  ].join("");
+  const hlList = rep.headlines.map((h) => `<li><code>${h.length}/30</code> — <strong>${escapeHtml(h)}</strong></li>`).join("");
+  const descList = rep.descriptions.map((d) => `<li><code>${d.length}/90</code> — ${escapeHtml(d)}</li>`).join("");
+  const gapList = rep.gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(rep.brandName)} — Competitor Positioning Brief</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    .wrap { max-width: 900px; margin: 28px auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; }
+    .hero { background: linear-gradient(135deg, #0b1220 0%, #1e1b4b 55%, #064e3b 100%); color: #f8fafc; padding: 28px 34px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pill { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6ee7b7; font-weight: 700; }
+    .print-btn { background: #10b981; color: #052e16; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+    .body { padding: 26px 34px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+    .kpi span { display: block; font-size: 11px; color: #475569; text-transform: uppercase; }
+    .kpi strong { font-size: 19px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; font-size: 11px; text-transform: uppercase; }
+    .you-row { background: #ecfdf5; }
+    code { background: #e2e8f0; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+    .footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 34px; display: flex; justify-content: space-between; font-size: 12px; color: #64748b; flex-wrap: wrap; }
+    @media print { body { background: #fff; } .wrap { margin: 0; border: none; } .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill">StrataMark AI · Competitive Positioning &amp; Google Ads Brief</span>
+        <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <h1>${escapeHtml(rep.brandName)} — Market Differentiation Matrix</h1>
+      <p>Offer: ${escapeHtml(rep.yourOffer)} · Generated ${escapeHtml(generated)}</p>
+    </header>
+    <main class="body">
+      <div class="kpis">
+        <div class="kpi"><span>Differentiation</span><strong>${rep.score} / 100 (${escapeHtml(rep.grade)})</strong></div>
+        <div class="kpi"><span>Your Price</span><strong>${escapeHtml(formatMoney(rep.yourPrice, rep.cur))}/mo</strong></div>
+        <div class="kpi"><span>Competitor Avg</span><strong>${escapeHtml(formatMoney(rep.avgCompPrice, rep.cur))}/mo</strong></div>
+        <div class="kpi"><span>Price Advantage</span><strong>${escapeHtml(formatMoney(rep.monthlyAdv, rep.cur))}/mo (${rep.advPct}%)</strong></div>
+      </div>
+      <h2>1. Side-by-Side Offer Matrix</h2>
+      <table><thead><tr><th>Brand</th><th>Price / Mo</th><th>Core Edge / Known Weakness</th></tr></thead><tbody>${rows}</tbody></table>
+      <h2>2. Policy-Safe Google Search RSA Angles</h2>
+      <ul>${hlList}</ul>
+      <ul>${descList}</ul>
+      <h2>3. Winning Differentiation Gaps</h2>
+      <ul>${gapList}</ul>
+    </main>
+    <footer class="footer">
+      <span>Generated by StrataMark AI · All Google Ads campaigns start PAUSED</span>
+      <span>Policy-safe copy · Zero trademark stuffing</span>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+function buildShareableCompetitorUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "comp");
+  qs.set("cb", String(params.brandName || "Your Brand").trim().slice(0, 60));
+  qs.set("co", String(params.yourOffer || "").trim().slice(0, 100));
+  qs.set("cu", String(params.yourUsp || "").trim().slice(0, 90));
+  qs.set("cp", String(Math.max(0, Math.min(1000000, Number(params.yourPrice) || 0))));
+  qs.set("c1n", String(params.c1Name || "Competitor 1").trim().slice(0, 60));
+  qs.set("c1p", String(Math.max(0, Math.min(1000000, Number(params.c1Price) || 0))));
+  qs.set("c1w", String(params.c1Weak || "").trim().slice(0, 90));
+  if (params.c2Name) {
+    qs.set("c2n", String(params.c2Name).trim().slice(0, 60));
+    qs.set("c2p", String(Math.max(0, Math.min(1000000, Number(params.c2Price) || 0))));
+    qs.set("c2w", String(params.c2Weak || "").trim().slice(0, 90));
+  }
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.cur || "").toUpperCase())
+    ? String(params.cur).toUpperCase()
+    : "USD";
+  qs.set("cur", cur);
+  return `${cleanBase}?${qs.toString()}#competitorMatrixTool`;
+}
+
+function parseCompetitorSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "comp" && !["cb", "c1n"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("cb")) out.brandName = String(qs.get("cb") || "").trim().slice(0, 60);
+  if (qs.has("co")) out.yourOffer = String(qs.get("co") || "").trim().slice(0, 100);
+  if (qs.has("cu")) out.yourUsp = String(qs.get("cu") || "").trim().slice(0, 90);
+  if (qs.has("cp")) {
+    const n = Number(qs.get("cp"));
+    if (Number.isFinite(n) && n >= 0) out.yourPrice = n;
+  }
+  if (qs.has("c1n")) out.c1Name = String(qs.get("c1n") || "").trim().slice(0, 60);
+  if (qs.has("c1p")) {
+    const n = Number(qs.get("c1p"));
+    if (Number.isFinite(n) && n >= 0) out.c1Price = n;
+  }
+  if (qs.has("c1w")) out.c1Weak = String(qs.get("c1w") || "").trim().slice(0, 90);
+  if (qs.has("c2n")) out.c2Name = String(qs.get("c2n") || "").trim().slice(0, 60);
+  if (qs.has("c2p")) {
+    const n = Number(qs.get("c2p"));
+    if (Number.isFinite(n) && n >= 0) out.c2Price = n;
+  }
+  if (qs.has("c2w")) out.c2Weak = String(qs.get("c2w") || "").trim().slice(0, 90);
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) out.cur = c;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function getCompetitorInputsFromDom() {
+  return {
+    brandName: ($("compBrandInput") && $("compBrandInput").value) || "StrataMark AI",
+    yourOffer: ($("compOfferInput") && $("compOfferInput").value) || "",
+    yourUsp: ($("compUspInput") && $("compUspInput").value) || "",
+    yourPrice: ($("compYourPriceInput") && $("compYourPriceInput").value) || 0,
+    c1Name: ($("comp1NameInput") && $("comp1NameInput").value) || "Competitor 1",
+    c1Price: ($("comp1PriceInput") && $("comp1PriceInput").value) || 0,
+    c1Weak: ($("comp1WeakInput") && $("comp1WeakInput").value) || "",
+    c2Name: ($("comp2NameInput") && $("comp2NameInput").value) || "",
+    c2Price: ($("comp2PriceInput") && $("comp2PriceInput").value) || 0,
+    c2Weak: ($("comp2WeakInput") && $("comp2WeakInput").value) || "",
+    cur: activePricingCurrency,
+  };
+}
+
+function runCompetitorMatrixTool() {
+  if (!$("compBrandInput")) return;
+  const rep = computeCompetitorMatrix(getCompetitorInputsFromDom());
+  if ($("compScoreOut")) $("compScoreOut").textContent = `${rep.score} / 100 (Grade ${rep.grade})`;
+  if ($("compAdvOut")) $("compAdvOut").textContent = `${formatMoney(rep.monthlyAdv, rep.cur)}/mo (${rep.advPct}%)`;
+  if ($("compAnnualOut")) $("compAnnualOut").textContent = `${formatMoney(rep.annualAdv, rep.cur)}/yr`;
+  if ($("compAnglesOut")) {
+    const lines = [
+      ...rep.headlines.map((h, i) => `H${i + 1} (${h.length}/30): ${h}`),
+      ...rep.descriptions.map((d, i) => `D${i + 1} (${d.length}/90): ${d}`),
+    ];
+    $("compAnglesOut").textContent = lines.join("\n");
+  }
+  const wrap = $("compGapsOut");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  for (const g of rep.gaps) {
+    const div = document.createElement("div");
+    div.className = "lp-check-pass";
+    div.textContent = g;
+    wrap.append(div);
+  }
+}
+
+function applyCompetitorUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseCompetitorSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.cur) applySharedCurrency(p.cur);
+  if (p.brandName !== undefined && $("compBrandInput")) $("compBrandInput").value = p.brandName;
+  if (p.yourOffer !== undefined && $("compOfferInput")) $("compOfferInput").value = p.yourOffer;
+  if (p.yourUsp !== undefined && $("compUspInput")) $("compUspInput").value = p.yourUsp;
+  if (p.yourPrice !== undefined && $("compYourPriceInput")) $("compYourPriceInput").value = String(p.yourPrice);
+  if (p.c1Name !== undefined && $("comp1NameInput")) $("comp1NameInput").value = p.c1Name;
+  if (p.c1Price !== undefined && $("comp1PriceInput")) $("comp1PriceInput").value = String(p.c1Price);
+  if (p.c1Weak !== undefined && $("comp1WeakInput")) $("comp1WeakInput").value = p.c1Weak;
+  if (p.c2Name !== undefined && $("comp2NameInput")) $("comp2NameInput").value = p.c2Name;
+  if (p.c2Price !== undefined && $("comp2PriceInput")) $("comp2PriceInput").value = String(p.c2Price);
+  if (p.c2Weak !== undefined && $("comp2WeakInput")) $("comp2WeakInput").value = p.c2Weak;
+  return true;
+}
+
+function initCompetitorMatrixTool() {
+  [
+    "compBrandInput", "compOfferInput", "compUspInput", "compYourPriceInput",
+    "comp1NameInput", "comp1PriceInput", "comp1WeakInput",
+    "comp2NameInput", "comp2PriceInput", "comp2WeakInput",
+  ].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runCompetitorMatrixTool);
+  });
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.addEventListener("click", () => runCompetitorMatrixTool());
+  });
+  const dlBtn = $("downloadCompBriefBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const rep = computeCompetitorMatrix(getCompetitorInputsFromDom());
+      const htmlDoc = buildCompetitorBriefHtml(rep);
+      downloadTextFile(`${safeExportSlug(rep.brandName)}-positioning-brief.html`, htmlDoc, "text/html;charset=utf-8");
+      logActivity("COMPETITOR_BRIEF_DOWNLOADED", { score: rep.score, advPct: rep.advPct }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Downloaded Brief!");
+    });
+  }
+  const shareBtn = $("shareCompLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareableCompetitorUrl(`${window.location.origin}${window.location.pathname}`, getCompetitorInputsFromDom());
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Matrix Link Copied!", "COMPETITOR_MATRIX_LINK_SHARED", { currency: activePricingCurrency });
+    });
+  }
+  const loadedFromUrl = applyCompetitorUrlParams();
+  runCompetitorMatrixTool();
+  if (loadedFromUrl && $("competitorMatrixTool") && $("competitorMatrixTool").scrollIntoView) {
+    setTimeout(() => $("competitorMatrixTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -4149,6 +4475,7 @@ function init() {
   initIgAuditTool();
   initBudgetSplitTool();
   initPreflightTool();
+  initCompetitorMatrixTool();
   initUnifiedScorecard();
   initEarlyAccessLeadCapture();
   initDemoExportButtons();

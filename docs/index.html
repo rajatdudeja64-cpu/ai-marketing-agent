@@ -29,7 +29,7 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
-        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 11 free browser marketing audit tools.",
+        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 12 free browser marketing audit tools.",
         "offers": [
           { "@type": "Offer", "name": "Free Beta", "price": "0", "priceCurrency": "USD" },
           { "@type": "Offer", "name": "Pro Growth", "price": "24", "priceCurrency": "USD" },
@@ -49,10 +49,10 @@
           },
           {
             "@type": "Question",
-            "name": "Are all 11 Google Ads, Instagram, and agency audit tools free without login?",
+            "name": "Are all 12 Google Ads, Instagram, and agency audit tools free without login?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, GA4 UTM Builder, Instagram Account Health Auditor, Cross-Channel Budget Allocator, and Pre-Launch Safety Audit Certificate all run free in your browser with zero signup."
+              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, GA4 UTM Builder, Instagram Account Health Auditor, Cross-Channel Budget Allocator, Pre-Launch Safety Audit Certificate, and Competitor Offer & Ad-Angle Matrix all run free in your browser with zero signup."
             }
           }
         ]
@@ -273,7 +273,7 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">11 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">12 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
@@ -285,7 +285,8 @@
           <a href="#igAuditTool" class="free-tool-pill">9. Instagram Health Auditor</a>
           <a href="#budgetSplitTool" class="free-tool-pill">10. Cross-Channel Budget Split</a>
           <a href="#preflightTool" class="free-tool-pill">11. Pre-Launch Safety Audit</a>
-          <a href="tools.html" class="free-tool-pill free-tool-pill-hub">All 11 Tools Directory →</a>
+          <a href="#competitorMatrixTool" class="free-tool-pill">12. Competitor Ad Matrix</a>
+          <a href="tools.html" class="free-tool-pill free-tool-pill-hub">All 12 Tools Directory →</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -892,6 +893,79 @@ marketing</textarea>
           </div>
         </div>
 
+        <div id="competitorMatrixTool" class="card leak-card pacing-card comp-matrix-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE COMPETITIVE POSITIONING STUDIO · TOOL #12 · NO LOGIN NEEDED</span>
+              <h3>Competitor Offer Matrix &amp; Policy-Safe Google Ads Angle Generator</h3>
+              <p class="muted">Compare your offer against 2 competitors to quantify your price advantage, uncover differentiation gaps, generate &lt;=30-char Google Search headline angles, and download a printable HTML/PDF Positioning Brief.</p>
+            </div>
+          </div>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Your Brand Name</span>
+              <input type="text" id="compBrandInput" value="StrataMark AI" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Your Monthly Price</span>
+              <input type="number" id="compYourPriceInput" min="0" step="5" value="24" />
+            </label>
+            <label class="field">
+              <span>Your Unique Edge (USP)</span>
+              <input type="text" id="compUspInput" value="Hard spend caps & PAUSED launch" maxlength="120" />
+            </label>
+          </div>
+          <label class="field" style="margin-top:8px;">
+            <span>Your Core Offer Summary</span>
+            <input type="text" id="compOfferInput" value="7-agent Google Ads & Instagram SaaS for global founders" maxlength="160" />
+          </label>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Competitor 1 Name</span>
+              <input type="text" id="comp1NameInput" value="Traditional PPC Agency" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Comp 1 Price / Mo</span>
+              <input type="number" id="comp1PriceInput" min="0" step="50" value="2000" />
+            </label>
+            <label class="field">
+              <span>Comp 1 Key Weakness</span>
+              <input type="text" id="comp1WeakInput" value="High retainers & slow turnaround" maxlength="120" />
+            </label>
+          </div>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Competitor 2 Name (Optional)</span>
+              <input type="text" id="comp2NameInput" value="Generic AI Ad Wrapper" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Comp 2 Price / Mo</span>
+              <input type="number" id="comp2PriceInput" min="0" step="10" value="99" />
+            </label>
+            <label class="field">
+              <span>Comp 2 Key Weakness</span>
+              <input type="text" id="comp2WeakInput" value="No hard spend caps or PAUSED defaults" maxlength="120" />
+            </label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>Differentiation Score</span><strong id="compScoreOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Price Advantage</span><strong id="compAdvOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Annual Buyer Savings</span><strong id="compAnnualOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Policy-Safe Headlines</span><strong id="compHlCountOut">3 (&lt;=30 chars)</strong></div>
+          </div>
+          <div class="leak-neg-wrap">
+            <div class="leak-neg-bar">
+              <strong>Generated Google Search RSA Angles (Zero Trademark Stuffing):</strong>
+            </div>
+            <pre id="compAnglesOut" class="code-box leak-neg-box"></pre>
+          </div>
+          <div id="compGapsOut" class="leak-flags"></div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadCompBriefBtn" class="btn-cta">Download Competitive Positioning Brief (HTML / PDF)</button>
+            <button type="button" id="shareCompLinkBtn" class="btn-secondary">Copy Shareable Matrix Link</button>
+          </div>
+        </div>
+
         <div id="unifiedScorecard" class="card leak-card pacing-card unified-card">
           <div class="leak-head">
             <div>
@@ -1063,7 +1137,8 @@ marketing</textarea>
         </div>
         <div class="footer-links">
           <a href="#pricing">Pricing</a>
-          <a href="tools.html">All 11 Free Tools</a>
+          <a href="tools.html">All 12 Free Tools</a>
+          <a href="changelog.html">Changelog</a>
           <a href="status.html">System Status</a>
           <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener">Cloud App</a>
           <a href="terms.html">Terms of Service</a>

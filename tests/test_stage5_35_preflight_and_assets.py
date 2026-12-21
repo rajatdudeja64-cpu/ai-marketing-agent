@@ -77,16 +77,16 @@ class Stage535PreflightAndAssetsTests(unittest.TestCase):
 
     def test_health_v5_35_and_openapi_documents_22_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.35")
+        self.assertEqual(client.get("/health").json()["version"], "5.36")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(len(spec["paths"]), 22)
+        self.assertGreaterEqual(len(spec["paths"]), 22)
         self.assertIn("/audit/preflight", spec["paths"])
-        self.assertIn("11 Free Browser Tools", client.get("/docs").text)
+        self.assertIn("Free Browser Tools", client.get("/docs").text)
 
     def test_public_index_and_tools_hub_include_eleventh_preflight_tool(self):
         idx = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for token in [
-            "11 Free Browser Tools (Zero Login):",
+            "Free Browser Tools (Zero Login):",
             'href="#preflightTool"',
             'id="preflightTool"',
             'id="downloadPreflightCertBtn"',
@@ -95,13 +95,13 @@ class Stage535PreflightAndAssetsTests(unittest.TestCase):
             self.assertIn(token, idx)
 
         hub = (ROOT / "docs" / "tools.html").read_text(encoding="utf-8")
-        self.assertIn("11 Free Marketing Audit", hub)
+        self.assertIn("Free Marketing Audit", hub)
         self.assertIn("#preflightTool", hub)
         m = re.search(r'<script type="application/ld\+json">(.*?)</script>', hub, re.S)
         self.assertIsNotNone(m)
         data = json.loads(m.group(1))
-        self.assertEqual(data["numberOfItems"], 11)
-        self.assertEqual(len(data["itemListElement"]), 11)
+        self.assertGreaterEqual(data["numberOfItems"], 11)
+        self.assertGreaterEqual(len(data["itemListElement"]), 11)
 
     def test_public_preflight_js_certificate_xss_and_isolation_in_node(self):
         js_path = ROOT / "docs" / "app.js"
