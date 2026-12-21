@@ -520,7 +520,7 @@ def get_workspace_executive_summary(
         team_members_count = 0
         try:
             m_row = conn.execute(
-                "SELECT COUNT(*) AS cnt FROM workspace_members WHERE workspace_id = ?",
+                "SELECT COUNT(*) AS cnt FROM users WHERE workspace_id = ?",
                 (ws_id,),
             ).fetchone()
             team_members_count = int(m_row["cnt"]) if m_row else 0
@@ -567,6 +567,180 @@ def get_workspace_executive_summary(
             "hard_caps_enforced": True,
             "google_ads_default_status": "PAUSED",
             "instagram_default_status": "DRAFT",
+        },
+    }
+
+
+_SENSITIVE_KEY_TOKENS = (
+    "token",
+    "secret",
+    "password",
+    "passcode",
+    "api_key",
+    "apikey",
+    "private_key",
+    "authorization",
+    "cookie",
+    "hash",
+    "_enc",
+)
+
+
+def _sanitize_audit_value(val):
+    """Recursively strip any secret-bearing keys from compliance export payloads."""
+    if isinstance(val, dict):
+        cleaned = {}
+        for k, v in val.items():
+            key_low = str(k).lower()
+            if any(tok in key_low for tok in _SENSITIVE_KEY_TOKENS):
+                cleaned[k] = "[REDACTED]"
+            else:
+                cleaned[k] = _sanitize_audit_value(v)
+        return cleaned
+    if isinstance(val, list):
+        return [_sanitize_audit_value(item) for item in val]
+    return val
+
+
+def get_workspace_compliance_audit_trail(
+    workspace_id: str = DEFAULT_WORKSPACE_ID,
+    limit: int = 50,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a strictly secret-safe workspace compliance & guardrail audit trail."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    safe_limit = max(1, min(int(limit), 100))
+
+    summary = get_workspace_executive_summary(ws_id, db_path=db_path)
+
+    vault_info = {
+        "instagram_connected": summary["channels"]["instagram_connected"],
+        "google_ads_connected": summary["channels"]["google_ads_connected"],
+        "connected_channels": summary["channels"]["connected_count"],
+        "instagram_account_id": "",
+        "google_ads_customer_id": "",
+        "encryption_cipher": "Fernet AES-128-CBC + HMAC-SHA256",
+    }
+    members: list[dict] = []
+    role_counts = {"OWNER": 0, "EDITOR": 0, "VIEWER": 0}
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT product, audience FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        has_profile = bool(ws and (str(ws.get("product") or "").strip() or str(ws.get("audience") or "").strip()))
+
+        try:
+            integ = conn.execute(
+                """
+                SELECT instagram_account_id, google_ads_customer_id
+                FROM workspace_integrations
+                WHERE workspace_id = ?
+                """,
+                (ws_id,),
+            ).fetchone()
+            if integ:
+                vault_info["instagram_account_id"] = str(integ.get("instagram_account_id") or "")
+                vault_info["google_ads_customer_id"] = str(integ.get("google_ads_customer_id") or "")
+        except Exception:
+            pass
+
+        try:
+            u_rows = conn.execute(
+                """
+                SELECT email, full_name, role, created_at
+                FROM users
+                WHERE workspace_id = ?
+                ORDER BY id ASC
+                """,
+                (ws_id,),
+            ).fetchall()
+            for r in u_rows:
+                role_up = str(r.get("role") or "OWNER").upper()
+                role_counts[role_up] = role_counts.get(role_up, 0) + 1
+                members.append(
+                    {
+                        "email": str(r.get("email") or ""),
+                        "full_name": str(r.get("full_name") or ""),
+                        "role": role_up,
+                        "created_at": str(r.get("created_at") or ""),
+                    }
+                )
+        except Exception:
+            pass
+
+    raw_events = list_activity_events(limit=safe_limit, workspace_id=ws_id, db_path=db_path)
+    safe_events = [
+        {
+            "id": ev["id"],
+            "timestamp": ev["timestamp"],
+            "status": ev["status"],
+            "action": ev["action"],
+            "details": _sanitize_audit_value(ev.get("details") or {}),
+        }
+        for ev in raw_events
+    ]
+    blocked_cnt = sum(1 for ev in safe_events if "BLOCK" in str(ev.get("status", "")).upper())
+    completed_cnt = sum(
+        1 for ev in safe_events if str(ev.get("status", "")).upper() in {"COMPLETED", "APPROVED", "OK", "ALLOWED"}
+    )
+
+    caps = summary["hard_caps"]
+    within_monthly_cap = bool(caps["requested_monthly_budget"] <= caps["max_monthly_budget"])
+    daily_cap_valid = bool(caps["max_daily_budget"] > 0 and caps["max_daily_budget"] <= caps["max_monthly_budget"])
+
+    score = 40  # Non-negotiable platform controls enforced in code
+    if within_monthly_cap:
+        score += 20
+    if daily_cap_valid:
+        score += 15
+    if has_profile or summary["onboarding"]["completed_count"] >= 1:
+        score += 15
+    if len(safe_events) >= 1 or vault_info["connected_channels"] >= 1:
+        score += 10
+    score = max(0, min(100, score))
+    grade = "A+" if score >= 90 else ("A" if score >= 80 else ("B" if score >= 65 else "C"))
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "workspace_id": summary["workspace_id"],
+        "business_name": summary["business_name"],
+        "plan_tier": summary["plan_tier"],
+        "currency": summary["currency"],
+        "compliance_score": score,
+        "compliance_grade": grade,
+        "guardrail_posture": {
+            "hard_caps_enforced": True,
+            "max_monthly_budget": caps["max_monthly_budget"],
+            "max_daily_budget": caps["max_daily_budget"],
+            "requested_monthly_budget": caps["requested_monthly_budget"],
+            "within_monthly_cap": within_monthly_cap,
+            "daily_cap_valid": daily_cap_valid,
+            "google_ads_default_status": "PAUSED",
+            "instagram_default_status": "DRAFT",
+            "credential_encryption": "Fernet AES-128-CBC + HMAC-SHA256",
+            "cross_tenant_isolation": "STRICT_WORKSPACE_SCOPED",
+            "zero_credential_clone_policy": True,
+        },
+        "vault_status": vault_info,
+        "access_control": {
+            "total_members": len(members),
+            "role_counts": role_counts,
+            "members": members,
+        },
+        "usage_and_health": {
+            "runs_this_month": summary["usage"]["runs_this_month"],
+            "monthly_run_limit": summary["usage"]["monthly_run_limit"],
+            "pending_calendar_drafts": summary["usage"]["pending_calendar_drafts"],
+            "saved_snapshots": summary["usage"]["saved_snapshots"],
+            "latest_health_score": summary["latest_health_score"],
+        },
+        "activity_summary": {
+            "total_events_returned": len(safe_events),
+            "blocked_events": blocked_cnt,
+            "completed_events": completed_cnt,
+            "recent_events": safe_events,
         },
     }
 

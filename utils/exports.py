@@ -767,3 +767,53 @@ def build_weekly_executive_digest_html(
   </div>
 </body>
 </html>"""
+
+
+def build_compliance_audit_trail_csv(trail: dict) -> str:
+    """Build a formula-safe CSV export of a workspace's compliance & guardrail audit trail."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["Section", "Control / Timestamp", "Status", "Value / Details"])
+
+    ws_id = trail.get("workspace_id", "")
+    biz = trail.get("business_name", "")
+    cur = trail.get("currency", "USD")
+    posture = trail.get("guardrail_posture") or {}
+    vault = trail.get("vault_status") or {}
+    rbac = trail.get("access_control") or {}
+    activity = trail.get("activity_summary") or {}
+
+    summary_rows = [
+        ("Workspace", "Workspace ID & Name", "ACTIVE", f"{ws_id} ({biz}) · Plan {trail.get('plan_tier', 'FREE')}"),
+        ("Compliance", "Guardrail Compliance Score", trail.get("compliance_grade", "A"), f"{trail.get('compliance_score', 0)} / 100"),
+        ("Guardrail", "Hard Monthly Spend Cap", "ENFORCED" if posture.get("within_monthly_cap") else "EXCEEDED", f"{cur} {posture.get('requested_monthly_budget', 0):,.2f} / {cur} {posture.get('max_monthly_budget', 0):,.2f}"),
+        ("Guardrail", "Hard Daily Spend Cap", "ENFORCED" if posture.get("daily_cap_valid") else "REVIEW", f"{cur} {posture.get('max_daily_budget', 0):,.2f}"),
+        ("Guardrail", "Google Ads Default Launch", posture.get("google_ads_default_status", "PAUSED"), "Campaigns & Editor CSVs launch PAUSED"),
+        ("Guardrail", "Instagram Default Launch", posture.get("instagram_default_status", "DRAFT"), "Posts require explicit human click approval"),
+        ("Vault", "OAuth Credential Encryption", "ENCRYPTED", str(vault.get("encryption_cipher", "Fernet AES-128-CBC + HMAC-SHA256"))),
+        ("Vault", "Connected Channels", f"{vault.get('connected_channels', 0)}/2", f"Instagram={vault.get('instagram_connected', False)} · GoogleAds={vault.get('google_ads_connected', False)}"),
+        ("RBAC", "Workspace Team Members", str(rbac.get("total_members", 0)), json.dumps(rbac.get("role_counts") or {}, ensure_ascii=False)),
+    ]
+    for sec, ctrl, st_val, det in summary_rows:
+        writer.writerow([_safe_csv_cell(sec), _safe_csv_cell(ctrl), _safe_csv_cell(st_val), _safe_csv_cell(det)])
+
+    for m in rbac.get("members") or []:
+        writer.writerow(
+            [
+                "RBAC Member",
+                _safe_csv_cell(m.get("email", "")),
+                _safe_csv_cell(m.get("role", "")),
+                _safe_csv_cell(m.get("full_name", "")),
+            ]
+        )
+
+    for ev in activity.get("recent_events") or []:
+        writer.writerow(
+            [
+                "Audit Event",
+                _safe_csv_cell(ev.get("timestamp", "")),
+                _safe_csv_cell(ev.get("status", "")),
+                _safe_csv_cell(f"{ev.get('action', '')}: {json.dumps(ev.get('details') or {}, ensure_ascii=False)}"),
+            ]
+        )
+    return buf.getvalue()

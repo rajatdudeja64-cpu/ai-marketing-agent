@@ -80,7 +80,7 @@ class Stage534BudgetSplitAndToolsHubTests(unittest.TestCase):
 
     def test_health_v5_34_and_openapi_documents_21_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.38")
+        self.assertEqual(client.get("/health").json()["version"], "5.39")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 21)
         self.assertIn("/audit/budget-split", spec["paths"])

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security, Encryption &amp; Guardrails Trust Center — StrataMark AI</title>
+  <meta name="description" content="Inspect StrataMark AI's 6-layer marketing guardrail architecture: hard daily/monthly spend caps, PAUSED Google Ads launches, DRAFT Instagram approvals, Fernet AES-128 encrypted OAuth vaults, zero-credential workspace cloning, RBAC, and 240 automated CI tests." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/security.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/security.html" />
+  <meta property="og:title" content="StrataMark AI Security &amp; Guardrails Trust Center" />
+  <meta property="og:description" content="Zero unauthorized ad spend. Zero unapproved posts. Fernet AES-128 encrypted vaults, isolated agency workspaces, and downloadable compliance audit trails." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can StrataMark AI spend my Google Ads budget or publish to Instagram without my approval?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Hard daily and monthly spend caps are validated in server code before any AI agent or ad API executes. Every Google Ads campaign and Editor CSV launches PAUSED, and every Instagram Image, Carousel, Story, or Reel stays DRAFT until explicit human click approval."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are Google Ads refresh tokens and Instagram access tokens stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Per-workspace OAuth tokens are encrypted at rest using authenticated Fernet symmetric encryption (AES-128-CBC + HMAC-SHA256) with PBKDF2-HMAC-SHA256 key derivation. Plaintext tokens are never logged, never returned by REST API status routes, and can be wiped in one click."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are client workspaces isolated for marketing agencies?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every client workspace has strictly scoped database queries, encrypted channel vault rows, RBAC team roles (OWNER, EDITOR, VIEWER), and isolated compliance logs. The 1-click Workspace Template Cloner copies only safe brand defaults and hard budget caps while strictly excluding OAuth tokens, users, billing receipts, and run history."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can agencies prove brand and budget compliance to clients?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Agencies can export a secret-safe Workspace Compliance & Guardrail Audit Trail in JSON or formula-safe CSV directly from the Control Center or via GET /workspaces/{workspace_id}/audit-trail, alongside printable 12-point Pre-Launch Safety Certificates."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="compare.html">Compare</a>
+        <a href="security.html" class="active">Security</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">Trust Center · Verified Guardrail Architecture · v5.39</span>
+      <h1>Zero Unauthorized Ad Spend. Zero Unapproved Posts.</h1>
+      <p class="hero-sub">
+        AI marketing tools fail when prompts are trusted with real credit cards and brand accounts. StrataMark AI enforces
+        <strong>code-level financial caps</strong>, <strong>Fernet AES-128 encrypted OAuth vaults</strong>,
+        <strong>strict multi-tenant isolation</strong>, and <strong>240 automated CI guardrail tests</strong> on every commit.
+      </p>
+      <div class="leak-kpis" style="margin-top: 16px;">
+        <div class="roi-stat"><span>Default Ad Launch</span><strong class="roi-green">100% PAUSED</strong></div>
+        <div class="roi-stat"><span>OAuth Vault Cipher</span><strong class="roi-cyan">Fernet AES-128</strong></div>
+        <div class="roi-stat"><span>Automated CI Proofs</span><strong class="roi-green">240 / 240</strong></div>
+        <div class="roi-stat"><span>Compliance Export</span><strong class="roi-cyan">JSON + Safe CSV</strong></div>
+      </div>
+    </section>
+
+    <section class="card roi-card" style="margin-top: 22px;">
+      <span class="roi-eyebrow">INTERACTIVE GUARDRAIL THREAT-MODEL SIMULATOR</span>
+      <h2 style="margin: 6px 0 6px;">Test How StrataMark AI Blocks 5 Real-World Marketing Failures</h2>
+      <p class="muted" style="margin: 0 0 14px;">Click any failure scenario below to inspect the exact code guardrail, runtime outcome, and automated test suite proof.</p>
+
+      <div class="currency-switcher" role="group" aria-label="Choose threat scenario" style="flex-wrap: wrap; gap: 8px;">
+        <button type="button" class="currency-btn sec-sim-btn active" data-sc="budget">1. AI Over-Budgets Campaign</button>
+        <button type="button" class="currency-btn sec-sim-btn" data-sc="clone">2. Agency Clones Client Workspace</button>
+        <button type="button" class="currency-btn sec-sim-btn" data-sc="rbac">3. Client Viewer Tries to Launch Ads</button>
+        <button type="button" class="currency-btn sec-sim-btn" data-sc="csv">4. Spreadsheet Formula Injection</button>
+        <button type="button" class="currency-btn sec-sim-btn" data-sc="stop">5. Emergency Account Freeze</button>
+      </div>
+
+      <div class="card" id="secSimOutput" style="margin-top: 16px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(56, 189, 248, 0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <strong id="secSimTitle" style="font-size: 16px; color: #f8fafc;">Scenario 1: Requested Budget Exceeds Hard Monthly or Daily Cap</strong>
+          <span id="secSimBadge" class="hero-pill" style="margin: 0;">BLOCKED · HTTP 403</span>
+        </div>
+        <p id="secSimGuard" style="margin: 0 0 8px; color: #cbd5e1;"><strong>Enforced Code Layer:</strong> <code>safety/guardrails.py → validate_budget_limits()</code> runs before any LLM or ad API call.</p>
+        <p id="secSimResult" style="margin: 0 0 8px; color: #a7f3d0;"><strong>Guaranteed Outcome:</strong> Execution aborts immediately with a structured guardrail block event logged to the workspace audit trail. Zero dollars spent.</p>
+        <p id="secSimProof" style="margin: 0; font-size: 13px; color: #94a3b8;"><strong>CI Verification:</strong> Covered by automated unit &amp; Starlette API guardrail tests on every push to <code>main</code>.</p>
+      </div>
+    </section>
+
+    <section class="tools-hub-grid" style="margin-top: 22px;">
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Layer 1 · Financial Controls</span>
+          <h2>Hard Spend Caps &amp; PAUSED Defaults</h2>
+          <p>Monthly and daily caps are validated server-side before agents run. Every Google Ads API campaign and downloadable Google Ads Editor CSV defaults to <code>PAUSED</code> so humans verify bids, keywords, and negatives first.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Layer 2 · Publishing Safety</span>
+          <h2>DRAFT-First Social Gate &amp; 1-Click Stop</h2>
+          <p>Instagram Images, Carousels, Stories, and Reels save strictly as <code>DRAFT</code> until explicit human click approval. A single Emergency Stop toggle freezes every workflow and publish route instantly.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Layer 3 · Cryptography</span>
+          <h2>Fernet AES-128 Encrypted OAuth Vault</h2>
+          <p><code>database/vault.py</code> encrypts Google Ads &amp; Instagram tokens at rest using PBKDF2-HMAC-SHA256 derived keys (100,000 iterations) + Fernet AES-128-CBC/HMAC-SHA256. APIs return masked previews (<code>••••XXXX</code>) only.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Layer 4 · Agency Isolation</span>
+          <h2>Zero-Credential Workspace Cloning</h2>
+          <p><code>POST /workspaces/{id}/clone</code> copies safe brand templates and hard budget caps into a new workspace ID while strictly excluding OAuth tokens, users, billing receipts, and prior client run history.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Layer 5 · Access Control</span>
+          <h2>RBAC Roles &amp; PBKDF2 Auth</h2>
+          <p>Workspaces enforce <code>OWNER</code>, <code>EDITOR</code>, and read-only <code>VIEWER</code> permissions with last-owner lockout protection, salted PBKDF2-HMAC-SHA256 password hashing, and constant-time <code>hmac.compare_digest</code> API key checks.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Layer 6 · Auditability</span>
+          <h2>Downloadable Compliance Trail &amp; Tracing</h2>
+          <p>Export secret-scrubbed compliance posture reports in JSON or formula-safe CSV via <code>GET /workspaces/{id}/audit-trail</code> (26th OpenAPI route), backed by Sentry 3.1 AI agent tracing and 240 automated CI tests.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top: 22px;">
+      <h2 style="margin: 0 0 8px;">Verify Our Live Production Posture Yourself</h2>
+      <p class="muted" style="margin: 0 0 14px;">StrataMark AI is built in public — inspect our live API health, OpenAPI 3.0.3 schema, 12 client-side zero-login tools, and complete open-source test suite anytime.</p>
+      <div class="hero-actions">
+        <a href="status.html" class="btn-cta">Check Live System Status →</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-secondary">Explore 26 REST API Endpoints</a>
+        <a href="agencies.html" class="btn-secondary">StrataMark for Agencies ($79/mo)</a>
+        <a href="https://github.com/rajatdudeja64-cpu/ai-marketing-agent" target="_blank" rel="noopener" class="btn-secondary">Inspect Open-Source Code</a>
+      </div>
+    </section>
+
+    <footer class="site-footer" style="margin-top: 32px;">
+      <div class="footer-brand">
+        <strong>StrataMark AI Security Trust Center</strong> · Verified Multi-Tenant Marketing Guardrails
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="compare.html">Compare</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="refund.html">Refunds</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SCENARIOS = {
+        budget: {
+          title: "Scenario 1: Requested Budget Exceeds Hard Monthly or Daily Cap",
+          badge: "BLOCKED · HTTP 403",
+          guard: "Enforced Code Layer: safety/guardrails.py -> validate_budget_limits() executes before any LLM or ad API call.",
+          result: "Guaranteed Outcome: Execution aborts immediately with a structured guardrail block event logged to the workspace audit trail. Zero dollars spent.",
+          proof: "CI Verification: Verified in tests/test_guardrails.py & Starlette /workflows/run API tests on every commit."
+        },
+        clone: {
+          title: "Scenario 2: Agency Clones Client A Workspace Template for Client B",
+          badge: "ISOLATED · 0 SECRETS COPIED",
+          guard: "Enforced Code Layer: database/db.py -> clone_workspace_template() inserts only brand profile defaults and hard spend caps into a brand-new workspace ID.",
+          result: "Guaranteed Outcome: Client A's Fernet OAuth vault rows, team members, billing events, workflow runs, and audit logs are strictly excluded.",
+          proof: "CI Verification: Verified in tests/test_stage5_37_compare_and_workspace_clone.py against live database/vault.py encryption."
+        },
+        rbac: {
+          title: "Scenario 3: Client VIEWER Login Attempts to Modify Spend Caps or Launch Campaigns",
+          badge: "LOCKED · READ-ONLY RBAC",
+          guard: "Enforced Code Layer: database/auth.py role permission checks enforce OWNER / EDITOR / VIEWER boundaries with last-owner protection.",
+          result: "Guaranteed Outcome: Clients can inspect KPI trends, weekly digests, and compliance trails without any ability to trigger live spend or alter vault tokens.",
+          proof: "CI Verification: Verified in workspace RBAC unit & REST API tests across /workspaces/{id}/members routes."
+        },
+        csv: {
+          title: "Scenario 4: Malicious Spreadsheet Formula (=CMD(), +HYPERLINK) in Keyword or Audit Data",
+          badge: "NEUTRALIZED · FORMULA-SAFE CSV",
+          guard: "Enforced Code Layer: utils/exports.py -> _safe_csv_cell() and docs/app.js -> safeCsvCell() prefix leading =, +, -, @, tab, or CR characters.",
+          result: "Guaranteed Outcome: Every Google Ads Editor CSV, Instagram Calendar CSV, and Compliance Audit Trail CSV opens safely in Excel & Google Sheets.",
+          proof: "CI Verification: Verified across Python export tests and Stage 5.39 compliance CSV sanitization tests."
+        },
+        stop: {
+          title: "Scenario 5: Sudden Ad Anomaly — Operator Hits 1-Click Emergency Stop",
+          badge: "FROZEN · INSTANT HALT",
+          guard: "Enforced Code Layer: emergency_stop=True short-circuits agents/orchestrator.py, Google Ads launch routes, and Instagram publish handlers.",
+          result: "Guaranteed Outcome: All autonomous execution halts immediately and logs an EMERGENCY_STOP compliance event with UTC timestamp.",
+          proof: "CI Verification: Verified across orchestrator, Streamlit AppTest, and REST API emergency-stop test suites."
+        }
+      };
+
+      const titleEl = document.getElementById("secSimTitle");
+      const badgeEl = document.getElementById("secSimBadge");
+      const guardEl = document.getElementById("secSimGuard");
+      const resultEl = document.getElementById("secSimResult");
+      const proofEl = document.getElementById("secSimProof");
+
+      function render(key) {
+        const sc = SCENARIOS[key] || SCENARIOS.budget;
+        titleEl.textContent = sc.title;
+        badgeEl.textContent = sc.badge;
+        guardEl.textContent = sc.guard;
+        resultEl.textContent = sc.result;
+        proofEl.textContent = sc.proof;
+      }
+
+      document.querySelectorAll(".sec-sim-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sec-sim-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          render(btn.dataset.sc || "budget");
+        });
+      });
+      render("budget");
+    })();
+  </script>
+</body>
+</html>

@@ -47,6 +47,7 @@ from database.db import (
     compare_workflow_runs,
     ensure_workspace,
     get_kpi_trend_series,
+    get_workspace_compliance_audit_trail,
     get_workspace_executive_summary,
     get_workspace_onboarding_progress,
     get_workspace_settings,
@@ -75,6 +76,7 @@ from safety.guardrails import get_default_db_path, log_activity, validate_landin
 from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_compliance_audit_trail_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
     build_instagram_calendar_csv,
@@ -84,7 +86,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.38")
+init_sentry_telemetry(release="stratamark-ai@5.39")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2210,8 +2212,49 @@ with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_sh
     else:
         st.caption("No performance snapshots saved yet. Run a Performance Audit above to start tracking trends.")
 
-with st.expander("Recent Activity Audit Log"):
+with st.expander("Recent Activity Audit Log & Compliance Trail"):
     audit_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+    try:
+        _compliance_trail = get_workspace_compliance_audit_trail(
+            active_workspace_id,
+            limit=50,
+            db_path=get_default_db_path(),
+        )
+        _ct_cols = st.columns(4)
+        _ct_cols[0].metric(
+            "Compliance Grade",
+            f"{_compliance_trail['compliance_grade']} ({_compliance_trail['compliance_score']}/100)",
+        )
+        _ct_cols[1].metric(
+            "Hard Caps",
+            "ENFORCED" if _compliance_trail["guardrail_posture"]["within_monthly_cap"] else "REVIEW",
+        )
+        _ct_cols[2].metric(
+            "Encrypted Channels",
+            f"{_compliance_trail['vault_status']['connected_channels']} / 2",
+        )
+        _ct_cols[3].metric(
+            "Workspace Team",
+            f"{_compliance_trail['access_control']['total_members']} members",
+        )
+        _ct_dl1, _ct_dl2 = st.columns(2)
+        _ct_dl1.download_button(
+            "Download Compliance Audit Trail (JSON)",
+            data=json.dumps(_compliance_trail, indent=2, ensure_ascii=False),
+            file_name=f"{safe_export_slug(audit_ws_label)}-compliance-audit-trail.json",
+            mime="application/json",
+            key="dl_ws_compliance_trail_json",
+        )
+        _ct_dl2.download_button(
+            "Download Compliance Audit Trail (CSV)",
+            data=build_compliance_audit_trail_csv(_compliance_trail),
+            file_name=f"{safe_export_slug(audit_ws_label)}-compliance-audit-trail.csv",
+            mime="text/csv",
+            key="dl_ws_compliance_trail_csv",
+        )
+        st.divider()
+    except Exception:
+        pass
     ws_events = list_activity_events(limit=50, workspace_id=active_workspace_id, db_path=get_default_db_path())
     if not is_admin_session:
         st.caption("Showing isolated guardrail and activity logs for your workspace only.")

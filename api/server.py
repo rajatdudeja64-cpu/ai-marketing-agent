@@ -56,6 +56,7 @@ from database.db import (
     compare_workflow_runs,
     ensure_workspace,
     get_kpi_trend_series,
+    get_workspace_compliance_audit_trail,
     get_workspace_executive_summary,
     get_workspace_onboarding_progress,
     get_workspace_settings,
@@ -77,6 +78,7 @@ from safety.guardrails import get_default_db_path, log_activity
 from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_compliance_audit_trail_csv,
     build_weekly_executive_digest_html,
     safe_export_slug,
 )
@@ -771,6 +773,39 @@ async def workspace_summary_get(request: Request) -> JSONResponse:
     return JSONResponse({"summary": summary}, status_code=200)
 
 
+async def workspace_audit_trail_get(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        limit = int(request.query_params.get("limit", "50"))
+    except ValueError:
+        limit = 50
+    try:
+        trail = get_workspace_compliance_audit_trail(
+            wid,
+            limit=limit,
+            db_path=get_default_db_path(),
+        )
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        csv_body = build_compliance_audit_trail_csv(trail)
+        slug = safe_export_slug(trail.get("business_name") or wid)
+        return Response(
+            content=csv_body,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{slug}-compliance-audit-trail.csv"',
+            },
+        )
+    return JSONResponse({"audit_trail": trail}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1274,6 +1309,7 @@ routes = [
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/audit-trail", workspace_audit_trail_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),

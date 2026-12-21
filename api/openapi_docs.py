@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.38"
+API_VERSION = "5.39"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -229,6 +229,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "responses": {"200": {"description": "Workspace executive summary JSON"}},
                 }
             },
+            "/workspaces/{workspace_id}/audit-trail": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Secret-safe workspace compliance & guardrail posture audit trail (JSON or ?format=csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace compliance score, RBAC roles, vault status & audit events"}},
+                }
+            },
             "/billing/webhook": {
                 "post": {
                     "tags": ["Global Billing"],
@@ -302,6 +310,7 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
       </p>
       <div class="actions">
         <a class="btn btn-primary" href="/openapi.json" target="_blank" rel="noopener">View OpenAPI JSON</a>
+        <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/security.html" target="_blank" rel="noopener">Security Trust Center</a>
         <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html" target="_blank" rel="noopener">Live System Status</a>
         <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/tools.html" target="_blank" rel="noopener">12 Free Browser Tools</a>
         <button type="button" class="btn btn-outline" id="tryHealthBtn">Try Live GET /health</button>
