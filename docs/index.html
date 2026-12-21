@@ -18,6 +18,48 @@
   <meta name="twitter:title" content="StrataMark AI — Your 7-Agent Autonomous Marketing Team" />
   <meta name="twitter:description" content="Google Ads &amp; Instagram automation with hard spend caps, encrypted channel vault, and human approval. Worldwide (USD, GBP, EUR, INR)." />
   <meta name="twitter:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
+        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 8 free browser Google Ads audit tools.",
+        "offers": [
+          { "@type": "Offer", "name": "Free Beta", "price": "0", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Pro Growth", "price": "24", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Agency Scale", "price": "79", "priceCurrency": "USD" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can StrataMark AI ever spend Google Ads budget without my approval?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Hard daily and monthly spend caps are enforced in code before any AI call runs, and every Google Ads API launch and Editor CSV export starts PAUSED by default."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are the 8 Google Ads audit and UTM tools free without login?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, and GA4 UTM Builder all run free in your browser with zero signup."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -231,7 +273,7 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">7 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">8 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
@@ -239,6 +281,7 @@
           <a href="#rsaCopyTool" class="free-tool-pill">5. Google Ad Preview</a>
           <a href="#keywordCleanerTool" class="free-tool-pill">6. Keyword Match Cleaner</a>
           <a href="#roasCalcTool" class="free-tool-pill">7. Break-Even ROAS &amp; CPC</a>
+          <a href="#utmBuilderTool" class="free-tool-pill">8. GA4 UTM &amp; ValueTrack</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -638,6 +681,51 @@ marketing</textarea>
           <div id="roasAdviceBox" class="alert alert-success pacing-advice"></div>
           <div class="tool-share-row">
             <button type="button" id="shareRoasLinkBtn" class="btn-secondary leak-copy-btn">Copy Shareable ROAS Link</button>
+          </div>
+        </div>
+
+        <div id="utmBuilderTool" class="card leak-card pacing-card utm-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE GA4 ATTRIBUTION TOOL · NO LOGIN NEEDED</span>
+              <h3>Google Ads ValueTrack &amp; Multi-Channel GA4 UTM Campaign Builder</h3>
+              <p class="muted">Generate clean GA4 UTM links across Google Ads, Instagram, LinkedIn, Dev.to, and Email while preserving existing query parameters and #anchors.</p>
+            </div>
+          </div>
+          <div class="landing-grid">
+            <label class="field">
+              <span>Base Landing Page URL (HTTPS)</span>
+              <input type="text" id="utmBaseUrlInput" value="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/#spendLeakScanner" />
+            </label>
+            <label class="field">
+              <span>Campaign Name (auto-formatted for GA4)</span>
+              <input type="text" id="utmCampaignInput" value="q1_growth_launch" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Creative / Content Label (Optional)</span>
+              <input type="text" id="utmContentInput" value="free_tools_v1" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Search Keyword Term (Optional)</span>
+              <input type="text" id="utmTermInput" value="google_ads_audit" maxlength="80" />
+            </label>
+          </div>
+          <div class="leak-neg-wrap">
+            <div class="leak-neg-bar">
+              <strong>Google Ads ValueTrack Tracking Template:</strong>
+              <button type="button" id="copyValueTrackBtn" class="btn-secondary leak-copy-btn">Copy ValueTrack Template</button>
+            </div>
+            <pre id="utmValueTrackOut" class="code-box leak-neg-box"></pre>
+          </div>
+          <div class="table-wrap utm-table-wrap">
+            <table class="utm-table">
+              <thead><tr><th>Channel</th><th>Source / Medium</th><th>Tagged GA4 URL</th><th>Copy</th></tr></thead>
+              <tbody id="utmChannelTableBody"></tbody>
+            </table>
+          </div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadUtmCsvBtn" class="btn-cta">Download Multi-Channel UTM CSV</button>
+            <button type="button" id="shareUtmLinkBtn" class="btn-secondary">Copy Shareable UTM Kit Link</button>
           </div>
         </div>
 

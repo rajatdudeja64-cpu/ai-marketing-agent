@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sitemap.xml

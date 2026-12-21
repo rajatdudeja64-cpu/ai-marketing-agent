@@ -28,6 +28,7 @@ from agents.orchestrator import run_marketing_workflow
 from agents.pacing_agent import forecast_budget_pacing
 from agents.roas_agent import calculate_roas_and_max_cpc
 from agents.rsa_audit_agent import audit_google_rsa_copy
+from agents.utm_agent import build_multi_channel_utm_kit
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import (
     authenticate_user,
@@ -222,6 +223,14 @@ class RoasProfitRequest(BaseModel):
     monthly_ad_spend: float = Field(default=2000.0, ge=0)
     current_cpc: float = Field(default=2.5, gt=0)
     currency: str = Field(default="USD", max_length=10)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class UtmLinksRequest(BaseModel):
+    base_url: str = Field(..., min_length=8, max_length=500)
+    campaign_name: str = Field(default="q1_launch", max_length=100)
+    content_label: str = Field(default="", max_length=100)
+    keyword_term: str = Field(default="", max_length=100)
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
@@ -882,6 +891,29 @@ async def roas_profit_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"roas_profit": report}, status_code=200)
 
 
+async def utm_links_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = UtmLinksRequest(**body)
+        kit = build_multi_channel_utm_kit(
+            base_url=req.base_url,
+            campaign_name=req.campaign_name,
+            content_label=req.content_label,
+            keyword_term=req.keyword_term,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"utm_kit": kit}, status_code=200)
+
+
 async def capture_lead_endpoint(request: Request) -> JSONResponse:
     """Public CORS-enabled endpoint for optional early-bird email & waitlist signups."""
     body, err = await _parse_json_body(request)
@@ -958,6 +990,7 @@ routes = [
     Route("/audit/rsa-copy", rsa_copy_audit_endpoint, methods=["POST"]),
     Route("/audit/keywords-clean", keyword_cleaner_endpoint, methods=["POST"]),
     Route("/audit/roas-profit", roas_profit_endpoint, methods=["POST"]),
+    Route("/audit/utm-links", utm_links_endpoint, methods=["POST"]),
     Route("/leads/capture", capture_lead_endpoint, methods=["POST"]),
     Route("/leads", list_leads_endpoint, methods=["GET"]),
     Route("/proposals/generate", generate_proposal_endpoint, methods=["POST"]),

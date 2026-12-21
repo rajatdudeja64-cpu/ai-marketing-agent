@@ -124,7 +124,7 @@ class Stage531LeadsAndRoasTests(unittest.TestCase):
         client = TestClient(app)
         h = client.get("/health")
         self.assertEqual(h.status_code, 200)
-        self.assertEqual(h.json()["version"], "5.31")
+        self.assertEqual(h.json()["version"], "5.32")
 
         res = client.post(
             "/audit/roas-profit",
@@ -150,7 +150,7 @@ class Stage531LeadsAndRoasTests(unittest.TestCase):
     def test_public_index_includes_roas_tool_and_lead_capture_box(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for token in [
-            "7 Free Browser Tools (Zero Login):",
+            "Free Browser Tools (Zero Login):",
             'href="#roasCalcTool"',
             'id="roasCalcTool"',
             'id="shareRoasLinkBtn"',

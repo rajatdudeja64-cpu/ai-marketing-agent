@@ -3245,6 +3245,195 @@ function initEarlyAccessLeadCapture() {
   });
 }
 
+function sanitizeUtmSlug(val, fallback = "campaign") {
+  const cleaned = String(val || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return (cleaned || fallback).slice(0, 64);
+}
+
+function buildUtmUrl(baseUrl, source, medium, campaign, content = "", term = "") {
+  const raw = String(baseUrl || "").trim();
+  const safeBase = /^https?:\/\//i.test(raw) ? raw : `https://${raw || "example.com"}`;
+  const u = new URL(safeBase);
+  const kept = new URLSearchParams();
+  u.searchParams.forEach((v, k) => {
+    if (!k.toLowerCase().startsWith("utm_")) kept.append(k, v);
+  });
+  kept.set("utm_source", sanitizeUtmSlug(source, "direct"));
+  kept.set("utm_medium", sanitizeUtmSlug(medium, "referral"));
+  kept.set("utm_campaign", sanitizeUtmSlug(campaign, "launch"));
+  if (String(content || "").trim()) kept.set("utm_content", sanitizeUtmSlug(content, "v1"));
+  if (String(term || "").trim()) kept.set("utm_term", sanitizeUtmSlug(term, "kw"));
+  u.search = kept.toString();
+  return u.toString();
+}
+
+function buildMultiChannelUtmKit(input) {
+  const baseUrl = String(input.baseUrl || "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/").trim();
+  const campSlug = sanitizeUtmSlug(input.campaign, "launch_campaign");
+  const contentSlug = String(input.content || "").trim() ? sanitizeUtmSlug(input.content, "") : "";
+  const termSlug = String(input.term || "").trim() ? sanitizeUtmSlug(input.term, "") : "";
+
+  const specs = [
+    ["Google Search Ads", "google", "cpc", contentSlug || "rsa_v1", termSlug],
+    ["Instagram Bio Link", "instagram", "social_bio", contentSlug || "profile_bio", ""],
+    ["Instagram Reel / Story", "instagram", "social_reel", contentSlug || "reel_cta", ""],
+    ["LinkedIn PDF Carousel", "linkedin", "social_organic", contentSlug || "pdf_carousel", ""],
+    ["Dev.to / Community Post", "devto", "referral", contentSlug || "article_link", ""],
+    ["Email / Early-Bird Waitlist", "newsletter", "email", contentSlug || "launch_email", ""],
+  ];
+
+  const channels = specs.map(([channel, src, med, cont, trm]) => ({
+    channel,
+    utm_source: src,
+    utm_medium: med,
+    utm_campaign: campSlug,
+    utm_content: cont,
+    utm_term: trm,
+    url: buildUtmUrl(baseUrl, src, med, campSlug, cont, trm),
+  }));
+
+  const finalUrlSuffix = `utm_source=google&utm_medium=cpc&utm_campaign=${campSlug}&utm_term={keyword}&utm_content={creative}`;
+  const valueTrackTemplate = `{lpurl}?${finalUrlSuffix}`;
+  return { campSlug, valueTrackTemplate, finalUrlSuffix, channels };
+}
+
+function buildUtmTrackingCsv(kit) {
+  const rows = [
+    toCsvLine(["Channel", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "Tagged URL"]),
+  ];
+  for (const row of kit.channels || []) {
+    rows.push(
+      toCsvLine([
+        row.channel,
+        row.utm_source,
+        row.utm_medium,
+        row.utm_campaign,
+        row.utm_content,
+        row.utm_term,
+        row.url,
+      ])
+    );
+  }
+  return rows.join("\n") + "\n";
+}
+
+function buildShareableUtmUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "utm");
+  if (params.baseUrl) qs.set("ubase", String(params.baseUrl).trim().slice(0, 260));
+  if (params.campaign) qs.set("ucamp", String(params.campaign).trim().slice(0, 80));
+  if (params.content) qs.set("ucont", String(params.content).trim().slice(0, 80));
+  if (params.term) qs.set("uterm", String(params.term).trim().slice(0, 80));
+  return `${cleanBase}?${qs.toString()}#utmBuilderTool`;
+}
+
+function parseUtmSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "utm" && !["ubase", "ucamp"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("ubase")) out.baseUrl = String(qs.get("ubase") || "").trim().slice(0, 260);
+  if (qs.has("ucamp")) out.campaign = String(qs.get("ucamp") || "").trim().slice(0, 80);
+  if (qs.has("ucont")) out.content = String(qs.get("ucont") || "").trim().slice(0, 80);
+  if (qs.has("uterm")) out.term = String(qs.get("uterm") || "").trim().slice(0, 80);
+  return Object.keys(out).length ? out : null;
+}
+
+function getUtmInputsFromDom() {
+  return {
+    baseUrl: ($("utmBaseUrlInput") && $("utmBaseUrlInput").value) || "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
+    campaign: ($("utmCampaignInput") && $("utmCampaignInput").value) || "q1_growth_launch",
+    content: ($("utmContentInput") && $("utmContentInput").value) || "",
+    term: ($("utmTermInput") && $("utmTermInput").value) || "",
+  };
+}
+
+function runUtmBuilderTool() {
+  if (!$("utmBaseUrlInput")) return;
+  let kit;
+  try {
+    kit = buildMultiChannelUtmKit(getUtmInputsFromDom());
+  } catch (_) {
+    return;
+  }
+  if ($("utmValueTrackOut")) $("utmValueTrackOut").textContent = kit.valueTrackTemplate;
+  const tbody = $("utmChannelTableBody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+  for (const row of kit.channels) {
+    const tr = document.createElement("tr");
+    const tdCh = document.createElement("td");
+    tdCh.textContent = row.channel;
+    const tdSm = document.createElement("td");
+    tdSm.textContent = `${row.utm_source} / ${row.utm_medium}`;
+    const tdUrl = document.createElement("td");
+    const code = document.createElement("code");
+    code.textContent = row.url;
+    tdUrl.append(code);
+    const tdAct = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-secondary leak-copy-btn";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(row.url);
+        flashButtonLabel(btn, "Copied!");
+      } catch (_) {
+        flashButtonLabel(btn, "Select URL");
+      }
+    });
+    tdAct.append(btn);
+    tr.append(tdCh, tdSm, tdUrl, tdAct);
+    tbody.append(tr);
+  }
+}
+
+function applyUtmUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseUtmSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.baseUrl !== undefined && $("utmBaseUrlInput")) $("utmBaseUrlInput").value = p.baseUrl;
+  if (p.campaign !== undefined && $("utmCampaignInput")) $("utmCampaignInput").value = p.campaign;
+  if (p.content !== undefined && $("utmContentInput")) $("utmContentInput").value = p.content;
+  if (p.term !== undefined && $("utmTermInput")) $("utmTermInput").value = p.term;
+  return true;
+}
+
+function initUtmBuilderTool() {
+  ["utmBaseUrlInput", "utmCampaignInput", "utmContentInput", "utmTermInput"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runUtmBuilderTool);
+  });
+  wireBoxCopy("copyValueTrackBtn", "utmValueTrackOut", "Copied Template!");
+  const dlBtn = $("downloadUtmCsvBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const kit = buildMultiChannelUtmKit(getUtmInputsFromDom());
+      const csv = buildUtmTrackingCsv(kit);
+      downloadTextFile(`${safeExportSlug(kit.campSlug)}-utm-links.csv`, csv, "text/csv;charset=utf-8");
+      logActivity("UTM_TRACKING_CSV_DOWNLOADED", { campaign: kit.campSlug }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Downloaded UTM CSV!");
+    });
+  }
+  const shareBtn = $("shareUtmLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareableUtmUrl(`${window.location.origin}${window.location.pathname}`, getUtmInputsFromDom());
+      copyAndSyncShareUrl(shareUrl, shareBtn, "UTM Link Copied!", "UTM_KIT_LINK_SHARED", {});
+    });
+  }
+  const loadedFromUrl = applyUtmUrlParams();
+  runUtmBuilderTool();
+  if (loadedFromUrl && $("utmBuilderTool") && $("utmBuilderTool").scrollIntoView) {
+    setTimeout(() => $("utmBuilderTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -3254,6 +3443,7 @@ function init() {
   initRsaCopyValidator();
   initKeywordCleanerTool();
   initRoasCalculator();
+  initUtmBuilderTool();
   initUnifiedScorecard();
   initEarlyAccessLeadCapture();
   initDemoExportButtons();

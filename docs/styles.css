@@ -1178,6 +1178,22 @@ th {
   white-space: nowrap;
 }
 
+.utm-card {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 55%),
+              var(--surface);
+}
+
+.utm-table-wrap {
+  margin-top: 12px;
+}
+
+.utm-table td code {
+  font-size: 0.76rem;
+  color: #a7f3d0;
+  word-break: break-all;
+}
+
 .status-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

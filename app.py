@@ -10,7 +10,9 @@ from agents.audit_agent import SUPPORTED_INDUSTRIES, audit_google_ads_spend
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.pacing_agent import forecast_budget_pacing
+from agents.roas_agent import calculate_roas_and_max_cpc
 from agents.rsa_audit_agent import audit_google_rsa_copy
+from agents.utm_agent import build_multi_channel_utm_kit
 from agents.instagram_agent import (
     build_instagram_caption,
     execute_approved_instagram_media,
@@ -75,7 +77,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.31")
+init_sentry_telemetry(release="stratamark-ai@5.32")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1441,16 +1443,17 @@ with st.expander("Google Ads Spend-Leak & Negative Keyword Auditor ($0 Instant S
 
 with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
     st.caption(
-        "Five instant deterministic tools: forecast Google Ads overspend pacing, audit landing-page message match, "
-        "generate a branded 1-click Agency Client Pitch Proposal (HTML / PDF), validate RSA ad copy, and clean keyword match types."
+        "Six instant deterministic tools: budget pacing, landing-page message match, white-label agency proposals, "
+        "RSA copy validation, keyword match cleaning, and break-even ROAS + GA4 UTM tracking."
     )
-    gtab1, gtab2, gtab3, gtab4, gtab5 = st.tabs(
+    gtab1, gtab2, gtab3, gtab4, gtab5, gtab6 = st.tabs(
         [
             "1. Budget Pacing Forecaster",
             "2. Landing Page Message-Match",
             "3. Agency Pitch Proposal PDF",
             "4. Google Search RSA Validator",
             "5. Keyword Match-Type Cleaner",
+            "6. ROAS & GA4 UTM Studio",
         ]
     )
 
@@ -1648,6 +1651,66 @@ with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
                 file_name=f"{safe_export_slug(kw_camp or 'keywords')}-paused.csv",
                 mime="text/csv",
                 key="dl_kw_clean_paused_csv",
+            )
+
+    with gtab6:
+        st.write("**A. Break-Even ROAS & Max-CPC Profit Calculator**")
+        rc1, rc2, rc3, rc4, rc5 = st.columns(5)
+        r_aov = rc1.number_input("Avg Order Value / LTV", min_value=1.0, value=180.0, step=10.0, key="roas_aov_in")
+        r_margin = rc2.number_input("Gross Margin (%)", min_value=1.0, max_value=100.0, value=45.0, step=1.0, key="roas_margin_in")
+        r_conv = rc3.number_input("Conv. Rate (%)", min_value=0.1, max_value=100.0, value=3.2, step=0.1, key="roas_conv_in")
+        r_spend = rc4.number_input("Monthly Spend", min_value=0.0, value=2000.0, step=100.0, key="roas_spend_in")
+        r_cpc = rc5.number_input("Current Avg CPC", min_value=0.05, value=1.80, step=0.1, key="roas_cpc_in")
+        if st.button("Calculate Break-Even ROAS & Max CPC", type="primary", key="run_roas_calc_btn"):
+            try:
+                st.session_state["roas_report"] = calculate_roas_and_max_cpc(
+                    avg_order_value=float(r_aov),
+                    gross_margin_pct=float(r_margin),
+                    conversion_rate_pct=float(r_conv),
+                    monthly_ad_spend=float(r_spend),
+                    current_cpc=float(r_cpc),
+                    currency=st.session_state.get("biz_currency", "USD"),
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+        roas_rep = st.session_state.get("roas_report")
+        if roas_rep:
+            rcur = roas_rep["currency"]
+            rm1, rm2, rm3, rm4 = st.columns(4)
+            rm1.metric("Break-Even ROAS", f"{roas_rep['break_even_roas']:.2f}x", roas_rep["status"])
+            rm2.metric("Max Profitable CPC", f"{rcur} {roas_rep['max_profitable_cpc']:.2f}")
+            rm3.metric("Safe Target CPC (25% Buffer)", f"{rcur} {roas_rep['safe_target_cpc']:.2f}")
+            rm4.metric("Projected Net Profit / Mo", f"{rcur} {roas_rep['projected_net_profit']:,.0f}")
+            for rec in roas_rep["recommendations"]:
+                st.info(rec)
+
+        st.divider()
+        st.write("**B. GA4 Multi-Channel UTM Builder & Google Ads ValueTrack Template**")
+        uc1, uc2, uc3 = st.columns([2, 1, 1])
+        u_base = uc1.text_input("Base Landing URL (HTTPS)", value=st.session_state.get("landing_url", "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/"), key="utm_base_in")
+        u_camp = uc2.text_input("Campaign Slug", value="q1_growth_launch", key="utm_camp_in")
+        u_content = uc3.text_input("Creative / Content Tag", value="free_tools_v1", key="utm_content_in")
+        if st.button("Generate 6-Channel UTM Kit & ValueTrack", key="run_utm_btn"):
+            try:
+                st.session_state["utm_kit"] = build_multi_channel_utm_kit(
+                    base_url=u_base,
+                    campaign_name=u_camp,
+                    content_label=u_content,
+                    workspace_id=active_workspace_id,
+                )
+            except ValueError as exc:
+                st.error(str(exc))
+        utm_kit = st.session_state.get("utm_kit")
+        if utm_kit:
+            st.code(utm_kit["google_ads_valuetrack_template"], language="text")
+            st.dataframe(utm_kit["channel_links"], width="stretch")
+            st.download_button(
+                "Download Multi-Channel UTM Sheet CSV",
+                data=utm_kit["tracking_csv"],
+                file_name=f"{safe_export_slug(utm_kit['campaign_slug'])}-utm-links.csv",
+                mime="text/csv",
+                key="dl_utm_kit_csv",
             )
             st.caption("Automatically embeds any Spend-Leak, Budget Pacing, or Landing Page audits run in this session.")
 

@@ -99,7 +99,7 @@ class StreamlitAppTests(unittest.TestCase):
         tab_labels = [t.label for t in at.tabs]
         for expected_tab in ("1. Strategy", "2. Keywords & Audience", "3. Ads & Instagram", "4. Launch to Google Ads", "5. Publish to Instagram"):
             self.assertIn(expected_tab, tab_labels)
-        self.assertEqual(len(at.tabs), 10)
+        self.assertEqual(len(at.tabs), 11)
         self.assertEqual(len(at.error), 0)
         self.assertTrue(any("1-Click Client Export Pack" in e.label for e in at.expander))
 

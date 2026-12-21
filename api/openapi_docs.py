@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.31"
+API_VERSION = "5.32"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -110,6 +110,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Calculate break-even ROAS, break-even CPA, max profitable CPC, and safe target CPC",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Break-even ROAS and CPC guardrail report"}},
+                }
+            },
+            "/audit/utm-links": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Generate 6-channel GA4 UTM links, Google Ads ValueTrack template, and tracking sheet CSV",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Multi-channel GA4 UTM kit and ValueTrack template"}},
                 }
             },
             "/leads/capture": {
