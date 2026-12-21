@@ -3434,6 +3434,194 @@ function initUtmBuilderTool() {
   }
 }
 
+function computeInstagramAccountHealth(input) {
+  const followers = Math.max(1, Math.round(Number(input.followers) || 5000));
+  const likes = Math.max(0, Number(input.likes) || 0);
+  const comments = Math.max(0, Number(input.comments) || 0);
+  const saves = Math.max(0, Number(input.saves) || 0);
+  const reels = Math.max(0, Math.min(21, Math.round(Number(input.reels) || 0)));
+  const carousels = Math.max(0, Math.min(21, Math.round(Number(input.carousels) || 0)));
+  const ctaRaw = String(input.ctaMode || "LINK_IN_BIO").trim().toUpperCase();
+  const ctaMode = ["LINK_IN_BIO", "DM_KEYWORD", "NONE"].includes(ctaRaw) ? ctaRaw : "LINK_IN_BIO";
+
+  const interactions = likes + comments + saves;
+  const erPct = Math.round((interactions / followers) * 10000) / 100;
+  const viralPct = interactions > 0 ? Math.round((saves / interactions) * 1000) / 10 : 0;
+  const feedPosts = reels + carousels;
+  const reelBoost = reels >= 2 ? 1.45 : (reels === 1 ? 1.15 : 0.75);
+  const estReach = Math.round(Math.max(followers * 0.08, interactions * 14) * reelBoost);
+
+  let score = 0;
+  const fixes = [];
+
+  if (erPct >= 3.5) score += 35;
+  else if (erPct >= 1.8) score += 26;
+  else if (erPct >= 0.8) {
+    score += 18;
+    fixes.push("ENGAGEMENT — Strengthen your 2-second Reel hook & Slide-1 contrast to lift ER above 2%.");
+  } else {
+    score += 9;
+    fixes.push("LOW ENGAGEMENT — Shift toward 15-20s problem/solution Reels with crisp captions & native Story polls.");
+  }
+
+  if (viralPct >= 25) score += 25;
+  else if (viralPct >= 12) score += 18;
+  else {
+    score += 8;
+    fixes.push("SAVES & SHARES — Add saveable checklist Carousels so non-followers bookmark & share your posts.");
+  }
+
+  if (reels >= 2 && carousels >= 1 && feedPosts <= 5) score += 25;
+  else if (reels === 0) {
+    score += 8;
+    fixes.push("NO REELS — Reels drive 3x-6x higher non-follower discovery reach; schedule at least 2 short Reels/week.");
+  } else if (feedPosts > 6) {
+    score += 14;
+    fixes.push("OVER-POSTING — Space Feed posts 48h apart (2 Reels + 1 Carousel + 3 Stories/wk) to avoid burnout.");
+  } else {
+    score += 17;
+    fixes.push("FORMAT MIX — Pair 2 discovery Reels with 1 saveable 5-slide Carousel weekly for balanced reach & trust.");
+  }
+
+  if (ctaMode === "LINK_IN_BIO") score += 15;
+  else if (ctaMode === "DM_KEYWORD") {
+    score += 5;
+    fixes.push("DM RESTRICTION RISK — Swap 'DM us / Comment keyword' triggers for clean 'Link in Bio' CTAs to protect account messaging.");
+  } else {
+    score += 7;
+    fixes.push("MISSING CTA — Add one consistent 'Try Free via Link in Bio' CTA on Slide 5 and Reel endings.");
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  const grade = score >= 85 ? "A" : (score >= 72 ? "B" : (score >= 58 ? "C" : (score >= 42 ? "D" : "F")));
+  return { followers, erPct, viralPct, estReach, score, grade, ctaMode, fixes };
+}
+
+function buildShareableIgAuditUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "ig");
+  qs.set("igfol", String(Math.max(1, Math.round(Number(params.followers) || 5000))));
+  qs.set("iglik", String(Math.max(0, Number(params.likes) || 0)));
+  qs.set("igcom", String(Math.max(0, Number(params.comments) || 0)));
+  qs.set("igsav", String(Math.max(0, Number(params.saves) || 0)));
+  qs.set("igreel", String(Math.max(0, Math.min(21, Math.round(Number(params.reels) || 0)))));
+  qs.set("igcar", String(Math.max(0, Math.min(21, Math.round(Number(params.carousels) || 0)))));
+  const cta = ["LINK_IN_BIO", "DM_KEYWORD", "NONE"].includes(String(params.ctaMode || "").toUpperCase())
+    ? String(params.ctaMode).toUpperCase()
+    : "LINK_IN_BIO";
+  qs.set("igcta", cta);
+  return `${cleanBase}?${qs.toString()}#igAuditTool`;
+}
+
+function parseIgAuditSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "ig" && !["igfol", "iglik", "igcta"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("igfol")) {
+    const n = Math.round(Number(qs.get("igfol")));
+    if (Number.isFinite(n) && n >= 1 && n <= 500000000) out.followers = n;
+  }
+  if (qs.has("iglik")) {
+    const n = Number(qs.get("iglik"));
+    if (Number.isFinite(n) && n >= 0) out.likes = n;
+  }
+  if (qs.has("igcom")) {
+    const n = Number(qs.get("igcom"));
+    if (Number.isFinite(n) && n >= 0) out.comments = n;
+  }
+  if (qs.has("igsav")) {
+    const n = Number(qs.get("igsav"));
+    if (Number.isFinite(n) && n >= 0) out.saves = n;
+  }
+  if (qs.has("igreel")) {
+    const n = Math.round(Number(qs.get("igreel")));
+    if (Number.isFinite(n) && n >= 0 && n <= 21) out.reels = n;
+  }
+  if (qs.has("igcar")) {
+    const n = Math.round(Number(qs.get("igcar")));
+    if (Number.isFinite(n) && n >= 0 && n <= 21) out.carousels = n;
+  }
+  if (qs.has("igcta")) {
+    const c = String(qs.get("igcta") || "").trim().toUpperCase();
+    if (["LINK_IN_BIO", "DM_KEYWORD", "NONE"].includes(c)) out.ctaMode = c;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function getIgAuditInputsFromDom() {
+  return {
+    followers: ($("igFollowersInput") && $("igFollowersInput").value) || 5000,
+    likes: ($("igLikesInput") && $("igLikesInput").value) || 0,
+    comments: ($("igCommentsInput") && $("igCommentsInput").value) || 0,
+    saves: ($("igSavesInput") && $("igSavesInput").value) || 0,
+    reels: ($("igReelsInput") && $("igReelsInput").value) || 0,
+    carousels: ($("igCarouselsInput") && $("igCarouselsInput").value) || 0,
+    ctaMode: ($("igCtaSelect") && $("igCtaSelect").value) || "LINK_IN_BIO",
+  };
+}
+
+function runIgAuditTool() {
+  if (!$("igFollowersInput")) return;
+  const r = computeInstagramAccountHealth(getIgAuditInputsFromDom());
+  if ($("igScoreOut")) $("igScoreOut").textContent = `${r.score} / 100 (Grade ${r.grade})`;
+  if ($("igErOut")) $("igErOut").textContent = `${r.erPct.toFixed(2)}%`;
+  if ($("igViralOut")) $("igViralOut").textContent = `${r.viralPct.toFixed(1)}%`;
+  if ($("igReachOut")) $("igReachOut").textContent = `~${r.estReach.toLocaleString("en-US")}`;
+
+  const wrap = $("igFixesOut");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (!r.fixes.length) {
+    const ok = document.createElement("div");
+    ok.className = "lp-check-pass";
+    ok.textContent = "PASS — Healthy engagement rate, strong save/share virality, balanced Reel + Carousel cadence, and safe Link-in-Bio CTA!";
+    wrap.append(ok);
+  } else {
+    for (const msg of r.fixes) {
+      const div = document.createElement("div");
+      div.className = "leak-flag-item";
+      div.textContent = msg;
+      wrap.append(div);
+    }
+  }
+}
+
+function applyIgAuditUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseIgAuditSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.followers !== undefined && $("igFollowersInput")) $("igFollowersInput").value = String(p.followers);
+  if (p.likes !== undefined && $("igLikesInput")) $("igLikesInput").value = String(p.likes);
+  if (p.comments !== undefined && $("igCommentsInput")) $("igCommentsInput").value = String(p.comments);
+  if (p.saves !== undefined && $("igSavesInput")) $("igSavesInput").value = String(p.saves);
+  if (p.reels !== undefined && $("igReelsInput")) $("igReelsInput").value = String(p.reels);
+  if (p.carousels !== undefined && $("igCarouselsInput")) $("igCarouselsInput").value = String(p.carousels);
+  if (p.ctaMode !== undefined && $("igCtaSelect")) $("igCtaSelect").value = p.ctaMode;
+  return true;
+}
+
+function initIgAuditTool() {
+  ["igFollowersInput", "igLikesInput", "igCommentsInput", "igSavesInput", "igReelsInput", "igCarouselsInput", "igCtaSelect"].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("input", runIgAuditTool);
+    el.addEventListener("change", runIgAuditTool);
+  });
+  const shareBtn = $("shareIgAuditBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareableIgAuditUrl(`${window.location.origin}${window.location.pathname}`, getIgAuditInputsFromDom());
+      copyAndSyncShareUrl(shareUrl, shareBtn, "IG Audit Link Copied!", "IG_AUDIT_LINK_SHARED", {});
+    });
+  }
+  const loadedFromUrl = applyIgAuditUrlParams();
+  runIgAuditTool();
+  if (loadedFromUrl && $("igAuditTool") && $("igAuditTool").scrollIntoView) {
+    setTimeout(() => $("igAuditTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -3444,6 +3632,7 @@ function init() {
   initKeywordCleanerTool();
   initRoasCalculator();
   initUtmBuilderTool();
+  initIgAuditTool();
   initUnifiedScorecard();
   initEarlyAccessLeadCapture();
   initDemoExportButtons();

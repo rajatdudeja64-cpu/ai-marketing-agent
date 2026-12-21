@@ -73,11 +73,12 @@ from utils.exports import (
     build_google_ads_editor_csv,
     build_instagram_calendar_csv,
     build_negative_keywords_csv,
+    build_weekly_executive_digest_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.32")
+init_sentry_telemetry(release="stratamark-ai@5.33")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1903,6 +1904,29 @@ with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_sh
     saved_runs = list_workflow_runs(limit=15, workspace_id=active_workspace_id, db_path=db_path)
     saved_snaps = list_performance_snapshots(limit=15, workspace_id=active_workspace_id, db_path=db_path)
     trend_points = get_kpi_trend_series(workspace_id=active_workspace_id, limit=20, db_path=db_path)
+    digest_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+    digest_cal = list_content_calendar(limit=50, workspace_id=active_workspace_id, db_path=db_path)
+    digest_events = list_activity_events(limit=10, workspace_id=active_workspace_id, db_path=db_path)
+    digest_leads_count = len(list_leads(limit=200, db_path=db_path)) if is_admin_session else 0
+    weekly_digest_html = build_weekly_executive_digest_html(
+        workspace_name=digest_ws_label,
+        agency_name=st.session_state.get("biz_name", "StrataMark AI"),
+        currency=st.session_state.get("biz_currency", "USD"),
+        kpi_snapshot=saved_snaps[0] if saved_snaps else None,
+        spend_leak_report=st.session_state.get("spend_leak_audit"),
+        pacing_report=st.session_state.get("pacing_report"),
+        runs_count=len(saved_runs),
+        drafts_count=len(digest_cal),
+        leads_count=digest_leads_count,
+        activity_events=digest_events,
+    )
+    st.download_button(
+        "Download Weekly Client Executive Digest (HTML / Save as PDF)",
+        data=weekly_digest_html,
+        file_name=f"{safe_export_slug(digest_ws_label)}-weekly-executive-digest.html",
+        mime="text/html",
+        key="dl_weekly_exec_digest_html",
+    )
 
     st.write("**KPI Trend Charts (Historical Performance)**")
     if len(trend_points) >= 2:

@@ -629,3 +629,141 @@ def build_agency_proposal_html(
   </div>
 </body>
 </html>"""
+
+
+def build_weekly_executive_digest_html(
+    workspace_name: str,
+    agency_name: str = "StrataMark AI",
+    currency: str = "USD",
+    kpi_snapshot: dict | None = None,
+    spend_leak_report: dict | None = None,
+    pacing_report: dict | None = None,
+    ig_health_report: dict | None = None,
+    runs_count: int = 0,
+    drafts_count: int = 0,
+    leads_count: int = 0,
+    activity_events: list[dict] | None = None,
+) -> str:
+    """Build a boardroom-ready, XSS-safe Weekly Client Executive Digest (HTML / Save-as-PDF)."""
+    esc = html.escape
+    ws = str(workspace_name or "Client Workspace").strip() or "Client Workspace"
+    agency = str(agency_name or "StrataMark AI").strip() or "StrataMark AI"
+    cur = str(currency or "USD").strip().upper()
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    sections: list[str] = []
+    if isinstance(kpi_snapshot, dict) and kpi_snapshot:
+        h_score = kpi_snapshot.get("health_score", kpi_snapshot.get("Health Score", "N/A"))
+        ctr = kpi_snapshot.get("google_ads_ctr", kpi_snapshot.get("Google Ads CTR (%)", "N/A"))
+        ig_fol = kpi_snapshot.get("instagram_followers", kpi_snapshot.get("Instagram Followers", "N/A"))
+        sections.append(
+            f"<div class='card'><h3>Cross-Channel KPI Snapshot</h3>"
+            f"<p>Marketing Health Score: <strong>{esc(str(h_score))}</strong> · "
+            f"Google Ads CTR: <strong>{esc(str(ctr))}%</strong> · "
+            f"Instagram Followers: <strong>{esc(str(ig_fol))}</strong></p></div>"
+        )
+    if isinstance(spend_leak_report, dict) and spend_leak_report:
+        sections.append(
+            f"<div class='card'><h3>Google Ads Spend-Leak Guardrail</h3>"
+            f"<p>Efficiency Score: <strong>{esc(str(spend_leak_report.get('efficiency_score', 'N/A')))}/100</strong> · "
+            f"Estimated Monthly Waste Caught: <strong>{esc(cur)} {float(spend_leak_report.get('estimated_monthly_waste', 0) or 0):,.2f}</strong></p></div>"
+        )
+    if isinstance(pacing_report, dict) and pacing_report:
+        sections.append(
+            f"<div class='card'><h3>Monthly Budget Pacing Lock</h3>"
+            f"<p>Status: <strong>{esc(str(pacing_report.get('status', 'ON_TRACK')))}</strong> · "
+            f"Safe Daily Cap: <strong>{esc(cur)} {float(pacing_report.get('recommended_daily_cap', 0) or 0):,.2f}/day</strong></p></div>"
+        )
+    if isinstance(ig_health_report, dict) and ig_health_report:
+        sections.append(
+            f"<div class='card'><h3>Instagram Account Health Audit</h3>"
+            f"<p>Health Score: <strong>{esc(str(ig_health_report.get('health_score', 'N/A')))}/100 (Grade {esc(str(ig_health_report.get('grade', 'B')))})</strong> · "
+            f"Engagement Rate: <strong>{esc(str(ig_health_report.get('engagement_rate_pct', 0)))}%</strong> · "
+            f"CTA Mode: <strong>{esc(str(ig_health_report.get('cta_mode', 'LINK_IN_BIO')))}</strong></p></div>"
+        )
+    if not sections:
+        sections.append(
+            "<div class='card'><h3>Active Guardrail Status</h3>"
+            "<p>All financial and publishing guardrails are active. Run a Performance Audit or Guardrail Calculator to populate detailed weekly metrics here.</p></div>"
+        )
+
+    event_rows = []
+    for ev in (activity_events or [])[:10]:
+        event_rows.append(
+            f"<tr><td>{esc(str(ev.get('timestamp', '')))}</td>"
+            f"<td><code>{esc(str(ev.get('action', '')))}</code></td>"
+            f"<td>{esc(str(ev.get('status', '')))}</td></tr>"
+        )
+    events_table = (
+        "<table><thead><tr><th>Timestamp</th><th>Action</th><th>Status</th></tr></thead>"
+        f"<tbody>{''.join(event_rows)}</tbody></table>"
+        if event_rows
+        else "<p class='muted'>No compliance activity events recorded yet this week.</p>"
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{esc(ws)} — Weekly Executive Digest ({esc(agency)})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.55; }}
+    .wrap {{ max-width: 900px; margin: 28px auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(15,23,42,0.08); }}
+    .hero {{ background: linear-gradient(135deg, #0b1220 0%, #162447 55%, #064e3b 100%); color: #f8fafc; padding: 28px 34px; }}
+    .top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }}
+    .pill {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #6ee7b7; font-weight: 700; }}
+    .print-btn {{ background: #10b981; color: #052e16; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }}
+    .body {{ padding: 26px 34px; }}
+    .kpis {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 20px; }}
+    .kpi {{ background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }}
+    .kpi span {{ display: block; font-size: 11px; color: #475569; text-transform: uppercase; }}
+    .kpi strong {{ font-size: 20px; }}
+    .card {{ background: #f8fafc; border-left: 4px solid #0ea5e9; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }}
+    .card h3 {{ margin: 0 0 4px; font-size: 15px; }}
+    .card p {{ margin: 0; font-size: 14px; }}
+    table {{ width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }}
+    th, td {{ border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }}
+    th {{ background: #f1f5f9; }}
+    .guard {{ background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 14px 16px; margin-top: 16px; font-size: 14px; }}
+    .muted {{ color: #64748b; font-size: 13px; }}
+    .footer {{ background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 34px; font-size: 12px; color: #64748b; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }}
+    @media print {{ body {{ background: #fff; }} .wrap {{ margin: 0; border: none; box-shadow: none; }} .print-btn {{ display: none; }} }}
+    @media (max-width: 720px) {{ .kpis {{ grid-template-columns: 1fr; }} }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="top">
+        <span class="pill">{esc(agency)} · Weekly Executive Digest</span>
+        <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <h1 style="margin: 10px 0 4px; font-size: 26px;">{esc(ws)} — Weekly Marketing &amp; Guardrail Summary</h1>
+      <p style="margin: 0; color: #cbd5e1; font-size: 14px;">Currency: <strong>{esc(cur)}</strong> · Generated {esc(generated_at)}</p>
+    </header>
+    <main class="body">
+      <div class="kpis">
+        <div class="kpi"><span>Saved Workflow Runs</span><strong>{int(runs_count)}</strong></div>
+        <div class="kpi"><span>Scheduled IG Drafts</span><strong>{int(drafts_count)}</strong></div>
+        <div class="kpi"><span>Early-Bird Leads</span><strong>{int(leads_count)}</strong></div>
+        <div class="kpi"><span>Guardrail Lock</span><strong style="color:#047857;">ACTIVE</strong></div>
+      </div>
+
+      <h2 style="font-size: 17px; margin: 18px 0 10px;">1. Channel Diagnostics &amp; Guardrail Findings</h2>
+      {"".join(sections)}
+
+      <h2 style="font-size: 17px; margin: 22px 0 10px;">2. Recent Audited Compliance Activity</h2>
+      {events_table}
+
+      <div class="guard">
+        <strong>Verified Safety Controls:</strong> Hard daily &amp; monthly spend caps enforced in code · Google Ads campaigns launch <strong>PAUSED</strong> · Instagram posts remain <strong>DRAFT</strong> until human click approval · Channel tokens encrypted with Fernet AES-128-CBC.
+      </div>
+    </main>
+    <footer class="footer">
+      <span>Prepared by {esc(agency)} · Workspace: {esc(ws)}</span>
+      <span>Powered by StrataMark AI · Zero Unauthorized Ad Spend</span>
+    </footer>
+  </div>
+</body>
+</html>"""

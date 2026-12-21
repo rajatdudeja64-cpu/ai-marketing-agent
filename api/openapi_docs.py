@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.32"
+API_VERSION = "5.33"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -118,6 +118,22 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate 6-channel GA4 UTM links, Google Ads ValueTrack template, and tracking sheet CSV",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Multi-channel GA4 UTM kit and ValueTrack template"}},
+                }
+            },
+            "/audit/instagram-health": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Audit Instagram engagement rate, save/share virality, Reel cadence, and Bio-CTA safety",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Instagram Account Health Score and 7-day blueprint"}},
+                }
+            },
+            "/reports/weekly-digest": {
+                "post": {
+                    "tags": ["Agency Exports"],
+                    "summary": "Generate boardroom-ready Weekly Client Executive Digest (HTML / Save-as-PDF)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "HTML weekly executive digest (JSON or attachment via ?format=html)"}},
                 }
             },
             "/leads/capture": {

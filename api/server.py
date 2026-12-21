@@ -22,6 +22,7 @@ from starlette.routing import Route
 from api.openapi_docs import API_VERSION, build_api_docs_html, build_openapi_spec
 
 from agents.audit_agent import audit_google_ads_spend
+from agents.ig_audit_agent import audit_instagram_account_health
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.orchestrator import run_marketing_workflow
@@ -68,7 +69,12 @@ from database.vault import (
 )
 from database.leads import capture_lead, list_leads
 from safety.guardrails import get_default_db_path
-from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
+from utils.exports import (
+    build_agency_proposal_html,
+    build_audit_log_csv,
+    build_weekly_executive_digest_html,
+    safe_export_slug,
+)
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
 init_sentry_telemetry(release=f"stratamark-ai@{API_VERSION}")
@@ -232,6 +238,31 @@ class UtmLinksRequest(BaseModel):
     content_label: str = Field(default="", max_length=100)
     keyword_term: str = Field(default="", max_length=100)
     workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class InstagramHealthAuditRequest(BaseModel):
+    followers: int = Field(..., gt=0, le=500_000_000)
+    avg_likes: float = Field(..., ge=0)
+    avg_comments: float = Field(default=0.0, ge=0)
+    avg_saves_shares: float = Field(default=0.0, ge=0)
+    weekly_reels: int = Field(default=2, ge=0, le=21)
+    weekly_carousels: int = Field(default=1, ge=0, le=21)
+    cta_mode: str = Field(default="LINK_IN_BIO", max_length=32)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class WeeklyDigestRequest(BaseModel):
+    workspace_name: str = Field(..., min_length=1, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=120)
+    currency: str = Field(default="USD", max_length=10)
+    kpi_snapshot: dict | None = Field(default=None)
+    spend_leak_report: dict | None = Field(default=None)
+    pacing_report: dict | None = Field(default=None)
+    ig_health_report: dict | None = Field(default=None)
+    runs_count: int = Field(default=0, ge=0)
+    drafts_count: int = Field(default=0, ge=0)
+    leads_count: int = Field(default=0, ge=0)
+    activity_events: list[dict] | None = Field(default=None)
 
 
 class LeadCaptureRequest(BaseModel):
@@ -914,6 +945,70 @@ async def utm_links_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"utm_kit": kit}, status_code=200)
 
 
+async def instagram_health_audit_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = InstagramHealthAuditRequest(**body)
+        report = audit_instagram_account_health(
+            followers=req.followers,
+            avg_likes=req.avg_likes,
+            avg_comments=req.avg_comments,
+            avg_saves_shares=req.avg_saves_shares,
+            weekly_reels=req.weekly_reels,
+            weekly_carousels=req.weekly_carousels,
+            cta_mode=req.cta_mode,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"instagram_audit": report}, status_code=200)
+
+
+async def weekly_digest_endpoint(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WeeklyDigestRequest(**body)
+        html_doc = build_weekly_executive_digest_html(
+            workspace_name=req.workspace_name,
+            agency_name=req.agency_name,
+            currency=req.currency,
+            kpi_snapshot=req.kpi_snapshot,
+            spend_leak_report=req.spend_leak_report,
+            pacing_report=req.pacing_report,
+            ig_health_report=req.ig_health_report,
+            runs_count=req.runs_count,
+            drafts_count=req.drafts_count,
+            leads_count=req.leads_count,
+            activity_events=req.activity_events,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    filename = f"{safe_export_slug(req.workspace_name)}-weekly-executive-digest.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse({"filename": filename, "html": html_doc}, status_code=200)
+
+
 async def capture_lead_endpoint(request: Request) -> JSONResponse:
     """Public CORS-enabled endpoint for optional early-bird email & waitlist signups."""
     body, err = await _parse_json_body(request)
@@ -991,6 +1086,8 @@ routes = [
     Route("/audit/keywords-clean", keyword_cleaner_endpoint, methods=["POST"]),
     Route("/audit/roas-profit", roas_profit_endpoint, methods=["POST"]),
     Route("/audit/utm-links", utm_links_endpoint, methods=["POST"]),
+    Route("/audit/instagram-health", instagram_health_audit_endpoint, methods=["POST"]),
+    Route("/reports/weekly-digest", weekly_digest_endpoint, methods=["POST"]),
     Route("/leads/capture", capture_lead_endpoint, methods=["POST"]),
     Route("/leads", list_leads_endpoint, methods=["GET"]),
     Route("/proposals/generate", generate_proposal_endpoint, methods=["POST"]),

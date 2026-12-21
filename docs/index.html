@@ -273,7 +273,7 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">8 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">9 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
@@ -282,6 +282,7 @@
           <a href="#keywordCleanerTool" class="free-tool-pill">6. Keyword Match Cleaner</a>
           <a href="#roasCalcTool" class="free-tool-pill">7. Break-Even ROAS &amp; CPC</a>
           <a href="#utmBuilderTool" class="free-tool-pill">8. GA4 UTM &amp; ValueTrack</a>
+          <a href="#igAuditTool" class="free-tool-pill">9. Instagram Health Auditor</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -726,6 +727,62 @@ marketing</textarea>
           <div class="proposal-actions">
             <button type="button" id="downloadUtmCsvBtn" class="btn-cta">Download Multi-Channel UTM CSV</button>
             <button type="button" id="shareUtmLinkBtn" class="btn-secondary">Copy Shareable UTM Kit Link</button>
+          </div>
+        </div>
+
+        <div id="igAuditTool" class="card leak-card pacing-card ig-audit-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE INSTAGRAM GROWTH AUDITOR · NO LOGIN NEEDED</span>
+              <h3>Instagram Engagement Rate, Virality Ratio &amp; Bio-CTA Safety Auditor</h3>
+              <p class="muted">Measure true engagement rate, save/share virality, Reel/Carousel format mix, and DM-restriction CTA risk in 10 seconds.</p>
+            </div>
+          </div>
+          <div class="leak-inputs">
+            <label class="field">
+              <span>Followers</span>
+              <input type="number" id="igFollowersInput" min="1" step="100" value="5000" />
+            </label>
+            <label class="field">
+              <span>Avg Likes / Post</span>
+              <input type="number" id="igLikesInput" min="0" step="5" value="95" />
+            </label>
+            <label class="field">
+              <span>Avg Comments / Post</span>
+              <input type="number" id="igCommentsInput" min="0" step="1" value="12" />
+            </label>
+            <label class="field">
+              <span>Avg Saves + Shares / Post</span>
+              <input type="number" id="igSavesInput" min="0" step="2" value="38" />
+            </label>
+          </div>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Reels / Week</span>
+              <input type="number" id="igReelsInput" min="0" max="21" step="1" value="2" />
+            </label>
+            <label class="field">
+              <span>Carousels / Week</span>
+              <input type="number" id="igCarouselsInput" min="0" max="21" step="1" value="1" />
+            </label>
+            <label class="field">
+              <span>Primary CTA Style</span>
+              <select id="igCtaSelect">
+                <option value="LINK_IN_BIO" selected>Link in Bio (Account Safe)</option>
+                <option value="DM_KEYWORD">DM / Comment Keyword Trigger (Risky)</option>
+                <option value="NONE">No CTA Used</option>
+              </select>
+            </label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>IG Health Score</span><strong id="igScoreOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Engagement Rate</span><strong id="igErOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Save / Share Virality</span><strong id="igViralOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Est. Reach / Reel</span><strong id="igReachOut">—</strong></div>
+          </div>
+          <div id="igFixesOut" class="leak-flags"></div>
+          <div class="tool-share-row">
+            <button type="button" id="shareIgAuditBtn" class="btn-secondary leak-copy-btn">Copy Shareable IG Audit Link</button>
           </div>
         </div>
 

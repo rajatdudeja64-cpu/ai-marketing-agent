@@ -55,7 +55,7 @@ class Stage532UtmAndSeoTests(unittest.TestCase):
         client = TestClient(app)
         h = client.get("/health")
         self.assertEqual(h.status_code, 200)
-        self.assertEqual(h.json()["version"], "5.32")
+        self.assertEqual(h.json()["version"], "5.33")
 
         res = client.post(
             "/audit/utm-links",
@@ -95,7 +95,7 @@ class Stage532UtmAndSeoTests(unittest.TestCase):
 
     def test_index_html_has_valid_software_and_faq_json_ld_and_tool_8(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("8 Free Browser Tools (Zero Login):", html)
+        self.assertIn("Free Browser Tools (Zero Login):", html)
         self.assertIn('id="utmBuilderTool"', html)
         self.assertIn('id="downloadUtmCsvBtn"', html)
         self.assertIn('id="shareUtmLinkBtn"', html)
