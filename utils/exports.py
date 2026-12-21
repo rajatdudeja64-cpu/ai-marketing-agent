@@ -884,3 +884,46 @@ def build_campaign_signoffs_csv(workspace_name: str, signoffs: list[dict]) -> st
             ]
         )
     return "\ufeff" + buf.getvalue()
+
+
+def build_cap_history_csv(workspace_name: str, history: list[dict]) -> str:
+    """Build a formula-safe CSV export of hard monthly/daily spend-cap change events."""
+    ws = str(workspace_name or "StrataMark AI Workspace").strip()
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Workspace",
+            "Change ID",
+            "Changed At (UTC)",
+            "Direction",
+            "Currency",
+            "Old Monthly Cap",
+            "New Monthly Cap",
+            "Monthly Delta",
+            "Old Daily Cap",
+            "New Daily Cap",
+            "Daily Delta",
+            "Actor",
+            "Reason",
+        ]
+    )
+    for item in history or []:
+        writer.writerow(
+            [
+                _safe_csv_cell(ws),
+                item.get("id", ""),
+                _safe_csv_cell(item.get("changed_at", "")),
+                _safe_csv_cell(item.get("direction", "")),
+                _safe_csv_cell(item.get("currency", "USD")),
+                f"{float(item.get('old_max_monthly') or 0.0):.2f}",
+                f"{float(item.get('new_max_monthly') or 0.0):.2f}",
+                f"{float(item.get('monthly_delta') or 0.0):.2f}",
+                f"{float(item.get('old_max_daily') or 0.0):.2f}",
+                f"{float(item.get('new_max_daily') or 0.0):.2f}",
+                f"{float(item.get('daily_delta') or 0.0):.2f}",
+                _safe_csv_cell(item.get("actor", "")),
+                _safe_csv_cell(item.get("reason", "")),
+            ]
+        )
+    return "\ufeff" + buf.getvalue()

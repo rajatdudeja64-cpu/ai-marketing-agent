@@ -72,6 +72,7 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspace_cap_history,
     list_workspace_negative_keywords,
     list_workspace_strategy_templates,
     list_workspaces,
@@ -91,6 +92,7 @@ from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
     build_campaign_signoffs_csv,
+    build_cap_history_csv,
     build_compliance_audit_trail_csv,
     build_weekly_executive_digest_html,
     build_workspace_negative_library_csv,
@@ -1183,6 +1185,37 @@ async def workspace_templates_delete(request: Request) -> JSONResponse:
     return JSONResponse({"deleted": True, "id": tpl_id, "workspace_id": wid}, status_code=200)
 
 
+async def workspace_cap_history_get(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        limit = int(request.query_params.get("limit", "50"))
+    except ValueError:
+        limit = 50
+    try:
+        history = list_workspace_cap_history(wid, limit=limit, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        settings = get_workspace_settings(wid, db_path=get_default_db_path())
+        biz = settings.get("business_name") or wid
+        csv_body = build_cap_history_csv(biz, history)
+        slug = safe_export_slug(biz)
+        return Response(
+            content=csv_body,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{slug}-cap-history.csv"',
+            },
+        )
+    return JSONResponse({"workspace_id": wid, "count": len(history), "cap_history": history}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1698,6 +1731,7 @@ routes = [
     Route("/workspaces/{workspace_id}/templates", workspace_templates_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/templates", workspace_templates_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/templates/{template_id}", workspace_templates_delete, methods=["DELETE"]),
+    Route("/workspaces/{workspace_id}/cap-history", workspace_cap_history_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),

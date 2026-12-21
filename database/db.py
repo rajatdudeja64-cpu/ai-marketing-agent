@@ -173,6 +173,20 @@ def init_db(db_path: Path | str | None = None) -> None:
                 created_at TEXT NOT NULL
             )
             """,
+            f"""
+            CREATE TABLE IF NOT EXISTS workspace_cap_history (
+                id {pk},
+                workspace_id TEXT NOT NULL DEFAULT 'default',
+                old_max_monthly DOUBLE PRECISION NOT NULL,
+                new_max_monthly DOUBLE PRECISION NOT NULL,
+                old_max_daily DOUBLE PRECISION NOT NULL,
+                new_max_daily DOUBLE PRECISION NOT NULL,
+                currency TEXT NOT NULL DEFAULT 'USD',
+                actor TEXT NOT NULL DEFAULT 'workspace_settings',
+                reason TEXT NOT NULL DEFAULT '',
+                changed_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -450,12 +464,16 @@ def update_workspace_settings(
     landing_url: str | None = None,
     max_monthly_budget: float | None = None,
     max_daily_budget: float | None = None,
+    cap_change_actor: str = "workspace_settings",
+    cap_change_reason: str = "",
     db_path: Path | str | None = None,
 ) -> dict:
     """Persist a workspace's business profile & hard budget caps (SQLite & PostgreSQL)."""
     init_db(db_path)
     ws_id = (workspace_id or DEFAULT_WORKSPACE_ID).strip() or DEFAULT_WORKSPACE_ID
     current = get_workspace_settings(ws_id, db_path=db_path)
+    old_max_monthly = float(current["max_monthly_budget"])
+    old_max_daily = float(current["max_daily_budget"])
 
     new_name = str(business_name).strip() if business_name is not None and str(business_name).strip() else current["business_name"]
     new_product = str(product).strip() if product is not None else current["product"]
@@ -464,8 +482,8 @@ def update_workspace_settings(
     new_monthly = float(monthly_budget) if monthly_budget is not None else current["monthly_budget"]
     new_currency = str(currency).upper().strip() if currency is not None and str(currency).strip() else current["currency"]
     new_url = str(landing_url).strip() if landing_url is not None else current["landing_url"]
-    new_max_monthly = float(max_monthly_budget) if max_monthly_budget is not None else current["max_monthly_budget"]
-    new_max_daily = float(max_daily_budget) if max_daily_budget is not None else current["max_daily_budget"]
+    new_max_monthly = float(max_monthly_budget) if max_monthly_budget is not None else old_max_monthly
+    new_max_daily = float(max_daily_budget) if max_daily_budget is not None else old_max_daily
 
     if new_currency not in ("INR", "USD", "GBP", "EUR"):
         raise ValueError(f"Unsupported currency: {new_currency!r}. Choose INR, USD, GBP, or EUR.")
@@ -501,6 +519,27 @@ def update_workspace_settings(
                 ws_id,
             ),
         )
+        if abs(new_max_monthly - old_max_monthly) > 1e-6 or abs(new_max_daily - old_max_daily) > 1e-6:
+            conn.insert_returning_id(
+                """
+                INSERT INTO workspace_cap_history (
+                    workspace_id, old_max_monthly, new_max_monthly,
+                    old_max_daily, new_max_daily, currency, actor, reason, changed_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    ws_id,
+                    old_max_monthly,
+                    new_max_monthly,
+                    old_max_daily,
+                    new_max_daily,
+                    new_currency,
+                    str(cap_change_actor or "workspace_settings").strip()[:80],
+                    str(cap_change_reason or "").strip()[:240],
+                    datetime.now(timezone.utc).isoformat(),
+                ),
+            )
     return get_workspace_settings(ws_id, db_path=db_path)
 
 
@@ -751,6 +790,7 @@ def get_workspace_compliance_audit_trail(
 
     raw_events = list_activity_events(limit=safe_limit, workspace_id=ws_id, db_path=db_path)
     signoffs_preview = list_campaign_signoffs(ws_id, limit=25, db_path=db_path)
+    cap_history_preview = list_workspace_cap_history(ws_id, limit=25, db_path=db_path)
     safe_events = [
         {
             "id": ev["id"],
@@ -825,6 +865,10 @@ def get_workspace_compliance_audit_trail(
         "campaign_signoffs": {
             "total_signoffs": len(signoffs_preview),
             "recent_signoffs": signoffs_preview[:5],
+        },
+        "cap_changes": {
+            "total_cap_changes": len(cap_history_preview),
+            "recent_changes": cap_history_preview[:5],
         },
     }
 
@@ -1537,6 +1581,66 @@ def delete_workspace_strategy_template(
             (int(template_id), ws_id),
         )
         return cur.rowcount > 0
+
+
+def list_workspace_cap_history(
+    workspace_id: str,
+    limit: int = 50,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return immutable hard monthly/daily spend-cap change history scoped to one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    safe_limit = max(1, min(int(limit), 100))
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        rows = conn.execute(
+            """
+            SELECT id, workspace_id, old_max_monthly, new_max_monthly,
+                   old_max_daily, new_max_daily, currency, actor, reason, changed_at
+            FROM workspace_cap_history
+            WHERE workspace_id = ?
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (ws_id, safe_limit),
+        ).fetchall()
+    out = []
+    for r in rows:
+        old_m = float(r["old_max_monthly"])
+        new_m = float(r["new_max_monthly"])
+        old_d = float(r["old_max_daily"])
+        new_d = float(r["new_max_daily"])
+        m_delta = round(new_m - old_m, 2)
+        d_delta = round(new_d - old_d, 2)
+        if m_delta > 0 or (m_delta == 0 and d_delta > 0):
+            direction = "INCREASED"
+        elif m_delta < 0 or (m_delta == 0 and d_delta < 0):
+            direction = "DECREASED"
+        else:
+            direction = "ADJUSTED"
+        out.append(
+            {
+                "id": int(r["id"]),
+                "workspace_id": str(r["workspace_id"]),
+                "old_max_monthly": old_m,
+                "new_max_monthly": new_m,
+                "monthly_delta": m_delta,
+                "old_max_daily": old_d,
+                "new_max_daily": new_d,
+                "daily_delta": d_delta,
+                "direction": direction,
+                "currency": str(r["currency"]),
+                "actor": str(r["actor"]),
+                "reason": str(r["reason"]),
+                "changed_at": str(r["changed_at"]),
+            }
+        )
+    return out
 
 
 def save_activity_event(

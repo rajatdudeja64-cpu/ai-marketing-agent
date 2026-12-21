@@ -63,6 +63,7 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspace_cap_history,
     list_workspace_negative_keywords,
     list_workspace_strategy_templates,
     list_workspaces,
@@ -89,6 +90,7 @@ from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
     build_campaign_signoffs_csv,
+    build_cap_history_csv,
     build_compliance_audit_trail_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
@@ -100,7 +102,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.43")
+init_sentry_telemetry(release="stratamark-ai@5.44")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2525,6 +2527,17 @@ with st.expander("Recent Activity Audit Log & Compliance Trail"):
             mime="text/csv",
             key="dl_ws_compliance_trail_csv",
         )
+        _cap_hist = list_workspace_cap_history(active_workspace_id, limit=25, db_path=get_default_db_path())
+        if _cap_hist:
+            st.write("**Immutable Hard Spend-Cap Change Ledger**")
+            st.dataframe(_cap_hist, width="stretch")
+            st.download_button(
+                "Download Spend-Cap Change History CSV",
+                data=build_cap_history_csv(audit_ws_label, _cap_hist),
+                file_name=f"{safe_export_slug(audit_ws_label)}-cap-history.csv",
+                mime="text/csv",
+                key="dl_ws_cap_history_csv",
+            )
         st.divider()
     except Exception:
         pass

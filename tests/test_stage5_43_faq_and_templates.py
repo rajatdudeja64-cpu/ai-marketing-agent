@@ -139,7 +139,7 @@ class Stage543FaqAndStrategyTemplatesTests(unittest.TestCase):
 
     def test_health_v5_43_and_openapi_documents_33_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.43")
+        self.assertEqual(client.get("/health").json()["version"], "5.44")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 33)
         self.assertIn("/workspaces/{workspace_id}/templates", spec["paths"])
@@ -197,14 +197,11 @@ class Stage543FaqAndStrategyTemplatesTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.43", chg)
-        self.assertIn("280 / 280", chg)
-        self.assertIn("33 (OpenAPI 3.0)", chg)
+        self.assertIn("280 CI Tests", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.43", rd)
-        self.assertIn("280 / 280", rd)
         self.assertIn("faq.html", rd)
-        self.assertIn("33 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

@@ -151,7 +151,7 @@ class Stage540IntegrationsAndNegativeLibraryTests(unittest.TestCase):
 
     def test_health_v5_40_and_openapi_documents_28_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.43")
+        self.assertEqual(client.get("/health").json()["version"], "5.44")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 28)
         self.assertIn("/workspaces/{workspace_id}/negatives", spec["paths"])
