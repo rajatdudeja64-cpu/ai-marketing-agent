@@ -28,6 +28,7 @@ from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.orchestrator import run_marketing_workflow
 from agents.pacing_agent import forecast_budget_pacing
+from agents.preflight_agent import audit_campaign_preflight
 from agents.roas_agent import calculate_roas_and_max_cpc
 from agents.rsa_audit_agent import audit_google_rsa_copy
 from agents.utm_agent import build_multi_channel_utm_kit
@@ -260,6 +261,15 @@ class BudgetSplitRequest(BaseModel):
     avg_cpc: float = Field(default=2.5, gt=0, le=1000)
     has_video_assets: bool = Field(default=True)
     hard_daily_cap_override: float | None = Field(default=None, gt=0, le=500_000)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class PreflightAuditRequest(BaseModel):
+    business_name: str = Field(..., min_length=1, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=120)
+    currency: str = Field(default="USD", max_length=10)
+    monthly_budget_cap: float = Field(default=2000.0, gt=0, le=10_000_000)
+    checks: dict[str, bool] = Field(default_factory=dict)
     workspace_id: str | None = Field(default=None, max_length=64)
 
 
@@ -1009,6 +1019,39 @@ async def budget_split_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"budget_split": report}, status_code=200)
 
 
+async def preflight_audit_endpoint(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PreflightAuditRequest(**body)
+        report = audit_campaign_preflight(
+            business_name=req.business_name,
+            agency_name=req.agency_name,
+            currency=req.currency,
+            monthly_budget_cap=req.monthly_budget_cap,
+            checks=req.checks,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    filename = f"{safe_export_slug(req.business_name)}-preflight-certificate.html"
+    if fmt == "html":
+        return Response(
+            content=report["certificate_html"],
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse({"filename": filename, "preflight": report}, status_code=200)
+
+
 async def weekly_digest_endpoint(request: Request) -> Response:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1126,6 +1169,7 @@ routes = [
     Route("/audit/utm-links", utm_links_endpoint, methods=["POST"]),
     Route("/audit/instagram-health", instagram_health_audit_endpoint, methods=["POST"]),
     Route("/audit/budget-split", budget_split_endpoint, methods=["POST"]),
+    Route("/audit/preflight", preflight_audit_endpoint, methods=["POST"]),
     Route("/reports/weekly-digest", weekly_digest_endpoint, methods=["POST"]),
     Route("/leads/capture", capture_lead_endpoint, methods=["POST"]),
     Route("/leads", list_leads_endpoint, methods=["GET"]),

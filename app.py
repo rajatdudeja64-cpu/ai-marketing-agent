@@ -12,6 +12,7 @@ from agents.ig_audit_agent import audit_instagram_account_health
 from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.pacing_agent import forecast_budget_pacing
+from agents.preflight_agent import PREFLIGHT_CHECK_SPECS, audit_campaign_preflight
 from agents.roas_agent import calculate_roas_and_max_cpc
 from agents.rsa_audit_agent import audit_google_rsa_copy
 from agents.utm_agent import build_multi_channel_utm_kit
@@ -80,7 +81,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.34")
+init_sentry_telemetry(release="stratamark-ai@5.35")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1789,6 +1790,43 @@ with st.expander("Guardrail Calculators & Agency Proposal Studio (Zero Cost)"):
                 file_name=f"{safe_export_slug(bs_biz)}-budget-split-plan.csv",
                 mime="text/csv",
                 key="dl_budget_split_csv",
+            )
+
+        st.divider()
+        st.write("**E. 12-Point Pre-Launch Safety Audit & Readiness Certificate**")
+        pf_cols = st.columns(2)
+        pf_checks: dict[str, bool] = {}
+        for idx_pf, spec_pf in enumerate(PREFLIGHT_CHECK_SPECS):
+            col_pf = pf_cols[idx_pf % 2]
+            default_val = spec_pf["key"] not in ("blocking_negatives_loaded", "utm_valuetrack_configured", "weekly_digest_ready")
+            pf_checks[spec_pf["key"]] = col_pf.checkbox(
+                f"[{spec_pf['channel']}] {spec_pf['label']}",
+                value=default_val,
+                key=f"pf_chk_{spec_pf['key']}",
+            )
+        if st.button("Generate Pre-Launch Safety Certificate", key="run_preflight_audit_btn"):
+            st.session_state["preflight_report"] = audit_campaign_preflight(
+                business_name=st.session_state.get("biz_name", "Client Account") or "Client Account",
+                agency_name=_ws_map.get(active_workspace_id, {}).get("name", "StrataMark AI"),
+                currency=st.session_state.get("biz_currency", "USD"),
+                monthly_budget_cap=float(st.session_state.get("biz_budget", 2000) or 2000),
+                checks=pf_checks,
+                workspace_id=active_workspace_id,
+            )
+        pf_rep = st.session_state.get("preflight_report")
+        if pf_rep:
+            pm1, pm2, pm3 = st.columns(3)
+            pm1.metric("Readiness Score", f"{pf_rep['readiness_score']} / 100", f"Grade {pf_rep['grade']}")
+            pm2.metric("Launch Verdict", pf_rep["verdict"].replace("_", " "))
+            pm3.metric("Critical Blockers", str(len(pf_rep["critical_blockers"])))
+            for blk in pf_rep["critical_blockers"]:
+                st.error(blk)
+            st.download_button(
+                "Download Pre-Launch Safety Certificate (HTML / Save as PDF)",
+                data=pf_rep["certificate_html"],
+                file_name=f"{safe_export_slug(pf_rep['business_name'])}-preflight-certificate.html",
+                mime="text/html",
+                key="dl_preflight_cert_html",
             )
 
 st.divider()

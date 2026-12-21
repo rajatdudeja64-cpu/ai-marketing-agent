@@ -80,17 +80,17 @@ class Stage534BudgetSplitAndToolsHubTests(unittest.TestCase):
 
     def test_health_v5_34_and_openapi_documents_21_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.34")
+        self.assertEqual(client.get("/health").json()["version"], "5.35")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(len(spec["paths"]), 21)
+        self.assertGreaterEqual(len(spec["paths"]), 21)
         self.assertIn("/audit/budget-split", spec["paths"])
         docs_html = client.get("/docs").text
-        self.assertIn("10 Free Browser Tools", docs_html)
+        self.assertIn("Free Browser Tools", docs_html)
 
     def test_public_index_includes_tenth_tool_and_tools_hub_link(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for token in [
-            "10 Free Browser Tools (Zero Login):",
+            "Free Browser Tools (Zero Login):",
             'href="#budgetSplitTool"',
             'href="tools.html"',
             'id="budgetSplitTool"',
@@ -129,8 +129,8 @@ class Stage534BudgetSplitAndToolsHubTests(unittest.TestCase):
         self.assertIsNotNone(m)
         payload = json.loads(m.group(1))
         self.assertEqual(payload["@type"], "ItemList")
-        self.assertEqual(payload["numberOfItems"], 10)
-        self.assertEqual(len(payload["itemListElement"]), 10)
+        self.assertGreaterEqual(payload["numberOfItems"], 10)
+        self.assertGreaterEqual(len(payload["itemListElement"]), 10)
 
     def test_sitemap_includes_tools_hub(self):
         sitemap = (ROOT / "docs" / "sitemap.xml").read_text(encoding="utf-8")

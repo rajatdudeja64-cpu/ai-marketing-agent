@@ -29,7 +29,7 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
-        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 10 free browser marketing audit tools.",
+        "description": "Multi-tenant 7-agent AI marketing SaaS for Google Ads and Instagram with hard daily/monthly spend caps, PAUSED campaign launches, DRAFT social approvals, and 11 free browser marketing audit tools.",
         "offers": [
           { "@type": "Offer", "name": "Free Beta", "price": "0", "priceCurrency": "USD" },
           { "@type": "Offer", "name": "Pro Growth", "price": "24", "priceCurrency": "USD" },
@@ -49,10 +49,10 @@
           },
           {
             "@type": "Question",
-            "name": "Are all 10 Google Ads, Instagram, and agency audit tools free without login?",
+            "name": "Are all 11 Google Ads, Instagram, and agency audit tools free without login?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, GA4 UTM Builder, Instagram Account Health Auditor, and Cross-Channel Budget Allocator all run free in your browser with zero signup."
+              "text": "Yes. Spend-Leak Scanner, Budget Pacing Forecaster, Landing Page Quality Score Auditor, Agency Proposal Generator, Live RSA Ad Preview, Keyword Match Cleaner, Break-Even ROAS Calculator, GA4 UTM Builder, Instagram Account Health Auditor, Cross-Channel Budget Allocator, and Pre-Launch Safety Audit Certificate all run free in your browser with zero signup."
             }
           }
         ]
@@ -273,7 +273,7 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">10 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">11 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
@@ -284,7 +284,8 @@
           <a href="#utmBuilderTool" class="free-tool-pill">8. GA4 UTM &amp; ValueTrack</a>
           <a href="#igAuditTool" class="free-tool-pill">9. Instagram Health Auditor</a>
           <a href="#budgetSplitTool" class="free-tool-pill">10. Cross-Channel Budget Split</a>
-          <a href="tools.html" class="free-tool-pill free-tool-pill-hub">All 10 Tools Directory →</a>
+          <a href="#preflightTool" class="free-tool-pill">11. Pre-Launch Safety Audit</a>
+          <a href="tools.html" class="free-tool-pill free-tool-pill-hub">All 11 Tools Directory →</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -842,6 +843,55 @@ marketing</textarea>
           </div>
         </div>
 
+        <div id="preflightTool" class="card leak-card pacing-card preflight-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE PRE-LAUNCH COMPLIANCE CHECKLIST · TOOL #11 · NO LOGIN NEEDED</span>
+              <h3>12-Point Google Ads &amp; Instagram Pre-Launch Safety Audit + Certificate</h3>
+              <p class="muted">Run this 12-point financial &amp; publishing guardrail check before turning ads on, catch critical blockers, and export a printable client Launch Readiness Certificate (HTML/PDF).</p>
+            </div>
+          </div>
+          <div class="landing-sub-grid">
+            <label class="field">
+              <span>Business / Client Name</span>
+              <input type="text" id="pfBizInput" value="Acme Dental Studio" maxlength="100" />
+            </label>
+            <label class="field">
+              <span>Monthly Cap</span>
+              <input type="number" id="pfCapInput" min="50" step="100" value="2000" />
+            </label>
+            <label class="field">
+              <span>Agency / Auditor Name</span>
+              <input type="text" id="pfAgencyInput" value="StrataMark Partner" maxlength="100" />
+            </label>
+          </div>
+          <div class="preflight-grid">
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_conversion_tracking_verified" checked /><span>GA4 &amp; Google Ads conversion tracking verified <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_hard_spend_caps_locked" checked /><span>Hard daily &amp; monthly spend caps locked <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_campaigns_start_paused" checked /><span>Google Ads campaigns &amp; CSVs start PAUSED <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_blocking_negatives_loaded" /><span>Blocking negative keywords loaded (free, jobs, pdf) <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_https_landing_verified" checked /><span>HTTPS landing page with H1 message match &amp; CTA <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_exact_phrase_match_only" checked /><span>Search ad groups use [Exact] &amp; "Phrase" match</span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_rsa_limits_policy_checked" checked /><span>RSA copy &lt;=30/&lt;=90 chars &amp; policy-safe</span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_utm_valuetrack_configured" /><span>GA4 UTMs &amp; Google Ads ValueTrack configured</span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_ig_posts_start_draft" checked /><span>Instagram posts &amp; Reels start DRAFT <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_ig_bio_cta_safe" checked /><span>Account-safe Link-in-Bio CTA (zero DM triggers) <em class="pf-crit-tag">Critical</em></span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_ig_48h_cadence_planned" checked /><span>48h-spaced calm feed cadence (2 Reels + 1 Carousel)</span></label>
+            <label class="lp-check-wrap"><input type="checkbox" id="pfChk_weekly_digest_ready" /><span>Weekly executive KPI &amp; guardrail digest ready</span></label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>Readiness Score</span><strong id="pfScoreOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Launch Verdict</span><strong id="pfVerdictOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Checks Passed</span><strong id="pfPassedOut">—</strong></div>
+            <div class="roi-stat"><span>Critical Blockers</span><strong id="pfBlockersOut">—</strong></div>
+          </div>
+          <div id="pfFixesOut" class="leak-flags"></div>
+          <div class="proposal-actions">
+            <button type="button" id="downloadPreflightCertBtn" class="btn-cta">Download Launch Readiness Certificate (HTML / PDF)</button>
+            <button type="button" id="sharePreflightLinkBtn" class="btn-secondary">Copy Shareable Pre-Flight Link</button>
+          </div>
+        </div>
+
         <div id="unifiedScorecard" class="card leak-card pacing-card unified-card">
           <div class="leak-head">
             <div>
@@ -1013,7 +1063,7 @@ marketing</textarea>
         </div>
         <div class="footer-links">
           <a href="#pricing">Pricing</a>
-          <a href="tools.html">All 10 Free Tools</a>
+          <a href="tools.html">All 11 Free Tools</a>
           <a href="status.html">System Status</a>
           <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener">Cloud App</a>
           <a href="terms.html">Terms of Service</a>

@@ -3847,6 +3847,295 @@ function initBudgetSplitTool() {
   }
 }
 
+const PREFLIGHT_SPECS = [
+  { key: "conversion_tracking_verified", channel: "Google Ads", label: "GA4 & Google Ads conversion tracking verified", weight: 12, critical: true, fix: "CRITICAL — Verify GA4 / Google Ads conversion tag firing before spending on clicks." },
+  { key: "hard_spend_caps_locked", channel: "Google Ads", label: "Hard daily & monthly ad spend caps locked", weight: 12, critical: true, fix: "CRITICAL — Lock strict daily and monthly spend caps before enabling campaigns." },
+  { key: "campaigns_start_paused", channel: "Google Ads", label: "Campaigns & Google Ads Editor CSV exports start PAUSED", weight: 10, critical: true, fix: "CRITICAL — Ensure every new Google Ads campaign starts PAUSED for final human review." },
+  { key: "blocking_negatives_loaded", channel: "Google Ads", label: "Non-buyer blocking negative keywords loaded", weight: 10, critical: true, fix: "CRITICAL — Upload negative blockers (free, jobs, salary, pdf, login, tutorial) to prevent budget leaks." },
+  { key: "https_landing_verified", channel: "Google Ads", label: "HTTPS landing page with keyword-matched H1 & clear CTA", weight: 10, critical: true, fix: "CRITICAL — Verify HTTPS landing URL, H1 message match, and above-the-fold action button." },
+  { key: "exact_phrase_match_only", channel: "Google Ads", label: "Search ad groups use [Exact] & \"Phrase\" match", weight: 8, critical: false, fix: "ADVISORY — Replace unfiltered broad match with [Exact] and \"Phrase\" buyer-intent keywords." },
+  { key: "rsa_limits_policy_checked", channel: "Google Ads", label: "RSA headlines <=30 chars, descriptions <=90 chars, policy-safe", weight: 8, critical: false, fix: "ADVISORY — Validate RSA length limits and remove ALL-CAPS / excessive exclamation marks." },
+  { key: "utm_valuetrack_configured", channel: "Analytics", label: "GA4 UTM links & Google Ads ValueTrack configured", weight: 6, critical: false, fix: "ADVISORY — Add lowercase GA4 UTMs and ValueTrack template for clean attribution." },
+  { key: "ig_posts_start_draft", channel: "Instagram", label: "Instagram Reels, Carousels & Stories start DRAFT", weight: 8, critical: true, fix: "CRITICAL — Keep every Instagram post in DRAFT status behind explicit human approval." },
+  { key: "ig_bio_cta_safe", channel: "Instagram", label: "Account-safe Link-in-Bio CTA (zero DM-keyword triggers)", weight: 6, critical: true, fix: "CRITICAL — Replace 'DM us / comment keyword' triggers with clean Link-in-Bio CTAs." },
+  { key: "ig_48h_cadence_planned", channel: "Instagram", label: "48h-spaced calm feed cadence (2 Reels + 1 Carousel/wk)", weight: 5, critical: false, fix: "ADVISORY — Space Feed posts 48h apart and fill rest days with interactive Stories." },
+  { key: "weekly_digest_ready", channel: "Agency", label: "Weekly executive KPI & guardrail audit digest ready", weight: 5, critical: false, fix: "ADVISORY — Export a Weekly Client Executive Digest for transparent stakeholder reporting." },
+];
+
+function computePreflightAudit(input) {
+  const biz = String((input && input.businessName) || "Client Account").trim() || "Client Account";
+  const agency = String((input && input.agencyName) || "StrataMark AI").trim() || "StrataMark AI";
+  const cap = Math.max(50, Math.min(10000000, Number(input && input.cap) || 2000));
+  const curRaw = String((input && input.cur) || "USD").trim().toUpperCase();
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(curRaw) ? curRaw : "USD";
+  const checks = (input && input.checks) || {};
+
+  let score = 0;
+  let passedCount = 0;
+  const criticalBlockers = [];
+  const advisoryItems = [];
+  const checklist = [];
+
+  for (const spec of PREFLIGHT_SPECS) {
+    const passed = Boolean(checks[spec.key]);
+    if (passed) {
+      score += spec.weight;
+      passedCount += 1;
+    } else if (spec.critical) {
+      criticalBlockers.push(spec.fix);
+    } else {
+      advisoryItems.push(spec.fix);
+    }
+    checklist.push({ ...spec, passed });
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  let grade = "F";
+  if (score >= 90 && criticalBlockers.length === 0) grade = "A";
+  else if (score >= 78 && criticalBlockers.length <= 1) grade = "B";
+  else if (score >= 62) grade = "C";
+  else if (score >= 42) grade = "D";
+
+  const verdict = score >= 85 && criticalBlockers.length === 0 ? "LAUNCH_READY" : "FIX_BLOCKERS";
+  return {
+    businessName: biz,
+    agencyName: agency,
+    cap,
+    cur,
+    score,
+    grade,
+    verdict,
+    passedCount,
+    totalChecks: PREFLIGHT_SPECS.length,
+    criticalBlockers,
+    advisoryItems,
+    checklist,
+  };
+}
+
+function buildPreflightCertificateHtml(rep) {
+  const generated = new Date().toISOString().slice(0, 10);
+  const verdictLabel = rep.verdict === "LAUNCH_READY" ? "LAUNCH READY" : "FIX CRITICAL BLOCKERS BEFORE LAUNCH";
+  const verdictCls = rep.verdict === "LAUNCH_READY" ? "badge-ok" : "badge-warn";
+  const rows = rep.checklist
+    .map((item) => {
+      const stCls = item.passed ? "st-pass" : (item.critical ? "st-crit" : "st-warn");
+      const stLbl = item.passed ? "PASS" : (item.critical ? "CRITICAL BLOCKER" : "ADVISORY");
+      return `<tr><td>${escapeHtml(item.channel)}</td><td>${escapeHtml(item.label)}</td><td>+${item.weight}</td><td><span class="st ${stCls}">${stLbl}</span></td></tr>`;
+    })
+    .join("");
+  const allFixes = [...rep.criticalBlockers, ...rep.advisoryItems];
+  const fixesHtml = allFixes.length
+    ? `<ul>${allFixes.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`
+    : `<p class="all-clear">All 12 Google Ads, Instagram, and financial guardrail checks passed. Ready for human-approved launch.</p>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(rep.businessName)} — Pre-Launch Safety Audit Certificate</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    .wrap { max-width: 900px; margin: 28px auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; }
+    .hero { background: linear-gradient(135deg, #0b1220 0%, #162447 55%, #064e3b 100%); color: #f8fafc; padding: 28px 34px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pill { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6ee7b7; font-weight: 700; }
+    .print-btn { background: #10b981; color: #052e16; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+    .body { padding: 26px 34px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+    .kpi span { display: block; font-size: 11px; color: #475569; text-transform: uppercase; }
+    .kpi strong { font-size: 20px; }
+    .badge-ok { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 700; font-size: 12px; margin-bottom: 14px; }
+    .badge-warn { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 12px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; font-size: 11px; text-transform: uppercase; }
+    .st { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .st-pass { background: #dcfce7; color: #166534; }
+    .st-crit { background: #fee2e2; color: #991b1b; }
+    .st-warn { background: #fef3c7; color: #92400e; }
+    .all-clear { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 12px 14px; color: #065f46; font-weight: 600; }
+    .footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 34px; display: flex; justify-content: space-between; font-size: 12px; color: #64748b; flex-wrap: wrap; }
+    @media print { body { background: #fff; } .wrap { margin: 0; border: none; } .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill">${escapeHtml(rep.agencyName)} · Guardrail Pre-Flight Audit Certificate</span>
+        <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <h1>Pre-Launch Safety Audit — ${escapeHtml(rep.businessName)}</h1>
+      <p>Generated ${escapeHtml(generated)} · Monthly Cap: ${escapeHtml(formatMoney(rep.cap, rep.cur))} · Google Ads PAUSED · Instagram DRAFT</p>
+    </header>
+    <main class="body">
+      <span class="${verdictCls}">${verdictLabel}</span>
+      <div class="kpis">
+        <div class="kpi"><span>Readiness Score</span><strong>${rep.score} / 100</strong></div>
+        <div class="kpi"><span>Safety Grade</span><strong>Grade ${escapeHtml(rep.grade)}</strong></div>
+        <div class="kpi"><span>Checks Passed</span><strong>${rep.passedCount} / ${rep.totalChecks}</strong></div>
+        <div class="kpi"><span>Critical Blockers</span><strong>${rep.criticalBlockers.length}</strong></div>
+      </div>
+      <table>
+        <thead><tr><th>Channel</th><th>Safety Check</th><th>Weight</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <h2>Action Checklist</h2>
+      ${fixesHtml}
+    </main>
+    <footer class="footer">
+      <span>Prepared by ${escapeHtml(rep.agencyName)} · StrataMark AI</span>
+      <span>Zero unauthorized ad spend · Human approval required</span>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+function buildShareablePreflightUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  qs.set("tool", "preflight");
+  qs.set("pfbiz", String(params.businessName || "Client Account").trim().slice(0, 80));
+  qs.set("pfag", String(params.agencyName || "StrataMark Partner").trim().slice(0, 80));
+  qs.set("pfcap", String(Math.max(50, Math.min(10000000, Number(params.cap) || 2000))));
+  const checks = params.checks || {};
+  const mask = PREFLIGHT_SPECS.map((s) => (checks[s.key] ? "1" : "0")).join("");
+  qs.set("pfmask", mask);
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.cur || "").toUpperCase())
+    ? String(params.cur).toUpperCase()
+    : "USD";
+  qs.set("cur", cur);
+  return `${cleanBase}?${qs.toString()}#preflightTool`;
+}
+
+function parsePreflightSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "preflight" && !["pfbiz", "pfmask"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("pfbiz")) out.businessName = String(qs.get("pfbiz") || "").trim().slice(0, 80);
+  if (qs.has("pfag")) out.agencyName = String(qs.get("pfag") || "").trim().slice(0, 80);
+  if (qs.has("pfcap")) {
+    const n = Number(qs.get("pfcap"));
+    if (Number.isFinite(n) && n >= 50 && n <= 10000000) out.cap = n;
+  }
+  if (qs.has("pfmask")) {
+    const mask = String(qs.get("pfmask") || "").trim();
+    if (/^[01]{12}$/.test(mask)) {
+      const checks = {};
+      PREFLIGHT_SPECS.forEach((s, idx) => {
+        checks[s.key] = mask[idx] === "1";
+      });
+      out.checks = checks;
+    }
+  }
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) out.cur = c;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function getPreflightInputsFromDom() {
+  const checks = {};
+  for (const spec of PREFLIGHT_SPECS) {
+    const el = $(`pfChk_${spec.key}`);
+    checks[spec.key] = Boolean(el && el.checked);
+  }
+  return {
+    businessName: ($("pfBizInput") && $("pfBizInput").value) || "Client Account",
+    agencyName: ($("pfAgencyInput") && $("pfAgencyInput").value) || "StrataMark Partner",
+    cap: ($("pfCapInput") && $("pfCapInput").value) || 2000,
+    cur: activePricingCurrency,
+    checks,
+  };
+}
+
+function runPreflightTool() {
+  if (!$("pfBizInput")) return;
+  const rep = computePreflightAudit(getPreflightInputsFromDom());
+  if ($("pfScoreOut")) $("pfScoreOut").textContent = `${rep.score} / 100 (Grade ${rep.grade})`;
+  if ($("pfVerdictOut")) $("pfVerdictOut").textContent = rep.verdict === "LAUNCH_READY" ? "LAUNCH READY" : "FIX BLOCKERS";
+  if ($("pfPassedOut")) $("pfPassedOut").textContent = `${rep.passedCount} / ${rep.totalChecks}`;
+  if ($("pfBlockersOut")) $("pfBlockersOut").textContent = String(rep.criticalBlockers.length);
+
+  const wrap = $("pfFixesOut");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const allFixes = [...rep.criticalBlockers, ...rep.advisoryItems];
+  if (!allFixes.length) {
+    const ok = document.createElement("div");
+    ok.className = "lp-check-pass";
+    ok.textContent = "LAUNCH READY — All 12 Google Ads, Instagram & hard-cap safety checks passed! Download your certificate below.";
+    wrap.append(ok);
+  } else {
+    for (const msg of allFixes) {
+      const div = document.createElement("div");
+      div.className = "leak-flag-item";
+      div.textContent = msg;
+      wrap.append(div);
+    }
+  }
+}
+
+function applyPreflightUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parsePreflightSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.cur) applySharedCurrency(p.cur);
+  if (p.businessName !== undefined && $("pfBizInput")) $("pfBizInput").value = p.businessName;
+  if (p.agencyName !== undefined && $("pfAgencyInput")) $("pfAgencyInput").value = p.agencyName;
+  if (p.cap !== undefined && $("pfCapInput")) $("pfCapInput").value = String(p.cap);
+  if (p.checks) {
+    for (const spec of PREFLIGHT_SPECS) {
+      const el = $(`pfChk_${spec.key}`);
+      if (el && Object.prototype.hasOwnProperty.call(p.checks, spec.key)) {
+        el.checked = Boolean(p.checks[spec.key]);
+      }
+    }
+  }
+  return true;
+}
+
+function initPreflightTool() {
+  ["pfBizInput", "pfAgencyInput", "pfCapInput"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runPreflightTool);
+  });
+  PREFLIGHT_SPECS.forEach((spec) => {
+    const el = $(`pfChk_${spec.key}`);
+    if (el) el.addEventListener("change", runPreflightTool);
+  });
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.addEventListener("click", () => runPreflightTool());
+  });
+  const dlBtn = $("downloadPreflightCertBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      const rep = computePreflightAudit(getPreflightInputsFromDom());
+      const htmlDoc = buildPreflightCertificateHtml(rep);
+      downloadTextFile(`${safeExportSlug(rep.businessName)}-preflight-certificate.html`, htmlDoc, "text/html;charset=utf-8");
+      logActivity("PREFLIGHT_CERTIFICATE_DOWNLOADED", { score: rep.score, verdict: rep.verdict }, "COMPLETED");
+      flashButtonLabel(dlBtn, "Downloaded Certificate!");
+    });
+  }
+  const shareBtn = $("sharePreflightLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareablePreflightUrl(`${window.location.origin}${window.location.pathname}`, getPreflightInputsFromDom());
+      copyAndSyncShareUrl(shareUrl, shareBtn, "Pre-Flight Link Copied!", "PREFLIGHT_LINK_SHARED", { currency: activePricingCurrency });
+    });
+  }
+  const loadedFromUrl = applyPreflightUrlParams();
+  runPreflightTool();
+  if (loadedFromUrl && $("preflightTool") && $("preflightTool").scrollIntoView) {
+    setTimeout(() => $("preflightTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -3859,6 +4148,7 @@ function init() {
   initUtmBuilderTool();
   initIgAuditTool();
   initBudgetSplitTool();
+  initPreflightTool();
   initUnifiedScorecard();
   initEarlyAccessLeadCapture();
   initDemoExportButtons();

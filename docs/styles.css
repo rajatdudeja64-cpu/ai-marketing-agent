@@ -1207,6 +1207,31 @@ th {
               var(--surface);
 }
 
+.preflight-card {
+  border-color: rgba(250, 204, 21, 0.42);
+  background: radial-gradient(circle at top right, rgba(250, 204, 21, 0.11), transparent 55%),
+              var(--surface);
+}
+
+.preflight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pf-crit-tag {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-left: 4px;
+}
+
 .free-tool-pill-hub {
   background: rgba(16, 185, 129, 0.22);
   border-color: rgba(52, 211, 153, 0.65);
@@ -1388,7 +1413,8 @@ th {
   .kw-output-grid,
   .roas-input-grid,
   .lead-form-grid,
-  .tools-hub-grid {
+  .tools-hub-grid,
+  .preflight-grid {
     grid-template-columns: 1fr;
   }
   .layout {
