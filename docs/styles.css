@@ -1147,6 +1147,37 @@ th {
   color: #a7f3d0;
 }
 
+.roas-card {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.12), transparent 55%),
+              var(--surface);
+}
+
+.roas-input-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lead-capture-card {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(6, 78, 59, 0.35));
+}
+
+.lead-form-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.2fr auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 12px;
+}
+
+.lead-submit-btn {
+  height: 40px;
+  white-space: nowrap;
+}
+
 .status-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1220,7 +1251,9 @@ th {
   .lp-kpis,
   .status-grid,
   .rsa-headline-grid,
-  .kw-output-grid {
+  .kw-output-grid,
+  .roas-input-grid,
+  .lead-form-grid {
     grid-template-columns: 1fr;
   }
   .layout {

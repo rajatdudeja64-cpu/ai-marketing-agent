@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.30"
+API_VERSION = "5.31"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -102,6 +102,29 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Deduplicate keywords, wrap [Exact]/\"Phrase\", split negatives, and export PAUSED CSV",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Cleaned match-type lists and PAUSED Editor CSV"}},
+                }
+            },
+            "/audit/roas-profit": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Calculate break-even ROAS, break-even CPA, max profitable CPC, and safe target CPC",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Break-even ROAS and CPC guardrail report"}},
+                }
+            },
+            "/leads/capture": {
+                "post": {
+                    "tags": ["Growth & Waitlist"],
+                    "summary": "Public early-access email & waitlist lead capture stored in persistent PostgreSQL/SQLite",
+                    "responses": {"201": {"description": "Lead captured"}, "200": {"description": "Existing lead updated"}},
+                }
+            },
+            "/leads": {
+                "get": {
+                    "tags": ["Growth & Waitlist"],
+                    "summary": "List captured early-access website leads (admin X-API-Key protected)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Captured leads list"}},
                 }
             },
             "/proposals/generate": {

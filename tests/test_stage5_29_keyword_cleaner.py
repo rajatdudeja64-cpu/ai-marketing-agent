@@ -50,7 +50,7 @@ class Stage529KeywordCleanerTests(unittest.TestCase):
         client = TestClient(app)
         h = client.get("/health")
         self.assertEqual(h.status_code, 200)
-        self.assertEqual(h.json()["version"], "5.30")
+        self.assertEqual(h.json()["version"], "5.31")
 
         res = client.post(
             "/audit/keywords-clean",
@@ -70,7 +70,7 @@ class Stage529KeywordCleanerTests(unittest.TestCase):
     def test_public_index_includes_sixth_tool_and_nav_pill(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for token in [
-            "6 Free Browser Tools (Zero Login):",
+            "Free Browser Tools (Zero Login):",
             'href="#keywordCleanerTool"',
             'id="keywordCleanerTool"',
             'id="kwRawInput"',

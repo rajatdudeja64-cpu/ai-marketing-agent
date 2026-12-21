@@ -26,6 +26,7 @@ from agents.keyword_cleaner_agent import clean_and_wrap_google_keywords
 from agents.landing_audit_agent import audit_landing_page_readiness
 from agents.orchestrator import run_marketing_workflow
 from agents.pacing_agent import forecast_budget_pacing
+from agents.roas_agent import calculate_roas_and_max_cpc
 from agents.rsa_audit_agent import audit_google_rsa_copy
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import (
@@ -64,6 +65,7 @@ from database.vault import (
     get_workspace_integrations_status,
     save_workspace_integrations,
 )
+from database.leads import capture_lead, list_leads
 from safety.guardrails import get_default_db_path
 from utils.exports import build_agency_proposal_html, build_audit_log_csv, safe_export_slug
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -211,6 +213,25 @@ class KeywordCleanerRequest(BaseModel):
     include_phrase: bool = Field(default=True)
     auto_split_negatives: bool = Field(default=True)
     workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class RoasProfitRequest(BaseModel):
+    avg_order_value: float = Field(..., gt=0)
+    gross_margin_pct: float = Field(..., gt=0, le=100)
+    conversion_rate_pct: float = Field(..., gt=0, le=100)
+    monthly_ad_spend: float = Field(default=2000.0, ge=0)
+    current_cpc: float = Field(default=2.5, gt=0)
+    currency: str = Field(default="USD", max_length=10)
+    workspace_id: str | None = Field(default=None, max_length=64)
+
+
+class LeadCaptureRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=160)
+    name: str = Field(default="", max_length=100)
+    source: str = Field(default="public_site", max_length=64)
+    currency: str = Field(default="USD", max_length=10)
+    monthly_ad_spend: float = Field(default=0.0, ge=0)
+    notes: str = Field(default="", max_length=400)
 
 
 class WorkspaceMemberInviteRequest(BaseModel):
@@ -836,6 +857,67 @@ async def keyword_cleaner_endpoint(request: Request) -> JSONResponse:
     return JSONResponse({"keyword_cleaner": report}, status_code=200)
 
 
+async def roas_profit_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = RoasProfitRequest(**body)
+        report = calculate_roas_and_max_cpc(
+            avg_order_value=req.avg_order_value,
+            gross_margin_pct=req.gross_margin_pct,
+            conversion_rate_pct=req.conversion_rate_pct,
+            monthly_ad_spend=req.monthly_ad_spend,
+            current_cpc=req.current_cpc,
+            currency=req.currency,
+            workspace_id=req.workspace_id,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"roas_profit": report}, status_code=200)
+
+
+async def capture_lead_endpoint(request: Request) -> JSONResponse:
+    """Public CORS-enabled endpoint for optional early-bird email & waitlist signups."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = LeadCaptureRequest(**body)
+        lead = capture_lead(
+            email=req.email,
+            name=req.name,
+            source=req.source,
+            currency=req.currency,
+            monthly_ad_spend=req.monthly_ad_spend,
+            notes=req.notes,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+    status_code = 201 if lead.get("created") else 200
+    return JSONResponse({"lead": lead, "message": "Saved to StrataMark AI early-access list."}, status_code=status_code)
+
+
+async def list_leads_endpoint(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    try:
+        limit = int(request.query_params.get("limit", "100"))
+    except ValueError:
+        limit = 100
+    rows = list_leads(limit=limit, db_path=get_default_db_path())
+    return JSONResponse({"count": len(rows), "leads": rows}, status_code=200)
+
+
 async def openapi_schema_endpoint(request: Request) -> JSONResponse:
     return JSONResponse(build_openapi_spec(version=API_VERSION))
 
@@ -875,6 +957,9 @@ routes = [
     Route("/audit/landing-page", landing_page_audit_endpoint, methods=["POST"]),
     Route("/audit/rsa-copy", rsa_copy_audit_endpoint, methods=["POST"]),
     Route("/audit/keywords-clean", keyword_cleaner_endpoint, methods=["POST"]),
+    Route("/audit/roas-profit", roas_profit_endpoint, methods=["POST"]),
+    Route("/leads/capture", capture_lead_endpoint, methods=["POST"]),
+    Route("/leads", list_leads_endpoint, methods=["GET"]),
     Route("/proposals/generate", generate_proposal_endpoint, methods=["POST"]),
 ]
 

@@ -231,13 +231,14 @@
         </div>
 
         <nav class="free-tools-nav" aria-label="Free No-Login Google Ads & Agency Tools">
-          <span class="free-tools-label">6 Free Browser Tools (Zero Login):</span>
+          <span class="free-tools-label">7 Free Browser Tools (Zero Login):</span>
           <a href="#spendLeakScanner" class="free-tool-pill">1. Spend-Leak Scanner</a>
           <a href="#budgetPacingTool" class="free-tool-pill">2. Budget Pacing</a>
           <a href="#landingAuditTool" class="free-tool-pill">3. Landing Page Auditor</a>
           <a href="#proposalTool" class="free-tool-pill">4. Agency Proposal Generator</a>
           <a href="#rsaCopyTool" class="free-tool-pill">5. Google Ad Preview</a>
           <a href="#keywordCleanerTool" class="free-tool-pill">6. Keyword Match Cleaner</a>
+          <a href="#roasCalcTool" class="free-tool-pill">7. Break-Even ROAS &amp; CPC</a>
         </nav>
 
         <div id="spendLeakScanner" class="card leak-card">
@@ -598,6 +599,48 @@ marketing</textarea>
           </div>
         </div>
 
+        <div id="roasCalcTool" class="card leak-card pacing-card roas-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">FREE UNIT ECONOMICS GUARDRAIL · NO LOGIN NEEDED</span>
+              <h3>Google Ads Break-Even ROAS &amp; Max-CPC Profit Calculator</h3>
+              <p class="muted">Know your exact break-even ROAS, max profitable CPC, and safe bid cap (25% margin buffer) before turning any Google Ads campaign ON.</p>
+            </div>
+          </div>
+          <div class="roas-input-grid">
+            <label class="field">
+              <span>Avg Order Value / LTV</span>
+              <input type="number" id="roasAovInput" min="1" step="10" value="180" />
+            </label>
+            <label class="field">
+              <span>Gross Profit Margin (%)</span>
+              <input type="number" id="roasMarginInput" min="1" max="100" step="1" value="45" />
+            </label>
+            <label class="field">
+              <span>Landing Page Conv. Rate (%)</span>
+              <input type="number" id="roasConvInput" min="0.1" max="100" step="0.1" value="3.2" />
+            </label>
+            <label class="field">
+              <span>Monthly Ad Spend</span>
+              <input type="number" id="roasSpendInput" min="0" step="100" value="2000" />
+            </label>
+            <label class="field">
+              <span>Current Average CPC</span>
+              <input type="number" id="roasCpcInput" min="0.05" step="0.1" value="1.80" />
+            </label>
+          </div>
+          <div class="leak-kpis">
+            <div class="roi-stat"><span>Break-Even ROAS</span><strong id="roasBreakEvenOut" class="roi-cyan">—</strong></div>
+            <div class="roi-stat"><span>Max Profitable CPC</span><strong id="roasMaxCpcOut">—</strong></div>
+            <div class="roi-stat"><span>Safe Target CPC (25% Buffer)</span><strong id="roasSafeCpcOut" class="roi-green">—</strong></div>
+            <div class="roi-stat"><span>Projected Monthly Net Profit</span><strong id="roasNetProfitOut" class="roi-green">—</strong></div>
+          </div>
+          <div id="roasAdviceBox" class="alert alert-success pacing-advice"></div>
+          <div class="tool-share-row">
+            <button type="button" id="shareRoasLinkBtn" class="btn-secondary leak-copy-btn">Copy Shareable ROAS Link</button>
+          </div>
+        </div>
+
         <div id="unifiedScorecard" class="card leak-card pacing-card unified-card">
           <div class="leak-head">
             <div>
@@ -616,6 +659,32 @@ marketing</textarea>
             <button type="button" id="downloadCombinedAuditBtn" class="btn-cta">Download Combined 4-Audit Report (HTML / PDF)</button>
             <button type="button" id="copyCombinedAuditBtn" class="btn-secondary">Copy Executive 4-Audit Summary</button>
           </div>
+        </div>
+
+        <div id="earlyAccessBox" class="card leak-card pacing-card lead-capture-card">
+          <div class="leak-head">
+            <div>
+              <span class="roi-eyebrow">OPTIONAL · ZERO SPAM · FOUNDER EARLY ACCESS</span>
+              <h3>Get Pro Launch Early-Bird Discount &amp; Weekly Guardrail Templates</h3>
+              <p class="muted">Want early-bird Pro pricing when global checkout opens plus new Google Ads negative keyword packs? Drop your email below (saved securely in our cloud database).</p>
+            </div>
+          </div>
+          <form id="leadCaptureForm" class="lead-form-grid">
+            <label class="field">
+              <span>Work or Founder Email *</span>
+              <input type="email" id="leadEmailInput" placeholder="founder@company.com" required maxlength="160" />
+            </label>
+            <label class="field">
+              <span>Name or Business (Optional)</span>
+              <input type="text" id="leadNameInput" placeholder="Alex · Acme Studio" maxlength="100" />
+            </label>
+            <label class="field">
+              <span>What do you want to automate first? (Optional)</span>
+              <input type="text" id="leadNoteInput" placeholder="Google Ads spend caps / Instagram Reels" maxlength="300" />
+            </label>
+            <button type="submit" id="submitLeadBtn" class="btn-cta lead-submit-btn">Join Early Access →</button>
+          </form>
+          <div id="leadStatusMsg" class="alert hidden pacing-advice"></div>
         </div>
       </section>
 

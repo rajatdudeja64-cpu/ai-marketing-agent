@@ -33,6 +33,7 @@ from database.auth import (
 )
 from database.backend import get_storage_status
 from database.billing import SAAS_PLANS, build_checkout_url, list_billing_events
+from database.leads import build_leads_csv, list_leads
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     PLAN_RUN_LIMITS,
@@ -74,7 +75,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.30")
+init_sentry_telemetry(release="stratamark-ai@5.31")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -1965,3 +1966,23 @@ with st.expander("Recent Activity Audit Log"):
                     continue
             if entries:
                 st.json(entries)
+
+if is_admin_session:
+    with st.expander(f"Early-Bird Website Leads & Waitlist ({_storage_short})"):
+        st.caption(
+            "Admin-only view of optional early-bird signups submitted via your public website tools "
+            "(stored persistently in Neon PostgreSQL / SQLite)."
+        )
+        captured_leads = list_leads(limit=200, db_path=get_default_db_path())
+        st.metric("Captured Early-Bird Leads", str(len(captured_leads)))
+        if captured_leads:
+            st.download_button(
+                "Download Website Leads CSV",
+                data=build_leads_csv(captured_leads),
+                file_name="stratamark-early-access-leads.csv",
+                mime="text/csv",
+                key="dl_admin_leads_csv",
+            )
+            st.dataframe(captured_leads, width="stretch")
+        else:
+            st.caption("No early-bird signups yet — leads submitted via your public website appear here automatically.")

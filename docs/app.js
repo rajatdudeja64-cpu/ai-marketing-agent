@@ -3022,6 +3022,229 @@ function initKeywordCleanerTool() {
   }
 }
 
+const STRATAMARK_API_BASE = "https://stratamark-ai-api.onrender.com";
+
+function computeRoasAndMaxCpc(input) {
+  const aov = Math.max(1, Number(input.aov) || 180);
+  const marginPct = Math.max(1, Math.min(100, Number(input.marginPct) || 45));
+  const convPct = Math.max(0.1, Math.min(100, Number(input.convPct) || 3.2));
+  const spend = Math.max(0, Number(input.spend) || 2000);
+  const cpc = Math.max(0.05, Number(input.cpc) || 1.8);
+
+  const marginRatio = marginPct / 100;
+  const convRatio = convPct / 100;
+  const grossProfitPerSale = Math.round(aov * marginRatio * 100) / 100;
+  const breakEvenRoas = Math.round((1 / marginRatio) * 100) / 100;
+  const maxCpc = Math.round(grossProfitPerSale * convRatio * 100) / 100;
+  const safeCpc = Math.round(maxCpc * 0.75 * 100) / 100;
+
+  const estClicks = spend > 0 ? Math.round(spend / cpc) : 0;
+  const estOrders = Math.round(estClicks * convRatio * 10) / 10;
+  const estRevenue = Math.round(estOrders * aov);
+  const estGrossProfit = Math.round(estOrders * grossProfitPerSale);
+  const netProfit = Math.round(estGrossProfit - spend);
+  const projectedRoas = spend > 0 ? Math.round((estRevenue / spend) * 100) / 100 : 0;
+
+  let status = "PROFITABLE";
+  if (cpc > maxCpc) status = "LOSING_MONEY";
+  else if (cpc > safeCpc) status = "BREAK_EVEN_RISK";
+
+  return {
+    aov,
+    marginPct,
+    convPct,
+    spend,
+    cpc,
+    grossProfitPerSale,
+    breakEvenRoas,
+    maxCpc,
+    safeCpc,
+    estClicks,
+    estOrders,
+    estRevenue,
+    netProfit,
+    projectedRoas,
+    status,
+  };
+}
+
+function buildShareableRoasUrl(baseOriginPath, params) {
+  const cleanBase = String(baseOriginPath || "").split("?")[0].split("#")[0];
+  const qs = new URLSearchParams();
+  const cur = SUPPORTED_AUDIT_CURRENCIES.includes(String(params.cur || "").toUpperCase())
+    ? String(params.cur).toUpperCase()
+    : "USD";
+  qs.set("tool", "roas");
+  qs.set("raov", String(Math.max(1, Number(params.aov) || 180)));
+  qs.set("rmargin", String(Math.max(1, Math.min(100, Number(params.marginPct) || 45))));
+  qs.set("rconv", String(Math.max(0.1, Math.min(100, Number(params.convPct) || 3.2))));
+  qs.set("rspend", String(Math.max(0, Number(params.spend) || 2000)));
+  qs.set("rcpc", String(Math.max(0.05, Number(params.cpc) || 1.8)));
+  qs.set("cur", cur);
+  return `${cleanBase}?${qs.toString()}#roasCalcTool`;
+}
+
+function parseRoasSearchParams(searchString) {
+  const qs = new URLSearchParams(String(searchString || ""));
+  if (qs.get("tool") !== "roas" && !["raov", "rmargin", "rcpc"].some((k) => qs.has(k))) return null;
+  const out = {};
+  if (qs.has("raov")) {
+    const n = Number(qs.get("raov"));
+    if (Number.isFinite(n) && n >= 1 && n <= 1000000) out.aov = n;
+  }
+  if (qs.has("rmargin")) {
+    const n = Number(qs.get("rmargin"));
+    if (Number.isFinite(n) && n >= 1 && n <= 100) out.marginPct = n;
+  }
+  if (qs.has("rconv")) {
+    const n = Number(qs.get("rconv"));
+    if (Number.isFinite(n) && n >= 0.1 && n <= 100) out.convPct = n;
+  }
+  if (qs.has("rspend")) {
+    const n = Number(qs.get("rspend"));
+    if (Number.isFinite(n) && n >= 0 && n <= 10000000) out.spend = n;
+  }
+  if (qs.has("rcpc")) {
+    const n = Number(qs.get("rcpc"));
+    if (Number.isFinite(n) && n >= 0.05 && n <= 1000) out.cpc = n;
+  }
+  if (qs.has("cur")) {
+    const c = String(qs.get("cur") || "").trim().toUpperCase();
+    if (SUPPORTED_AUDIT_CURRENCIES.includes(c)) out.cur = c;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function formatMoneyDec(amount, currencyCode) {
+  const meta = PRICING_BY_CURRENCY[currencyCode] || PRICING_BY_CURRENCY.USD;
+  return `${meta.symbol}${Number(amount).toFixed(2)}`;
+}
+
+function runRoasCalculator() {
+  if (!$("roasAovInput")) return;
+  const r = computeRoasAndMaxCpc({
+    aov: $("roasAovInput").value,
+    marginPct: $("roasMarginInput") && $("roasMarginInput").value,
+    convPct: $("roasConvInput") && $("roasConvInput").value,
+    spend: $("roasSpendInput") && $("roasSpendInput").value,
+    cpc: $("roasCpcInput") && $("roasCpcInput").value,
+  });
+  if ($("roasBreakEvenOut")) $("roasBreakEvenOut").textContent = `${r.breakEvenRoas.toFixed(2)}x`;
+  if ($("roasMaxCpcOut")) $("roasMaxCpcOut").textContent = formatMoneyDec(r.maxCpc, activePricingCurrency);
+  if ($("roasSafeCpcOut")) $("roasSafeCpcOut").textContent = formatMoneyDec(r.safeCpc, activePricingCurrency);
+  if ($("roasNetProfitOut")) {
+    const sign = r.netProfit >= 0 ? "+" : "-";
+    $("roasNetProfitOut").textContent = `${sign}${formatMoney(Math.abs(r.netProfit), activePricingCurrency)} / mo`;
+    $("roasNetProfitOut").className = r.netProfit >= 0 ? "roi-green" : "leak-red";
+  }
+
+  const box = $("roasAdviceBox");
+  if (!box) return;
+  box.classList.remove("alert-error", "alert-warn", "alert-success");
+  if (r.status === "LOSING_MONEY") {
+    box.classList.add("alert-error");
+    box.textContent = `CPC GUARDRAIL ALERT: Current CPC (${formatMoneyDec(r.cpc, activePricingCurrency)}) exceeds your break-even CPC (${formatMoneyDec(r.maxCpc, activePricingCurrency)}). Lower max CPC bids to <= ${formatMoneyDec(r.safeCpc, activePricingCurrency)} before turning campaigns ON.`;
+  } else if (r.status === "BREAK_EVEN_RISK") {
+    box.classList.add("alert-warn");
+    box.textContent = `THIN PROFIT BUFFER: Current CPC (${formatMoneyDec(r.cpc, activePricingCurrency)}) is close to break-even (${formatMoneyDec(r.maxCpc, activePricingCurrency)}). Aim for <= ${formatMoneyDec(r.safeCpc, activePricingCurrency)} to protect a 25% profit margin.`;
+  } else {
+    box.classList.add("alert-success");
+    box.textContent = `PROFITABLE UNIT ECONOMICS: Projected ${r.projectedRoas.toFixed(2)}x ROAS (~${r.estOrders} orders/mo) vs ${r.breakEvenRoas.toFixed(2)}x break-even. Safe to test Exact/Phrase keywords in PAUSED launch mode.`;
+  }
+}
+
+function applyRoasUrlParams() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const p = parseRoasSearchParams(window.location.search);
+  if (!p) return false;
+  if (p.cur) applySharedCurrency(p.cur);
+  if (p.aov !== undefined && $("roasAovInput")) $("roasAovInput").value = String(p.aov);
+  if (p.marginPct !== undefined && $("roasMarginInput")) $("roasMarginInput").value = String(p.marginPct);
+  if (p.convPct !== undefined && $("roasConvInput")) $("roasConvInput").value = String(p.convPct);
+  if (p.spend !== undefined && $("roasSpendInput")) $("roasSpendInput").value = String(p.spend);
+  if (p.cpc !== undefined && $("roasCpcInput")) $("roasCpcInput").value = String(p.cpc);
+  return true;
+}
+
+function initRoasCalculator() {
+  ["roasAovInput", "roasMarginInput", "roasConvInput", "roasSpendInput", "roasCpcInput"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("input", runRoasCalculator);
+  });
+  document.querySelectorAll(".currency-btn").forEach((b) => {
+    b.addEventListener("click", () => runRoasCalculator());
+  });
+  const shareBtn = $("shareRoasLinkBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const shareUrl = buildShareableRoasUrl(`${window.location.origin}${window.location.pathname}`, {
+        aov: $("roasAovInput") && $("roasAovInput").value,
+        marginPct: $("roasMarginInput") && $("roasMarginInput").value,
+        convPct: $("roasConvInput") && $("roasConvInput").value,
+        spend: $("roasSpendInput") && $("roasSpendInput").value,
+        cpc: $("roasCpcInput") && $("roasCpcInput").value,
+        cur: activePricingCurrency,
+      });
+      copyAndSyncShareUrl(shareUrl, shareBtn, "ROAS Link Copied!", "ROAS_LINK_SHARED", { currency: activePricingCurrency });
+    });
+  }
+  const loadedFromUrl = applyRoasUrlParams();
+  runRoasCalculator();
+  if (loadedFromUrl && $("roasCalcTool") && $("roasCalcTool").scrollIntoView) {
+    setTimeout(() => $("roasCalcTool").scrollIntoView({ behavior: "smooth", block: "start" }), 140);
+  }
+}
+
+function initEarlyAccessLeadCapture() {
+  const form = $("leadCaptureForm");
+  if (!form) return;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = ($("leadEmailInput") && $("leadEmailInput").value || "").trim();
+    const name = ($("leadNameInput") && $("leadNameInput").value || "").trim();
+    const notes = ($("leadNoteInput") && $("leadNoteInput").value || "").trim();
+    const spend = Number(($("leakSpend") && $("leakSpend").value) || 0);
+    const btn = $("submitLeadBtn");
+    const statusEl = $("leadStatusMsg");
+    if (!email || !statusEl) return;
+
+    if (btn) btn.disabled = true;
+    statusEl.classList.remove("hidden", "alert-error", "alert-success", "alert-warn");
+    statusEl.classList.add("alert-info");
+    statusEl.textContent = "Saving your early-access spot securely...";
+
+    try {
+      const res = await fetch(`${STRATAMARK_API_BASE}/leads/capture`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          name,
+          notes,
+          source: "public_free_tools",
+          currency: activePricingCurrency,
+          monthly_ad_spend: spend,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      statusEl.classList.remove("alert-info", "alert-error", "alert-warn");
+      statusEl.classList.add("alert-success");
+      statusEl.textContent = "You are on the StrataMark AI Early-Access list! We will notify you with early-bird Pro pricing and new guardrail packs.";
+      form.reset();
+      logActivity("EARLY_ACCESS_LEAD_SUBMITTED", { currency: activePricingCurrency }, "COMPLETED");
+    } catch (err) {
+      statusEl.classList.remove("alert-info", "alert-success");
+      statusEl.classList.add("alert-warn");
+      statusEl.textContent = `Could not reach live API right now (${err.message}). If the free server is waking up, wait 15 seconds and click Join Early Access again.`;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
 function init() {
   initPricingAndRoi();
   initSpendLeakScanner();
@@ -3030,7 +3253,9 @@ function init() {
   initAgencyProposalTool();
   initRsaCopyValidator();
   initKeywordCleanerTool();
+  initRoasCalculator();
   initUnifiedScorecard();
+  initEarlyAccessLeadCapture();
   initDemoExportButtons();
   const select = $("profileChoice");
   for (const profile of BUSINESS_PROFILES) {
