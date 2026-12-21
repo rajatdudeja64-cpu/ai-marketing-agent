@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.40"
+API_VERSION = "5.41"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -259,6 +259,28 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "responses": {"200": {"description": "Deletion confirmation"}},
                 }
             },
+            "/workspaces/{workspace_id}/alerts": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Get workspace spend-threshold & KPI guardrail alert rules (or safe defaults)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace alert rule thresholds"}},
+                },
+                "put": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Update workspace spend warning/critical caps, CTR floor, health floor & auto-freeze policy",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Updated alert rules"}},
+                },
+            },
+            "/workspaces/{workspace_id}/alerts/evaluate": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Evaluate live spend & KPIs against workspace alert rules (logs CRITICAL breaches to audit trail)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "OK / WARNING / CRITICAL status, alerts & auto-freeze signal"}},
+                }
+            },
             "/billing/webhook": {
                 "post": {
                     "tags": ["Global Billing"],
@@ -277,7 +299,11 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
     for path, methods in spec["paths"].items():
         for method, meta in methods.items():
             m_up = method.upper()
-            badge_cls = "m-get" if m_up == "GET" else ("m-del" if m_up == "DELETE" else "m-post")
+            badge_cls = (
+                "m-get"
+                if m_up == "GET"
+                else ("m-del" if m_up == "DELETE" else ("m-put" if m_up == "PUT" else "m-post"))
+            )
             tag = (meta.get("tags") or ["API"])[0]
             summary = meta.get("summary", "")
             auth = "X-API-Key" if meta.get("security") else "Public"
@@ -318,6 +344,7 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
     .badge {{ display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }}
     .m-get {{ background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }}
     .m-post {{ background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }}
+    .m-put {{ background: rgba(251,191,36,0.16); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }}
     .m-del {{ background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(251,113,133,0.45); }}
     .auth-pill {{ font-size: 11px; color: #cbd5e1; background: #1e293b; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
     pre {{ background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 12px; color: #a7f3d0; }}

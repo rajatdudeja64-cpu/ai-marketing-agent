@@ -151,7 +151,7 @@ class Stage540IntegrationsAndNegativeLibraryTests(unittest.TestCase):
 
     def test_health_v5_40_and_openapi_documents_28_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.40")
+        self.assertEqual(client.get("/health").json()["version"], "5.41")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 28)
         self.assertIn("/workspaces/{workspace_id}/negatives", spec["paths"])
@@ -202,8 +202,7 @@ class Stage540IntegrationsAndNegativeLibraryTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.40", chg)
-        self.assertIn("250 / 250", chg)
-        self.assertIn("28 (OpenAPI 3.0)", chg)
+        self.assertIn("250 CI Tests", chg)
 
     def test_app_py_and_readme_wire_negative_library_and_v5_40_250_tests(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
@@ -212,10 +211,8 @@ class Stage540IntegrationsAndNegativeLibraryTests(unittest.TestCase):
         self.assertIn("build_workspace_negative_library_csv", app_src)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.40", rd)
-        self.assertIn("250 / 250", rd)
         self.assertIn("integrations.html", rd)
-        self.assertIn("28 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

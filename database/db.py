@@ -115,6 +115,18 @@ def init_db(db_path: Path | str | None = None) -> None:
                 created_at TEXT NOT NULL
             )
             """,
+            """
+            CREATE TABLE IF NOT EXISTS workspace_alert_rules (
+                workspace_id TEXT PRIMARY KEY,
+                budget_warn_pct DOUBLE PRECISION NOT NULL DEFAULT 75.0,
+                budget_critical_pct DOUBLE PRECISION NOT NULL DEFAULT 90.0,
+                min_ctr_pct DOUBLE PRECISION NOT NULL DEFAULT 1.5,
+                min_health_score INTEGER NOT NULL DEFAULT 70,
+                max_cpa DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+                auto_freeze_on_critical INTEGER NOT NULL DEFAULT 1,
+                updated_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -948,6 +960,223 @@ def delete_workspace_negative_keyword(
             (int(item_id), ws_id),
         )
         return cur.rowcount > 0
+
+
+DEFAULT_ALERT_RULES = {
+    "budget_warn_pct": 75.0,
+    "budget_critical_pct": 90.0,
+    "min_ctr_pct": 1.5,
+    "min_health_score": 70,
+    "max_cpa": 0.0,
+    "auto_freeze_on_critical": True,
+}
+
+
+def get_workspace_alert_rules(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Fetch per-workspace spend-threshold & KPI guardrail alert rules (or safe defaults)."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name, max_monthly_budget, currency FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        row = conn.execute(
+            "SELECT * FROM workspace_alert_rules WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchone()
+    if not row:
+        return {
+            "workspace_id": ws_id,
+            "business_name": str(ws["name"]),
+            "currency": str(ws.get("currency") or "USD"),
+            "max_monthly_budget": float(ws.get("max_monthly_budget") or 25000.0),
+            **DEFAULT_ALERT_RULES,
+            "is_default": True,
+            "updated_at": "",
+        }
+    return {
+        "workspace_id": ws_id,
+        "business_name": str(ws["name"]),
+        "currency": str(ws.get("currency") or "USD"),
+        "max_monthly_budget": float(ws.get("max_monthly_budget") or 25000.0),
+        "budget_warn_pct": float(row["budget_warn_pct"]),
+        "budget_critical_pct": float(row["budget_critical_pct"]),
+        "min_ctr_pct": float(row["min_ctr_pct"]),
+        "min_health_score": int(row["min_health_score"]),
+        "max_cpa": float(row["max_cpa"]),
+        "auto_freeze_on_critical": bool(int(row["auto_freeze_on_critical"])),
+        "is_default": False,
+        "updated_at": str(row["updated_at"]),
+    }
+
+
+def update_workspace_alert_rules(
+    workspace_id: str,
+    budget_warn_pct: float | None = None,
+    budget_critical_pct: float | None = None,
+    min_ctr_pct: float | None = None,
+    min_health_score: int | None = None,
+    max_cpa: float | None = None,
+    auto_freeze_on_critical: bool | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Save validated per-workspace spend-threshold & KPI alert rules."""
+    current = get_workspace_alert_rules(workspace_id, db_path=db_path)
+    ws_id = current["workspace_id"]
+
+    warn_pct = float(budget_warn_pct) if budget_warn_pct is not None else current["budget_warn_pct"]
+    crit_pct = float(budget_critical_pct) if budget_critical_pct is not None else current["budget_critical_pct"]
+    ctr_min = float(min_ctr_pct) if min_ctr_pct is not None else current["min_ctr_pct"]
+    health_min = int(min_health_score) if min_health_score is not None else current["min_health_score"]
+    cpa_max = float(max_cpa) if max_cpa is not None else current["max_cpa"]
+    auto_freeze = bool(auto_freeze_on_critical) if auto_freeze_on_critical is not None else current["auto_freeze_on_critical"]
+
+    if warn_pct < 10.0 or warn_pct >= crit_pct or crit_pct > 100.0:
+        raise ValueError("Budget thresholds must satisfy 10 <= budget_warn_pct < budget_critical_pct <= 100.")
+    if ctr_min < 0.0 or ctr_min > 50.0:
+        raise ValueError("min_ctr_pct must be between 0 and 50.")
+    if health_min < 0 or health_min > 100:
+        raise ValueError("min_health_score must be between 0 and 100.")
+    if cpa_max < 0.0:
+        raise ValueError("max_cpa cannot be negative.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with _connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO workspace_alert_rules (
+                workspace_id, budget_warn_pct, budget_critical_pct,
+                min_ctr_pct, min_health_score, max_cpa,
+                auto_freeze_on_critical, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (workspace_id) DO UPDATE SET
+                budget_warn_pct = excluded.budget_warn_pct,
+                budget_critical_pct = excluded.budget_critical_pct,
+                min_ctr_pct = excluded.min_ctr_pct,
+                min_health_score = excluded.min_health_score,
+                max_cpa = excluded.max_cpa,
+                auto_freeze_on_critical = excluded.auto_freeze_on_critical,
+                updated_at = excluded.updated_at
+            """,
+            (ws_id, warn_pct, crit_pct, ctr_min, health_min, cpa_max, 1 if auto_freeze else 0, now),
+        )
+    return get_workspace_alert_rules(ws_id, db_path=db_path)
+
+
+def evaluate_workspace_alert_rules(
+    workspace_id: str,
+    current_spend: float = 0.0,
+    ctr_percent: float | None = None,
+    health_score: int | None = None,
+    current_cpa: float | None = None,
+    monthly_budget_cap: float | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Deterministically evaluate live spend & KPI metrics against workspace guardrail alert rules."""
+    rules = get_workspace_alert_rules(workspace_id, db_path=db_path)
+    cap = float(monthly_budget_cap) if (monthly_budget_cap is not None and float(monthly_budget_cap) > 0) else float(rules["max_monthly_budget"])
+    spend = max(0.0, float(current_spend or 0.0))
+    util_pct = round((spend / cap) * 100.0, 1) if cap > 0 else 0.0
+
+    alerts: list[dict] = []
+    if util_pct >= rules["budget_critical_pct"]:
+        alerts.append(
+            {
+                "code": "BUDGET_CRITICAL_CAP",
+                "severity": "CRITICAL",
+                "metric": "monthly_spend_utilization_pct",
+                "actual": util_pct,
+                "threshold": rules["budget_critical_pct"],
+                "recommendation": "Pause non-converting ad groups or enable Emergency Stop before exceeding hard monthly cap.",
+            }
+        )
+    elif util_pct >= rules["budget_warn_pct"]:
+        alerts.append(
+            {
+                "code": "BUDGET_WARN_PACE",
+                "severity": "WARNING",
+                "metric": "monthly_spend_utilization_pct",
+                "actual": util_pct,
+                "threshold": rules["budget_warn_pct"],
+                "recommendation": "Review daily pacing cap and export workspace negative keyword blockers.",
+            }
+        )
+
+    if ctr_percent is not None:
+        ctr_val = float(ctr_percent)
+        if ctr_val < rules["min_ctr_pct"]:
+            sev = "CRITICAL" if ctr_val < (rules["min_ctr_pct"] * 0.5) else "WARNING"
+            alerts.append(
+                {
+                    "code": "LOW_CTR_FLOOR",
+                    "severity": sev,
+                    "metric": "ctr_percent",
+                    "actual": round(ctr_val, 2),
+                    "threshold": rules["min_ctr_pct"],
+                    "recommendation": "Tighten broad keywords to [Exact]/\"Phrase\" and audit RSA headline relevance.",
+                }
+            )
+
+    if health_score is not None:
+        h_val = int(health_score)
+        if h_val < rules["min_health_score"]:
+            sev = "CRITICAL" if h_val < max(35, rules["min_health_score"] - 20) else "WARNING"
+            alerts.append(
+                {
+                    "code": "LOW_HEALTH_SCORE",
+                    "severity": sev,
+                    "metric": "health_score",
+                    "actual": h_val,
+                    "threshold": rules["min_health_score"],
+                    "recommendation": "Run Spend-Leak, Landing Page, and Instagram Health audits before scaling spend.",
+                }
+            )
+
+    if rules["max_cpa"] > 0 and current_cpa is not None:
+        cpa_val = float(current_cpa)
+        if cpa_val > rules["max_cpa"]:
+            sev = "CRITICAL" if cpa_val > (rules["max_cpa"] * 1.25) else "WARNING"
+            alerts.append(
+                {
+                    "code": "CPA_CEILING_EXCEEDED",
+                    "severity": sev,
+                    "metric": "current_cpa",
+                    "actual": round(cpa_val, 2),
+                    "threshold": rules["max_cpa"],
+                    "recommendation": "Lower Max CPC target using the ROAS Profit Guardrail and pause high-CPA search terms.",
+                }
+            )
+
+    severities = {a["severity"] for a in alerts}
+    overall = "CRITICAL" if "CRITICAL" in severities else ("WARNING" if "WARNING" in severities else "OK")
+    recommend_stop = bool(overall == "CRITICAL" and rules["auto_freeze_on_critical"])
+
+    return {
+        "workspace_id": rules["workspace_id"],
+        "business_name": rules["business_name"],
+        "currency": rules["currency"],
+        "overall_status": overall,
+        "recommend_emergency_stop": recommend_stop,
+        "monthly_budget_cap": cap,
+        "current_spend": spend,
+        "spend_utilization_pct": util_pct,
+        "triggered_count": len(alerts),
+        "alerts": alerts,
+        "rules_applied": {
+            "budget_warn_pct": rules["budget_warn_pct"],
+            "budget_critical_pct": rules["budget_critical_pct"],
+            "min_ctr_pct": rules["min_ctr_pct"],
+            "min_health_score": rules["min_health_score"],
+            "max_cpa": rules["max_cpa"],
+            "auto_freeze_on_critical": rules["auto_freeze_on_critical"],
+        },
+    }
 
 
 def save_activity_event(

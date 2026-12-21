@@ -58,7 +58,9 @@ from database.db import (
     compare_workflow_runs,
     delete_workspace_negative_keyword,
     ensure_workspace,
+    evaluate_workspace_alert_rules,
     get_kpi_trend_series,
+    get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
     get_workspace_executive_summary,
     get_workspace_onboarding_progress,
@@ -70,6 +72,7 @@ from database.db import (
     list_workflow_runs,
     list_workspace_negative_keywords,
     list_workspaces,
+    update_workspace_alert_rules,
     update_workspace_plan,
     update_workspace_settings,
 )
@@ -344,6 +347,23 @@ class NegativeKeywordsAddRequest(BaseModel):
     keywords: str | list[str] = Field(...)
     match_type: str = Field(default="PHRASE", max_length=16)
     category: str = Field(default="General", max_length=64)
+
+
+class WorkspaceAlertRulesUpdateRequest(BaseModel):
+    budget_warn_pct: float | None = Field(default=None, ge=10.0, le=99.0)
+    budget_critical_pct: float | None = Field(default=None, ge=11.0, le=100.0)
+    min_ctr_pct: float | None = Field(default=None, ge=0.0, le=50.0)
+    min_health_score: int | None = Field(default=None, ge=0, le=100)
+    max_cpa: float | None = Field(default=None, ge=0.0, le=1_000_000.0)
+    auto_freeze_on_critical: bool | None = Field(default=None)
+
+
+class WorkspaceAlertEvaluateRequest(BaseModel):
+    current_spend: float = Field(default=0.0, ge=0.0)
+    ctr_percent: float | None = Field(default=None, ge=0.0, le=100.0)
+    health_score: int | None = Field(default=None, ge=0, le=100)
+    current_cpa: float | None = Field(default=None, ge=0.0)
+    monthly_budget_cap: float | None = Field(default=None, gt=0.0)
 
 
 def _check_api_key(request: Request) -> JSONResponse | None:
@@ -903,6 +923,95 @@ async def workspace_negatives_delete(request: Request) -> JSONResponse:
     return JSONResponse({"deleted": True, "id": item_id, "workspace_id": wid}, status_code=200)
 
 
+async def workspace_alerts_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        rules = get_workspace_alert_rules(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"alert_rules": rules}, status_code=200)
+
+
+async def workspace_alerts_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceAlertRulesUpdateRequest(**body)
+        updated = update_workspace_alert_rules(
+            workspace_id=wid,
+            budget_warn_pct=req.budget_warn_pct,
+            budget_critical_pct=req.budget_critical_pct,
+            min_ctr_pct=req.min_ctr_pct,
+            min_health_score=req.min_health_score,
+            max_cpa=req.max_cpa,
+            auto_freeze_on_critical=req.auto_freeze_on_critical,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "ALERT_RULES_UPDATED",
+        {
+            "workspace_id": wid,
+            "budget_warn_pct": updated["budget_warn_pct"],
+            "budget_critical_pct": updated["budget_critical_pct"],
+            "auto_freeze_on_critical": updated["auto_freeze_on_critical"],
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse({"alert_rules": updated}, status_code=200)
+
+
+async def workspace_alerts_evaluate_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceAlertEvaluateRequest(**body)
+        result = evaluate_workspace_alert_rules(
+            workspace_id=wid,
+            current_spend=req.current_spend,
+            ctr_percent=req.ctr_percent,
+            health_score=req.health_score,
+            current_cpa=req.current_cpa,
+            monthly_budget_cap=req.monthly_budget_cap,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    if result["overall_status"] == "CRITICAL":
+        log_activity(
+            "ALERT_CRITICAL_TRIGGERED",
+            {
+                "workspace_id": wid,
+                "spend_utilization_pct": result["spend_utilization_pct"],
+                "recommend_emergency_stop": result["recommend_emergency_stop"],
+                "codes": [a["code"] for a in result["alerts"]],
+            },
+            status="BLOCKED",
+        )
+    return JSONResponse({"evaluation": result}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1410,6 +1519,9 @@ routes = [
     Route("/workspaces/{workspace_id}/negatives", workspace_negatives_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/negatives", workspace_negatives_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/negatives/{item_id}", workspace_negatives_delete, methods=["DELETE"]),
+    Route("/workspaces/{workspace_id}/alerts", workspace_alerts_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/alerts", workspace_alerts_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/alerts/evaluate", workspace_alerts_evaluate_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),

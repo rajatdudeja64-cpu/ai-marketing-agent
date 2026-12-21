@@ -49,7 +49,9 @@ from database.db import (
     compare_workflow_runs,
     delete_workspace_negative_keyword,
     ensure_workspace,
+    evaluate_workspace_alert_rules,
     get_kpi_trend_series,
+    get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
     get_workspace_executive_summary,
     get_workspace_onboarding_progress,
@@ -64,6 +66,7 @@ from database.db import (
     save_content_calendar_drafts,
     seed_calm_instagram_schedule,
     update_calendar_item_status,
+    update_workspace_alert_rules,
     update_workspace_plan,
     update_workspace_settings,
 )
@@ -91,7 +94,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.40")
+init_sentry_telemetry(release="stratamark-ai@5.41")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2177,6 +2180,111 @@ with st.expander(f"Reusable Workspace Negative Keyword Library ({_storage_short}
         )
     else:
         st.caption("No saved negative keywords in this workspace yet. Load a 1-click starter pack or paste custom terms above.")
+
+with st.expander(f"Workspace Spend-Threshold & KPI Alert Rules ({_storage_short})"):
+    st.caption(
+        "Configure hard warning & critical budget alert thresholds, minimum CTR / Health Score floors, and "
+        "Emergency Stop triggers strictly scoped to this workspace."
+    )
+    alert_db = get_default_db_path()
+    try:
+        cur_rules = get_workspace_alert_rules(active_workspace_id, db_path=alert_db)
+        ar1, ar2, ar3 = st.columns(3)
+        warn_in = ar1.number_input(
+            "Spend Warning (% of Hard Cap)",
+            min_value=10.0,
+            max_value=95.0,
+            value=float(cur_rules["budget_warn_pct"]),
+            step=5.0,
+            key="alert_warn_pct_in",
+        )
+        crit_in = ar2.number_input(
+            "Spend Critical (% of Hard Cap)",
+            min_value=15.0,
+            max_value=100.0,
+            value=float(cur_rules["budget_critical_pct"]),
+            step=5.0,
+            key="alert_crit_pct_in",
+        )
+        ctr_in = ar3.number_input(
+            "Min Google Ads CTR (%)",
+            min_value=0.0,
+            max_value=50.0,
+            value=float(cur_rules["min_ctr_pct"]),
+            step=0.25,
+            key="alert_min_ctr_in",
+        )
+        ar4, ar5, ar6 = st.columns(3)
+        hlth_in = ar4.number_input(
+            "Min Health Score (0-100)",
+            min_value=0,
+            max_value=100,
+            value=int(cur_rules["min_health_score"]),
+            step=5,
+            key="alert_min_health_in",
+        )
+        cpa_in = ar5.number_input(
+            f"Max CPA Ceiling ({cur_rules['currency']}, 0 = off)",
+            min_value=0.0,
+            value=float(cur_rules["max_cpa"]),
+            step=5.0,
+            key="alert_max_cpa_in",
+        )
+        freeze_in = ar6.checkbox(
+            "Recommend Emergency Stop on CRITICAL",
+            value=bool(cur_rules["auto_freeze_on_critical"]),
+            key="alert_freeze_in",
+        )
+        if st.button("Save Workspace Alert Rules", type="primary", key="save_alert_rules_btn"):
+            try:
+                saved_r = update_workspace_alert_rules(
+                    workspace_id=active_workspace_id,
+                    budget_warn_pct=warn_in,
+                    budget_critical_pct=crit_in,
+                    min_ctr_pct=ctr_in,
+                    min_health_score=int(hlth_in),
+                    max_cpa=cpa_in,
+                    auto_freeze_on_critical=freeze_in,
+                    db_path=alert_db,
+                )
+                st.success(
+                    f"Saved alert rules: Warn at {saved_r['budget_warn_pct']:.0f}%, Critical at {saved_r['budget_critical_pct']:.0f}%, Min CTR {saved_r['min_ctr_pct']:.2f}%."
+                )
+            except ValueError as err:
+                st.error(str(err))
+
+        st.divider()
+        st.write("**Run Instant Guardrail Alert Check**")
+        ev1, ev2, ev3 = st.columns(3)
+        test_spend = ev1.number_input(
+            f"Current Month Spend ({cur_rules['currency']})",
+            min_value=0.0,
+            value=round(float(cur_rules["max_monthly_budget"]) * 0.80, 2),
+            step=100.0,
+            key="alert_eval_spend_in",
+        )
+        test_ctr = ev2.number_input("Current CTR (%)", min_value=0.0, max_value=100.0, value=1.8, step=0.1, key="alert_eval_ctr_in")
+        test_health = ev3.number_input("Current Health Score", min_value=0, max_value=100, value=78, step=1, key="alert_eval_health_in")
+        if st.button("Evaluate Alert Rules Now", key="run_alert_eval_btn"):
+            ev_res = evaluate_workspace_alert_rules(
+                workspace_id=active_workspace_id,
+                current_spend=test_spend,
+                ctr_percent=test_ctr,
+                health_score=int(test_health),
+                db_path=alert_db,
+            )
+            if ev_res["overall_status"] == "CRITICAL":
+                st.error(
+                    f"CRITICAL ({ev_res['spend_utilization_pct']}% cap used) — Emergency Stop Recommended: {ev_res['recommend_emergency_stop']}"
+                )
+            elif ev_res["overall_status"] == "WARNING":
+                st.warning(f"WARNING ({ev_res['spend_utilization_pct']}% cap used) — {ev_res['triggered_count']} alert(s) triggered.")
+            else:
+                st.success(f"ALL CLEAR ({ev_res['spend_utilization_pct']}% cap used) — 0 guardrail alerts triggered.")
+            if ev_res["alerts"]:
+                st.dataframe(ev_res["alerts"], width="stretch")
+    except Exception as exc:
+        st.caption(f"Alert rules unavailable: {exc}")
 
 with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
     db_path = get_default_db_path()
