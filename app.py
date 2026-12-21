@@ -42,9 +42,12 @@ from database.billing import SAAS_PLANS, build_checkout_url, list_billing_events
 from database.leads import build_leads_csv, list_leads
 from database.db import (
     DEFAULT_WORKSPACE_ID,
+    NEGATIVE_KEYWORD_PACKS,
     PLAN_RUN_LIMITS,
+    add_workspace_negative_keywords,
     clone_workspace_template,
     compare_workflow_runs,
+    delete_workspace_negative_keyword,
     ensure_workspace,
     get_kpi_trend_series,
     get_workspace_compliance_audit_trail,
@@ -56,6 +59,7 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspace_negative_keywords,
     list_workspaces,
     save_content_calendar_drafts,
     seed_calm_instagram_schedule,
@@ -82,11 +86,12 @@ from utils.exports import (
     build_instagram_calendar_csv,
     build_negative_keywords_csv,
     build_weekly_executive_digest_html,
+    build_workspace_negative_library_csv,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.39")
+init_sentry_telemetry(release="stratamark-ai@5.40")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2108,6 +2113,70 @@ with st.expander(f"Content Calendar & Approval Queue ({_storage_short})"):
                 st.info(f"Draft #{chosen_cal_id} marked SKIPPED.")
     else:
         st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3, or load the recommended schedule above.")
+
+with st.expander(f"Reusable Workspace Negative Keyword Library ({_storage_short})"):
+    st.caption(
+        "Save reusable Google Ads negative keyword blocklists strictly scoped to this workspace. "
+        "Export a formula-safe Google Ads Editor CSV anytime so wasted search clicks stay blocked across every launch."
+    )
+    neg_db = get_default_db_path()
+    neg_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+    pk_col1, pk_col2 = st.columns([2, 1])
+    chosen_pack = pk_col1.selectbox(
+        "1-Click Starter Blocklist Pack",
+        list(NEGATIVE_KEYWORD_PACKS.keys()),
+        key="neg_lib_pack_sel",
+    )
+    if pk_col2.button("+ Load Starter Pack", key="neg_lib_pack_btn"):
+        res_pack = add_workspace_negative_keywords(
+            workspace_id=active_workspace_id,
+            keywords=NEGATIVE_KEYWORD_PACKS[chosen_pack],
+            match_type="PHRASE",
+            category=chosen_pack,
+            db_path=neg_db,
+        )
+        st.success(f"Added {res_pack['added_count']} blocking terms ({res_pack['skipped_duplicates']} duplicates skipped).")
+
+    nl_col1, nl_col2, nl_col3 = st.columns([3, 1, 1])
+    custom_neg_raw = nl_col1.text_area(
+        "Add Custom Negative Keywords (one per line or comma-separated)",
+        placeholder="free\njobs\nsalary\ncompetitor name",
+        height=88,
+        key="neg_lib_custom_raw",
+    )
+    custom_neg_match = nl_col2.selectbox("Match Type", ["PHRASE", "EXACT", "BROAD"], key="neg_lib_match")
+    custom_neg_cat = nl_col3.text_input("Category", value="Custom Blocklist", key="neg_lib_cat")
+    if st.button("Save to Workspace Negative Library", type="primary", key="neg_lib_save_btn"):
+        try:
+            res_add = add_workspace_negative_keywords(
+                workspace_id=active_workspace_id,
+                keywords=custom_neg_raw,
+                match_type=custom_neg_match,
+                category=custom_neg_cat,
+                db_path=neg_db,
+            )
+            st.success(f"Saved {res_add['added_count']} negative keyword(s). Workspace library now has {res_add['total_count']} terms.")
+        except ValueError as err:
+            st.warning(str(err))
+
+    saved_negs = list_workspace_negative_keywords(active_workspace_id, db_path=neg_db)
+    if saved_negs:
+        st.dataframe(saved_negs, width="stretch")
+        nl_act1, nl_act2, nl_act3 = st.columns([2, 1, 2])
+        rm_choices = {f"#{it['id']} · {it['keyword']} ({it['match_type']})": it["id"] for it in saved_negs}
+        rm_lbl = nl_act1.selectbox("Remove Saved Term", list(rm_choices.keys()), key="neg_lib_rm_sel")
+        if nl_act2.button("Delete Term", key="neg_lib_rm_btn"):
+            if delete_workspace_negative_keyword(active_workspace_id, rm_choices[rm_lbl], db_path=neg_db):
+                st.success("Removed term from workspace negative library.")
+        nl_act3.download_button(
+            "Download Google Ads Editor Negative Library CSV",
+            data=build_workspace_negative_library_csv(f"{neg_ws_label} - Negative Library", saved_negs),
+            file_name=f"{safe_export_slug(neg_ws_label)}-negative-library.csv",
+            mime="text/csv",
+            key="dl_ws_neg_lib_csv",
+        )
+    else:
+        st.caption("No saved negative keywords in this workspace yet. Load a 1-click starter pack or paste custom terms above.")
 
 with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
     db_path = get_default_db_path()

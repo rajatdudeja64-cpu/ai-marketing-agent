@@ -105,6 +105,16 @@ def init_db(db_path: Path | str | None = None) -> None:
                 published_media_id TEXT NOT NULL
             )
             """,
+            f"""
+            CREATE TABLE IF NOT EXISTS workspace_negative_keywords (
+                id {pk},
+                workspace_id TEXT NOT NULL DEFAULT 'default',
+                keyword TEXT NOT NULL,
+                match_type TEXT NOT NULL DEFAULT 'PHRASE',
+                category TEXT NOT NULL DEFAULT 'General',
+                created_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -743,6 +753,201 @@ def get_workspace_compliance_audit_trail(
             "recent_events": safe_events,
         },
     }
+
+
+NEGATIVE_KEYWORD_PACKS: dict[str, list[str]] = {
+    "Free & Bargain Hunters": [
+        "free",
+        "cheap",
+        "torrent",
+        "crack",
+        "discount code",
+        "coupon",
+        "diy",
+        "sample",
+    ],
+    "Job Seekers & Students": [
+        "jobs",
+        "salary",
+        "internship",
+        "career",
+        "hiring",
+        "resume",
+        "course",
+        "tutorial",
+        "pdf",
+    ],
+    "Support & Login Traffic": [
+        "login",
+        "sign in",
+        "customer service",
+        "phone number",
+        "cancel",
+        "refund",
+        "complaint",
+    ],
+}
+
+_VALID_NEGATIVE_MATCH_TYPES = {"PHRASE", "EXACT", "BROAD"}
+
+
+def _parse_negative_terms(keywords: list[str] | str) -> list[str]:
+    if isinstance(keywords, str):
+        raw_items = re.split(r"[\n,;]+", keywords)
+    elif isinstance(keywords, list):
+        raw_items = [str(k) for k in keywords]
+    else:
+        raw_items = []
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_items:
+        term = str(raw or "").strip().strip('"').strip("'").strip("[]").strip()
+        if not term:
+            continue
+        low = term.lower()
+        if low not in seen:
+            seen.add(low)
+            cleaned.append(term[:100])
+    return cleaned
+
+
+def add_workspace_negative_keywords(
+    workspace_id: str,
+    keywords: list[str] | str,
+    match_type: str = "PHRASE",
+    category: str = "General",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Save reusable workspace-scoped negative keywords with case-insensitive dedupe."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    norm_match = str(match_type or "PHRASE").upper().strip()
+    if norm_match not in _VALID_NEGATIVE_MATCH_TYPES:
+        raise ValueError(
+            f"Unsupported match_type: {match_type!r}. Choose from {sorted(_VALID_NEGATIVE_MATCH_TYPES)}."
+        )
+    norm_cat = str(category or "General").strip()[:64] or "General"
+    terms = _parse_negative_terms(keywords)
+    if not terms:
+        raise ValueError("Provide at least one non-empty negative keyword.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    added: list[dict] = []
+    skipped = 0
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        existing_rows = conn.execute(
+            "SELECT keyword FROM workspace_negative_keywords WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchall()
+        existing = {str(r["keyword"]).strip().lower() for r in existing_rows}
+
+        for term in terms:
+            if term.lower() in existing:
+                skipped += 1
+                continue
+            new_id = conn.insert_returning_id(
+                """
+                INSERT INTO workspace_negative_keywords (workspace_id, keyword, match_type, category, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (ws_id, term, norm_match, norm_cat, now),
+            )
+            existing.add(term.lower())
+            added.append(
+                {
+                    "id": int(new_id),
+                    "workspace_id": ws_id,
+                    "keyword": term,
+                    "match_type": norm_match,
+                    "category": norm_cat,
+                    "created_at": now,
+                }
+            )
+
+        total_row = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM workspace_negative_keywords WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchone()
+        total_cnt = int(total_row["cnt"]) if total_row else len(added)
+
+    return {
+        "workspace_id": ws_id,
+        "added_count": len(added),
+        "skipped_duplicates": skipped,
+        "added": added,
+        "total_count": total_cnt,
+    }
+
+
+def list_workspace_negative_keywords(
+    workspace_id: str,
+    category: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return isolated negative keywords saved for a single workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        if category and str(category).strip():
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, keyword, match_type, category, created_at
+                FROM workspace_negative_keywords
+                WHERE workspace_id = ? AND LOWER(category) = LOWER(?)
+                ORDER BY id DESC
+                """,
+                (ws_id, str(category).strip()),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, keyword, match_type, category, created_at
+                FROM workspace_negative_keywords
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                """,
+                (ws_id,),
+            ).fetchall()
+    return [
+        {
+            "id": int(r["id"]),
+            "workspace_id": str(r["workspace_id"]),
+            "keyword": str(r["keyword"]),
+            "match_type": str(r["match_type"]),
+            "category": str(r["category"]),
+            "created_at": str(r["created_at"]),
+        }
+        for r in rows
+    ]
+
+
+def delete_workspace_negative_keyword(
+    workspace_id: str,
+    item_id: int,
+    db_path: Path | str | None = None,
+) -> bool:
+    """Strictly delete one negative keyword belonging to the given workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            "DELETE FROM workspace_negative_keywords WHERE id = ? AND workspace_id = ?",
+            (int(item_id), ws_id),
+        )
+        return cur.rowcount > 0
 
 
 def save_activity_event(

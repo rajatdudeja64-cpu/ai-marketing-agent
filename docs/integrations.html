@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrations &amp; REST API Quickstart (Google Ads API v26 · Instagram Graph API v24) — StrataMark AI</title>
+  <meta name="description" content="Connect Google Ads API v26 (PAUSED launches), Instagram Graph API v24.0 (DRAFT approval queue), Neon PostgreSQL, Dodo Payments / Stripe / Razorpay webhooks, Sentry AI Tracing, and 28 documented OpenAPI 3.0.3 REST endpoints." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/integrations.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/integrations.html" />
+  <meta property="og:title" content="StrataMark AI Integrations &amp; OpenAPI Developer Hub (28 Endpoints)" />
+  <meta property="og:description" content="Google Ads API v26, Instagram Graph API v24.0, global Merchant-of-Record webhooks, Fernet AES-128 vault, and copyable cURL quickstarts." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which version of the Google Ads API does StrataMark AI integrate with?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "StrataMark AI integrates with Google Ads API v26 for KPI sync, PAUSED Search campaign launches, safe campaign pause actions, and reusable negative keyword libraries behind hard daily and monthly spend caps."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the Instagram Graph API v24.0 publishing gate work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every Single Image, Carousel (2-10 slides), Story, and Reel generated or scheduled via Instagram Graph API v24.0 saves strictly as DRAFT first and requires explicit human click approval before publishing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which global payment and Merchant-of-Record webhooks are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "POST /billing/webhook verifies signed Standard Webhooks and HMAC signatures for Dodo Payments, Lemon Squeezy, Stripe, and Razorpay with idempotent receipt ledgers across USD, GBP, EUR, and INR."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can agencies automate client onboarding, audits, and negative keyword blocklists via REST API?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. StrataMark AI exposes 28 documented OpenAPI 3.0.3 endpoints including POST /workspaces/{id}/clone, GET /workspaces/{id}/summary, GET /workspaces/{id}/audit-trail, GET/POST/DELETE /workspaces/{id}/negatives, and 11 deterministic /audit/* endpoints."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="integrations.html" class="active">Integrations</a>
+        <a href="security.html">Security</a>
+        <a href="compare.html">Compare</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">Production Stack · OpenAPI 3.0.3 · 28 Endpoints · v5.40</span>
+      <h1>Connected Ad Channels, Global Billing &amp; Developer REST API</h1>
+      <p class="hero-sub">
+        Wire StrataMark AI into your agency stack without risking client credit cards or OAuth tokens.
+        Every ad channel integration runs behind <strong>Fernet AES-128 encryption</strong>,
+        <strong>PAUSED / DRAFT approval gates</strong>, and <strong>250 automated CI tests</strong>.
+      </p>
+      <div class="leak-kpis" style="margin-top: 16px;">
+        <div class="roi-stat"><span>Google Ads API</span><strong class="roi-green">v26 (PAUSED)</strong></div>
+        <div class="roi-stat"><span>Instagram Graph API</span><strong class="roi-cyan">v24.0 (DRAFT)</strong></div>
+        <div class="roi-stat"><span>OpenAPI 3.0.3</span><strong class="roi-green">28 Endpoints</strong></div>
+        <div class="roi-stat"><span>CI Verification</span><strong class="roi-cyan">250 / 250 OK</strong></div>
+      </div>
+    </section>
+
+    <section class="card roi-card" style="margin-top: 22px;">
+      <div class="pricing-header-row">
+        <div>
+          <span class="roi-eyebrow">INTERACTIVE DEVELOPER QUICKSTART (COPYABLE CURL)</span>
+          <h2 style="margin: 6px 0 4px;">Try Our 4 Most-Used Agency &amp; Guardrail Endpoints</h2>
+          <p class="muted" style="margin: 0;">Production base URL: <code>https://stratamark-ai-api.onrender.com</code> · Optional <code>X-API-Key</code> header.</p>
+        </div>
+        <button type="button" id="intCopyCurlBtn" class="btn-secondary leak-copy-btn">Copy cURL</button>
+      </div>
+
+      <div class="currency-switcher" role="group" aria-label="Choose API quickstart" style="flex-wrap: wrap; gap: 8px; margin-top: 14px;">
+        <button type="button" class="currency-btn int-tab-btn active" data-tab="negatives">1. Save Negative Blocklist</button>
+        <button type="button" class="currency-btn int-tab-btn" data-tab="clone">2. Clone Client Workspace</button>
+        <button type="button" class="currency-btn int-tab-btn" data-tab="audit">3. Export Compliance Trail</button>
+        <button type="button" class="currency-btn int-tab-btn" data-tab="leak">4. Spend-Leak Audit</button>
+      </div>
+
+      <pre id="intCurlCode" class="code-box" style="margin-top: 14px; white-space: pre-wrap;"></pre>
+      <p id="intCurlHint" class="muted" style="margin: 8px 0 0; font-size: 13px;"></p>
+    </section>
+
+    <section class="tools-hub-grid" style="margin-top: 22px;">
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Paid Search · Google Ads API v26</span>
+          <h2>PAUSED Campaigns &amp; Reusable Negative Libraries</h2>
+          <p>Sync 30-day campaign KPIs, launch character-validated RSA campaigns strictly <code>PAUSED</code>, pause runaway spend, and export reusable workspace negative keyword blocklists straight into Google Ads Editor.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Organic Social · Instagram Graph API v24.0</span>
+          <h2>Approval-Gated Reels, Carousels &amp; Stories</h2>
+          <p>Plan calm 7-day schedules, store posts as <code>DRAFT</code> in your workspace queue, and publish Single Images, Carousels (2–10 slides), Stories, and fast-start H.264 Reels only after human click confirmation.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Global MoR Billing · Signed Webhooks</span>
+          <h2>Dodo Payments, Lemon Squeezy, Stripe &amp; Razorpay</h2>
+          <p><code>POST /billing/webhook</code> handles Standard Webhooks &amp; HMAC signature verification with idempotent receipt ledgers to upgrade workspaces across Free Beta ($0), Pro ($24/mo), and Agency ($79/mo) in USD, GBP, EUR, and INR.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Cloud Persistence · Dual Backend</span>
+          <h2>Neon PostgreSQL + Fernet AES-128 Vault</h2>
+          <p>Zero-cost local SQLite for CI/testing and persistent Neon Cloud PostgreSQL in production. Per-workspace OAuth tokens encrypt with PBKDF2-HMAC-SHA256 + Fernet AES-128-CBC before touching storage.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">AI Observability · Sentry SDK 3.1.0</span>
+          <h2>Nested Agent Spans &amp; 60%+ Context Pruning</h2>
+          <p>Native <code>GoogleGenAIIntegration()</code> traces every <code>gen_ai.invoke_agent</code> and <code>gen_ai.execute_tool</code> span while role-scoped context pruning prevents prompt-token bloat on large 50-campaign agency accounts.</p>
+        </div>
+      </article>
+
+      <article class="tool-hub-card">
+        <div>
+          <span class="tool-hub-cat">Developer Experience · Starlette + Pydantic</span>
+          <h2>28 OpenAPI 3.0.3 Endpoints &amp; Live Explorer</h2>
+          <p>Automate client onboarding, weekly digests, compliance CSV/JSON trails, and all 11 deterministic Google Ads &amp; Instagram guardrail audits programmatically with CORS protection and strict schema validation.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top: 22px;">
+      <h2 style="margin: 0 0 8px;">Ready to Connect Your First Workspace?</h2>
+      <p class="muted" style="margin: 0 0 14px;">Launch in Free Beta ($0/mo), test all 28 OpenAPI endpoints, and review our live Security Trust Center before linking a single ad account.</p>
+      <div class="hero-actions">
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-cta">Open Interactive API Explorer →</a>
+        <a href="security.html" class="btn-secondary">Inspect Security Trust Center</a>
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-secondary">Launch Control Center Free</a>
+      </div>
+    </section>
+
+    <footer class="site-footer" style="margin-top: 32px;">
+      <div class="footer-brand">
+        <strong>StrataMark AI Integrations Hub</strong> · Google Ads API v26 · Instagram Graph API v24.0 · OpenAPI 3.0.3
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="security.html">Security</a>
+        <a href="compare.html">Compare</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SNIPPETS = {
+        negatives: {
+          code: `curl -X POST https://stratamark-ai-api.onrender.com/workspaces/default/negatives \\
+  -H "Content-Type: application/json" \\
+  -d '{"keywords": ["free", "jobs", "salary", "diy"], "match_type": "PHRASE", "category": "Waste Blockers"}'`,
+          hint: "Saves deduplicated negative keywords scoped strictly to that workspace. Export as Google Ads Editor CSV via GET /workspaces/{id}/negatives?format=csv."
+        },
+        clone: {
+          code: `curl -X POST https://stratamark-ai-api.onrender.com/workspaces/default/clone \\
+  -H "Content-Type: application/json" \\
+  -d '{"new_name": "Acme Dental Clinic", "plan_tier": "AGENCY", "copy_budget_caps": true, "copy_brand_profile": true}'`,
+          hint: "Clones proven brand defaults & hard spend caps into a brand-new workspace ID while strictly excluding OAuth tokens, users, and history."
+        },
+        audit: {
+          code: `curl "https://stratamark-ai-api.onrender.com/workspaces/default/audit-trail?format=csv" \\
+  -o compliance-audit-trail.csv`,
+          hint: "Downloads a secret-redacted, formula-safe CSV (or JSON by omitting ?format=csv) with compliance grade, vault posture, RBAC counts, and audit events."
+        },
+        leak: {
+          code: `curl -X POST https://stratamark-ai-api.onrender.com/audit/spend-leak \\
+  -H "Content-Type: application/json" \\
+  -d '{"monthly_spend": 3000, "avg_cpc": 2.4, "ctr_percent": 1.6, "conversion_rate_percent": 2.1, "keywords": "crm software free, b2b crm pricing", "currency": "USD"}'`,
+          hint: "Zero-cost deterministic audit returning efficiency score (0-100), estimated monthly waste, flagged keywords, and blocking negative terms."
+        }
+      };
+
+      const codeEl = document.getElementById("intCurlCode");
+      const hintEl = document.getElementById("intCurlHint");
+      const copyBtn = document.getElementById("intCopyCurlBtn");
+      let activeKey = "negatives";
+
+      function render(key) {
+        activeKey = SNIPPETS[key] ? key : "negatives";
+        codeEl.textContent = SNIPPETS[activeKey].code;
+        hintEl.textContent = SNIPPETS[activeKey].hint;
+      }
+
+      document.querySelectorAll(".int-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".int-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          render(btn.dataset.tab || "negatives");
+        });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(SNIPPETS[activeKey].code);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy cURL"; }, 1800);
+        } catch (err) {
+          copyBtn.textContent = "Select & Copy";
+        }
+      });
+
+      render("negatives");
+    })();
+  </script>
+</body>
+</html>

@@ -52,8 +52,11 @@ from database.billing import (
 )
 from database.db import (
     DEFAULT_WORKSPACE_ID,
+    NEGATIVE_KEYWORD_PACKS,
+    add_workspace_negative_keywords,
     clone_workspace_template,
     compare_workflow_runs,
+    delete_workspace_negative_keyword,
     ensure_workspace,
     get_kpi_trend_series,
     get_workspace_compliance_audit_trail,
@@ -65,6 +68,7 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspace_negative_keywords,
     list_workspaces,
     update_workspace_plan,
     update_workspace_settings,
@@ -80,6 +84,7 @@ from utils.exports import (
     build_audit_log_csv,
     build_compliance_audit_trail_csv,
     build_weekly_executive_digest_html,
+    build_workspace_negative_library_csv,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -333,6 +338,12 @@ class WorkspaceMemberInviteRequest(BaseModel):
 
 class WorkspaceMemberRoleRequest(BaseModel):
     role: str = Field(..., min_length=4, max_length=20)
+
+
+class NegativeKeywordsAddRequest(BaseModel):
+    keywords: str | list[str] = Field(...)
+    match_type: str = Field(default="PHRASE", max_length=16)
+    category: str = Field(default="General", max_length=64)
 
 
 def _check_api_key(request: Request) -> JSONResponse | None:
@@ -804,6 +815,92 @@ async def workspace_audit_trail_get(request: Request) -> Response:
             },
         )
     return JSONResponse({"audit_trail": trail}, status_code=200)
+
+
+async def workspace_negatives_get(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    cat = request.query_params.get("category")
+    try:
+        items = list_workspace_negative_keywords(wid, category=cat, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        settings = get_workspace_settings(wid, db_path=get_default_db_path())
+        biz = settings.get("business_name") or wid
+        csv_body = build_workspace_negative_library_csv(f"{biz} - Negative Library", items)
+        slug = safe_export_slug(biz)
+        return Response(
+            content=csv_body,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{slug}-negative-library.csv"',
+            },
+        )
+    return JSONResponse(
+        {
+            "workspace_id": wid,
+            "count": len(items),
+            "negatives": items,
+            "starter_packs": NEGATIVE_KEYWORD_PACKS,
+        },
+        status_code=200,
+    )
+
+
+async def workspace_negatives_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = NegativeKeywordsAddRequest(**body)
+        res = add_workspace_negative_keywords(
+            workspace_id=wid,
+            keywords=req.keywords,
+            match_type=req.match_type,
+            category=req.category,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "NEGATIVE_KEYWORDS_SAVED",
+        {
+            "workspace_id": wid,
+            "added_count": res["added_count"],
+            "match_type": req.match_type.upper(),
+            "category": req.category,
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse(res, status_code=201)
+
+
+async def workspace_negatives_delete(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        item_id = int(request.path_params["item_id"])
+    except ValueError:
+        return JSONResponse({"error": "item_id must be an integer."}, status_code=400)
+    deleted = delete_workspace_negative_keyword(wid, item_id, db_path=get_default_db_path())
+    if not deleted:
+        return JSONResponse({"error": f"Negative keyword #{item_id} not found in workspace '{wid}'."}, status_code=404)
+    return JSONResponse({"deleted": True, "id": item_id, "workspace_id": wid}, status_code=200)
 
 
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
@@ -1310,6 +1407,9 @@ routes = [
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-trail", workspace_audit_trail_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/negatives", workspace_negatives_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/negatives", workspace_negatives_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/negatives/{item_id}", workspace_negatives_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),

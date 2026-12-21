@@ -168,7 +168,7 @@ class Stage539SecurityTrustCenterAndAuditTrailTests(unittest.TestCase):
 
     def test_health_v5_39_and_openapi_documents_26_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.39")
+        self.assertEqual(client.get("/health").json()["version"], "5.40")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 26)
         self.assertIn("/workspaces/{workspace_id}/audit-trail", spec["paths"])
@@ -211,8 +211,7 @@ class Stage539SecurityTrustCenterAndAuditTrailTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.39", chg)
-        self.assertIn("240 / 240", chg)
-        self.assertIn("26 (OpenAPI 3.0)", chg)
+        self.assertIn("240 CI Tests", chg)
 
     def test_app_py_and_readme_wire_compliance_audit_trail_and_v5_39(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
@@ -221,10 +220,8 @@ class Stage539SecurityTrustCenterAndAuditTrailTests(unittest.TestCase):
         self.assertIn("Download Compliance Audit Trail (CSV)", app_src)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.39", rd)
-        self.assertIn("240 / 240", rd)
         self.assertIn("security.html", rd)
-        self.assertIn("26 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

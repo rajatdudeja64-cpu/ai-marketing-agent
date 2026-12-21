@@ -191,6 +191,32 @@ def build_negative_keywords_csv(
     return "\ufeff" + buf.getvalue()
 
 
+def build_workspace_negative_library_csv(
+    campaign_name: str,
+    items: list[dict],
+) -> str:
+    """Build a formula-safe Google Ads Editor CSV from saved workspace negative keyword records."""
+    camp = str(campaign_name or "StrataMark AI - Negative Library").strip()
+    match_map = {
+        "EXACT": "Campaign Negative Exact",
+        "PHRASE": "Campaign Negative Phrase",
+        "BROAD": "Campaign Negative Broad",
+    }
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["Campaign", "Keyword", "Criterion Type"])
+    seen = set()
+    for item in items or []:
+        kw = str(item.get("keyword") or "").strip()
+        m_type = str(item.get("match_type") or "PHRASE").upper().strip()
+        crit = match_map.get(m_type, "Campaign Negative Phrase")
+        key = (kw.lower(), crit)
+        if kw and key not in seen:
+            seen.add(key)
+            writer.writerow([_safe_csv_cell(camp), _safe_csv_cell(kw), crit])
+    return "\ufeff" + buf.getvalue()
+
+
 def build_instagram_calendar_csv(business: dict, result: dict) -> str:
     """Build a 7-day Instagram content calendar CSV (all rows marked DRAFT for approval)."""
     content = result.get("content") or {}

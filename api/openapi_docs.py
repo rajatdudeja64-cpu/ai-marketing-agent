@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.39"
+API_VERSION = "5.40"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -237,6 +237,28 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "responses": {"200": {"description": "Workspace compliance score, RBAC roles, vault status & audit events"}},
                 }
             },
+            "/workspaces/{workspace_id}/negatives": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "List workspace negative keyword blocklists or export Google Ads Editor CSV (?format=csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Saved negative keywords, starter packs, or text/csv export"}},
+                },
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Save deduplicated negative keywords (PHRASE/EXACT/BROAD) to a workspace library",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"201": {"description": "Added count, skipped duplicates, and total library count"}},
+                },
+            },
+            "/workspaces/{workspace_id}/negatives/{item_id}": {
+                "delete": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Delete one negative keyword strictly scoped to its owning workspace",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Deletion confirmation"}},
+                }
+            },
             "/billing/webhook": {
                 "post": {
                     "tags": ["Global Billing"],
@@ -255,7 +277,7 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
     for path, methods in spec["paths"].items():
         for method, meta in methods.items():
             m_up = method.upper()
-            badge_cls = "m-get" if m_up == "GET" else "m-post"
+            badge_cls = "m-get" if m_up == "GET" else ("m-del" if m_up == "DELETE" else "m-post")
             tag = (meta.get("tags") or ["API"])[0]
             summary = meta.get("summary", "")
             auth = "X-API-Key" if meta.get("security") else "Public"
@@ -296,6 +318,7 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
     .badge {{ display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }}
     .m-get {{ background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }}
     .m-post {{ background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }}
+    .m-del {{ background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(251,113,133,0.45); }}
     .auth-pill {{ font-size: 11px; color: #cbd5e1; background: #1e293b; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
     pre {{ background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 12px; color: #a7f3d0; }}
   </style>
@@ -310,6 +333,7 @@ def build_api_docs_html(version: str = API_VERSION) -> str:
       </p>
       <div class="actions">
         <a class="btn btn-primary" href="/openapi.json" target="_blank" rel="noopener">View OpenAPI JSON</a>
+        <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/integrations.html" target="_blank" rel="noopener">Integrations Hub</a>
         <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/security.html" target="_blank" rel="noopener">Security Trust Center</a>
         <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html" target="_blank" rel="noopener">Live System Status</a>
         <a class="btn btn-outline" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/tools.html" target="_blank" rel="noopener">12 Free Browser Tools</a>
