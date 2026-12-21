@@ -11,9 +11,11 @@ import json
 from pathlib import Path
 import re
 
-from database.backend import DB_FILE, connect_db, get_storage_status
+from database.backend import DB_FILE, connect_db, get_storage_status, resolve_backend
 
 _connect = connect_db
+_INITIALIZED_SQLITE_INODES: dict[str, int] = {}
+_INITIALIZED_PG_TARGETS: set[str] = set()
 
 PLAN_RUN_LIMITS = {
     "FREE": 10,
@@ -32,6 +34,19 @@ def slugify_workspace_id(name: str) -> str:
 
 def init_db(db_path: Path | str | None = None) -> None:
     """Create or non-destructively migrate database tables (SQLite & PostgreSQL)."""
+    backend, target = resolve_backend(db_path)
+    if backend == "postgres":
+        if target in _INITIALIZED_PG_TARGETS:
+            return
+    else:
+        resolved = str(Path(target).resolve())
+        try:
+            st = Path(resolved).stat()
+            if st.st_size > 0 and _INITIALIZED_SQLITE_INODES.get(resolved) == st.st_ino:
+                return
+        except OSError:
+            pass
+
     with _connect(db_path) as conn:
         pk = "BIGSERIAL PRIMARY KEY" if conn.is_postgres else "INTEGER PRIMARY KEY AUTOINCREMENT"
         statements = [
@@ -143,6 +158,21 @@ def init_db(db_path: Path | str | None = None) -> None:
                 signed_at TEXT NOT NULL
             )
             """,
+            f"""
+            CREATE TABLE IF NOT EXISTS workspace_strategy_templates (
+                id {pk},
+                workspace_id TEXT NOT NULL DEFAULT 'default',
+                name TEXT NOT NULL,
+                vertical TEXT NOT NULL DEFAULT 'General',
+                goal TEXT NOT NULL DEFAULT 'Generate Leads',
+                google_ads_share INTEGER NOT NULL DEFAULT 60,
+                positioning TEXT NOT NULL DEFAULT '',
+                offer TEXT NOT NULL DEFAULT '',
+                default_negative_pack TEXT NOT NULL DEFAULT 'Free & Bargain Hunters',
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -173,6 +203,17 @@ def init_db(db_path: Path | str | None = None) -> None:
             """,
             (DEFAULT_WORKSPACE_ID, "StrataMark AI (Default)", "PRO", PLAN_RUN_LIMITS["PRO"], 25000.0, 1000.0, 2000.0, "USD", now),
         )
+
+    if backend == "postgres":
+        _INITIALIZED_PG_TARGETS.add(target)
+    else:
+        resolved = str(Path(target).resolve())
+        try:
+            st = Path(resolved).stat()
+            if st.st_size > 0:
+                _INITIALIZED_SQLITE_INODES[resolved] = st.st_ino
+        except OSError:
+            pass
 
 
 def ensure_workspace(
@@ -1349,6 +1390,153 @@ def list_campaign_signoffs(
         }
         for r in rows
     ]
+
+
+def save_workspace_strategy_template(
+    workspace_id: str,
+    name: str,
+    vertical: str = "General",
+    goal: str = "Generate Leads",
+    google_ads_share: int = 60,
+    positioning: str = "",
+    offer: str = "",
+    default_negative_pack: str = "Free & Bargain Hunters",
+    notes: str = "",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Save a reusable campaign strategy preset strictly scoped to one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    clean_name = str(name or "").strip()[:100]
+    if not clean_name:
+        raise ValueError("Template name is required.")
+    share = int(google_ads_share)
+    if share < 10 or share > 90:
+        raise ValueError("google_ads_share must be between 10 and 90 percent.")
+
+    clean_vert = str(vertical or "General").strip()[:64] or "General"
+    clean_goal = str(goal or "Generate Leads").strip()[:80] or "Generate Leads"
+    clean_pos = str(positioning or "").strip()[:300]
+    clean_offer = str(offer or "").strip()[:240]
+    clean_pack = str(default_negative_pack or "Free & Bargain Hunters").strip()[:80]
+    clean_notes = str(notes or "").strip()[:400]
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        new_id = conn.insert_returning_id(
+            """
+            INSERT INTO workspace_strategy_templates (
+                workspace_id, name, vertical, goal, google_ads_share,
+                positioning, offer, default_negative_pack, notes, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                ws_id,
+                clean_name,
+                clean_vert,
+                clean_goal,
+                share,
+                clean_pos,
+                clean_offer,
+                clean_pack,
+                clean_notes,
+                created_at,
+            ),
+        )
+
+    return {
+        "id": int(new_id),
+        "workspace_id": ws_id,
+        "name": clean_name,
+        "vertical": clean_vert,
+        "goal": clean_goal,
+        "google_ads_share": share,
+        "instagram_share": 100 - share,
+        "positioning": clean_pos,
+        "offer": clean_offer,
+        "default_negative_pack": clean_pack,
+        "notes": clean_notes,
+        "created_at": created_at,
+    }
+
+
+def list_workspace_strategy_templates(
+    workspace_id: str,
+    vertical: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return isolated saved strategy templates for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        if vertical and str(vertical).strip():
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, name, vertical, goal, google_ads_share,
+                       positioning, offer, default_negative_pack, notes, created_at
+                FROM workspace_strategy_templates
+                WHERE workspace_id = ? AND LOWER(vertical) = LOWER(?)
+                ORDER BY id DESC
+                """,
+                (ws_id, str(vertical).strip()),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, name, vertical, goal, google_ads_share,
+                       positioning, offer, default_negative_pack, notes, created_at
+                FROM workspace_strategy_templates
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                """,
+                (ws_id,),
+            ).fetchall()
+    return [
+        {
+            "id": int(r["id"]),
+            "workspace_id": str(r["workspace_id"]),
+            "name": str(r["name"]),
+            "vertical": str(r["vertical"]),
+            "goal": str(r["goal"]),
+            "google_ads_share": int(r["google_ads_share"]),
+            "instagram_share": 100 - int(r["google_ads_share"]),
+            "positioning": str(r["positioning"]),
+            "offer": str(r["offer"]),
+            "default_negative_pack": str(r["default_negative_pack"]),
+            "notes": str(r["notes"]),
+            "created_at": str(r["created_at"]),
+        }
+        for r in rows
+    ]
+
+
+def delete_workspace_strategy_template(
+    workspace_id: str,
+    template_id: int,
+    db_path: Path | str | None = None,
+) -> bool:
+    """Strictly delete one strategy template belonging to the given workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            "DELETE FROM workspace_strategy_templates WHERE id = ? AND workspace_id = ?",
+            (int(template_id), ws_id),
+        )
+        return cur.rowcount > 0
 
 
 def save_activity_event(

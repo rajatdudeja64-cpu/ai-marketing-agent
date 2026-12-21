@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.42"
+API_VERSION = "5.43"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -294,6 +294,28 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"201": {"description": "Persisted immutable campaign sign-off receipt"}},
                 },
+            },
+            "/workspaces/{workspace_id}/templates": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "List workspace saved campaign strategy templates (optional ?vertical= filter)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace strategy templates JSON"}},
+                },
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Save a reusable campaign strategy preset (channel split %, positioning, offer, negative pack)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"201": {"description": "Created strategy template record"}},
+                },
+            },
+            "/workspaces/{workspace_id}/templates/{template_id}": {
+                "delete": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Delete one saved campaign strategy template strictly scoped to its owning workspace",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Deletion confirmation"}},
+                }
             },
             "/billing/webhook": {
                 "post": {

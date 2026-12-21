@@ -57,6 +57,7 @@ from database.db import (
     clone_workspace_template,
     compare_workflow_runs,
     delete_workspace_negative_keyword,
+    delete_workspace_strategy_template,
     ensure_workspace,
     evaluate_workspace_alert_rules,
     get_kpi_trend_series,
@@ -72,8 +73,10 @@ from database.db import (
     list_performance_snapshots,
     list_workflow_runs,
     list_workspace_negative_keywords,
+    list_workspace_strategy_templates,
     list_workspaces,
     record_campaign_signoff,
+    save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_plan,
     update_workspace_settings,
@@ -377,6 +380,17 @@ class CampaignSignoffCreateRequest(BaseModel):
     monthly_cap: float | None = Field(default=None, gt=0.0)
     daily_cap: float | None = Field(default=None, gt=0.0)
     preflight_score: int = Field(default=100, ge=0, le=100)
+    notes: str = Field(default="", max_length=400)
+
+
+class StrategyTemplateCreateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    vertical: str = Field(default="General", max_length=64)
+    goal: str = Field(default="Generate Leads", max_length=80)
+    google_ads_share: int = Field(default=60, ge=10, le=90)
+    positioning: str = Field(default="", max_length=300)
+    offer: str = Field(default="", max_length=240)
+    default_negative_pack: str = Field(default="Free & Bargain Hunters", max_length=80)
     notes: str = Field(default="", max_length=400)
 
 
@@ -1100,6 +1114,75 @@ async def workspace_signoffs_post(request: Request) -> JSONResponse:
     return JSONResponse({"signoff": receipt}, status_code=201)
 
 
+async def workspace_templates_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    vert = request.query_params.get("vertical")
+    try:
+        items = list_workspace_strategy_templates(wid, vertical=vert, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"workspace_id": wid, "count": len(items), "templates": items}, status_code=200)
+
+
+async def workspace_templates_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = StrategyTemplateCreateRequest(**body)
+        tpl = save_workspace_strategy_template(
+            workspace_id=wid,
+            name=req.name,
+            vertical=req.vertical,
+            goal=req.goal,
+            google_ads_share=req.google_ads_share,
+            positioning=req.positioning,
+            offer=req.offer,
+            default_negative_pack=req.default_negative_pack,
+            notes=req.notes,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "STRATEGY_TEMPLATE_SAVED",
+        {
+            "workspace_id": wid,
+            "template_id": tpl["id"],
+            "name": tpl["name"],
+            "vertical": tpl["vertical"],
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse({"template": tpl}, status_code=201)
+
+
+async def workspace_templates_delete(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        tpl_id = int(request.path_params["template_id"])
+    except ValueError:
+        return JSONResponse({"error": "template_id must be an integer."}, status_code=400)
+    deleted = delete_workspace_strategy_template(wid, tpl_id, db_path=get_default_db_path())
+    if not deleted:
+        return JSONResponse({"error": f"Strategy template #{tpl_id} not found in workspace '{wid}'."}, status_code=404)
+    return JSONResponse({"deleted": True, "id": tpl_id, "workspace_id": wid}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1612,6 +1695,9 @@ routes = [
     Route("/workspaces/{workspace_id}/alerts/evaluate", workspace_alerts_evaluate_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/templates", workspace_templates_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/templates", workspace_templates_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/templates/{template_id}", workspace_templates_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),

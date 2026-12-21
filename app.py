@@ -48,6 +48,7 @@ from database.db import (
     clone_workspace_template,
     compare_workflow_runs,
     delete_workspace_negative_keyword,
+    delete_workspace_strategy_template,
     ensure_workspace,
     evaluate_workspace_alert_rules,
     get_kpi_trend_series,
@@ -63,9 +64,11 @@ from database.db import (
     list_performance_snapshots,
     list_workflow_runs,
     list_workspace_negative_keywords,
+    list_workspace_strategy_templates,
     list_workspaces,
     record_campaign_signoff,
     save_content_calendar_drafts,
+    save_workspace_strategy_template,
     seed_calm_instagram_schedule,
     update_calendar_item_status,
     update_workspace_alert_rules,
@@ -97,7 +100,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.42")
+init_sentry_telemetry(release="stratamark-ai@5.43")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2334,6 +2337,50 @@ with st.expander(f"Human Campaign Sign-Off & Approval Ledger ({_storage_short})"
         )
     else:
         st.caption("No human launch sign-offs recorded yet for this workspace.")
+
+with st.expander(f"Saved Campaign Strategy Templates ({_storage_short})"):
+    st.caption(
+        "Save reusable vertical strategy presets (channel split %, positioning, offer, default negative pack) strictly "
+        "scoped to this workspace so recurring launches take 5 seconds."
+    )
+    tpl_db = get_default_db_path()
+    tc1, tc2, tc3 = st.columns([2, 1, 1])
+    tpl_name = tc1.text_input("Template Name", placeholder="Local Dental High-Intent Launch", key="tpl_name_in")
+    tpl_vert = tc2.selectbox("Vertical", ["Local Services", "B2B SaaS", "E-Commerce", "Agency", "General"], key="tpl_vert_in")
+    tpl_share = tc3.slider("Google Ads Share (%)", min_value=10, max_value=90, value=65, step=5, key="tpl_share_in")
+    tc4, tc5 = st.columns(2)
+    tpl_pos = tc4.text_input("Positioning Angle", placeholder="Zero-wait local specialist with transparent pricing", key="tpl_pos_in")
+    tpl_offer = tc5.text_input("Core Offer / Hook", placeholder="Free 15-min consultation + transparent quote", key="tpl_offer_in")
+    tpl_pack = st.selectbox("Default Negative Keyword Pack", list(NEGATIVE_KEYWORD_PACKS.keys()), key="tpl_pack_in")
+    if st.button("Save Strategy Template", type="primary", key="tpl_save_btn"):
+        try:
+            saved_tpl = save_workspace_strategy_template(
+                workspace_id=active_workspace_id,
+                name=tpl_name,
+                vertical=tpl_vert,
+                google_ads_share=int(tpl_share),
+                positioning=tpl_pos,
+                offer=tpl_offer,
+                default_negative_pack=tpl_pack,
+                db_path=tpl_db,
+            )
+            st.success(
+                f"Saved template '{saved_tpl['name']}' ({saved_tpl['google_ads_share']}% Ads / {saved_tpl['instagram_share']}% IG)."
+            )
+        except ValueError as err:
+            st.warning(str(err))
+
+    saved_tpls = list_workspace_strategy_templates(active_workspace_id, db_path=tpl_db)
+    if saved_tpls:
+        st.dataframe(saved_tpls, width="stretch")
+        td1, td2 = st.columns([3, 1])
+        td_map = {f"#{t['id']} · {t['name']} ({t['vertical']})": t["id"] for t in saved_tpls}
+        td_pick = td1.selectbox("Remove Strategy Template", list(td_map.keys()), key="tpl_del_sel")
+        if td2.button("Delete Template", key="tpl_del_btn"):
+            if delete_workspace_strategy_template(active_workspace_id, td_map[td_pick], db_path=tpl_db):
+                st.success("Deleted strategy template from workspace.")
+    else:
+        st.caption("No saved strategy templates in this workspace yet.")
 
 with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
     db_path = get_default_db_path()

@@ -179,7 +179,7 @@ class Stage522GrowthSuiteTests(unittest.TestCase):
     def test_health_endpoint_reports_v5_22(self):
         resp = self.client.get("/health")
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.json()["version"], "5.42")
+        self.assertEqual(resp.json()["version"], "5.43")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ &amp; Knowledge Base (Google Ads Caps · Instagram Approvals · API · Billing) — StrataMark AI</title>
+  <meta name="description" content="Answers to 12 founder and agency questions about StrataMark AI: hard Google Ads spend caps, PAUSED defaults, Instagram DRAFT approval gates, Fernet AES-128 vaults, zero-credential workspace cloning, global Dodo Payments billing, and 33 REST API endpoints." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/faq.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/faq.html" />
+  <meta property="og:title" content="StrataMark AI FAQ &amp; Knowledge Base" />
+  <meta property="og:description" content="Search 12 detailed answers on marketing safety guardrails, multi-client agencies, Google Ads API v26, Instagram Graph API v24.0, and global pricing." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can StrataMark AI spend my Google Ads budget without my approval?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Never. Hard monthly and daily spend caps are validated in server code before any AI agent or Google Ads API call runs, and every campaign or Editor CSV launches PAUSED by default."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does StrataMark AI auto-publish Instagram posts without review?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every Single Image, Carousel (2-10 slides), Story, and Reel saves as DRAFT first and requires explicit human click confirmation before publishing via Instagram Graph API v24.0."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the 1-click Emergency Stop work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Enabling Emergency Stop immediately short-circuits all 7-agent workflow runs, Google Ads campaign launches, and Instagram publish routes, while logging a timestamped audit event."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are Workspace Spend-Threshold & KPI Alert Rules?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Workspaces can configure custom warning and critical spend thresholds (default 75% warning and 90% critical), minimum CTR floors, Health Score floors, and CPA ceilings. Critical breaches trigger an Emergency Stop recommendation and log to the audit trail."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are Google Ads and Instagram OAuth tokens encrypted?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "All workspace OAuth credentials are encrypted at rest with PBKDF2-HMAC-SHA256 derived keys and Fernet authenticated encryption (AES-128-CBC + HMAC-SHA256). Status APIs return only booleans and masked previews."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens when an agency clones a client workspace template?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Zero-credential workspace cloning copies only safe brand template defaults and hard budget caps into a new workspace ID. Encrypted tokens, users, billing receipts, and prior client campaign history are strictly excluded."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do OWNER, EDITOR, and VIEWER agency roles work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "OWNER manages billing, caps, and team members; EDITOR runs workflows and approves campaigns; VIEWER grants clients read-only access to trends and reports while blocking campaign sign-offs (HTTP 403) and credential changes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I reuse negative keyword blocklists across campaigns?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Load 1-click starter packs (Free & Bargain Hunters, Job Seekers, Support/Login) or custom terms into your Reusable Workspace Negative Keyword Library and export formula-safe Google Ads Editor CSVs anytime."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are the 12 browser marketing tools really free with zero login?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All 12 browser tools run client-side with zero signup, zero credit card, 1-click shareable URLs, and instant PAUSED CSV or printable HTML/PDF exports."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which currencies and taxes are supported on paid plans?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "StrataMark AI supports USD ($0 / $24 / $79), GBP (£0 / £19 / £62), EUR (€0 / €22 / €72), and INR (₹0 / ₹1,999 / ₹6,999), with global VAT, GST, and US sales tax handled by Dodo Payments as Merchant of Record."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do agencies prove campaign approval compliance to clients?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Agencies can record immutable human launch approvals in the Campaign Sign-Off Ledger (GET/POST /workspaces/{id}/signoffs) and export secret-redacted JSON or formula-safe CSV Compliance Audit Trails."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can developers integrate StrataMark AI into custom workflows?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. StrataMark AI exposes 33 documented OpenAPI 3.0.3 REST endpoints protected by optional X-API-Key authentication, plus signed Merchant-of-Record billing webhooks and Sentry 3.1 AI tracing."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="playbooks.html">Playbooks</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="integrations.html">Integrations</a>
+        <a href="security.html">Security</a>
+        <a href="faq.html" class="active">FAQ</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">Knowledge Base · 12 Verified Answers · v5.43</span>
+      <h1>Frequently Asked Questions</h1>
+      <p class="hero-sub">
+        Everything founders, performance marketers, and agencies ask about hard spend caps, PAUSED Google Ads launches,
+        encrypted OAuth vaults, RBAC permissions, REST API automation, and global billing.
+      </p>
+      <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <input
+          type="search"
+          id="faqSearchInput"
+          placeholder="Search guardrails, OAuth, pricing, CSV, RBAC, webhooks..."
+          style="flex: 1 1 280px; padding: 11px 14px; border-radius: 10px; border: 1px solid #334155; background: #0b1220; color: #f8fafc; font-size: 14px;"
+        />
+        <span id="faqMatchCount" class="muted" style="font-size: 13px;">Showing 12 of 12 answers</span>
+      </div>
+      <div class="currency-switcher" role="group" aria-label="Filter FAQ category" style="flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+        <button type="button" class="currency-btn faq-cat-btn active" data-cat="ALL">All (12)</button>
+        <button type="button" class="currency-btn faq-cat-btn" data-cat="SAFETY">Guardrails &amp; Safety</button>
+        <button type="button" class="currency-btn faq-cat-btn" data-cat="CHANNELS">Google Ads &amp; IG</button>
+        <button type="button" class="currency-btn faq-cat-btn" data-cat="AGENCY">Agencies &amp; API</button>
+        <button type="button" class="currency-btn faq-cat-btn" data-cat="BILLING">Pricing &amp; Billing</button>
+      </div>
+    </section>
+
+    <section id="faqList" style="margin-top: 20px; display: grid; gap: 12px;">
+      <details class="card expander faq-item" data-cat="SAFETY" open>
+        <summary>1. Can StrataMark AI spend my Google Ads budget without my approval?</summary>
+        <p class="muted" style="margin-top: 10px;">Never. Hard monthly and daily spend caps are validated in server code (<code>safety/guardrails.py</code>) before any AI agent or Google Ads API call runs, and every campaign or downloaded Editor CSV launches strictly <strong>PAUSED</strong> by default.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="CHANNELS">
+        <summary>2. Does StrataMark AI auto-publish Instagram posts without review?</summary>
+        <p class="muted" style="margin-top: 10px;">No. Every Single Image, Carousel (2–10 slides), Story, and Reel saves as <strong>DRAFT</strong> first and requires explicit human click approval before publishing via Instagram Graph API v24.0.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="SAFETY">
+        <summary>3. How does the 1-click Emergency Stop work?</summary>
+        <p class="muted" style="margin-top: 10px;">Enabling Emergency Stop immediately short-circuits all 7-agent workflow runs, Google Ads launches, and Instagram publish handlers while recording a timestamped audit event in your workspace log.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="SAFETY">
+        <summary>4. What are Workspace Spend-Threshold &amp; KPI Alert Rules?</summary>
+        <p class="muted" style="margin-top: 10px;">Each workspace can configure custom spend warning and critical percentages (default 75% / 90%), minimum CTR floors, Health Score floors, and max CPA ceilings via Control Center or <code>GET/PUT /workspaces/{id}/alerts</code>. Critical breaches recommend Emergency Stop and log straight to the compliance trail.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="SAFETY">
+        <summary>5. How are Google Ads and Instagram OAuth tokens encrypted?</summary>
+        <p class="muted" style="margin-top: 10px;">Tokens are encrypted at rest in <code>database/vault.py</code> using PBKDF2-HMAC-SHA256 derived keys (100,000 iterations) and Fernet authenticated encryption (AES-128-CBC + HMAC-SHA256). Status endpoints expose booleans and masked previews (<code>••••7x9Q</code>) only.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="AGENCY">
+        <summary>6. What happens when an agency clones a client workspace template?</summary>
+        <p class="muted" style="margin-top: 10px;"><code>POST /workspaces/{id}/clone</code> copies only safe brand template defaults and hard budget caps into a brand-new workspace ID. Encrypted OAuth tokens, team users, billing receipts, and prior client run history are strictly excluded.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="AGENCY">
+        <summary>7. How do OWNER, EDITOR, and VIEWER agency roles work?</summary>
+        <p class="muted" style="margin-top: 10px;"><code>OWNER</code> controls caps, vault, billing, and team members; <code>EDITOR</code> runs workflows and signs off campaigns; <code>VIEWER</code> gives clients read-only visibility into KPI trends and digests while blocking campaign sign-offs (HTTP 403) and credential edits.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="CHANNELS">
+        <summary>8. How do I reuse negative keyword blocklists across campaigns?</summary>
+        <p class="muted" style="margin-top: 10px;">Use the Reusable Workspace Negative Keyword Library (<code>GET/POST/DELETE /workspaces/{id}/negatives</code>) to load 1-click starter packs (Free &amp; Bargain Hunters, Job Seekers, Support/Login) and export formula-safe Google Ads Editor CSVs anytime.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="BILLING">
+        <summary>9. Are the 12 browser marketing tools really free with zero login?</summary>
+        <p class="muted" style="margin-top: 10px;">Yes. All 12 tools in <a href="tools.html">tools.html</a> run client-side in your browser with zero signup, zero credit card, 1-click shareable URLs, and instant PAUSED CSV or HTML/PDF exports.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="BILLING">
+        <summary>10. Which currencies and taxes are supported on paid plans?</summary>
+        <p class="muted" style="margin-top: 10px;">Paid plans support USD ($24 Pro / $79 Agency), GBP (£19 / £62), EUR (€22 / €72), and INR (₹1,999 / ₹6,999) with global VAT, GST, and US sales tax automatically handled by Dodo Payments as Merchant of Record. See <a href="pricing.html">pricing.html</a>.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="AGENCY">
+        <summary>11. How do agencies prove campaign approval compliance to clients?</summary>
+        <p class="muted" style="margin-top: 10px;">Record immutable human approvals in the Campaign Sign-Off Ledger (<code>GET/POST /workspaces/{id}/signoffs</code>) and export redacted JSON or formula-safe CSV Compliance Audit Trails via <code>GET /workspaces/{id}/audit-trail</code>.</p>
+      </details>
+
+      <details class="card expander faq-item" data-cat="AGENCY">
+        <summary>12. Can developers integrate StrataMark AI into custom workflows?</summary>
+        <p class="muted" style="margin-top: 10px;">Yes. Explore all <strong>33 documented OpenAPI 3.0.3 endpoints</strong> at <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener">our live API Explorer</a> and copy-paste cURL quickstarts in <a href="integrations.html">integrations.html</a>.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer" style="margin-top: 32px;">
+      <div class="footer-brand">
+        <strong>StrataMark AI Knowledge Base</strong> · 280 Automated CI Tests · 33 OpenAPI Endpoints · 14 SEO Pages
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="playbooks.html">Playbooks</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="integrations.html">Integrations</a>
+        <a href="security.html">Security</a>
+        <a href="compare.html">Compare</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="status.html">System Status</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById("faqSearchInput");
+      const countEl = document.getElementById("faqMatchCount");
+      const items = Array.from(document.querySelectorAll(".faq-item"));
+      const btns = Array.from(document.querySelectorAll(".faq-cat-btn"));
+      let activeCat = "ALL";
+
+      function applyFilter() {
+        const q = (input.value || "").trim().toLowerCase();
+        let shown = 0;
+        items.forEach((el) => {
+          const catOk = activeCat === "ALL" || el.dataset.cat === activeCat;
+          const txtOk = !q || el.textContent.toLowerCase().includes(q);
+          const visible = catOk && txtOk;
+          el.style.display = visible ? "" : "none";
+          if (visible) shown += 1;
+        });
+        countEl.textContent = "Showing " + shown + " of " + items.length + " answers";
+      }
+
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat || "ALL";
+          btns.forEach((b) => b.classList.toggle("active", b === btn));
+          applyFilter();
+        });
+      });
+      input.addEventListener("input", applyFilter);
+      applyFilter();
+    })();
+  </script>
+</body>
+</html>

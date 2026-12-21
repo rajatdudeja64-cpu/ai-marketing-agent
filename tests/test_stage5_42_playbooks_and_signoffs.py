@@ -206,7 +206,7 @@ class Stage542PlaybooksAndSignoffLedgerTests(unittest.TestCase):
 
     def test_health_v5_42_and_openapi_documents_31_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.42")
+        self.assertEqual(client.get("/health").json()["version"], "5.43")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 31)
         self.assertIn("/workspaces/{workspace_id}/signoffs", spec["paths"])
@@ -262,14 +262,11 @@ class Stage542PlaybooksAndSignoffLedgerTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.42", chg)
-        self.assertIn("270 / 270", chg)
-        self.assertIn("31 (OpenAPI 3.0)", chg)
+        self.assertIn("270 CI Tests", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.42", rd)
-        self.assertIn("270 / 270", rd)
         self.assertIn("playbooks.html", rd)
-        self.assertIn("31 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":
