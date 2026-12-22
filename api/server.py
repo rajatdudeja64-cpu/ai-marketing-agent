@@ -53,10 +53,12 @@ from database.billing import (
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     NEGATIVE_KEYWORD_PACKS,
+    SUPPORTED_DIGEST_DAYS,
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
     build_signed_webhook_preview,
+    build_workspace_digest_schedule_preview,
     clone_workspace_template,
     compare_workflow_runs,
     delete_workspace_negative_keyword,
@@ -68,6 +70,7 @@ from database.db import (
     get_kpi_trend_series,
     get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
+    get_workspace_digest_schedule,
     get_workspace_executive_summary,
     get_workspace_onboarding_progress,
     get_workspace_settings,
@@ -86,6 +89,7 @@ from database.db import (
     record_campaign_signoff,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
+    update_workspace_digest_schedule,
     update_workspace_plan,
     update_workspace_settings,
     update_workspace_webhook_config,
@@ -417,6 +421,21 @@ class WorkspaceWebhookUpdateRequest(BaseModel):
 class WorkspaceWebhookTestRequest(BaseModel):
     event_type: str = Field(default="ALERT_CRITICAL_TRIGGERED", max_length=64)
     sample_payload: dict | None = Field(default=None)
+
+
+class WorkspaceDigestScheduleUpdateRequest(BaseModel):
+    enabled: bool = Field(default=True)
+    day_of_week: str = Field(default="MONDAY", max_length=16)
+    send_hour_utc: int = Field(default=9, ge=0, le=23)
+    recipients: list[str] | str = Field(default_factory=list)
+    include_spend_leaks: bool = Field(default=True)
+    include_cap_history: bool = Field(default=True)
+    include_signoffs: bool = Field(default=True)
+    include_webhook_status: bool = Field(default=True)
+
+
+class WorkspaceDigestPreviewRequest(BaseModel):
+    agency_name: str = Field(default="StrataMark AI", max_length=120)
 
 
 def _check_api_key(request: Request) -> JSONResponse | None:
@@ -1405,6 +1424,102 @@ async def workspace_webhooks_deliveries_get(request: Request) -> Response:
     return JSONResponse({"workspace_id": wid, "count": len(rows), "deliveries": rows}, status_code=200)
 
 
+async def workspace_digest_schedule_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        sched = get_workspace_digest_schedule(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"schedule": sched, "supported_days": list(SUPPORTED_DIGEST_DAYS)}, status_code=200)
+
+
+async def workspace_digest_schedule_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceDigestScheduleUpdateRequest(**body)
+        sched = update_workspace_digest_schedule(
+            workspace_id=wid,
+            enabled=req.enabled,
+            day_of_week=req.day_of_week,
+            send_hour_utc=req.send_hour_utc,
+            recipients=req.recipients,
+            include_spend_leaks=req.include_spend_leaks,
+            include_cap_history=req.include_cap_history,
+            include_signoffs=req.include_signoffs,
+            include_webhook_status=req.include_webhook_status,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_DIGEST_SCHEDULE_UPDATED",
+        {
+            "workspace_id": wid,
+            "enabled": sched["enabled"],
+            "day_of_week": sched["day_of_week"],
+            "send_hour_utc": sched["send_hour_utc"],
+            "recipients_count": len(sched["recipients"]),
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse({"schedule": sched}, status_code=200)
+
+
+async def workspace_digest_schedule_preview_post(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceDigestPreviewRequest(**body)
+        preview = build_workspace_digest_schedule_preview(
+            workspace_id=wid,
+            agency_name=req.agency_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_DIGEST_PREVIEWED",
+        {"workspace_id": wid, "recipients_count": preview["recipients_count"], "dry_run": True},
+        status="COMPLETED",
+    )
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "html":
+        return Response(
+            content=preview["html"],
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{preview["filename"]}"'},
+        )
+    return JSONResponse({"digest_preview": preview}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1921,6 +2036,9 @@ routes = [
     Route("/workspaces/{workspace_id}/webhooks", workspace_webhooks_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/webhooks/test", workspace_webhooks_test_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/webhooks/deliveries", workspace_webhooks_deliveries_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/digest-schedule", workspace_digest_schedule_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/digest-schedule", workspace_digest_schedule_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/digest-schedule/preview", workspace_digest_schedule_preview_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/templates", workspace_templates_get, methods=["GET"]),

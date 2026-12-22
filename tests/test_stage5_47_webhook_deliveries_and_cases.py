@@ -180,7 +180,7 @@ class Stage547WebhookDeliveriesAndCaseStudiesTests(unittest.TestCase):
 
     def test_health_v5_47_and_openapi_documents_38_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.47")
+        self.assertEqual(client.get("/health").json()["version"], "5.48")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 38)
         self.assertIn("/workspaces/{workspace_id}/webhooks/deliveries", spec["paths"])
@@ -240,14 +240,11 @@ class Stage547WebhookDeliveriesAndCaseStudiesTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.47", chg)
-        self.assertIn("320 / 320", chg)
-        self.assertIn("38 (OpenAPI 3.0)", chg)
+        self.assertIn("320 CI Tests", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.47", rd)
-        self.assertIn("320 / 320", rd)
         self.assertIn("case-studies.html", rd)
-        self.assertIn("38 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

@@ -44,10 +44,12 @@ from database.db import (
     DEFAULT_WORKSPACE_ID,
     NEGATIVE_KEYWORD_PACKS,
     PLAN_RUN_LIMITS,
+    SUPPORTED_DIGEST_DAYS,
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
     build_signed_webhook_preview,
+    build_workspace_digest_schedule_preview,
     clone_workspace_template,
     compare_workflow_runs,
     delete_workspace_negative_keyword,
@@ -59,6 +61,7 @@ from database.db import (
     get_kpi_trend_series,
     get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
+    get_workspace_digest_schedule,
     get_workspace_executive_summary,
     get_workspace_onboarding_progress,
     get_workspace_settings,
@@ -80,6 +83,7 @@ from database.db import (
     seed_calm_instagram_schedule,
     update_calendar_item_status,
     update_workspace_alert_rules,
+    update_workspace_digest_schedule,
     update_workspace_plan,
     update_workspace_settings,
     update_workspace_webhook_config,
@@ -112,7 +116,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.47")
+init_sentry_telemetry(release="stratamark-ai@5.48")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2496,6 +2500,79 @@ with st.expander(f"Saved Campaign Strategy Templates ({_storage_short})"):
                 st.success("Deleted strategy template from workspace.")
     else:
         st.caption("No saved strategy templates in this workspace yet.")
+
+with st.expander(f"Weekly Executive Digest Scheduler ({_storage_short})"):
+    st.caption(
+        "Configure recurring Monday/weekly guardrail & KPI executive digest preferences per client workspace "
+        "and preview the exact boardroom HTML packet on demand."
+    )
+    ds_db = get_default_db_path()
+    try:
+        cur_ds = get_workspace_digest_schedule(active_workspace_id, db_path=ds_db)
+        dc1, dc2, dc3 = st.columns([1, 1, 1])
+        ds_enabled = dc1.checkbox("Enable Weekly Digest", value=bool(cur_ds["enabled"]), key="ds_enabled_in")
+        ds_day_idx = (
+            list(SUPPORTED_DIGEST_DAYS).index(cur_ds["day_of_week"])
+            if cur_ds["day_of_week"] in SUPPORTED_DIGEST_DAYS
+            else 0
+        )
+        ds_day = dc2.selectbox("Delivery Day", list(SUPPORTED_DIGEST_DAYS), index=ds_day_idx, key="ds_day_in")
+        ds_hour = dc3.number_input("Send Hour (UTC 0–23)", min_value=0, max_value=23, value=int(cur_ds["send_hour_utc"]), step=1, key="ds_hour_in")
+        ds_recips = st.text_input(
+            "Recipient Emails (comma-separated, up to 10)",
+            value=", ".join(cur_ds["recipients"]),
+            placeholder="founder@company.com, cmo@client.com",
+            key="ds_recips_in",
+        )
+        di1, di2, di3, di4 = st.columns(4)
+        ds_leaks = di1.checkbox("Spend Leaks", value=bool(cur_ds["include_spend_leaks"]), key="ds_leaks_in")
+        ds_caps = di2.checkbox("Cap History", value=bool(cur_ds["include_cap_history"]), key="ds_caps_in")
+        ds_so = di3.checkbox("Sign-Offs", value=bool(cur_ds["include_signoffs"]), key="ds_so_in")
+        ds_wh = di4.checkbox("Webhook Audit", value=bool(cur_ds["include_webhook_status"]), key="ds_wh_in")
+        db1, db2 = st.columns(2)
+        if db1.button("Save Weekly Digest Schedule", type="primary", key="save_ws_digest_sched_btn"):
+            try:
+                saved_ds = update_workspace_digest_schedule(
+                    workspace_id=active_workspace_id,
+                    enabled=ds_enabled,
+                    day_of_week=ds_day,
+                    send_hour_utc=int(ds_hour),
+                    recipients=ds_recips,
+                    include_spend_leaks=ds_leaks,
+                    include_cap_history=ds_caps,
+                    include_signoffs=ds_so,
+                    include_webhook_status=ds_wh,
+                    db_path=ds_db,
+                )
+                st.success(
+                    f"Saved schedule: {saved_ds['day_of_week']} at {saved_ds['send_hour_utc']:02d}:00 UTC "
+                    f"({len(saved_ds['recipients'])} recipient(s) · Next run: {saved_ds['next_scheduled_run_utc'][:16]}Z)."
+                )
+            except ValueError as err:
+                st.error(str(err))
+        if db2.button("Preview Scheduled Digest Packet", key="preview_ws_digest_sched_btn"):
+            prev_ds = build_workspace_digest_schedule_preview(
+                workspace_id=active_workspace_id,
+                agency_name=st.session_state.get("biz_name", "StrataMark AI"),
+                db_path=ds_db,
+            )
+            st.success(
+                f"Prepared dry-run digest packet ({len(prev_ds['sections_included'])} guardrail sections · "
+                f"Next run {prev_ds['next_scheduled_run_utc'][:16]}Z)."
+            )
+            st.download_button(
+                "Download Scheduled Weekly Digest HTML",
+                data=prev_ds["html"],
+                file_name=prev_ds["filename"],
+                mime="text/html",
+                key="dl_ws_sched_digest_html",
+            )
+        st.caption(
+            f"Next scheduled UTC window: `{cur_ds['next_scheduled_run_utc'][:16]}Z` · "
+            f"Status: `{'ENABLED' if cur_ds['enabled'] else 'PAUSED'}`"
+        )
+    except Exception as exc:
+        st.caption(f"Weekly digest scheduler unavailable: {exc}")
 
 with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
     db_path = get_default_db_path()

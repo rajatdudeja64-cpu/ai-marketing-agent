@@ -220,6 +220,20 @@ def init_db(db_path: Path | str | None = None) -> None:
                 created_at TEXT NOT NULL
             )
             """,
+            """
+            CREATE TABLE IF NOT EXISTS workspace_digest_schedules (
+                workspace_id TEXT PRIMARY KEY,
+                enabled INTEGER NOT NULL DEFAULT 0,
+                day_of_week TEXT NOT NULL DEFAULT 'MONDAY',
+                send_hour_utc INTEGER NOT NULL DEFAULT 9,
+                recipients_json TEXT NOT NULL DEFAULT '[]',
+                include_spend_leaks INTEGER NOT NULL DEFAULT 1,
+                include_cap_history INTEGER NOT NULL DEFAULT 1,
+                include_signoffs INTEGER NOT NULL DEFAULT 1,
+                include_webhook_status INTEGER NOT NULL DEFAULT 1,
+                updated_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -826,6 +840,7 @@ def get_workspace_compliance_audit_trail(
     cap_history_preview = list_workspace_cap_history(ws_id, limit=25, db_path=db_path)
     webhook_cfg = get_workspace_webhook_config(ws_id, db_path=db_path)
     webhook_deliveries = list_workspace_webhook_deliveries(ws_id, limit=25, db_path=db_path)
+    digest_sched = get_workspace_digest_schedule(ws_id, db_path=db_path)
     safe_events = [
         {
             "id": ev["id"],
@@ -913,6 +928,13 @@ def get_workspace_compliance_audit_trail(
             "signing_secret_configured": bool(webhook_cfg["has_signing_secret"]),
             "total_deliveries": len(webhook_deliveries),
             "recent_deliveries": webhook_deliveries[:5],
+        },
+        "digest_schedule": {
+            "enabled": bool(digest_sched["enabled"]),
+            "day_of_week": digest_sched["day_of_week"],
+            "send_hour_utc": digest_sched["send_hour_utc"],
+            "recipients_count": len(digest_sched["recipients"]),
+            "next_scheduled_run_utc": digest_sched["next_scheduled_run_utc"],
         },
     }
 
@@ -2374,6 +2396,264 @@ def list_workspace_webhook_deliveries(
         }
         for r in rows
     ]
+
+
+SUPPORTED_DIGEST_DAYS = (
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+    "SUNDAY",
+)
+_DIGEST_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _compute_next_digest_run_utc(day_of_week: str, send_hour_utc: int, now_utc: datetime | None = None) -> str:
+    """Compute the next upcoming UTC ISO-8601 timestamp matching (day_of_week, send_hour_utc)."""
+    ref = now_utc or datetime.now(timezone.utc)
+    target_wd = SUPPORTED_DIGEST_DAYS.index(day_of_week)
+    days_ahead = (target_wd - ref.weekday()) % 7
+    candidate = ref.replace(hour=int(send_hour_utc), minute=0, second=0, microsecond=0) + timedelta(days=days_ahead)
+    if candidate <= ref:
+        candidate = candidate + timedelta(days=7)
+    return candidate.isoformat()
+
+
+def _parse_digest_recipients(recipients: list[str] | str | None) -> list[str]:
+    if recipients is None:
+        return []
+    if isinstance(recipients, str):
+        raw = re.split(r"[\n,;]+", recipients)
+    elif isinstance(recipients, list):
+        raw = [str(r) for r in recipients]
+    else:
+        raw = []
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        email = str(item or "").strip().lower()
+        if not email:
+            continue
+        if len(email) > 160 or not _DIGEST_EMAIL_RE.match(email):
+            raise ValueError(f"Invalid digest recipient email address: {item!r}.")
+        if email not in seen:
+            seen.add(email)
+            cleaned.append(email)
+    if len(cleaned) > 10:
+        raise ValueError("A workspace digest schedule supports up to 10 recipients.")
+    return cleaned
+
+
+def get_workspace_digest_schedule(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Return per-workspace weekly executive digest schedule preferences (or safe defaults)."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name, currency FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        row = conn.execute(
+            """
+            SELECT workspace_id, enabled, day_of_week, send_hour_utc, recipients_json,
+                   include_spend_leaks, include_cap_history, include_signoffs,
+                   include_webhook_status, updated_at
+            FROM workspace_digest_schedules
+            WHERE workspace_id = ?
+            """,
+            (ws_id,),
+        ).fetchone()
+
+    if not row:
+        return {
+            "workspace_id": ws_id,
+            "business_name": str(ws["name"]),
+            "currency": str(ws.get("currency") or "USD"),
+            "configured": False,
+            "enabled": False,
+            "day_of_week": "MONDAY",
+            "send_hour_utc": 9,
+            "recipients": [],
+            "include_spend_leaks": True,
+            "include_cap_history": True,
+            "include_signoffs": True,
+            "include_webhook_status": True,
+            "next_scheduled_run_utc": _compute_next_digest_run_utc("MONDAY", 9),
+            "updated_at": "",
+        }
+
+    day = str(row["day_of_week"] or "MONDAY").upper()
+    if day not in SUPPORTED_DIGEST_DAYS:
+        day = "MONDAY"
+    hour = max(0, min(int(row["send_hour_utc"] or 9), 23))
+    try:
+        recips = json.loads(row["recipients_json"] or "[]")
+        if not isinstance(recips, list):
+            recips = []
+    except json.JSONDecodeError:
+        recips = []
+
+    return {
+        "workspace_id": ws_id,
+        "business_name": str(ws["name"]),
+        "currency": str(ws.get("currency") or "USD"),
+        "configured": True,
+        "enabled": bool(int(row["enabled"])),
+        "day_of_week": day,
+        "send_hour_utc": hour,
+        "recipients": recips,
+        "include_spend_leaks": bool(int(row["include_spend_leaks"])),
+        "include_cap_history": bool(int(row["include_cap_history"])),
+        "include_signoffs": bool(int(row["include_signoffs"])),
+        "include_webhook_status": bool(int(row["include_webhook_status"])),
+        "next_scheduled_run_utc": _compute_next_digest_run_utc(day, hour),
+        "updated_at": str(row["updated_at"] or ""),
+    }
+
+
+def update_workspace_digest_schedule(
+    workspace_id: str,
+    enabled: bool = True,
+    day_of_week: str = "MONDAY",
+    send_hour_utc: int = 9,
+    recipients: list[str] | str | None = None,
+    include_spend_leaks: bool = True,
+    include_cap_history: bool = True,
+    include_signoffs: bool = True,
+    include_webhook_status: bool = True,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Validate and persist a workspace's scheduled weekly executive digest preferences."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    norm_day = str(day_of_week or "MONDAY").strip().upper()
+    if norm_day not in SUPPORTED_DIGEST_DAYS:
+        raise ValueError(f"Unsupported day_of_week: {day_of_week!r}. Choose from {list(SUPPORTED_DIGEST_DAYS)}.")
+    hour_int = int(send_hour_utc)
+    if hour_int < 0 or hour_int > 23:
+        raise ValueError("send_hour_utc must be between 0 and 23.")
+
+    clean_recips = _parse_digest_recipients(recipients)
+    if enabled and not clean_recips:
+        raise ValueError("Provide at least one valid recipient email when enabling the weekly digest schedule.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        conn.execute(
+            """
+            INSERT INTO workspace_digest_schedules (
+                workspace_id, enabled, day_of_week, send_hour_utc, recipients_json,
+                include_spend_leaks, include_cap_history, include_signoffs,
+                include_webhook_status, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (workspace_id) DO UPDATE SET
+                enabled = excluded.enabled,
+                day_of_week = excluded.day_of_week,
+                send_hour_utc = excluded.send_hour_utc,
+                recipients_json = excluded.recipients_json,
+                include_spend_leaks = excluded.include_spend_leaks,
+                include_cap_history = excluded.include_cap_history,
+                include_signoffs = excluded.include_signoffs,
+                include_webhook_status = excluded.include_webhook_status,
+                updated_at = excluded.updated_at
+            """,
+            (
+                ws_id,
+                1 if enabled else 0,
+                norm_day,
+                hour_int,
+                json.dumps(clean_recips),
+                1 if include_spend_leaks else 0,
+                1 if include_cap_history else 0,
+                1 if include_signoffs else 0,
+                1 if include_webhook_status else 0,
+                now,
+            ),
+        )
+    return get_workspace_digest_schedule(ws_id, db_path=db_path)
+
+
+def build_workspace_digest_schedule_preview(
+    workspace_id: str,
+    agency_name: str = "StrataMark AI",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Assemble a secret-safe dry-run weekly executive digest HTML & telemetry preview for one workspace."""
+    from utils.exports import build_weekly_executive_digest_html, safe_export_slug
+
+    sched = get_workspace_digest_schedule(workspace_id, db_path=db_path)
+    ws_id = sched["workspace_id"]
+    summary = get_workspace_executive_summary(ws_id, db_path=db_path)
+    runs = list_workflow_runs(limit=15, workspace_id=ws_id, db_path=db_path)
+    snaps = list_performance_snapshots(limit=5, workspace_id=ws_id, db_path=db_path)
+    cal = list_content_calendar(limit=50, workspace_id=ws_id, db_path=db_path)
+    events = list_activity_events(limit=10, workspace_id=ws_id, db_path=db_path)
+    signoffs = list_campaign_signoffs(ws_id, limit=10, db_path=db_path) if sched["include_signoffs"] else []
+    cap_hist = list_workspace_cap_history(ws_id, limit=10, db_path=db_path) if sched["include_cap_history"] else []
+    wh_delivs = (
+        list_workspace_webhook_deliveries(ws_id, limit=10, db_path=db_path) if sched["include_webhook_status"] else []
+    )
+    safe_events = [
+        {
+            "timestamp": ev["timestamp"],
+            "action": ev["action"],
+            "status": ev["status"],
+            "details": _sanitize_audit_value(ev.get("details") or {}),
+        }
+        for ev in events
+    ]
+
+    html_doc = build_weekly_executive_digest_html(
+        workspace_name=sched["business_name"],
+        agency_name=str(agency_name or "StrataMark AI").strip()[:120] or "StrataMark AI",
+        currency=sched["currency"],
+        kpi_snapshot=snaps[0] if snaps else None,
+        runs_count=len(runs),
+        drafts_count=len(cal),
+        leads_count=0,
+        activity_events=safe_events,
+    )
+    sections_included = ["executive_kpis", "activity_audit_log"]
+    if sched["include_spend_leaks"]:
+        sections_included.append("spend_leak_guardrails")
+    if sched["include_cap_history"]:
+        sections_included.append("spend_cap_history")
+    if sched["include_signoffs"]:
+        sections_included.append("campaign_signoffs")
+    if sched["include_webhook_status"]:
+        sections_included.append("outbound_webhook_deliveries")
+
+    return {
+        "workspace_id": ws_id,
+        "business_name": sched["business_name"],
+        "dry_run": True,
+        "schedule": sched,
+        "next_scheduled_run_utc": sched["next_scheduled_run_utc"],
+        "recipients_count": len(sched["recipients"]),
+        "sections_included": sections_included,
+        "guardrail_summary": {
+            "max_monthly_budget": summary["hard_caps"]["max_monthly_budget"],
+            "max_daily_budget": summary["hard_caps"]["max_daily_budget"],
+            "signoffs_included": len(signoffs),
+            "cap_changes_included": len(cap_hist),
+            "webhook_deliveries_included": len(wh_delivs),
+            "default_lock": "PAUSED/DRAFT",
+        },
+        "filename": f"{safe_export_slug(sched['business_name'])}-scheduled-weekly-digest.html",
+        "html": html_doc,
+    }
 
 
 def save_activity_event(

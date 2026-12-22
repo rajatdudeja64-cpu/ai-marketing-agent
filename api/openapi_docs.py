@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.47"
+API_VERSION = "5.48"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -315,6 +315,28 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "List immutable secret-safe outbound webhook delivery & signed preview receipts (JSON or ?format=csv)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace webhook delivery audit history JSON or text/csv export"}},
+                }
+            },
+            "/workspaces/{workspace_id}/digest-schedule": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Get scheduled weekly client executive digest preferences & next UTC run timestamp",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace digest schedule configuration"}},
+                },
+                "put": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Configure weekly executive digest day, UTC hour, validated email recipients & guardrail sections",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Updated weekly digest schedule"}},
+                },
+            },
+            "/workspaces/{workspace_id}/digest-schedule/preview": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate a secret-safe dry-run preview of a workspace's scheduled weekly executive digest (JSON or ?format=html)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Scheduled digest metadata, guardrail summary & boardroom HTML"}},
                 }
             },
             "/workspaces/{workspace_id}/signoffs": {
