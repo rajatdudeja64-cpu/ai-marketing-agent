@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.46"
+API_VERSION = "5.47"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -307,6 +307,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Build a dry-run HMAC-SHA256 signed webhook test payload for Slack, Discord, Zapier, or generic JSON",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Signed webhook headers, channel-formatted payload & dry-run status"}},
+                }
+            },
+            "/workspaces/{workspace_id}/webhooks/deliveries": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "List immutable secret-safe outbound webhook delivery & signed preview receipts (JSON or ?format=csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace webhook delivery audit history JSON or text/csv export"}},
                 }
             },
             "/workspaces/{workspace_id}/signoffs": {

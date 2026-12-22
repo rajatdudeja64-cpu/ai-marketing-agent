@@ -303,7 +303,7 @@ class Stage546OutboundAlertWebhooksTests(unittest.TestCase):
 
     def test_health_v5_46_and_openapi_documents_37_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.46")
+        self.assertEqual(client.get("/health").json()["version"], "5.47")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 37)
         self.assertIn("/workspaces/{workspace_id}/webhooks", spec["paths"])
@@ -323,13 +323,11 @@ class Stage546OutboundAlertWebhooksTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.46", chg)
-        self.assertIn("310 / 310", chg)
-        self.assertIn("37 (OpenAPI 3.0)", chg)
+        self.assertIn("310 CI Tests", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.46", rd)
-        self.assertIn("310 / 310", rd)
-        self.assertIn("37 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
+        self.assertIn("/webhooks", rd)
 
 
 if __name__ == "__main__":

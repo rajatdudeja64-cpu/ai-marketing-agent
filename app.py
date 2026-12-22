@@ -72,6 +72,7 @@ from database.db import (
     list_workspace_cap_history,
     list_workspace_negative_keywords,
     list_workspace_strategy_templates,
+    list_workspace_webhook_deliveries,
     list_workspaces,
     record_campaign_signoff,
     save_content_calendar_drafts,
@@ -104,13 +105,14 @@ from utils.exports import (
     build_google_ads_editor_csv,
     build_instagram_calendar_csv,
     build_negative_keywords_csv,
+    build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_negative_library_csv,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.46")
+init_sentry_telemetry(release="stratamark-ai@5.47")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2388,6 +2390,19 @@ with st.expander(f"Outbound Alert Webhooks Studio ({_storage_short})"):
             st.caption(
                 f"Active target: `{cur_wh['channel_type']}` · Signing Secret: `{cur_wh['signing_secret_masked']}` · "
                 f"Header: `{cur_wh['signature_header']}` (`{cur_wh['signature_algorithm']}`)"
+            )
+        wh_deliveries = list_workspace_webhook_deliveries(active_workspace_id, limit=25, db_path=wh_db)
+        if wh_deliveries:
+            wh_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+            st.caption(f"Recorded Webhook Delivery & Signed Preview Receipts: {len(wh_deliveries)}")
+            if st.checkbox("Show Webhook Delivery Audit Table", value=False, key="show_wh_deliveries_tbl"):
+                st.dataframe(wh_deliveries, width="stretch")
+            st.download_button(
+                "Download Webhook Delivery Audit CSV",
+                data=build_webhook_deliveries_csv(wh_ws_label, wh_deliveries),
+                file_name=f"{safe_export_slug(wh_ws_label)}-webhook-deliveries.csv",
+                mime="text/csv",
+                key="dl_ws_webhook_deliveries_csv",
             )
     except Exception as exc:
         st.caption(f"Outbound webhooks unavailable: {exc}")

@@ -204,6 +204,22 @@ def init_db(db_path: Path | str | None = None) -> None:
                 updated_at TEXT NOT NULL
             )
             """,
+            f"""
+            CREATE TABLE IF NOT EXISTS workspace_webhook_deliveries (
+                id {pk},
+                workspace_id TEXT NOT NULL DEFAULT 'default',
+                event_type TEXT NOT NULL,
+                channel_type TEXT NOT NULL DEFAULT 'generic',
+                endpoint_host TEXT NOT NULL DEFAULT '',
+                delivery_status TEXT NOT NULL DEFAULT 'PREVIEW_SIGNED',
+                signature_timestamp INTEGER NOT NULL DEFAULT 0,
+                signature_prefix TEXT NOT NULL DEFAULT '',
+                attempt_count INTEGER NOT NULL DEFAULT 1,
+                dry_run INTEGER NOT NULL DEFAULT 1,
+                payload_bytes INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -809,6 +825,7 @@ def get_workspace_compliance_audit_trail(
     signoffs_preview = list_campaign_signoffs(ws_id, limit=25, db_path=db_path)
     cap_history_preview = list_workspace_cap_history(ws_id, limit=25, db_path=db_path)
     webhook_cfg = get_workspace_webhook_config(ws_id, db_path=db_path)
+    webhook_deliveries = list_workspace_webhook_deliveries(ws_id, limit=25, db_path=db_path)
     safe_events = [
         {
             "id": ev["id"],
@@ -894,6 +911,8 @@ def get_workspace_compliance_audit_trail(
             "channel_type": webhook_cfg["channel_type"],
             "events_count": len(webhook_cfg["events"]),
             "signing_secret_configured": bool(webhook_cfg["has_signing_secret"]),
+            "total_deliveries": len(webhook_deliveries),
+            "recent_deliveries": webhook_deliveries[:5],
         },
     }
 
@@ -2183,9 +2202,27 @@ def build_signed_webhook_preview(
         hashlib.sha256,
     ).hexdigest()
 
+    endpoint_url_str = str(row["endpoint_url"])
+    endpoint_host = (urlparse(endpoint_url_str).hostname or "").strip().lower()
+    receipt = record_webhook_delivery(
+        workspace_id=ws_id,
+        event_type=norm_event,
+        channel_type=chan,
+        endpoint_host=endpoint_host,
+        delivery_status="PREVIEW_SIGNED",
+        signature_timestamp=ts,
+        signature_prefix=sig_hex[:12],
+        attempt_count=1,
+        dry_run=True,
+        payload_bytes=len(canonical_body.encode("utf-8")),
+        db_path=db_path,
+    )
+
     return {
+        "delivery_id": receipt["id"],
         "workspace_id": ws_id,
-        "endpoint_url": str(row["endpoint_url"]),
+        "endpoint_url": endpoint_url_str,
+        "endpoint_host": endpoint_host,
         "channel_type": chan,
         "enabled": bool(int(row["enabled"])),
         "event_type": norm_event,
@@ -2195,7 +2232,7 @@ def build_signed_webhook_preview(
         "delivery_status": "PREVIEW_SIGNED",
         "headers": {
             "Content-Type": "application/json",
-            "User-Agent": "StrataMark-AI-Webhook/5.46",
+            "User-Agent": "StrataMark-AI-Webhook/5.47",
             "X-StrataMark-Event": norm_event,
             "X-StrataMark-Workspace": ws_id,
             "X-StrataMark-Timestamp": str(ts),
@@ -2204,6 +2241,139 @@ def build_signed_webhook_preview(
         "payload": payload,
         "canonical_body": canonical_body,
     }
+
+
+def record_webhook_delivery(
+    workspace_id: str,
+    event_type: str,
+    channel_type: str = "generic",
+    endpoint_host: str = "",
+    delivery_status: str = "PREVIEW_SIGNED",
+    signature_timestamp: int = 0,
+    signature_prefix: str = "",
+    attempt_count: int = 1,
+    dry_run: bool = True,
+    payload_bytes: int = 0,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Persist an immutable, secret-safe outbound webhook delivery/preview receipt (host & 12-char sig prefix only)."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    norm_event = str(event_type or "ALERT_CRITICAL_TRIGGERED").strip().upper()[:64]
+    norm_chan = str(channel_type or "generic").strip().lower()[:32]
+    norm_host = str(endpoint_host or "").strip().lower()[:180]
+    norm_status = str(delivery_status or "PREVIEW_SIGNED").strip().upper()[:32]
+    norm_prefix = str(signature_prefix or "").strip()[:12]
+    attempts = max(1, min(int(attempt_count or 1), 10))
+    ts_int = max(0, int(signature_timestamp or 0))
+    p_bytes = max(0, int(payload_bytes or 0))
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        new_id = conn.insert_returning_id(
+            """
+            INSERT INTO workspace_webhook_deliveries (
+                workspace_id, event_type, channel_type, endpoint_host,
+                delivery_status, signature_timestamp, signature_prefix,
+                attempt_count, dry_run, payload_bytes, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                ws_id,
+                norm_event,
+                norm_chan,
+                norm_host,
+                norm_status,
+                ts_int,
+                norm_prefix,
+                attempts,
+                1 if dry_run else 0,
+                p_bytes,
+                created_at,
+            ),
+        )
+
+    return {
+        "id": int(new_id),
+        "workspace_id": ws_id,
+        "event_type": norm_event,
+        "channel_type": norm_chan,
+        "endpoint_host": norm_host,
+        "delivery_status": norm_status,
+        "signature_timestamp": ts_int,
+        "signature_prefix": norm_prefix,
+        "attempt_count": attempts,
+        "dry_run": bool(dry_run),
+        "payload_bytes": p_bytes,
+        "created_at": created_at,
+    }
+
+
+def list_workspace_webhook_deliveries(
+    workspace_id: str,
+    limit: int = 50,
+    event_type: str | None = None,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return isolated chronological (newest-first) secret-safe webhook delivery receipts for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    safe_limit = max(1, min(int(limit), 100))
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        if event_type and str(event_type).strip():
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, event_type, channel_type, endpoint_host,
+                       delivery_status, signature_timestamp, signature_prefix,
+                       attempt_count, dry_run, payload_bytes, created_at
+                FROM workspace_webhook_deliveries
+                WHERE workspace_id = ? AND UPPER(event_type) = UPPER(?)
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (ws_id, str(event_type).strip(), safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, event_type, channel_type, endpoint_host,
+                       delivery_status, signature_timestamp, signature_prefix,
+                       attempt_count, dry_run, payload_bytes, created_at
+                FROM workspace_webhook_deliveries
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (ws_id, safe_limit),
+            ).fetchall()
+    return [
+        {
+            "id": int(r["id"]),
+            "workspace_id": str(r["workspace_id"]),
+            "event_type": str(r["event_type"]),
+            "channel_type": str(r["channel_type"]),
+            "endpoint_host": str(r["endpoint_host"]),
+            "delivery_status": str(r["delivery_status"]),
+            "signature_timestamp": int(r["signature_timestamp"]),
+            "signature_prefix": str(r["signature_prefix"]),
+            "attempt_count": int(r["attempt_count"]),
+            "dry_run": bool(int(r["dry_run"])),
+            "payload_bytes": int(r["payload_bytes"]),
+            "created_at": str(r["created_at"]),
+        }
+        for r in rows
+    ]
 
 
 def save_activity_event(

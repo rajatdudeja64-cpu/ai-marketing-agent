@@ -977,3 +977,44 @@ def build_agency_portfolio_csv(overview: dict) -> str:
             ]
         )
     return "\ufeff" + buf.getvalue()
+
+
+def build_webhook_deliveries_csv(workspace_name: str, deliveries: list[dict]) -> str:
+    """Build a formula-safe, secret-free CSV audit log of outbound webhook delivery & preview receipts."""
+    ws = str(workspace_name or "StrataMark AI Workspace").strip()
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Workspace",
+            "Delivery ID",
+            "Created At (UTC)",
+            "Event Type",
+            "Channel",
+            "Endpoint Host",
+            "Status",
+            "Signature Timestamp",
+            "HMAC Prefix",
+            "Attempts",
+            "Dry Run",
+            "Payload Bytes",
+        ]
+    )
+    for row in deliveries or []:
+        writer.writerow(
+            [
+                _safe_csv_cell(ws),
+                row.get("id", ""),
+                _safe_csv_cell(row.get("created_at", "")),
+                _safe_csv_cell(row.get("event_type", "")),
+                _safe_csv_cell(row.get("channel_type", "")),
+                _safe_csv_cell(row.get("endpoint_host", "")),
+                _safe_csv_cell(row.get("delivery_status", "")),
+                int(row.get("signature_timestamp") or 0),
+                _safe_csv_cell(row.get("signature_prefix", "")),
+                int(row.get("attempt_count") or 1),
+                "YES" if row.get("dry_run", True) else "NO",
+                int(row.get("payload_bytes") or 0),
+            ]
+        )
+    return "\ufeff" + buf.getvalue()

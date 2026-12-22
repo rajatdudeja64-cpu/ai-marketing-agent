@@ -15,7 +15,7 @@ class Stage526ShareableToolsTests(unittest.TestCase):
         client = TestClient(app)
         res = client.get("/health")
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json()["version"], "5.46")
+        self.assertEqual(res.json()["version"], "5.47")
 
     def test_index_html_has_quick_jump_nav_and_all_four_share_buttons(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")

@@ -81,6 +81,7 @@ from database.db import (
     list_workspace_cap_history,
     list_workspace_negative_keywords,
     list_workspace_strategy_templates,
+    list_workspace_webhook_deliveries,
     list_workspaces,
     record_campaign_signoff,
     save_workspace_strategy_template,
@@ -102,6 +103,7 @@ from utils.exports import (
     build_campaign_signoffs_csv,
     build_cap_history_csv,
     build_compliance_audit_trail_csv,
+    build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_negative_library_csv,
     safe_export_slug,
@@ -1366,6 +1368,43 @@ async def workspace_webhooks_test_post(request: Request) -> JSONResponse:
     return JSONResponse({"test_delivery": preview}, status_code=200)
 
 
+async def workspace_webhooks_deliveries_get(request: Request) -> Response:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        limit = int(request.query_params.get("limit", "50"))
+    except ValueError:
+        limit = 50
+    ev_filter = request.query_params.get("event_type")
+    try:
+        rows = list_workspace_webhook_deliveries(
+            wid,
+            limit=limit,
+            event_type=ev_filter,
+            db_path=get_default_db_path(),
+        )
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    fmt = (request.query_params.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        settings = get_workspace_settings(wid, db_path=get_default_db_path())
+        biz = settings.get("business_name") or wid
+        csv_body = build_webhook_deliveries_csv(biz, rows)
+        slug = safe_export_slug(biz)
+        return Response(
+            content=csv_body,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{slug}-webhook-deliveries.csv"',
+            },
+        )
+    return JSONResponse({"workspace_id": wid, "count": len(rows), "deliveries": rows}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1881,6 +1920,7 @@ routes = [
     Route("/workspaces/{workspace_id}/webhooks", workspace_webhooks_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/webhooks", workspace_webhooks_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/webhooks/test", workspace_webhooks_test_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/webhooks/deliveries", workspace_webhooks_deliveries_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/templates", workspace_templates_get, methods=["GET"]),
