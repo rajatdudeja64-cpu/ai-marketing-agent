@@ -53,6 +53,7 @@ from database.billing import (
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     NEGATIVE_KEYWORD_PACKS,
+    SUPPORTED_API_KEY_SCOPES,
     SUPPORTED_DIGEST_DAYS,
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
@@ -61,6 +62,7 @@ from database.db import (
     build_workspace_digest_schedule_preview,
     clone_workspace_template,
     compare_workflow_runs,
+    create_workspace_api_key,
     delete_workspace_negative_keyword,
     delete_workspace_strategy_template,
     delete_workspace_webhook_config,
@@ -81,12 +83,14 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspace_api_keys,
     list_workspace_cap_history,
     list_workspace_negative_keywords,
     list_workspace_strategy_templates,
     list_workspace_webhook_deliveries,
     list_workspaces,
     record_campaign_signoff,
+    revoke_workspace_api_key,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_digest_schedule,
@@ -436,6 +440,11 @@ class WorkspaceDigestScheduleUpdateRequest(BaseModel):
 
 class WorkspaceDigestPreviewRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=120)
+
+
+class WorkspaceApiKeyCreateRequest(BaseModel):
+    label: str = Field(..., min_length=1, max_length=80)
+    scope: str = Field(default="READ_ONLY", max_length=20)
 
 
 def _check_api_key(request: Request) -> JSONResponse | None:
@@ -1520,6 +1529,77 @@ async def workspace_digest_schedule_preview_post(request: Request) -> Response:
     return JSONResponse({"digest_preview": preview}, status_code=200)
 
 
+async def workspace_api_keys_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    include_revoked = str(request.query_params.get("include_revoked", "")).strip().lower() in {"1", "true", "yes"}
+    try:
+        keys = list_workspace_api_keys(wid, include_revoked=include_revoked, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse(
+        {
+            "workspace_id": wid,
+            "count": len(keys),
+            "api_keys": keys,
+            "supported_scopes": list(SUPPORTED_API_KEY_SCOPES),
+        },
+        status_code=200,
+    )
+
+
+async def workspace_api_keys_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceApiKeyCreateRequest(**body)
+        minted = create_workspace_api_key(
+            workspace_id=wid,
+            label=req.label,
+            scope=req.scope,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_API_KEY_CREATED",
+        {"workspace_id": wid, "key_id": minted["id"], "label": minted["label"], "scope": minted["scope"]},
+        status="COMPLETED",
+    )
+    return JSONResponse({"api_key": minted}, status_code=201)
+
+
+async def workspace_api_keys_delete(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        key_id = int(request.path_params["key_id"])
+    except ValueError:
+        return JSONResponse({"error": "key_id must be an integer."}, status_code=400)
+    try:
+        revoked = revoke_workspace_api_key(wid, key_id, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    if not revoked:
+        return JSONResponse({"error": f"Active API key #{key_id} not found in workspace '{wid}'."}, status_code=404)
+    log_activity("WORKSPACE_API_KEY_REVOKED", {"workspace_id": wid, "key_id": key_id}, status="COMPLETED")
+    return JSONResponse({"revoked": True, "id": key_id, "workspace_id": wid}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -2039,6 +2119,9 @@ routes = [
     Route("/workspaces/{workspace_id}/digest-schedule", workspace_digest_schedule_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/digest-schedule", workspace_digest_schedule_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/digest-schedule/preview", workspace_digest_schedule_preview_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/api-keys", workspace_api_keys_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/api-keys", workspace_api_keys_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/api-keys/{key_id}", workspace_api_keys_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/templates", workspace_templates_get, methods=["GET"]),

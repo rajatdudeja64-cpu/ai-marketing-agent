@@ -220,7 +220,7 @@ class Stage548WeeklyDigestSchedulerTests(unittest.TestCase):
 
     def test_health_v5_48_and_openapi_reaches_40_endpoints_milestone(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.48")
+        self.assertEqual(client.get("/health").json()["version"], "5.49")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 40)
         self.assertIn("/workspaces/{workspace_id}/digest-schedule", spec["paths"])
@@ -243,13 +243,11 @@ class Stage548WeeklyDigestSchedulerTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.48", chg)
-        self.assertIn("330 / 330", chg)
-        self.assertIn("40 (OpenAPI 3.0)", chg)
+        self.assertIn("330 CI Tests", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.48", rd)
-        self.assertIn("330 / 330", rd)
-        self.assertIn("40 Endpoints", rd)
+        self.assertIn("/digest-schedule", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

@@ -44,6 +44,7 @@ from database.db import (
     DEFAULT_WORKSPACE_ID,
     NEGATIVE_KEYWORD_PACKS,
     PLAN_RUN_LIMITS,
+    SUPPORTED_API_KEY_SCOPES,
     SUPPORTED_DIGEST_DAYS,
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
@@ -52,6 +53,7 @@ from database.db import (
     build_workspace_digest_schedule_preview,
     clone_workspace_template,
     compare_workflow_runs,
+    create_workspace_api_key,
     delete_workspace_negative_keyword,
     delete_workspace_strategy_template,
     delete_workspace_webhook_config,
@@ -72,12 +74,14 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_workflow_runs,
+    list_workspace_api_keys,
     list_workspace_cap_history,
     list_workspace_negative_keywords,
     list_workspace_strategy_templates,
     list_workspace_webhook_deliveries,
     list_workspaces,
     record_campaign_signoff,
+    revoke_workspace_api_key,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
     seed_calm_instagram_schedule,
@@ -116,7 +120,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.48")
+init_sentry_telemetry(release="stratamark-ai@5.49")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2410,6 +2414,43 @@ with st.expander(f"Outbound Alert Webhooks Studio ({_storage_short})"):
             )
     except Exception as exc:
         st.caption(f"Outbound webhooks unavailable: {exc}")
+
+with st.expander(f"Workspace Scoped API Keys Studio ({_storage_short})"):
+    st.caption(
+        "Issue client-isolated API tokens (`READ_ONLY`, `READ_WRITE`, or `ADMIN`). Only the SHA-256 hash is stored; "
+        "raw keys display once on creation and can be revoked instantly."
+    )
+    ak_db = get_default_db_path()
+    try:
+        ak1, ak2 = st.columns([2, 1])
+        ak_label = ak1.text_input("Key Label", placeholder="Client Reporting Script / Zapier", key="ws_ak_label_in")
+        ak_scope = ak2.selectbox("Scope", list(SUPPORTED_API_KEY_SCOPES), index=0, key="ws_ak_scope_in")
+        if st.button("Issue Scoped Workspace API Key", type="primary", key="ws_ak_create_btn"):
+            try:
+                minted_ak = create_workspace_api_key(
+                    workspace_id=active_workspace_id,
+                    label=ak_label,
+                    scope=ak_scope,
+                    db_path=ak_db,
+                )
+                st.success(f"Issued `{minted_ak['scope']}` API key '{minted_ak['label']}'. Copy it now — it will never be shown again:")
+                st.code(minted_ak["api_key"], language="text")
+            except ValueError as err:
+                st.error(str(err))
+
+        active_aks = list_workspace_api_keys(active_workspace_id, include_revoked=False, db_path=ak_db)
+        st.caption(f"Active Scoped API Keys in Workspace: {len(active_aks)}")
+        if active_aks:
+            if st.checkbox("Show Issued API Keys Table", value=False, key="show_ws_apikeys_tbl"):
+                st.dataframe(active_aks, width="stretch")
+            rk1, rk2 = st.columns([3, 1])
+            rk_map = {f"#{k['id']} · {k['label']} ({k['scope']} · {k['masked_key']})": k["id"] for k in active_aks}
+            rk_pick = rk1.selectbox("Revoke Active Key", list(rk_map.keys()), key="ws_ak_revoke_sel")
+            if rk2.button("Revoke Key", key="ws_ak_revoke_btn"):
+                if revoke_workspace_api_key(active_workspace_id, rk_map[rk_pick], db_path=ak_db):
+                    st.warning("Revoked API key immediately.")
+    except Exception as exc:
+        st.caption(f"Scoped API keys unavailable: {exc}")
 
 with st.expander(f"Human Campaign Sign-Off & Approval Ledger ({_storage_short})"):
     st.caption(

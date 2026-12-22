@@ -124,7 +124,7 @@ class Stage531LeadsAndRoasTests(unittest.TestCase):
         client = TestClient(app)
         h = client.get("/health")
         self.assertEqual(h.status_code, 200)
-        self.assertEqual(h.json()["version"], "5.48")
+        self.assertEqual(h.json()["version"], "5.49")
 
         res = client.post(
             "/audit/roas-profit",

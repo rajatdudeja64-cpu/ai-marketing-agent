@@ -234,6 +234,19 @@ def init_db(db_path: Path | str | None = None) -> None:
                 updated_at TEXT NOT NULL
             )
             """,
+            f"""
+            CREATE TABLE IF NOT EXISTS workspace_api_keys (
+                id {pk},
+                workspace_id TEXT NOT NULL DEFAULT 'default',
+                label TEXT NOT NULL,
+                key_prefix TEXT NOT NULL,
+                key_hash TEXT NOT NULL UNIQUE,
+                scope TEXT NOT NULL DEFAULT 'READ_ONLY',
+                revoked INTEGER NOT NULL DEFAULT 0,
+                last_used_at TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
         ]
         for stmt in statements:
             conn.execute(stmt)
@@ -841,6 +854,13 @@ def get_workspace_compliance_audit_trail(
     webhook_cfg = get_workspace_webhook_config(ws_id, db_path=db_path)
     webhook_deliveries = list_workspace_webhook_deliveries(ws_id, limit=25, db_path=db_path)
     digest_sched = get_workspace_digest_schedule(ws_id, db_path=db_path)
+    api_keys_list = list_workspace_api_keys(ws_id, include_revoked=True, db_path=db_path)
+    active_keys = [k for k in api_keys_list if not k["revoked"]]
+    revoked_keys = [k for k in api_keys_list if k["revoked"]]
+    key_scope_counts = {"READ_ONLY": 0, "READ_WRITE": 0, "ADMIN": 0}
+    for k in active_keys:
+        sc = str(k.get("scope") or "READ_ONLY").upper()
+        key_scope_counts[sc] = key_scope_counts.get(sc, 0) + 1
     safe_events = [
         {
             "id": ev["id"],
@@ -935,6 +955,11 @@ def get_workspace_compliance_audit_trail(
             "send_hour_utc": digest_sched["send_hour_utc"],
             "recipients_count": len(digest_sched["recipients"]),
             "next_scheduled_run_utc": digest_sched["next_scheduled_run_utc"],
+        },
+        "api_keys": {
+            "active_keys": len(active_keys),
+            "revoked_keys": len(revoked_keys),
+            "scope_counts": key_scope_counts,
         },
     }
 
@@ -2653,6 +2678,186 @@ def build_workspace_digest_schedule_preview(
         },
         "filename": f"{safe_export_slug(sched['business_name'])}-scheduled-weekly-digest.html",
         "html": html_doc,
+    }
+
+
+SUPPORTED_API_KEY_SCOPES = ("READ_ONLY", "READ_WRITE", "ADMIN")
+_API_KEY_SCOPE_RANK = {"READ_ONLY": 1, "READ_WRITE": 2, "ADMIN": 3}
+
+
+def _hash_workspace_api_key(raw_key: str) -> str:
+    return hashlib.sha256(str(raw_key or "").encode("utf-8")).hexdigest()
+
+
+def create_workspace_api_key(
+    workspace_id: str,
+    label: str,
+    scope: str = "READ_ONLY",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Issue a workspace-scoped API key storing ONLY its SHA-256 hash; returns the raw token ONCE."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    clean_label = str(label or "").strip()[:80]
+    if not clean_label:
+        raise ValueError("API key label is required.")
+    norm_scope = str(scope or "READ_ONLY").strip().upper()
+    if norm_scope not in SUPPORTED_API_KEY_SCOPES:
+        raise ValueError(
+            f"Unsupported scope: {scope!r}. Choose from {list(SUPPORTED_API_KEY_SCOPES)}."
+        )
+
+    raw_token = f"smk_live_{secrets.token_hex(16)}"
+    key_prefix = raw_token[:14]
+    key_hash = _hash_workspace_api_key(raw_token)
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        new_id = conn.insert_returning_id(
+            """
+            INSERT INTO workspace_api_keys (
+                workspace_id, label, key_prefix, key_hash, scope, revoked, last_used_at, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (ws_id, clean_label, key_prefix, key_hash, norm_scope, 0, "", created_at),
+        )
+
+    return {
+        "id": int(new_id),
+        "workspace_id": ws_id,
+        "label": clean_label,
+        "key_prefix": key_prefix,
+        "masked_key": f"{key_prefix}••••",
+        "scope": norm_scope,
+        "revoked": False,
+        "last_used_at": "",
+        "created_at": created_at,
+        "api_key": raw_token,
+        "warning": "Store this API key safely now; StrataMark AI stores only its SHA-256 hash and will never display it again.",
+    }
+
+
+def list_workspace_api_keys(
+    workspace_id: str,
+    include_revoked: bool = False,
+    db_path: Path | str | None = None,
+) -> list[dict]:
+    """Return strictly secret-safe (prefix-only, zero hash/raw key) API keys for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        if include_revoked:
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, label, key_prefix, scope, revoked, last_used_at, created_at
+                FROM workspace_api_keys
+                WHERE workspace_id = ?
+                ORDER BY id DESC
+                """,
+                (ws_id,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, workspace_id, label, key_prefix, scope, revoked, last_used_at, created_at
+                FROM workspace_api_keys
+                WHERE workspace_id = ? AND revoked = 0
+                ORDER BY id DESC
+                """,
+                (ws_id,),
+            ).fetchall()
+    return [
+        {
+            "id": int(r["id"]),
+            "workspace_id": str(r["workspace_id"]),
+            "label": str(r["label"]),
+            "key_prefix": str(r["key_prefix"]),
+            "masked_key": f"{str(r['key_prefix'])}••••",
+            "scope": str(r["scope"]),
+            "revoked": bool(int(r["revoked"])),
+            "last_used_at": str(r["last_used_at"] or ""),
+            "created_at": str(r["created_at"]),
+        }
+        for r in rows
+    ]
+
+
+def revoke_workspace_api_key(
+    workspace_id: str,
+    key_id: int,
+    db_path: Path | str | None = None,
+) -> bool:
+    """Strictly revoke one API key belonging to the given workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        cur = conn.execute(
+            "UPDATE workspace_api_keys SET revoked = 1 WHERE id = ? AND workspace_id = ? AND revoked = 0",
+            (int(key_id), ws_id),
+        )
+        return cur.rowcount > 0
+
+
+def verify_workspace_api_key(
+    raw_key: str,
+    workspace_id: str | None = None,
+    required_scope: str = "READ_ONLY",
+    db_path: Path | str | None = None,
+) -> dict | None:
+    """Verify a workspace-scoped API key against SHA-256 hash, tenant isolation, revocation, and scope rank."""
+    init_db(db_path)
+    cleaned = str(raw_key or "").strip()
+    if not cleaned or not cleaned.startswith("smk_live_"):
+        return None
+    req_scope = str(required_scope or "READ_ONLY").strip().upper()
+    req_rank = _API_KEY_SCOPE_RANK.get(req_scope, 1)
+    digest = _hash_workspace_api_key(cleaned)
+
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT id, workspace_id, label, key_prefix, key_hash, scope, revoked, created_at
+            FROM workspace_api_keys
+            WHERE key_hash = ?
+            """,
+            (digest,),
+        ).fetchone()
+        if not row or int(row["revoked"]) != 0:
+            return None
+        if not hmac.compare_digest(str(row["key_hash"]), digest):
+            return None
+        if workspace_id is not None and str(row["workspace_id"]) != str(workspace_id).strip():
+            return None
+        key_scope = str(row["scope"] or "READ_ONLY").upper()
+        if _API_KEY_SCOPE_RANK.get(key_scope, 0) < req_rank:
+            return None
+        used_at = datetime.now(timezone.utc).isoformat()
+        conn.execute("UPDATE workspace_api_keys SET last_used_at = ? WHERE id = ?", (used_at, int(row["id"])))
+
+    return {
+        "id": int(row["id"]),
+        "workspace_id": str(row["workspace_id"]),
+        "label": str(row["label"]),
+        "key_prefix": str(row["key_prefix"]),
+        "scope": key_scope,
+        "last_used_at": used_at,
+        "created_at": str(row["created_at"]),
     }
 
 

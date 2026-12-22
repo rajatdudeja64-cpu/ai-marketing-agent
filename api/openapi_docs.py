@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.48"
+API_VERSION = "5.49"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -337,6 +337,28 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate a secret-safe dry-run preview of a workspace's scheduled weekly executive digest (JSON or ?format=html)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Scheduled digest metadata, guardrail summary & boardroom HTML"}},
+                }
+            },
+            "/workspaces/{workspace_id}/api-keys": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "List masked workspace-scoped API keys (SHA-256 hashed at rest; never returns raw tokens or hashes)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Masked workspace API keys & supported scopes"}},
+                },
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Issue a new workspace-scoped API key (READ_ONLY / READ_WRITE / ADMIN); returns raw token once",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"201": {"description": "Newly minted scoped API key (one-time plaintext display)"}},
+                },
+            },
+            "/workspaces/{workspace_id}/api-keys/{key_id}": {
+                "delete": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Revoke one workspace-scoped API key strictly isolated to its owning workspace",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Revocation confirmation"}},
                 }
             },
             "/workspaces/{workspace_id}/signoffs": {

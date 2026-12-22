@@ -139,7 +139,7 @@ class Stage543FaqAndStrategyTemplatesTests(unittest.TestCase):
 
     def test_health_v5_43_and_openapi_documents_33_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.48")
+        self.assertEqual(client.get("/health").json()["version"], "5.49")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 33)
         self.assertIn("/workspaces/{workspace_id}/templates", spec["paths"])
