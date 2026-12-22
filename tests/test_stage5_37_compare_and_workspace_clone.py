@@ -142,7 +142,7 @@ class Stage537CompareAndWorkspaceCloneTests(unittest.TestCase):
 
     def test_health_v5_37_and_openapi_documents_24_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.45")
+        self.assertEqual(client.get("/health").json()["version"], "5.46")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 24)
         self.assertIn("/workspaces/{workspace_id}/clone", spec["paths"])

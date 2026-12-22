@@ -7,9 +7,14 @@ content calendar queues, performance snapshots, and activity audit events.
 """
 
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
+import ipaddress
 import json
 from pathlib import Path
 import re
+import secrets
+from urllib.parse import urlparse
 
 from database.backend import DB_FILE, connect_db, get_storage_status, resolve_backend
 
@@ -185,6 +190,18 @@ def init_db(db_path: Path | str | None = None) -> None:
                 actor TEXT NOT NULL DEFAULT 'workspace_settings',
                 reason TEXT NOT NULL DEFAULT '',
                 changed_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS workspace_webhooks (
+                workspace_id TEXT PRIMARY KEY,
+                endpoint_url TEXT NOT NULL DEFAULT '',
+                channel_type TEXT NOT NULL DEFAULT 'generic',
+                events_json TEXT NOT NULL DEFAULT '[]',
+                signing_secret_enc TEXT NOT NULL DEFAULT '',
+                signing_secret_masked TEXT NOT NULL DEFAULT '',
+                enabled INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL
             )
             """,
         ]
@@ -791,6 +808,7 @@ def get_workspace_compliance_audit_trail(
     raw_events = list_activity_events(limit=safe_limit, workspace_id=ws_id, db_path=db_path)
     signoffs_preview = list_campaign_signoffs(ws_id, limit=25, db_path=db_path)
     cap_history_preview = list_workspace_cap_history(ws_id, limit=25, db_path=db_path)
+    webhook_cfg = get_workspace_webhook_config(ws_id, db_path=db_path)
     safe_events = [
         {
             "id": ev["id"],
@@ -869,6 +887,13 @@ def get_workspace_compliance_audit_trail(
         "cap_changes": {
             "total_cap_changes": len(cap_history_preview),
             "recent_changes": cap_history_preview[:5],
+        },
+        "outbound_webhook": {
+            "configured": bool(webhook_cfg["configured"]),
+            "enabled": bool(webhook_cfg["enabled"]),
+            "channel_type": webhook_cfg["channel_type"],
+            "events_count": len(webhook_cfg["events"]),
+            "signing_secret_configured": bool(webhook_cfg["has_signing_secret"]),
         },
     }
 
@@ -1743,6 +1768,441 @@ def get_agency_portfolio_overview(db_path: Path | str | None = None) -> dict:
         "avg_health_score": avg_health,
         "guardrails_enforced": True,
         "workspaces": rows,
+    }
+
+
+SUPPORTED_WEBHOOK_CHANNELS = ("generic", "slack", "discord", "zapier")
+SUPPORTED_WEBHOOK_EVENTS = (
+    "ALERT_CRITICAL_TRIGGERED",
+    "CAMPAIGN_LAUNCH_SIGNED_OFF",
+    "CAP_LIMIT_CHANGED",
+    "EMERGENCY_STOP_TRIGGERED",
+    "WORKFLOW_BLOCKED",
+)
+DEFAULT_WEBHOOK_EVENTS = (
+    "ALERT_CRITICAL_TRIGGERED",
+    "CAMPAIGN_LAUNCH_SIGNED_OFF",
+    "CAP_LIMIT_CHANGED",
+)
+_BLOCKED_WEBHOOK_HOST_EXACT = {
+    "localhost",
+    "localhost.localdomain",
+    "metadata",
+    "metadata.google.internal",
+    "metadata.goog",
+}
+_BLOCKED_WEBHOOK_HOST_SUFFIXES = (
+    ".localhost",
+    ".local",
+    ".internal",
+    ".lan",
+    ".home",
+    ".arpa",
+)
+
+
+def validate_outbound_webhook_url(url: str) -> str:
+    """Strictly validate an outbound webhook URL against SSRF, private IPs, and non-HTTPS schemes."""
+    raw = str(url or "").strip()
+    if not raw:
+        raise ValueError("endpoint_url is required.")
+    if len(raw) > 512:
+        raise ValueError("endpoint_url must be 512 characters or fewer.")
+    if any(ch.isspace() or ord(ch) < 32 for ch in raw):
+        raise ValueError("endpoint_url must not contain whitespace or control characters.")
+
+    parsed = urlparse(raw)
+    if parsed.scheme.lower() != "https":
+        raise ValueError("Outbound webhooks strictly require https:// URLs.")
+    if parsed.username or parsed.password:
+        raise ValueError("Outbound webhook URLs must not embed credentials.")
+
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        raise ValueError("endpoint_url must include a valid public hostname.")
+    if host in _BLOCKED_WEBHOOK_HOST_EXACT or any(host.endswith(suf) for suf in _BLOCKED_WEBHOOK_HOST_SUFFIXES):
+        raise ValueError(f"Blocked internal/local webhook host: '{host}'.")
+
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = None
+
+    if ip is not None:
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_multicast
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            raise ValueError(f"Blocked private or non-routable IP webhook target: '{host}'.")
+    elif "." not in host:
+        raise ValueError(f"Outbound webhook host must be a fully-qualified public domain: '{host}'.")
+
+    return raw
+
+
+def _normalize_webhook_events(events: list[str] | tuple[str, ...] | None) -> list[str]:
+    if events is None:
+        return list(DEFAULT_WEBHOOK_EVENTS)
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for ev in events:
+        norm = str(ev or "").strip().upper()
+        if not norm:
+            continue
+        if norm not in SUPPORTED_WEBHOOK_EVENTS:
+            raise ValueError(
+                f"Unsupported webhook event: {ev!r}. Choose from {list(SUPPORTED_WEBHOOK_EVENTS)}."
+            )
+        if norm not in seen:
+            seen.add(norm)
+            cleaned.append(norm)
+    if not cleaned:
+        raise ValueError("Select at least one guardrail webhook event.")
+    return cleaned
+
+
+def get_workspace_webhook_config(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Return secret-safe outbound webhook configuration for one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, currency, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        row = conn.execute(
+            """
+            SELECT workspace_id, endpoint_url, channel_type, events_json,
+                   signing_secret_enc, signing_secret_masked, enabled, updated_at
+            FROM workspace_webhooks
+            WHERE workspace_id = ?
+            """,
+            (ws_id,),
+        ).fetchone()
+
+    if not row:
+        return {
+            "workspace_id": ws_id,
+            "business_name": str(ws["name"]),
+            "configured": False,
+            "enabled": False,
+            "endpoint_url": "",
+            "channel_type": "generic",
+            "events": list(DEFAULT_WEBHOOK_EVENTS),
+            "has_signing_secret": False,
+            "signing_secret_masked": "",
+            "signature_header": "X-StrataMark-Signature",
+            "signature_algorithm": "HMAC-SHA256",
+            "updated_at": "",
+        }
+
+    try:
+        parsed_events = json.loads(row["events_json"] or "[]")
+        if not isinstance(parsed_events, list):
+            parsed_events = list(DEFAULT_WEBHOOK_EVENTS)
+    except json.JSONDecodeError:
+        parsed_events = list(DEFAULT_WEBHOOK_EVENTS)
+
+    has_sec = bool(str(row["signing_secret_enc"] or "").strip())
+    return {
+        "workspace_id": ws_id,
+        "business_name": str(ws["name"]),
+        "configured": bool(str(row["endpoint_url"] or "").strip()),
+        "enabled": bool(int(row["enabled"])),
+        "endpoint_url": str(row["endpoint_url"] or ""),
+        "channel_type": str(row["channel_type"] or "generic"),
+        "events": parsed_events,
+        "has_signing_secret": has_sec,
+        "signing_secret_masked": str(row["signing_secret_masked"] or ""),
+        "signature_header": "X-StrataMark-Signature",
+        "signature_algorithm": "HMAC-SHA256",
+        "updated_at": str(row["updated_at"] or ""),
+    }
+
+
+def update_workspace_webhook_config(
+    workspace_id: str,
+    endpoint_url: str,
+    channel_type: str = "generic",
+    events: list[str] | tuple[str, ...] | None = None,
+    signing_secret: str | None = None,
+    enabled: bool = True,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Validate and save a workspace's SSRF-safe HTTPS outbound alert webhook with Fernet-encrypted signing secret."""
+    from database.vault import encrypt_secret, mask_secret
+
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+
+    clean_url = validate_outbound_webhook_url(endpoint_url)
+    chan = str(channel_type or "generic").strip().lower()
+    if chan not in SUPPORTED_WEBHOOK_CHANNELS:
+        raise ValueError(
+            f"Unsupported channel_type: {channel_type!r}. Choose from {list(SUPPORTED_WEBHOOK_CHANNELS)}."
+        )
+    norm_events = _normalize_webhook_events(events)
+
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        existing = conn.execute(
+            "SELECT signing_secret_enc, signing_secret_masked FROM workspace_webhooks WHERE workspace_id = ?",
+            (ws_id,),
+        ).fetchone()
+
+        if signing_secret is not None and str(signing_secret).strip():
+            raw_sec = str(signing_secret).strip()
+            if len(raw_sec) < 8 or len(raw_sec) > 256:
+                raise ValueError("signing_secret must be between 8 and 256 characters.")
+            sec_enc = encrypt_secret(raw_sec)
+            sec_masked = mask_secret(raw_sec)
+        elif existing and str(existing["signing_secret_enc"] or "").strip():
+            sec_enc = str(existing["signing_secret_enc"])
+            sec_masked = str(existing["signing_secret_masked"] or "••••")
+        else:
+            auto_sec = f"whsec_{secrets.token_hex(16)}"
+            sec_enc = encrypt_secret(auto_sec)
+            sec_masked = mask_secret(auto_sec)
+
+        now = datetime.now(timezone.utc).isoformat()
+        conn.execute(
+            """
+            INSERT INTO workspace_webhooks (
+                workspace_id, endpoint_url, channel_type, events_json,
+                signing_secret_enc, signing_secret_masked, enabled, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (workspace_id) DO UPDATE SET
+                endpoint_url = excluded.endpoint_url,
+                channel_type = excluded.channel_type,
+                events_json = excluded.events_json,
+                signing_secret_enc = excluded.signing_secret_enc,
+                signing_secret_masked = excluded.signing_secret_masked,
+                enabled = excluded.enabled,
+                updated_at = excluded.updated_at
+            """,
+            (
+                ws_id,
+                clean_url,
+                chan,
+                json.dumps(norm_events),
+                sec_enc,
+                sec_masked,
+                1 if enabled else 0,
+                now,
+            ),
+        )
+
+    return get_workspace_webhook_config(ws_id, db_path=db_path)
+
+
+def delete_workspace_webhook_config(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> bool:
+    """Strictly delete outbound webhook configuration scoped to one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        cur = conn.execute("DELETE FROM workspace_webhooks WHERE workspace_id = ?", (ws_id,))
+        return cur.rowcount > 0
+
+
+def verify_outbound_webhook_signature(
+    signing_secret: str,
+    timestamp: str | int,
+    raw_body: str,
+    signature_header: str,
+) -> bool:
+    """Verify a StrataMark AI outbound webhook HMAC-SHA256 signature header (`t=<ts>,v1=<hex>`)."""
+    if not signing_secret or not signature_header:
+        return False
+    parts = {}
+    for seg in str(signature_header).split(","):
+        if "=" in seg:
+            k, v = seg.split("=", 1)
+            parts[k.strip()] = v.strip()
+    ts_str = str(timestamp)
+    if parts.get("t") != ts_str or not parts.get("v1"):
+        return False
+    expected = hmac.new(
+        signing_secret.encode("utf-8"),
+        f"{ts_str}.{raw_body}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(parts["v1"], expected)
+
+
+def build_signed_webhook_preview(
+    workspace_id: str,
+    event_type: str = "ALERT_CRITICAL_TRIGGERED",
+    sample_payload: dict | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a secret-safe, HMAC-SHA256 signed dry-run webhook payload formatted for the workspace's target channel."""
+    from database.vault import decrypt_secret
+
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    norm_event = str(event_type or "ALERT_CRITICAL_TRIGGERED").strip().upper()
+    if norm_event not in SUPPORTED_WEBHOOK_EVENTS:
+        raise ValueError(
+            f"Unsupported webhook event: {event_type!r}. Choose from {list(SUPPORTED_WEBHOOK_EVENTS)}."
+        )
+
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, currency, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        row = conn.execute(
+            """
+            SELECT endpoint_url, channel_type, events_json, signing_secret_enc, enabled
+            FROM workspace_webhooks
+            WHERE workspace_id = ?
+            """,
+            (ws_id,),
+        ).fetchone()
+
+    if not row or not str(row["endpoint_url"] or "").strip():
+        raise ValueError(f"No outbound webhook is configured for workspace '{ws_id}'.")
+
+    chan = str(row["channel_type"] or "generic")
+    biz_name = str(ws["name"])
+    currency = str(ws.get("currency") or "USD")
+    max_m = float(ws.get("max_monthly_budget") or 25000.0)
+    max_d = float(ws.get("max_daily_budget") or 1000.0)
+
+    default_data = {
+        "workspace_id": ws_id,
+        "business_name": biz_name,
+        "currency": currency,
+        "max_monthly_budget": max_m,
+        "max_daily_budget": max_d,
+        "guardrail_lock": "PAUSED/DRAFT",
+        "recommend_emergency_stop": norm_event in {"ALERT_CRITICAL_TRIGGERED", "EMERGENCY_STOP_TRIGGERED"},
+    }
+    if isinstance(sample_payload, dict) and sample_payload:
+        default_data.update(_sanitize_audit_value(sample_payload))
+
+    ts = int(datetime.now(timezone.utc).timestamp())
+    iso_ts = datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
+    summary_line = (
+        f"[StrataMark AI] {norm_event} for {biz_name} ({ws_id}) | "
+        f"Hard Caps: {currency} {max_m:,.0f}/mo ({currency} {max_d:,.0f}/day) | Lock: PAUSED/DRAFT"
+    )
+
+    if chan == "slack":
+        payload = {
+            "text": summary_line,
+            "blocks": [
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": f"*StrataMark AI Guardrail Alert*\n`{norm_event}` — *{biz_name}*"},
+                },
+                {
+                    "type": "context",
+                    "elements": [
+                        {
+                            "type": "mrkdwn",
+                            "text": f"Workspace: `{ws_id}` · Hard Cap: `{currency} {max_m:,.0f}/mo` · Status: `PAUSED/DRAFT`",
+                        }
+                    ],
+                },
+            ],
+            "metadata": {"event": norm_event, "timestamp": iso_ts, "data": default_data},
+        }
+    elif chan == "discord":
+        is_crit = norm_event in {"ALERT_CRITICAL_TRIGGERED", "EMERGENCY_STOP_TRIGGERED", "WORKFLOW_BLOCKED"}
+        payload = {
+            "content": summary_line,
+            "embeds": [
+                {
+                    "title": f"StrataMark AI · {norm_event}",
+                    "description": f"Workspace **{biz_name}** (`{ws_id}`) emitted a guardrail event.",
+                    "color": 15548997 if is_crit else 1096065,
+                    "fields": [
+                        {"name": "Hard Monthly Cap", "value": f"{currency} {max_m:,.0f}", "inline": True},
+                        {"name": "Hard Daily Cap", "value": f"{currency} {max_d:,.0f}", "inline": True},
+                        {"name": "Default Lock", "value": "PAUSED / DRAFT", "inline": True},
+                    ],
+                    "timestamp": iso_ts,
+                }
+            ],
+            "metadata": {"event": norm_event, "data": default_data},
+        }
+    elif chan == "zapier":
+        payload = {
+            "event": norm_event,
+            "timestamp": iso_ts,
+            **default_data,
+        }
+    else:
+        payload = {
+            "event": norm_event,
+            "workspace_id": ws_id,
+            "business_name": biz_name,
+            "timestamp": iso_ts,
+            "guardrails": {
+                "hard_caps_enforced": True,
+                "google_ads_default_status": "PAUSED",
+                "instagram_default_status": "DRAFT",
+            },
+            "data": default_data,
+        }
+
+    canonical_body = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    raw_secret = decrypt_secret(str(row["signing_secret_enc"] or ""))
+    sig_hex = hmac.new(
+        raw_secret.encode("utf-8"),
+        f"{ts}.{canonical_body}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+    return {
+        "workspace_id": ws_id,
+        "endpoint_url": str(row["endpoint_url"]),
+        "channel_type": chan,
+        "enabled": bool(int(row["enabled"])),
+        "event_type": norm_event,
+        "timestamp": ts,
+        "signature_algorithm": "HMAC-SHA256",
+        "dry_run": True,
+        "delivery_status": "PREVIEW_SIGNED",
+        "headers": {
+            "Content-Type": "application/json",
+            "User-Agent": "StrataMark-AI-Webhook/5.46",
+            "X-StrataMark-Event": norm_event,
+            "X-StrataMark-Workspace": ws_id,
+            "X-StrataMark-Timestamp": str(ts),
+            "X-StrataMark-Signature": f"t={ts},v1={sig_hex}",
+        },
+        "payload": payload,
+        "canonical_body": canonical_body,
     }
 
 

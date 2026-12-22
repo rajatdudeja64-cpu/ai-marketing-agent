@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.45"
+API_VERSION = "5.46"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -279,6 +279,34 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Evaluate live spend & KPIs against workspace alert rules (logs CRITICAL breaches to audit trail)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "OK / WARNING / CRITICAL status, alerts & auto-freeze signal"}},
+                }
+            },
+            "/workspaces/{workspace_id}/webhooks": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Get secret-safe outbound alert webhook config (Slack, Discord, Zapier, or generic HTTPS)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Masked webhook configuration without raw secrets"}},
+                },
+                "put": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Configure SSRF-validated HTTPS outbound alert webhook & Fernet-encrypted HMAC signing secret",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Persisted secret-safe webhook configuration"}},
+                },
+                "delete": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Delete outbound alert webhook strictly scoped to the workspace",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Deletion confirmation"}},
+                },
+            },
+            "/workspaces/{workspace_id}/webhooks/test": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Build a dry-run HMAC-SHA256 signed webhook test payload for Slack, Discord, Zapier, or generic JSON",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Signed webhook headers, channel-formatted payload & dry-run status"}},
                 }
             },
             "/workspaces/{workspace_id}/signoffs": {

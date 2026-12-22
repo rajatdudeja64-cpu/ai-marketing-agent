@@ -53,11 +53,15 @@ from database.billing import (
 from database.db import (
     DEFAULT_WORKSPACE_ID,
     NEGATIVE_KEYWORD_PACKS,
+    SUPPORTED_WEBHOOK_CHANNELS,
+    SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
+    build_signed_webhook_preview,
     clone_workspace_template,
     compare_workflow_runs,
     delete_workspace_negative_keyword,
     delete_workspace_strategy_template,
+    delete_workspace_webhook_config,
     ensure_workspace,
     evaluate_workspace_alert_rules,
     get_agency_portfolio_overview,
@@ -68,6 +72,7 @@ from database.db import (
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
+    get_workspace_webhook_config,
     list_activity_events,
     list_campaign_signoffs,
     list_content_calendar,
@@ -82,6 +87,7 @@ from database.db import (
     update_workspace_alert_rules,
     update_workspace_plan,
     update_workspace_settings,
+    update_workspace_webhook_config,
 )
 from database.vault import (
     get_workspace_integrations_status,
@@ -396,6 +402,19 @@ class StrategyTemplateCreateRequest(BaseModel):
     offer: str = Field(default="", max_length=240)
     default_negative_pack: str = Field(default="Free & Bargain Hunters", max_length=80)
     notes: str = Field(default="", max_length=400)
+
+
+class WorkspaceWebhookUpdateRequest(BaseModel):
+    endpoint_url: str = Field(..., min_length=8, max_length=512)
+    channel_type: str = Field(default="generic", max_length=32)
+    events: list[str] | None = Field(default=None)
+    signing_secret: str | None = Field(default=None, max_length=256)
+    enabled: bool = Field(default=True)
+
+
+class WorkspaceWebhookTestRequest(BaseModel):
+    event_type: str = Field(default="ALERT_CRITICAL_TRIGGERED", max_length=64)
+    sample_payload: dict | None = Field(default=None)
 
 
 def _check_api_key(request: Request) -> JSONResponse | None:
@@ -1236,6 +1255,117 @@ async def workspaces_portfolio_overview_get(request: Request) -> Response:
     return JSONResponse({"portfolio": overview}, status_code=200)
 
 
+async def workspace_webhooks_get(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        cfg = get_workspace_webhook_config(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse(
+        {
+            "webhook": cfg,
+            "supported_channels": list(SUPPORTED_WEBHOOK_CHANNELS),
+            "supported_events": list(SUPPORTED_WEBHOOK_EVENTS),
+        },
+        status_code=200,
+    )
+
+
+async def workspace_webhooks_put(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceWebhookUpdateRequest(**body)
+        cfg = update_workspace_webhook_config(
+            workspace_id=wid,
+            endpoint_url=req.endpoint_url,
+            channel_type=req.channel_type,
+            events=req.events,
+            signing_secret=req.signing_secret,
+            enabled=req.enabled,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_WEBHOOK_UPDATED",
+        {
+            "workspace_id": wid,
+            "channel_type": cfg["channel_type"],
+            "enabled": cfg["enabled"],
+            "events_count": len(cfg["events"]),
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse({"webhook": cfg}, status_code=200)
+
+
+async def workspace_webhooks_delete(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        deleted = delete_workspace_webhook_config(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"deleted": deleted, "workspace_id": wid}, status_code=200)
+
+
+async def workspace_webhooks_test_post(request: Request) -> JSONResponse:
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceWebhookTestRequest(**body)
+        preview = build_signed_webhook_preview(
+            workspace_id=wid,
+            event_type=req.event_type,
+            sample_payload=req.sample_payload,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_WEBHOOK_TESTED",
+        {
+            "workspace_id": wid,
+            "channel_type": preview["channel_type"],
+            "event_type": preview["event_type"],
+            "dry_run": True,
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse({"test_delivery": preview}, status_code=200)
+
+
 async def run_workflow_endpoint(request: Request) -> JSONResponse:
     auth_err = _check_api_key(request)
     if auth_err:
@@ -1747,6 +1877,10 @@ routes = [
     Route("/workspaces/{workspace_id}/alerts", workspace_alerts_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/alerts", workspace_alerts_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/alerts/evaluate", workspace_alerts_evaluate_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/webhooks", workspace_webhooks_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/webhooks", workspace_webhooks_put, methods=["PUT"]),
+    Route("/workspaces/{workspace_id}/webhooks", workspace_webhooks_delete, methods=["DELETE"]),
+    Route("/workspaces/{workspace_id}/webhooks/test", workspace_webhooks_test_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/signoffs", workspace_signoffs_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/templates", workspace_templates_get, methods=["GET"]),

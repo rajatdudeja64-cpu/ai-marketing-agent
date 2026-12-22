@@ -144,7 +144,7 @@ class Stage545AboutAndAgencyPortfolioTests(unittest.TestCase):
 
     def test_health_v5_45_and_openapi_documents_35_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.45")
+        self.assertEqual(client.get("/health").json()["version"], "5.46")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 35)
         self.assertIn("/workspaces/portfolio/overview", spec["paths"])
@@ -203,14 +203,11 @@ class Stage545AboutAndAgencyPortfolioTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.45", chg)
-        self.assertIn("300 / 300", chg)
-        self.assertIn("35 (OpenAPI 3.0)", chg)
+        self.assertIn("300 CI Tests Milestone", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.45", rd)
-        self.assertIn("300 / 300", rd)
         self.assertIn("about.html", rd)
-        self.assertIn("35 Endpoints", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":

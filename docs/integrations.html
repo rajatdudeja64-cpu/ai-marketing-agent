@@ -105,6 +105,7 @@
         <button type="button" class="currency-btn int-tab-btn" data-tab="clone">2. Clone Client Workspace</button>
         <button type="button" class="currency-btn int-tab-btn" data-tab="audit">3. Export Compliance Trail</button>
         <button type="button" class="currency-btn int-tab-btn" data-tab="leak">4. Spend-Leak Audit</button>
+        <button type="button" class="currency-btn int-tab-btn" data-tab="webhooks">5. Outbound Alert Webhook</button>
       </div>
 
       <pre id="intCurlCode" class="code-box" style="margin-top: 14px; white-space: pre-wrap;"></pre>
@@ -218,6 +219,12 @@
   -H "Content-Type: application/json" \\
   -d '{"monthly_spend": 3000, "avg_cpc": 2.4, "ctr_percent": 1.6, "conversion_rate_percent": 2.1, "keywords": "crm software free, b2b crm pricing", "currency": "USD"}'`,
           hint: "Zero-cost deterministic audit returning efficiency score (0-100), estimated monthly waste, flagged keywords, and blocking negative terms."
+        },
+        webhooks: {
+          code: `curl -X PUT https://stratamark-ai-api.onrender.com/workspaces/default/webhooks \\
+  -H "Content-Type: application/json" \\
+  -d '{"endpoint_url": "https://hooks.slack.com/services/T000/B000/XXXX", "channel_type": "slack", "events": ["ALERT_CRITICAL_TRIGGERED", "CAMPAIGN_LAUNCH_SIGNED_OFF"], "enabled": true}'`,
+          hint: "SSRF-validated HTTPS outbound alert webhooks with Fernet-encrypted HMAC-SHA256 signing. Preview a signed payload via POST /workspaces/{id}/webhooks/test."
         }
       };
 

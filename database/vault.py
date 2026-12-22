@@ -19,6 +19,7 @@ from database.db import DEFAULT_WORKSPACE_ID, init_db
 
 _VAULT_PREFIX = "fernet:"
 _KEY_SALT = b"stratamark-ai-vault-v1-salt"
+_FERNET_CACHE: dict[str, Fernet] = {}
 
 
 def _get_secret_material() -> str:
@@ -38,9 +39,15 @@ def _get_secret_material() -> str:
 
 
 def _get_fernet() -> Fernet:
-    material = _get_secret_material().encode("utf-8")
+    raw = _get_secret_material()
+    cached = _FERNET_CACHE.get(raw)
+    if cached is not None:
+        return cached
+    material = raw.encode("utf-8")
     derived = hashlib.pbkdf2_hmac("sha256", material, _KEY_SALT, 100_000, dklen=32)
-    return Fernet(base64.urlsafe_b64encode(derived))
+    f = Fernet(base64.urlsafe_b64encode(derived))
+    _FERNET_CACHE[raw] = f
+    return f
 
 
 def encrypt_secret(plaintext: str) -> str:

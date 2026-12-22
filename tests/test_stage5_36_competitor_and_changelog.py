@@ -104,7 +104,7 @@ class Stage536CompetitorAndChangelogTests(unittest.TestCase):
 
     def test_health_v5_36_and_openapi_documents_23_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.45")
+        self.assertEqual(client.get("/health").json()["version"], "5.46")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 23)
         self.assertIn("/audit/competitor-matrix", spec["paths"])

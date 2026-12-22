@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Changelog &amp; Build-in-Public Release Notes (v5.0 to v5.45) — StrataMark AI</title>
-  <meta name="description" content="Public engineering changelog for StrataMark AI: 7 autonomous AI marketing agents, 12 free zero-login browser tools, 35 REST API endpoints, 16 SEO pages, Neon PostgreSQL, Sentry 3.1 AI tracing, and 300 automated CI tests at $0/month infra." />
+  <title>Changelog &amp; Build-in-Public Release Notes (v5.0 to v5.46) — StrataMark AI</title>
+  <meta name="description" content="Public engineering changelog for StrataMark AI: 7 autonomous AI marketing agents, 12 free zero-login browser tools, 37 REST API endpoints, 16 SEO pages, Neon PostgreSQL, Sentry 3.1 AI tracing, and 310 automated CI tests at $0/month infra." />
   <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StrataMark AI" />
   <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html" />
-  <meta property="og:title" content="StrataMark AI Public Changelog (v5.45 · 300 CI Tests Milestone)" />
+  <meta property="og:title" content="StrataMark AI Public Changelog (v5.46 · 310 Automated CI Tests)" />
   <meta property="og:description" content="Every production release, financial guardrail upgrade, free marketing tool, and REST API milestone built in public." />
   <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
   <script type="application/ld+json">
@@ -18,7 +18,7 @@
     "@type": "TechArticle",
     "headline": "StrataMark AI Public Engineering Changelog & Release Timeline",
     "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html",
-    "dateModified": "2026-12-21",
+    "dateModified": "2026-12-22",
     "author": { "@type": "Person", "name": "Rajat Dudeja" },
     "publisher": { "@type": "Organization", "name": "StrataMark AI" }
   }
@@ -54,14 +54,26 @@
         Every release ships backup-first, verified by automated Python, Starlette API, Streamlit AppTest, and Node VM tests on GitHub Actions CI before going live.
       </p>
       <div class="leak-kpis" style="margin-top: 16px;">
-        <div class="roi-stat"><span>Current Release</span><strong class="roi-green">v5.45</strong></div>
-        <div class="roi-stat"><span>Automated CI Tests</span><strong class="roi-cyan">300 / 300</strong></div>
+        <div class="roi-stat"><span>Current Release</span><strong class="roi-green">v5.46</strong></div>
+        <div class="roi-stat"><span>Automated CI Tests</span><strong class="roi-cyan">310 / 310</strong></div>
         <div class="roi-stat"><span>Free Browser Tools</span><strong class="roi-green">12 (Zero Login)</strong></div>
-        <div class="roi-stat"><span>REST API Endpoints</span><strong class="roi-cyan">35 (OpenAPI 3.0)</strong></div>
+        <div class="roi-stat"><span>REST API Endpoints</span><strong class="roi-cyan">37 (OpenAPI 3.0)</strong></div>
       </div>
     </section>
 
     <section class="changelog-timeline" aria-label="Release History">
+      <article class="release-card">
+        <div class="release-head">
+          <span class="release-ver">v5.46 · 310 CI Tests</span>
+          <span class="release-date">December 22, 2026</span>
+        </div>
+        <h2>SSRF-Safe Workspace Outbound Alert Webhooks (Slack · Discord · Zapier · HMAC-SHA256)</h2>
+        <ul>
+          <li>Shipped <code>workspace_webhooks</code> with strict SSRF-safe HTTPS URL validation (blocks private IPs, loopback, link-local metadata endpoints, and embedded credentials) plus Fernet-encrypted HMAC-SHA256 signing secrets.</li>
+          <li>Added <code>GET/PUT/DELETE /workspaces/{workspace_id}/webhooks</code> and dry-run signed preview <code>POST /workspaces/{workspace_id}/webhooks/test</code> (37 documented OpenAPI 3.0.3 paths), Control Center Outbound Alert Webhooks Studio, Compliance Audit Trail embedding, and interactive cURL example on <a href="integrations.html">integrations.html</a>.</li>
+        </ul>
+      </article>
+
       <article class="release-card">
         <div class="release-head">
           <span class="release-ver">v5.45 · 300 CI Tests Milestone</span>

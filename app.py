@@ -44,11 +44,15 @@ from database.db import (
     DEFAULT_WORKSPACE_ID,
     NEGATIVE_KEYWORD_PACKS,
     PLAN_RUN_LIMITS,
+    SUPPORTED_WEBHOOK_CHANNELS,
+    SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
+    build_signed_webhook_preview,
     clone_workspace_template,
     compare_workflow_runs,
     delete_workspace_negative_keyword,
     delete_workspace_strategy_template,
+    delete_workspace_webhook_config,
     ensure_workspace,
     evaluate_workspace_alert_rules,
     get_agency_portfolio_overview,
@@ -59,6 +63,7 @@ from database.db import (
     get_workspace_onboarding_progress,
     get_workspace_settings,
     get_workspace_usage,
+    get_workspace_webhook_config,
     list_activity_events,
     list_campaign_signoffs,
     list_content_calendar,
@@ -76,6 +81,7 @@ from database.db import (
     update_workspace_alert_rules,
     update_workspace_plan,
     update_workspace_settings,
+    update_workspace_webhook_config,
 )
 from database.vault import (
     clear_workspace_google_ads_credentials,
@@ -104,7 +110,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.45")
+init_sentry_telemetry(release="stratamark-ai@5.46")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -2295,6 +2301,96 @@ with st.expander(f"Workspace Spend-Threshold & KPI Alert Rules ({_storage_short}
                 st.dataframe(ev_res["alerts"], width="stretch")
     except Exception as exc:
         st.caption(f"Alert rules unavailable: {exc}")
+
+with st.expander(f"Outbound Alert Webhooks Studio ({_storage_short})"):
+    st.caption(
+        "Route workspace guardrail alerts (CRITICAL spend breaches, campaign sign-offs, cap changes) to Slack, Discord, "
+        "Zapier, or any HTTPS endpoint with SSRF protection and Fernet-encrypted HMAC-SHA256 signing."
+    )
+    wh_db = get_default_db_path()
+    try:
+        cur_wh = get_workspace_webhook_config(active_workspace_id, db_path=wh_db)
+        wc1, wc2 = st.columns([3, 1])
+        wh_url_in = wc1.text_input(
+            "HTTPS Webhook Endpoint URL",
+            value=cur_wh["endpoint_url"],
+            placeholder="https://hooks.slack.com/services/T000/B000/XXXX",
+            key="wh_url_in",
+        )
+        wh_chan_idx = (
+            list(SUPPORTED_WEBHOOK_CHANNELS).index(cur_wh["channel_type"])
+            if cur_wh["channel_type"] in SUPPORTED_WEBHOOK_CHANNELS
+            else 0
+        )
+        wh_chan_in = wc2.selectbox(
+            "Channel Format",
+            list(SUPPORTED_WEBHOOK_CHANNELS),
+            index=wh_chan_idx,
+            key="wh_chan_in",
+        )
+        wh_events_in = st.multiselect(
+            "Subscribed Guardrail Events",
+            list(SUPPORTED_WEBHOOK_EVENTS),
+            default=[e for e in cur_wh["events"] if e in SUPPORTED_WEBHOOK_EVENTS] or ["ALERT_CRITICAL_TRIGGERED"],
+            key="wh_events_in",
+        )
+        wc3, wc4 = st.columns([2, 1])
+        wh_secret_in = wc3.text_input(
+            "HMAC Signing Secret (leave blank to keep/auto-generate)",
+            value="",
+            type="password",
+            placeholder=cur_wh["signing_secret_masked"] or "Auto-generated whsec_... on save",
+            key="wh_secret_in",
+        )
+        wh_enabled_in = wc4.checkbox("Webhook Enabled", value=bool(cur_wh["enabled"]) if cur_wh["configured"] else True, key="wh_enabled_in")
+        wb1, wb2, wb3 = st.columns(3)
+        if wb1.button("Save Outbound Webhook", type="primary", key="save_ws_webhook_btn"):
+            try:
+                saved_wh = update_workspace_webhook_config(
+                    workspace_id=active_workspace_id,
+                    endpoint_url=wh_url_in,
+                    channel_type=wh_chan_in,
+                    events=wh_events_in,
+                    signing_secret=wh_secret_in or None,
+                    enabled=wh_enabled_in,
+                    db_path=wh_db,
+                )
+                st.success(
+                    f"Saved {saved_wh['channel_type']} webhook ({len(saved_wh['events'])} events · Secret {saved_wh['signing_secret_masked']})."
+                )
+            except ValueError as err:
+                st.error(str(err))
+        if wb2.button("Preview Signed HMAC Test Payload", key="test_ws_webhook_btn"):
+            try:
+                preview_wh = build_signed_webhook_preview(
+                    workspace_id=active_workspace_id,
+                    event_type=wh_events_in[0] if wh_events_in else "ALERT_CRITICAL_TRIGGERED",
+                    db_path=wh_db,
+                )
+                st.success(
+                    f"Dry-run HMAC-SHA256 preview signed for {preview_wh['channel_type']} ({preview_wh['event_type']})."
+                )
+                st.json(
+                    {
+                        "endpoint_url": preview_wh["endpoint_url"],
+                        "headers": preview_wh["headers"],
+                        "payload": preview_wh["payload"],
+                    }
+                )
+            except ValueError as err:
+                st.warning(str(err))
+        if wb3.button("Remove Webhook", key="del_ws_webhook_btn"):
+            if delete_workspace_webhook_config(active_workspace_id, db_path=wh_db):
+                st.info("Removed outbound alert webhook from this workspace.")
+            else:
+                st.caption("No outbound webhook was configured for this workspace.")
+        if cur_wh["configured"]:
+            st.caption(
+                f"Active target: `{cur_wh['channel_type']}` · Signing Secret: `{cur_wh['signing_secret_masked']}` · "
+                f"Header: `{cur_wh['signature_header']}` (`{cur_wh['signature_algorithm']}`)"
+            )
+    except Exception as exc:
+        st.caption(f"Outbound webhooks unavailable: {exc}")
 
 with st.expander(f"Human Campaign Sign-Off & Approval Ledger ({_storage_short})"):
     st.caption(
