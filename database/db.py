@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 17,
+            "seo_pages_count": 18,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 350,
+            "automated_ci_tests_count": 365,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),

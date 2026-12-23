@@ -220,7 +220,7 @@ class Stage548WeeklyDigestSchedulerTests(unittest.TestCase):
 
     def test_health_v5_48_and_openapi_reaches_40_endpoints_milestone(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.50")
+        self.assertEqual(client.get("/health").json()["version"], "5.51")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 40)
         self.assertIn("/workspaces/{workspace_id}/digest-schedule", spec["paths"])

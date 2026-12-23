@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Changelog &amp; Build-in-Public Release Notes (v5.0 to v5.50) — StrataMark AI</title>
-  <meta name="description" content="Public engineering changelog for StrataMark AI: 7 autonomous AI marketing agents, 12 free zero-login browser tools, 43 REST API endpoints, 17 SEO pages, Neon PostgreSQL, Sentry 3.1 AI tracing, and 350 automated CI tests at $0/month infra." />
+  <title>Changelog &amp; Build-in-Public Release Notes (v5.0 to v5.51) — StrataMark AI</title>
+  <meta name="description" content="Public engineering changelog for StrataMark AI: 7 autonomous AI marketing agents, 12 free zero-login browser tools, Live Guardrail Sandbox, 45 REST API endpoints, 18 SEO pages, Neon PostgreSQL, Sentry 3.1 AI tracing, and 365 automated CI tests at $0/month infra." />
   <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StrataMark AI" />
   <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html" />
-  <meta property="og:title" content="StrataMark AI Public Changelog (v5.50 · 43 OpenAPI Endpoints · 350 CI Tests)" />
+  <meta property="og:title" content="StrataMark AI Public Changelog (v5.51 · 45 OpenAPI Endpoints · 365 CI Tests)" />
   <meta property="og:description" content="Every production release, financial guardrail upgrade, free marketing tool, and REST API milestone built in public." />
   <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
   <script type="application/ld+json">
@@ -32,6 +32,7 @@
       <div class="legal-links">
         <a href="pricing.html">Pricing</a>
         <a href="tools.html">All 12 Free Tools</a>
+        <a href="sandbox.html">Guardrail Sandbox</a>
         <a href="playbooks.html">Playbooks</a>
         <a href="agencies.html">For Agencies</a>
         <a href="integrations.html">Integrations</a>
@@ -54,14 +55,26 @@
         Every release ships backup-first, verified by automated Python, Starlette API, Streamlit AppTest, and Node VM tests on GitHub Actions CI before going live.
       </p>
       <div class="leak-kpis" style="margin-top: 16px;">
-        <div class="roi-stat"><span>Current Release</span><strong class="roi-green">v5.50</strong></div>
-        <div class="roi-stat"><span>Automated CI Tests</span><strong class="roi-cyan">350 / 350</strong></div>
+        <div class="roi-stat"><span>Current Release</span><strong class="roi-green">v5.51</strong></div>
+        <div class="roi-stat"><span>Automated CI Tests</span><strong class="roi-cyan">365 / 365</strong></div>
         <div class="roi-stat"><span>Free Browser Tools</span><strong class="roi-green">12 (Zero Login)</strong></div>
-        <div class="roi-stat"><span>REST API Endpoints</span><strong class="roi-cyan">43 (OpenAPI 3.0)</strong></div>
+        <div class="roi-stat"><span>REST API Endpoints</span><strong class="roi-cyan">45 (OpenAPI 3.0)</strong></div>
       </div>
     </section>
 
     <section class="changelog-timeline" aria-label="Release History">
+      <article class="release-card">
+        <div class="release-head">
+          <span class="release-ver">v5.51 · 45 OpenAPI Routes · 365 CI Tests</span>
+          <span class="release-date">December 23, 2026</span>
+        </div>
+        <h2>Live Interactive Guardrail Sandbox + Agency Subscription &amp; Billing Statement Exporter</h2>
+        <ul>
+          <li>Launched <a href="sandbox.html">Live Interactive Guardrail Sandbox (sandbox.html)</a> (18th indexed page in <code>sitemap.xml</code>) backed by public deterministic <code>POST /sandbox/simulate</code> (44th OpenAPI 3.0.3 endpoint) — lets visitors test overspend attacks, Emergency Stop, cloud metadata SSRF blocking (<code>169.254.169.254</code>), RSA policy checks, and CSV formula neutralization with <strong>$0 auto-spend</strong>.</li>
+          <li>Shipped <code>GET /workspaces/{workspace_id}/billing/statement</code> (45th OpenAPI 3.0.3 endpoint, supporting <code>JSON</code>, white-label printable <code>?format=html</code>, and formula-safe <code>?format=csv</code>) plus 1-click Subscription Statement &amp; Billing Ledger downloads in the Control Center (<strong>365 / 365 automated CI tests passing</strong>).</li>
+        </ul>
+      </article>
+
       <article class="release-card">
         <div class="release-head">
           <span class="release-ver">v5.50 · 350 CI Tests Milestone · 43 OpenAPI Routes</span>

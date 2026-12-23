@@ -106,6 +106,7 @@ from utils.exports import (
     build_agency_portfolio_csv,
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
     build_compliance_audit_trail_csv,
@@ -115,12 +116,13 @@ from utils.exports import (
     build_negative_keywords_csv,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
+    build_workspace_billing_statement_html,
     build_workspace_negative_library_csv,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.50")
+init_sentry_telemetry(release="stratamark-ai@5.51")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -424,6 +426,33 @@ with st.sidebar:
         if receipts:
             st.write("**Recent Receipts**")
             st.dataframe(receipts, width="stretch")
+        _stmt_settings = get_workspace_settings(active_workspace_id, db_path=_db_path)
+        _stmt_usage = {
+            **ws_usage,
+            "currency": _stmt_settings.get("currency", "USD"),
+            "business_name": _stmt_settings.get("business_name") or ws_usage.get("workspace_name") or active_workspace_id,
+            "max_monthly_budget": float(_stmt_settings.get("max_monthly_budget") or 25000.0),
+            "max_daily_budget": float(_stmt_settings.get("max_daily_budget") or 1000.0),
+        }
+        _stmt_slug = safe_export_slug(_stmt_usage["business_name"])
+        _stmt_html = build_workspace_billing_statement_html(_stmt_usage, receipts, agency_name="StrataMark AI")
+        _stmt_csv = build_billing_ledger_csv(_stmt_usage["business_name"], receipts)
+        st.download_button(
+            "Download Subscription Statement (HTML/PDF)",
+            data=_stmt_html.encode("utf-8"),
+            file_name=f"{_stmt_slug}-billing-statement.html",
+            mime="text/html",
+            key=f"dl_billing_stmt_html_{active_workspace_id}",
+            width="stretch",
+        )
+        st.download_button(
+            "Download Billing Ledger CSV",
+            data=_stmt_csv.encode("utf-8"),
+            file_name=f"{_stmt_slug}-billing-ledger.csv",
+            mime="text/csv",
+            key=f"dl_billing_stmt_csv_{active_workspace_id}",
+            width="stretch",
+        )
 
     if can_manage_team:
         with st.expander("Team Members & Roles (Owner / Editor / Viewer)", expanded=False):

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.50"
+API_VERSION = "5.51"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -48,6 +48,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["System"],
                     "summary": "Public secret-free guardrail & Product Hunt launch readiness self-check",
                     "responses": {"200": {"description": "100/100 launch readiness checklist JSON"}},
+                }
+            },
+            "/sandbox/simulate": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login interactive guardrail attack simulator (spend caps, Emergency Stop, SSRF, RSA & CSV formula shield)",
+                    "responses": {"200": {"description": "Deterministic 6-guardrail simulation verdict JSON"}},
                 }
             },
             "/pricing": {
@@ -425,6 +432,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Global Billing"],
                     "summary": "Signed Merchant-of-Record webhook receiver (Dodo Payments, Lemon Squeezy, Stripe, Razorpay)",
                     "responses": {"200": {"description": "Idempotent webhook processing receipt"}},
+                }
+            },
+            "/workspaces/{workspace_id}/billing/statement": {
+                "get": {
+                    "tags": ["Global Billing"],
+                    "summary": "Generate white-label printable HTML/PDF subscription & usage statement or formula-safe billing ledger CSV (?format=json|html|csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace subscription statement JSON, text/html, or text/csv export"}},
                 }
             },
         },

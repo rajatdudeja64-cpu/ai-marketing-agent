@@ -1018,3 +1018,155 @@ def build_webhook_deliveries_csv(workspace_name: str, deliveries: list[dict]) ->
             ]
         )
     return "\ufeff" + buf.getvalue()
+
+
+def build_billing_ledger_csv(workspace_name: str, events: list[dict]) -> str:
+    """Build a formula-safe UTF-8 BOM CSV export of workspace subscription billing receipts."""
+    ws = str(workspace_name or "StrataMark AI Workspace").strip()
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Workspace",
+            "Receipt ID",
+            "Event ID",
+            "Provider",
+            "Plan Tier",
+            "Amount",
+            "Status",
+            "Timestamp (UTC)",
+        ]
+    )
+    for row in events or []:
+        writer.writerow(
+            [
+                _safe_csv_cell(ws),
+                row.get("Receipt ID", row.get("id", "")),
+                _safe_csv_cell(row.get("Event ID", row.get("event_id", ""))),
+                _safe_csv_cell(row.get("Provider", row.get("provider", ""))),
+                _safe_csv_cell(row.get("Plan", row.get("plan_tier", ""))),
+                _safe_csv_cell(row.get("Amount", "")),
+                _safe_csv_cell(row.get("Status", row.get("status", ""))),
+                _safe_csv_cell(row.get("Timestamp (UTC)", row.get("created_at", ""))),
+            ]
+        )
+    return "\ufeff" + buf.getvalue()
+
+
+def build_workspace_billing_statement_html(
+    workspace_usage: dict,
+    billing_events: list[dict],
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable HTML/PDF subscription & usage statement."""
+    usage = workspace_usage or {}
+    events = list(billing_events or [])
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_id = html.escape(str(usage.get("workspace_id") or "default").strip())
+    ws_name = html.escape(str(usage.get("workspace_name") or usage.get("business_name") or "Workspace").strip())
+    plan_tier = html.escape(str(usage.get("plan_tier") or "FREE").strip().upper())
+    currency = html.escape(str(usage.get("currency") or "USD").strip().upper())
+    runs_used = int(usage.get("runs_this_month") or 0)
+    run_limit = int(usage.get("monthly_run_limit") or 10)
+    max_monthly = float(usage.get("max_monthly_budget") or 0.0)
+    max_daily = float(usage.get("max_daily_budget") or 0.0)
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    paid_count = sum(1 for e in events if str(e.get("Status", e.get("status", ""))).upper() == "PAID")
+    refunded_count = sum(1 for e in events if str(e.get("Status", e.get("status", ""))).upper() == "REFUNDED")
+
+    if events:
+        rows_html = "\n".join(
+            f"<tr>"
+            f"<td>#{html.escape(str(e.get('Receipt ID', e.get('id', ''))))}</td>"
+            f"<td><code>{html.escape(str(e.get('Event ID', e.get('event_id', ''))))}</code></td>"
+            f"<td>{html.escape(str(e.get('Provider', e.get('provider', ''))).upper())}</td>"
+            f"<td><strong>{html.escape(str(e.get('Plan', e.get('plan_tier', ''))).upper())}</strong></td>"
+            f"<td>{html.escape(str(e.get('Amount', '')))}</td>"
+            f"<td><span class='pill'>{html.escape(str(e.get('Status', e.get('status', ''))).upper())}</span></td>"
+            f"<td>{html.escape(str(e.get('Timestamp (UTC)', e.get('created_at', ''))))}</td>"
+            f"</tr>"
+            for e in events
+        )
+        ledger_block = f"""
+        <table>
+          <thead>
+            <tr>
+              <th>Receipt</th>
+              <th>Event Reference</th>
+              <th>Gateway</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows_html}
+          </tbody>
+        </table>
+        """
+    else:
+        ledger_block = (
+            "<div class='empty-box'>"
+            "<strong>No paid invoices recorded yet ($0.00 Free Beta / Trial State).</strong><br/>"
+            "Verified Dodo Payments, Lemon Squeezy, Stripe, or Razorpay subscription receipts appear here automatically."
+            "</div>"
+        )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription &amp; Usage Statement — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#0b1220; color:#e2e8f0; margin:0; padding:28px; }}
+    .sheet {{ max-width:900px; margin:0 auto; background:#111c30; border:1px solid #263856; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #263856; padding-bottom:18px; }}
+    .brand {{ font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.86rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:20px 0; }}
+    .kpi {{ background:#0b1220; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.18rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:12px; font-size:0.84rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; font-size:0.76rem; text-transform:uppercase; }}
+    .pill {{ display:inline-block; padding:2px 8px; border-radius:999px; background:#0d3a32; color:#6ee7b7; font-weight:700; font-size:0.74rem; }}
+    .empty-box {{ background:#0b1220; border:1px dashed #2e4568; border-radius:12px; padding:16px; color:#cbd5e1; margin-top:12px; font-size:0.88rem; }}
+    .foot {{ margin-top:22px; padding-top:14px; border-top:1px solid #263856; font-size:0.78rem; color:#94a3b8; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .sheet {{ background:#fff; border:1px solid #cbd5e1; }} .kpi, .empty-box {{ background:#f8fafc; border-color:#cbd5e1; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Official Subscription &amp; Guardrail Statement</div>
+        <h1>{ws_name}</h1>
+        <div class="muted">Workspace ID: <code>{ws_id}</code> · Generated: {generated_at}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="pill">PLAN: {plan_tier}</div>
+        <div class="muted" style="margin-top:6px;">Currency: {currency} · Paid: {paid_count} · Refunded: {refunded_count}</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Active Plan Tier</span><strong>{plan_tier}</strong></div>
+      <div class="kpi"><span>Monthly AI Run Quota</span><strong>{runs_used} / {run_limit}</strong></div>
+      <div class="kpi"><span>Hard Monthly Ad Cap</span><strong>{currency} {max_monthly:,.2f}</strong></div>
+      <div class="kpi"><span>Hard Daily Ad Cap</span><strong>{currency} {max_daily:,.2f}</strong></div>
+    </div>
+
+    <h2 style="font-size:1.05rem; margin-bottom:6px;">Verified Billing Ledger &amp; Payment Receipts</h2>
+    {ledger_block}
+
+    <div class="foot">
+      Non-Negotiable Safety Guarantee: Hard daily &amp; monthly spend caps enforced in code · Google Ads campaigns &amp; Editor CSVs start <strong>PAUSED</strong> · Instagram posts start <strong>DRAFT</strong>.
+    </div>
+  </div>
+</body>
+</html>"""

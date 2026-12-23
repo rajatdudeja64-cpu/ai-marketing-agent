@@ -32,6 +32,7 @@ from agents.pacing_agent import forecast_budget_pacing
 from agents.preflight_agent import audit_campaign_preflight
 from agents.roas_agent import calculate_roas_and_max_cpc
 from agents.rsa_audit_agent import audit_google_rsa_copy
+from agents.sandbox_agent import simulate_guardrail_attack
 from agents.utm_agent import build_multi_channel_utm_kit
 from agents.strategy_presets import MARKETING_STRATEGIES
 from database.auth import (
@@ -109,11 +110,13 @@ from utils.exports import (
     build_agency_portfolio_csv,
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
     build_compliance_audit_trail_csv,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
+    build_workspace_billing_statement_html,
     build_workspace_negative_library_csv,
     safe_export_slug,
 )
@@ -127,6 +130,19 @@ class RegisterUserRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     full_name: str = Field(..., min_length=1, max_length=80)
     business_name: str = Field(..., min_length=1, max_length=80)
+
+
+class GuardrailSandboxRequest(BaseModel):
+    requested_monthly: float = Field(default=5000.0, ge=-1000000.0, le=100000000.0)
+    max_monthly: float = Field(default=3000.0, gt=0.0, le=100000000.0)
+    max_daily: float = Field(default=150.0, gt=0.0, le=10000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    emergency_stop: bool = Field(default=False)
+    instagram_human_approved: bool = Field(default=False)
+    webhook_url: str = Field(default="https://hooks.slack.com/services/T000/B000/DEMO", max_length=500)
+    landing_url: str = Field(default="https://example.com/demo", max_length=500)
+    rsa_headline: str = Field(default="Cut Google Ads Waste 28%", max_length=160)
+    csv_campaign_name: str = Field(default="=SUM(A1:A10) Spring Launch", max_length=160)
 
 
 class LoginUserRequest(BaseModel):
@@ -850,6 +866,93 @@ async def workspace_billing(request: Request) -> JSONResponse:
     wid = request.path_params["workspace_id"]
     events = list_billing_events(workspace_id=wid, limit=20, db_path=get_default_db_path())
     return JSONResponse({"workspace_id": wid, "billing_events": events})
+
+
+async def workspace_billing_statement_get(request: Request) -> Response:
+    """Return a white-label subscription & usage statement (JSON, printable HTML, or formula-safe CSV)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    db_path = get_default_db_path()
+    known_ids = {w["id"] for w in list_workspaces(db_path=db_path)}
+    if wid not in known_ids:
+        return JSONResponse({"error": f"Workspace '{wid}' not found."}, status_code=404)
+
+    usage = get_workspace_usage(wid, db_path=db_path)
+    settings = get_workspace_settings(wid, db_path=db_path)
+    merged_usage = {
+        **usage,
+        "currency": settings.get("currency", "USD"),
+        "business_name": settings.get("business_name") or usage.get("workspace_name") or wid,
+        "max_monthly_budget": float(settings.get("max_monthly_budget") or 25000.0),
+        "max_daily_budget": float(settings.get("max_daily_budget") or 1000.0),
+    }
+    events = list_billing_events(workspace_id=wid, limit=50, db_path=db_path)
+    agency_name = str(request.query_params.get("agency_name") or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    slug = safe_export_slug(merged_usage["business_name"])
+
+    html_doc = build_workspace_billing_statement_html(merged_usage, events, agency_name=agency_name)
+    csv_doc = build_billing_ledger_csv(merged_usage["business_name"], events)
+
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-billing-statement.html"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-billing-ledger.csv"'},
+        )
+    return JSONResponse(
+        {
+            "workspace_id": wid,
+            "filename": f"{slug}-billing-statement.html",
+            "agency_name": agency_name,
+            "summary": {
+                "workspace_name": merged_usage["business_name"],
+                "plan_tier": merged_usage["plan_tier"],
+                "currency": merged_usage["currency"],
+                "runs_this_month": merged_usage["runs_this_month"],
+                "monthly_run_limit": merged_usage["monthly_run_limit"],
+                "max_monthly_budget": merged_usage["max_monthly_budget"],
+                "max_daily_budget": merged_usage["max_daily_budget"],
+            },
+            "receipt_count": len(events),
+            "billing_events": events,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def sandbox_simulate_endpoint(request: Request) -> JSONResponse:
+    """Public CORS-enabled deterministic Guardrail Sandbox simulator (zero DB writes, zero LLM calls)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = GuardrailSandboxRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    verdict = simulate_guardrail_attack(
+        requested_monthly=req.requested_monthly,
+        max_monthly=req.max_monthly,
+        max_daily=req.max_daily,
+        currency=req.currency,
+        emergency_stop=req.emergency_stop,
+        instagram_human_approved=req.instagram_human_approved,
+        webhook_url=req.webhook_url,
+        landing_url=req.landing_url,
+        rsa_headline=req.rsa_headline,
+        csv_campaign_name=req.csv_campaign_name,
+    )
+    return JSONResponse({"version": API_VERSION, "simulation": verdict}, status_code=200)
 
 
 async def workspace_clone_post(request: Request) -> JSONResponse:
@@ -2098,6 +2201,7 @@ async def api_docs_endpoint(request: Request) -> HTMLResponse:
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/readiness/launch-checklist", readiness_launch_checklist, methods=["GET"]),
+    Route("/sandbox/simulate", sandbox_simulate_endpoint, methods=["POST"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
     Route("/docs", api_docs_endpoint, methods=["GET"]),
@@ -2121,6 +2225,7 @@ routes = [
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/integrations", workspace_integrations_put, methods=["PUT"]),
     Route("/workspaces/{workspace_id}/billing", workspace_billing, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/billing/statement", workspace_billing_statement_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-export", workspace_audit_export, methods=["GET"]),
     Route("/workspaces/{workspace_id}/audit-trail", workspace_audit_trail_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/negatives", workspace_negatives_get, methods=["GET"]),
