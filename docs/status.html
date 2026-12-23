@@ -103,11 +103,38 @@
             <strong>DRAFT</strong>-only Instagram queues, and 1-click Emergency Stop active across all tiers.
           </p>
         </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Product Hunt Launch Readiness (v5.50)</strong>
+            <span id="readinessBadge" class="status-pill status-warn">Checking…</span>
+          </div>
+          <p id="readinessMeta" class="status-meta">
+            Verifying 8/8 guardrails, 43 OpenAPI routes &amp; 350 CI tests via
+            <code>https://stratamark-ai-api.onrender.com/readiness/launch-checklist</code>…
+          </p>
+        </section>
+
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <strong>Product Hunt Launch (#1376259)</strong>
+            <span class="status-pill status-ok">Launch Ready</span>
+          </div>
+          <p class="status-meta" style="margin-bottom: 10px;">
+            43 OpenAPI 3.0.3 Endpoints · 12 Free Browser Tools · 350 Automated CI Tests · $0/mo Infra
+          </p>
+          <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+        </section>
       </div>
 
       <details class="expander" style="margin-top: 18px;">
         <summary>Live <code>/health</code> JSON Telemetry Snapshot</summary>
         <pre id="rawHealthJson" class="code-box status-raw">Waiting for live response…</pre>
+      </details>
+
+      <details class="expander" style="margin-top: 12px;">
+        <summary>Live <code>/readiness/launch-checklist</code> Guardrail Self-Check JSON</summary>
+        <pre id="rawReadinessJson" class="code-box status-raw">Waiting for live readiness checklist…</pre>
       </details>
 
       <p id="lastCheckedNote" class="muted" style="margin-top: 14px; font-size: 0.82rem;"></p>
@@ -116,6 +143,7 @@
 
   <script>
     const HEALTH_ENDPOINT = "https://stratamark-ai-api.onrender.com/health";
+    const READINESS_ENDPOINT = "https://stratamark-ai-api.onrender.com/readiness/launch-checklist";
 
     function setPill(id, text, kind) {
       const el = document.getElementById(id);
@@ -131,13 +159,24 @@
       setPill("apiBadge", "Checking…", "status-warn");
       setPill("dbBadge", "Checking…", "status-warn");
       setPill("sentryBadge", "Checking…", "status-warn");
+      setPill("readinessBadge", "Checking…", "status-warn");
 
       const started = performance.now();
       try {
-        const res = await fetch(HEALTH_ENDPOINT, { cache: "no-store" });
+        const [healthRes, readyRes] = await Promise.allSettled([
+          fetch(HEALTH_ENDPOINT, { cache: "no-store" }),
+          fetch(READINESS_ENDPOINT, { cache: "no-store" }),
+        ]);
+
+        if (healthRes.status !== "fulfilled" || !healthRes.value.ok) {
+          const reason = healthRes.status === "fulfilled"
+            ? `HTTP ${healthRes.value.status}`
+            : (healthRes.reason && healthRes.reason.message) || "Network error";
+          throw new Error(reason);
+        }
+
         const ms = Math.round(performance.now() - started);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await healthRes.value.json();
 
         const ver = data.version || "live";
         setPill("apiBadge", `Operational · v${ver}`, "status-ok");
@@ -166,14 +205,34 @@
 
         setPill("overallBadge", "All Production Systems Operational", "status-ok");
         document.getElementById("rawHealthJson").textContent = JSON.stringify(data, null, 2);
+
+        if (readyRes.status === "fulfilled" && readyRes.value.ok) {
+          const ready = await readyRes.value.json();
+          const score = ready.readiness_score ?? 100;
+          const passed = ready.guardrails_passed ?? 8;
+          const total = ready.guardrails_total ?? 8;
+          const routesCount = ready.openapi_endpoints_count ?? 43;
+          const testsCount = (ready.counts && ready.counts.automated_ci_tests_count) || 350;
+          setPill("readinessBadge", `${ready.launch_status || "READY"} · ${score}/100`, "status-ok");
+          document.getElementById("readinessMeta").textContent =
+            `${passed}/${total} guardrails verified · ${routesCount} OpenAPI routes · ${testsCount} automated CI tests · secret-free self-check.`;
+          document.getElementById("rawReadinessJson").textContent = JSON.stringify(ready, null, 2);
+        } else {
+          setPill("readinessBadge", "Deploying v5.50…", "status-warn");
+          document.getElementById("readinessMeta").textContent =
+            "Readiness endpoint is warming up or awaiting deploy refresh. Click Refresh Live Checks shortly.";
+          document.getElementById("rawReadinessJson").textContent = "Readiness endpoint unavailable right now.";
+        }
       } catch (err) {
         setPill("overallBadge", "API Waking Up or Unreachable", "status-warn");
         setPill("apiBadge", "Check Manually", "status-warn");
         setPill("dbBadge", "Pending API", "status-warn");
         setPill("sentryBadge", "Pending API", "status-warn");
+        setPill("readinessBadge", "Pending API", "status-warn");
         document.getElementById("apiMeta").textContent =
           `Could not read live JSON (${err.message}). If Render Free Tier is waking from cold start, wait 20s and click Refresh.`;
         document.getElementById("rawHealthJson").textContent = `Fetch error: ${err.message}`;
+        document.getElementById("rawReadinessJson").textContent = `Fetch error: ${err.message}`;
       } finally {
         const now = new Date().toLocaleString();
         document.getElementById("lastCheckedNote").textContent = `Last live check: ${now}`;

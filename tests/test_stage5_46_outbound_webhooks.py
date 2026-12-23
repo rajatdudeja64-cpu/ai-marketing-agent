@@ -303,7 +303,7 @@ class Stage546OutboundAlertWebhooksTests(unittest.TestCase):
 
     def test_health_v5_46_and_openapi_documents_37_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.49")
+        self.assertEqual(client.get("/health").json()["version"], "5.50")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 37)
         self.assertIn("/workspaces/{workspace_id}/webhooks", spec["paths"])

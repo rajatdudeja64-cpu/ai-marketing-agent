@@ -70,6 +70,7 @@ from database.db import (
     evaluate_workspace_alert_rules,
     get_agency_portfolio_overview,
     get_kpi_trend_series,
+    get_launch_readiness_checklist,
     get_workspace_alert_rules,
     get_workspace_compliance_audit_trail,
     get_workspace_digest_schedule,
@@ -480,6 +481,22 @@ async def health(request: Request) -> JSONResponse:
             "telemetry": get_telemetry_status(),
         }
     )
+
+
+async def readiness_launch_checklist(request: Request) -> JSONResponse:
+    """Public secret-free guardrail & launch readiness endpoint for status.html and audits."""
+    db_path = get_default_db_path()
+    checklist = get_launch_readiness_checklist(db_path=db_path)
+    spec_paths = build_openapi_spec(version=API_VERSION).get("paths", {})
+    payload = {
+        **checklist,
+        "service": "StrataMark AI API",
+        "version": API_VERSION,
+        "openapi_endpoints_count": len(spec_paths),
+        "storage": get_storage_status(db_path),
+        "telemetry": get_telemetry_status(),
+    }
+    return JSONResponse(payload, status_code=200)
 
 
 async def pricing_catalog(request: Request) -> JSONResponse:
@@ -2080,6 +2097,7 @@ async def api_docs_endpoint(request: Request) -> HTMLResponse:
 
 routes = [
     Route("/health", health, methods=["GET"]),
+    Route("/readiness/launch-checklist", readiness_launch_checklist, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
     Route("/docs", api_docs_endpoint, methods=["GET"]),

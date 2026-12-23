@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.49"
+API_VERSION = "5.50"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -41,6 +41,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["System"],
                     "summary": "Live health, storage persistence, and Sentry AI telemetry status",
                     "responses": {"200": {"description": "Service operational telemetry JSON"}},
+                }
+            },
+            "/readiness/launch-checklist": {
+                "get": {
+                    "tags": ["System"],
+                    "summary": "Public secret-free guardrail & Product Hunt launch readiness self-check",
+                    "responses": {"200": {"description": "100/100 launch readiness checklist JSON"}},
                 }
             },
             "/pricing": {

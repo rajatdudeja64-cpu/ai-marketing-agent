@@ -120,7 +120,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.49")
+init_sentry_telemetry(release="stratamark-ai@5.50")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 

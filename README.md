@@ -8,7 +8,7 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.49` · `340 / 340` Tests Passing)
+### Live Production Links (`v5.50` · `350 / 350` Tests Passing)
 - **Public Global Website, ROI Calculator & 12 Free Marketing Audit Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
 - **Global Pricing & Annual Retainer Savings Calculator (`USD/GBP/EUR/INR`):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pricing.html
 - **All 12 Free Browser Tools Directory (Filterable SEO Hub):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/tools.html
@@ -23,7 +23,7 @@
 - **About StrataMark AI, Founder Story & Official Press Kit:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/about.html
 - **Public Engineering Changelog & Release Timeline:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3 · 42 Endpoints):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 43 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
@@ -39,7 +39,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.49`)
+## Key Platform Capabilities (`v5.50`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -58,7 +58,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.49)
+├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.50)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -85,18 +85,18 @@
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
 ├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 17 SEO-indexed pages
-├── tests/                   # 340 automated unit, API, Node VM & Streamlit AppTest UI tests
+├── tests/                   # 350 automated unit, API, Node VM & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
 ---
 
-## REST API Endpoints (`api/server.py` · `v5.49` · `42` OpenAPI Routes)
+## REST API Endpoints (`api/server.py` · `v5.50` · `43` OpenAPI Routes)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/health`, `/docs`, `/openapi.json` | Service health (`v5.49`), storage & Sentry status + Interactive OpenAPI 3.0.3 Explorer |
+| `GET` | `/health`, `/readiness/launch-checklist`, `/docs`, `/openapi.json` | Service health (`v5.50`), secret-free 8/8 guardrail launch self-check, storage & Sentry status + Interactive OpenAPI 3.0.3 Explorer |
 | `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
 | `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
 | `GET / POST` | `/workspaces`, `/workspaces/{id}/clone`, `/workspaces/portfolio/overview` | List, create, safely clone isolated client workspaces (zero credentials copied), or fetch agency portfolio rollup (`JSON`/`CSV`) |
@@ -120,14 +120,14 @@
 
 ---
 
-## Local Setup & Running All 340 Tests
+## Local Setup & Running All 350 Tests
 
 ```bash
 # 1. Create virtual environment & install dependencies
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 
-# 2. Run the full automated test suite (340 unit, API, Node VM & Streamlit UI tests)
+# 2. Run the full automated test suite (350 unit, API, Node VM & Streamlit UI tests)
 ./venv/bin/python -m unittest discover -s tests -v
 
 # 3. Launch the Control Center locally

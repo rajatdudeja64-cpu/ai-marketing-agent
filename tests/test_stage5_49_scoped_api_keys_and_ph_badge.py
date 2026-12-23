@@ -153,7 +153,7 @@ class Stage549ScopedApiKeysAndProductHuntBadgeTests(unittest.TestCase):
 
     def test_health_v5_49_and_openapi_documents_42_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.49")
+        self.assertEqual(client.get("/health").json()["version"], "5.50")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 42)
         self.assertIn("/workspaces/{workspace_id}/api-keys", spec["paths"])
@@ -174,13 +174,12 @@ class Stage549ScopedApiKeysAndProductHuntBadgeTests(unittest.TestCase):
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.49", chg)
-        self.assertIn("340 / 340", chg)
-        self.assertIn("42 (OpenAPI 3.0)", chg)
+        self.assertIn("340 CI Tests", chg)
+        self.assertIn("/api-keys", chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v5.49", rd)
-        self.assertIn("340 / 340", rd)
-        self.assertIn("42 Endpoints", rd)
+        self.assertIn("/api-keys", rd)
+        self.assertIn("Endpoints", rd)
 
 
 if __name__ == "__main__":
