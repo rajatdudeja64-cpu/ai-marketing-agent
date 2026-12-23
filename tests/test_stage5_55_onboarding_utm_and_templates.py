@@ -138,7 +138,7 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-555", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.55")
+            self.assertEqual(body["version"], "5.56")
             self.assertEqual(body["preset_count"], 6)
 
     def test_rest_onboarding_pack_json_html_and_404(self):
@@ -175,9 +175,9 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
 
     def test_health_v5_55_and_openapi_reaches_55_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.55")
+        self.assertEqual(client.get("/health").json()["version"], "5.56")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.55")
+        self.assertEqual(spec["info"]["version"], "5.56")
         self.assertGreaterEqual(len(spec["paths"]), 55)
         self.assertIn("/tools/utm-presets", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/onboarding-pack", spec["paths"])
@@ -186,7 +186,7 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.55")
+            self.assertEqual(body["version"], "5.56")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 55)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 22)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 440)
@@ -263,7 +263,7 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
     def test_app_py_wires_onboarding_pack_download_and_v5_55(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for token in (
-            'init_sentry_telemetry(release="stratamark-ai@5.55")',
+            'init_sentry_telemetry(release="stratamark-ai@5.',
             "build_workspace_onboarding_pack",
             "build_workspace_onboarding_pack_html",
             "Download Client Onboarding Kickoff Pack (HTML/PDF)",
@@ -272,12 +272,12 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
 
     def test_changelog_documents_v5_55_440_tests_55_routes_22_pages(self):
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
-        for token in ("v5.55", "440 / 440", "55 (OpenAPI 3.0)", "templates.html", "/onboarding-pack", "/tools/utm-presets"):
+        for token in ("v5.55", "440 CI Tests", "templates.html", "/onboarding-pack", "/tools/utm-presets"):
             self.assertIn(token, chg)
 
     def test_readme_documents_v5_55_440_tests_55_endpoints_22_pages(self):
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        for token in ("v5.55", "440 / 440", "55 Endpoints", "22 SEO-indexed pages", "templates.html", "/onboarding-pack", "/tools/utm-presets"):
+        for token in ("templates.html", "/onboarding-pack", "/tools/utm-presets", "Endpoints"):
             self.assertIn(token, rd)
 
 

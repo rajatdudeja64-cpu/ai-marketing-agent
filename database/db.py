@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 22,
+            "seo_pages_count": 23,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 440,
+            "automated_ci_tests_count": 460,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -4453,6 +4453,415 @@ def build_workspace_onboarding_pack(
             "fingerprint": score["verification_fingerprint_sha256"],
         },
         "roadmap_30d": roadmap_30d,
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+PUBLIC_LAUNCH_SAFETY_RUBRIC: list[dict] = [
+    {
+        "id": "starts_paused",
+        "label": "Google Ads Launches Strictly PAUSED",
+        "weight": 15,
+        "critical": True,
+        "category": "Financial Safety",
+        "why_it_matters": "Prevents unexpected Google Ads spend before a human reviews keywords, negatives, and copy.",
+        "fix_action": "Set Campaign Status = Paused on every API payload and Google Ads Editor CSV import.",
+    },
+    {
+        "id": "ig_starts_draft",
+        "label": "Instagram Posts Start Strictly DRAFT",
+        "weight": 10,
+        "critical": True,
+        "category": "Brand Safety",
+        "why_it_matters": "Guarantees no unreviewed image, carousel, story, or reel ever publishes live to your feed.",
+        "fix_action": "Keep every Instagram calendar item in DRAFT behind explicit human approval.",
+    },
+    {
+        "id": "budget_pacing_safe",
+        "label": "Hard Daily & Monthly Caps Aligned (30.4x Safe)",
+        "weight": 15,
+        "critical": True,
+        "category": "Financial Safety",
+        "why_it_matters": "Google Ads can spend up to 30.4x your daily budget per month; misaligned caps cause surprise bills.",
+        "fix_action": "Set daily_budget <= (monthly_budget / 30.4) and enforce hard code-level spend caps.",
+    },
+    {
+        "id": "landing_url_safe",
+        "label": "Verified Public HTTPS Landing URL (SSRF-Safe)",
+        "weight": 12,
+        "critical": True,
+        "category": "Policy & Security",
+        "why_it_matters": "Non-HTTPS or private/loopback URLs trigger Google Ads disapprovals and SSRF security risks.",
+        "fix_action": "Configure a valid public https:// destination URL with clear message match.",
+    },
+    {
+        "id": "has_negative_keywords",
+        "label": "Negative Keyword Waste Blocklist Attached",
+        "weight": 10,
+        "critical": False,
+        "category": "Spend Efficiency",
+        "why_it_matters": "Blocks non-buyer searches (free, jobs, DIY, cheap, course) from draining 20-35% of search spend.",
+        "fix_action": "Import a curated Starter Negative Keyword Pack before unpausing campaigns.",
+    },
+    {
+        "id": "has_utm_tracking",
+        "label": "GA4 UTM & ValueTrack Attribution Tagged",
+        "weight": 8,
+        "critical": False,
+        "category": "Attribution",
+        "why_it_matters": "Ensures every Google Ads click and Instagram bio click is cleanly attributed in GA4.",
+        "fix_action": "Attach utm_source, utm_medium, utm_campaign, and utm_term={keyword} tracking parameters.",
+    },
+    {
+        "id": "has_conversion_tracking",
+        "label": "Primary Conversion Tracking Verified",
+        "weight": 8,
+        "critical": False,
+        "category": "Measurement",
+        "why_it_matters": "Without verified lead or purchase conversion tags, bidding optimization flies blind.",
+        "fix_action": "Verify your primary form-submit, booking, or purchase conversion tag fires cleanly.",
+    },
+    {
+        "id": "rsa_limits_verified",
+        "label": "Google Search RSA <=30 / <=90 Limits Verified",
+        "weight": 7,
+        "critical": False,
+        "category": "Policy & Security",
+        "why_it_matters": "Oversized headlines (>30 chars), long descriptions (>90 chars), or exclamation marks cause rejections.",
+        "fix_action": "Validate every headline (<=30 chars, no '!') and description (<=90 chars) before upload.",
+    },
+    {
+        "id": "human_approval_gate",
+        "label": "Explicit Human Pre-Publish Sign-Off Enabled",
+        "weight": 8,
+        "critical": False,
+        "category": "Governance",
+        "why_it_matters": "Creates an auditable sign-off record for clients, finance teams, and agency stakeholders.",
+        "fix_action": "Require an explicit human reviewer approval checkbox before any live execution.",
+    },
+    {
+        "id": "emergency_stop_tested",
+        "label": "1-Click Emergency Stop Kill-Switch Ready",
+        "weight": 7,
+        "critical": False,
+        "category": "Governance",
+        "why_it_matters": "Allows instant halt of all AI planning, campaign launches, and publishing during an incident.",
+        "fix_action": "Confirm your workspace Emergency Stop toggle immediately blocks downstream actions.",
+    },
+]
+
+
+def list_public_launch_rubric() -> dict:
+    """Return the structured 10-point StrataMark Pre-Launch Safety Rubric (100 points total)."""
+    return {
+        "rubric_version": "stratamark.launch_rubric.v1",
+        "total_points": sum(int(item["weight"]) for item in PUBLIC_LAUNCH_SAFETY_RUBRIC),
+        "criteria_count": len(PUBLIC_LAUNCH_SAFETY_RUBRIC),
+        "critical_count": sum(1 for item in PUBLIC_LAUNCH_SAFETY_RUBRIC if item["critical"]),
+        "criteria": list(PUBLIC_LAUNCH_SAFETY_RUBRIC),
+    }
+
+
+def _is_safe_public_https_url(url: str) -> tuple[bool, str]:
+    """Validate that a landing URL is public HTTPS and rejects loopback/private/metadata SSRF hosts."""
+    import ipaddress
+
+    raw = str(url or "").strip()
+    if not raw:
+        return False, "Landing URL is empty."
+    parsed = urlparse(raw)
+    if parsed.scheme.lower() != "https":
+        return False, "Landing URL must start with https:// (non-HTTPS rejected)."
+    host = (parsed.hostname or "").strip().lower()
+    if not host or "." not in host and host != "localhost":
+        return False, "Landing URL must include a valid public domain."
+    blocked_hosts = {"localhost", "0.0.0.0", "metadata.google.internal", "metadata"}
+    if host in blocked_hosts or host.endswith(".local") or host.endswith(".internal"):
+        return False, f"Blocked private/internal host '{host}' (SSRF guardrail)."
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved or ip_obj.is_multicast:
+            return False, f"Blocked private/metadata IP '{host}' (SSRF guardrail)."
+    except ValueError:
+        pass
+    return True, f"Verified public HTTPS landing destination ({host})."
+
+
+def evaluate_public_launch_readiness(
+    monthly_budget: float = 3000.0,
+    daily_budget: float = 95.0,
+    currency: str = "USD",
+    landing_url: str = "https://example.com/",
+    starts_paused: bool = True,
+    ig_starts_draft: bool = True,
+    has_negative_keywords: bool = True,
+    has_utm_tracking: bool = True,
+    has_conversion_tracking: bool = True,
+    rsa_limits_verified: bool = True,
+    human_approval_gate: bool = True,
+    emergency_stop_tested: bool = True,
+    campaign_name: str = "Launch Campaign",
+) -> dict:
+    """Deterministically grade a Google Ads + Instagram launch setup (0-100, A+ to F, zero side effects)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    cap_m = round(float(monthly_budget or 0.0), 2)
+    cap_d = round(float(daily_budget or 0.0), 2)
+    projected_monthly = round(max(0.0, cap_d) * 30.4, 2)
+    safe_daily_max = round(max(0.0, cap_m) / 30.4, 2) if cap_m > 0 else 0.0
+    overspend_delta = round(max(0.0, projected_monthly - cap_m), 2) if cap_m > 0 else projected_monthly
+
+    pacing_ok = cap_m > 0 and cap_d > 0 and projected_monthly <= (cap_m * 1.05)
+    url_ok, url_detail = _is_safe_public_https_url(landing_url)
+
+    bool_map = {
+        "starts_paused": bool(starts_paused),
+        "ig_starts_draft": bool(ig_starts_draft),
+        "budget_pacing_safe": pacing_ok,
+        "landing_url_safe": url_ok,
+        "has_negative_keywords": bool(has_negative_keywords),
+        "has_utm_tracking": bool(has_utm_tracking),
+        "has_conversion_tracking": bool(has_conversion_tracking),
+        "rsa_limits_verified": bool(rsa_limits_verified),
+        "human_approval_gate": bool(human_approval_gate),
+        "emergency_stop_tested": bool(emergency_stop_tested),
+    }
+
+    checks: list[dict] = []
+    critical_blockers: list[str] = []
+    recommendations: list[str] = []
+    total_score = 0
+
+    for spec in PUBLIC_LAUNCH_SAFETY_RUBRIC:
+        cid = spec["id"]
+        passed = bool_map[cid]
+        earned = int(spec["weight"]) if passed else 0
+        total_score += earned
+        if cid == "budget_pacing_safe":
+            if pacing_ok:
+                detail = f"Daily {cur} {cap_d:,.2f} x 30.4 = {cur} {projected_monthly:,.2f} fits safely inside {cur} {cap_m:,.2f}/mo cap."
+            elif cap_m <= 0 or cap_d <= 0:
+                detail = "Monthly and daily budget caps must both be greater than 0."
+            else:
+                detail = (
+                    f"Overspend trap: {cur} {cap_d:,.2f}/day x 30.4 = {cur} {projected_monthly:,.2f} "
+                    f"exceeds {cur} {cap_m:,.2f}/mo cap by {cur} {overspend_delta:,.2f} (safe daily max: {cur} {safe_daily_max:,.2f})."
+                )
+        elif cid == "landing_url_safe":
+            detail = url_detail
+        else:
+            detail = "Verified active." if passed else spec["fix_action"]
+
+        status = "PASS" if passed else ("FAIL" if spec["critical"] else "WARN")
+        checks.append(
+            {
+                "id": cid,
+                "label": spec["label"],
+                "category": spec["category"],
+                "critical": bool(spec["critical"]),
+                "weight": int(spec["weight"]),
+                "earned": earned,
+                "passed": passed,
+                "status": status,
+                "detail": detail,
+            }
+        )
+        if not passed:
+            recommendations.append(spec["fix_action"])
+            if spec["critical"]:
+                critical_blockers.append(f"{spec['label']}: {detail}")
+
+    if total_score >= 95:
+        grade = "A+"
+    elif total_score >= 85:
+        grade = "A"
+    elif total_score >= 75:
+        grade = "B"
+    elif total_score >= 60:
+        grade = "C"
+    elif total_score >= 45:
+        grade = "D"
+    else:
+        grade = "F"
+
+    if critical_blockers:
+        verdict = "BLOCKED_FIX_CRITICAL_GAPS"
+    elif total_score >= 80:
+        verdict = "READY_TO_LAUNCH_PAUSED"
+    else:
+        verdict = "NEEDS_HARDENING"
+
+    clean_camp = str(campaign_name or "Launch Campaign").strip()[:100] or "Launch Campaign"
+    md_lines = [
+        f"## StrataMark AI Pre-Launch Safety Sign-Off — {clean_camp}",
+        f"- **Readiness Score:** {total_score}/100 (Grade **{grade}**) · Verdict: `{verdict}`",
+        f"- **Budget Caps:** {cur} {cap_m:,.2f}/mo · {cur} {cap_d:,.2f}/day (30.4x pacing: {cur} {projected_monthly:,.2f})",
+        "",
+        "### 10-Point Guardrail Checklist",
+    ]
+    for item in checks:
+        mark = "[x]" if item["passed"] else "[ ]"
+        md_lines.append(f"- {mark} **{item['label']}** ({item['earned']}/{item['weight']} pts) — {item['detail']}")
+    if critical_blockers:
+        md_lines.append("")
+        md_lines.append("### Critical Blockers Before Unpausing")
+        for blk in critical_blockers:
+            md_lines.append(f"- {blk}")
+
+    return {
+        "rubric_version": "stratamark.launch_rubric.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "score": total_score,
+        "max_score": 100,
+        "grade": grade,
+        "launch_verdict": verdict,
+        "ready_to_launch": verdict == "READY_TO_LAUNCH_PAUSED",
+        "pacing_math": {
+            "monthly_budget": cap_m,
+            "daily_budget": cap_d,
+            "projected_monthly_30_4x": projected_monthly,
+            "safe_daily_max": safe_daily_max,
+            "overspend_risk_amount": overspend_delta,
+            "pacing_safe": pacing_ok,
+        },
+        "critical_blockers": critical_blockers,
+        "checks": checks,
+        "recommendations": recommendations,
+        "markdown_signoff": "\n".join(md_lines),
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def build_agency_portfolio_rollup(
+    workspace_ids: list[str] | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a secret-free multi-workspace Agency Portfolio Rollup & Budget Pacing Summary.
+
+    Aggregates hard spend caps by currency, live 0-100 Guardrail Hygiene Scores, pending IG drafts,
+    monthly run utilization, and pacing risk flags across client workspaces. Strictly excludes
+    OAuth tokens, webhook URLs/secrets, API keys, passwords, and private emails.
+    """
+    init_db(db_path)
+    all_ws = list_workspaces(db_path=db_path)
+    filter_set = {str(w).strip() for w in (workspace_ids or []) if str(w).strip()}
+    selected = [w for w in all_ws if (not filter_set or str(w["id"]) in filter_set)]
+
+    rows: list[dict] = []
+    currency_totals: dict[str, dict] = {}
+    risk_counts = {"HEALTHY": 0, "WATCH": 0, "CRITICAL": 0}
+    total_runs = 0
+    total_drafts = 0
+
+    for ws in selected:
+        wid = str(ws["id"])
+        score_rep = compute_workspace_guardrail_score(wid, db_path=db_path)
+        usage = get_workspace_usage(wid, db_path=db_path)
+        cal = list_content_calendar(limit=100, workspace_id=wid, db_path=db_path)
+        drafts_pending = sum(1 for item in cal if str(item.get("status") or "").upper() == "DRAFT")
+
+        cur = str(score_rep.get("currency") or "USD").upper()
+        cap_m = round(float(score_rep.get("max_monthly_budget") or 0.0), 2)
+        cap_d = round(float(score_rep.get("max_daily_budget") or 0.0), 2)
+        implied_m = round(cap_d * 30.4, 2)
+        g_score = int(score_rep.get("score") or 0)
+        g_grade = str(score_rep.get("grade") or "B")
+        runs_used = int(usage.get("runs_this_month") or 0)
+        run_limit = int(usage.get("monthly_run_limit") or 10)
+
+        risk_reasons: list[str] = []
+        if cap_m <= 0 or cap_d <= 0:
+            risk_reasons.append("Missing positive daily/monthly spend cap")
+        elif implied_m > cap_m * 1.25:
+            risk_reasons.append(f"Daily cap x 30.4 ({cur} {implied_m:,.0f}) exceeds monthly cap ({cur} {cap_m:,.0f}) by >25%")
+        elif implied_m > cap_m * 1.05:
+            risk_reasons.append(f"Daily cap x 30.4 ({cur} {implied_m:,.0f}) slightly exceeds monthly cap ({cur} {cap_m:,.0f})")
+
+        if g_score < 60:
+            risk_reasons.append(f"Guardrail hygiene score below 60 ({g_score}/100)")
+        elif g_score < 85:
+            risk_reasons.append(f"Guardrail hygiene can be hardened ({g_score}/100)")
+
+        if cap_m <= 0 or cap_d <= 0 or implied_m > cap_m * 1.25 or g_score < 60:
+            risk_flag = "CRITICAL"
+        elif implied_m > cap_m * 1.05 or g_score < 85 or drafts_pending >= 10:
+            risk_flag = "WATCH"
+        else:
+            risk_flag = "HEALTHY"
+
+        risk_counts[risk_flag] += 1
+        total_runs += runs_used
+        total_drafts += drafts_pending
+
+        bucket = currency_totals.setdefault(
+            cur,
+            {
+                "currency": cur,
+                "workspace_count": 0,
+                "total_monthly_cap": 0.0,
+                "total_daily_cap": 0.0,
+                "implied_monthly_pacing": 0.0,
+            },
+        )
+        bucket["workspace_count"] += 1
+        bucket["total_monthly_cap"] = round(bucket["total_monthly_cap"] + cap_m, 2)
+        bucket["total_daily_cap"] = round(bucket["total_daily_cap"] + cap_d, 2)
+        bucket["implied_monthly_pacing"] = round(bucket["implied_monthly_pacing"] + implied_m, 2)
+
+        rows.append(
+            {
+                "workspace_id": wid,
+                "workspace_name": str(score_rep.get("workspace_name") or ws.get("name") or wid),
+                "plan_tier": str(score_rep.get("plan_tier") or "FREE"),
+                "currency": cur,
+                "max_monthly_budget": cap_m,
+                "max_daily_budget": cap_d,
+                "implied_monthly_pacing": implied_m,
+                "guardrail_score": g_score,
+                "guardrail_grade": g_grade,
+                "certificate_id": str(score_rep.get("certificate_id") or ""),
+                "risk_flag": risk_flag,
+                "risk_reasons": risk_reasons,
+                "runs_this_month": runs_used,
+                "monthly_run_limit": run_limit,
+                "drafts_pending": drafts_pending,
+                "default_locks": "PAUSED/DRAFT",
+            }
+        )
+
+    avg_score = round(sum(r["guardrail_score"] for r in rows) / len(rows), 1) if rows else 0.0
+    if avg_score >= 95:
+        portfolio_grade = "A+"
+    elif avg_score >= 85:
+        portfolio_grade = "A"
+    elif avg_score >= 75:
+        portfolio_grade = "B"
+    elif avg_score >= 60:
+        portfolio_grade = "C"
+    else:
+        portfolio_grade = "D"
+
+    return {
+        "rollup_version": "stratamark.agency_portfolio.v1",
+        "workspace_count": len(rows),
+        "avg_guardrail_score": avg_score,
+        "portfolio_grade": portfolio_grade,
+        "risk_breakdown": {
+            "healthy": risk_counts["HEALTHY"],
+            "watch": risk_counts["WATCH"],
+            "critical": risk_counts["CRITICAL"],
+        },
+        "total_runs_this_month": total_runs,
+        "total_drafts_pending": total_drafts,
+        "currency_cap_totals": [currency_totals[k] for k in sorted(currency_totals.keys())],
+        "workspaces": rows,
         "security_attestation": {
             "secrets_excluded": True,
             "google_ads_default": "PAUSED",

@@ -59,6 +59,7 @@ from database.db import (
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
+    build_agency_portfolio_rollup,
     build_signed_webhook_preview,
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
@@ -71,6 +72,7 @@ from database.db import (
     delete_workspace_strategy_template,
     delete_workspace_webhook_config,
     ensure_workspace,
+    evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
     get_agency_portfolio_overview,
@@ -89,6 +91,7 @@ from database.db import (
     list_campaign_signoffs,
     list_content_calendar,
     list_performance_snapshots,
+    list_public_launch_rubric,
     list_public_negative_packs,
     list_public_utm_presets,
     list_workflow_runs,
@@ -116,6 +119,8 @@ from database.leads import capture_lead, list_leads
 from safety.guardrails import get_default_db_path, log_activity
 from utils.exports import (
     build_agency_portfolio_csv,
+    build_agency_portfolio_rollup_csv,
+    build_agency_portfolio_rollup_html,
     build_agency_proposal_html,
     build_audit_log_csv,
     build_billing_ledger_csv,
@@ -153,6 +158,22 @@ class GuardrailSandboxRequest(BaseModel):
     landing_url: str = Field(default="https://example.com/demo", max_length=500)
     rsa_headline: str = Field(default="Cut Google Ads Waste 28%", max_length=160)
     csv_campaign_name: str = Field(default="=SUM(A1:A10) Spring Launch", max_length=160)
+
+
+class PublicLaunchReadinessRequest(BaseModel):
+    monthly_budget: float = Field(default=3000.0, ge=0.0, le=100000000.0)
+    daily_budget: float = Field(default=95.0, ge=0.0, le=10000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    landing_url: str = Field(default="https://example.com/", max_length=500)
+    starts_paused: bool = Field(default=True)
+    ig_starts_draft: bool = Field(default=True)
+    has_negative_keywords: bool = Field(default=True)
+    has_utm_tracking: bool = Field(default=True)
+    has_conversion_tracking: bool = Field(default=True)
+    rsa_limits_verified: bool = Field(default=True)
+    human_approval_gate: bool = Field(default=True)
+    emergency_stop_tested: bool = Field(default=True)
+    campaign_name: str = Field(default="Launch Campaign", max_length=120)
 
 
 class LoginUserRequest(BaseModel):
@@ -576,6 +597,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "benchmarks": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/benchmarks.html",
                 "negative_packs": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html",
                 "templates": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/templates.html",
+                "checklist": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -620,6 +642,77 @@ async def public_utm_presets_get(request: Request) -> JSONResponse:
     channel = request.query_params.get("channel")
     data = list_public_utm_presets(base_url=base_url, campaign=campaign, channel=channel)
     return JSONResponse({"version": API_VERSION, **data}, status_code=200)
+
+
+async def public_launch_rubric_get(request: Request) -> JSONResponse:
+    """Public CORS-enabled 10-point StrataMark Pre-Launch Safety Rubric."""
+    return JSONResponse({"version": API_VERSION, **list_public_launch_rubric()}, status_code=200)
+
+
+async def public_audit_readiness_post(request: Request) -> JSONResponse:
+    """Public CORS-enabled zero-login Pre-Launch Campaign Safety & Budget Pacing Grader."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicLaunchReadinessRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    report = evaluate_public_launch_readiness(
+        monthly_budget=req.monthly_budget,
+        daily_budget=req.daily_budget,
+        currency=req.currency,
+        landing_url=req.landing_url,
+        starts_paused=req.starts_paused,
+        ig_starts_draft=req.ig_starts_draft,
+        has_negative_keywords=req.has_negative_keywords,
+        has_utm_tracking=req.has_utm_tracking,
+        has_conversion_tracking=req.has_conversion_tracking,
+        rsa_limits_verified=req.rsa_limits_verified,
+        human_approval_gate=req.human_approval_gate,
+        emergency_stop_tested=req.emergency_stop_tested,
+        campaign_name=req.campaign_name,
+    )
+    return JSONResponse({"version": API_VERSION, "readiness": report}, status_code=200)
+
+
+async def agency_portfolio_summary_get(request: Request) -> Response:
+    """Secret-free multi-workspace Agency Portfolio Rollup & Budget Pacing Command (?format=json|html|csv)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    raw_ids = str(request.query_params.get("workspace_ids") or "").strip()
+    ws_filter = [part.strip() for part in raw_ids.split(",") if part.strip()] if raw_ids else None
+    agency_name = str(request.query_params.get("agency_name") or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    rollup = build_agency_portfolio_rollup(workspace_ids=ws_filter, db_path=get_default_db_path())
+    html_doc = build_agency_portfolio_rollup_html(rollup, agency_name=agency_name)
+    csv_doc = build_agency_portfolio_rollup_csv(rollup)
+    slug = safe_export_slug(agency_name)
+
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-agency-portfolio-report.html"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-agency-portfolio-pacing.csv"'},
+        )
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "agency_name": agency_name,
+            "filename": f"{slug}-agency-portfolio-report.html",
+            "portfolio": rollup,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
 
 
 async def pricing_catalog(request: Request) -> JSONResponse:
@@ -2518,6 +2611,9 @@ routes = [
     Route("/sandbox/simulate", sandbox_simulate_endpoint, methods=["POST"]),
     Route("/tools/negative-packs", public_negative_packs_get, methods=["GET"]),
     Route("/tools/utm-presets", public_utm_presets_get, methods=["GET"]),
+    Route("/tools/launch-rubric", public_launch_rubric_get, methods=["GET"]),
+    Route("/tools/audit-readiness", public_audit_readiness_post, methods=["POST"]),
+    Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
     Route("/docs", api_docs_endpoint, methods=["GET"]),

@@ -49,6 +49,7 @@ from database.db import (
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
+    build_agency_portfolio_rollup,
     build_signed_webhook_preview,
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
@@ -109,6 +110,8 @@ from integrations.instagram import fetch_instagram_overview, is_instagram_config
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 from utils.exports import (
     build_agency_portfolio_csv,
+    build_agency_portfolio_rollup_csv,
+    build_agency_portfolio_rollup_html,
     build_agency_proposal_html,
     build_audit_log_csv,
     build_billing_ledger_csv,
@@ -129,7 +132,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.55")
+init_sentry_telemetry(release="stratamark-ai@5.56")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -632,6 +635,32 @@ with st.sidebar:
                     st.rerun()
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
+        with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
+            _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
+            _port_risk = _port_rollup.get("risk_breakdown") or {}
+            st.caption(
+                f"Workspaces: **{_port_rollup['workspace_count']}** · "
+                f"Avg Hygiene: **{_port_rollup['avg_guardrail_score']}/100 ({_port_rollup['portfolio_grade']})** · "
+                f"Healthy: {_port_risk.get('healthy', 0)} · Watch: {_port_risk.get('watch', 0)} · Critical: {_port_risk.get('critical', 0)}"
+            )
+            _port_html = build_agency_portfolio_rollup_html(_port_rollup, agency_name="StrataMark AI")
+            _port_csv = build_agency_portfolio_rollup_csv(_port_rollup)
+            st.download_button(
+                "Download Agency Portfolio Pacing Report (HTML/PDF)",
+                data=_port_html.encode("utf-8"),
+                file_name="stratamark-agency-portfolio-report.html",
+                mime="text/html",
+                key="dl_agency_portfolio_html",
+                width="stretch",
+            )
+            st.download_button(
+                "Download Agency Portfolio Pacing CSV",
+                data=_port_csv.encode("utf-8"),
+                file_name="stratamark-agency-portfolio-pacing.csv",
+                mime="text/csv",
+                key="dl_agency_portfolio_csv",
+                width="stretch",
+            )
         with st.expander("Manage Client Plan Tier", expanded=False):
             tier_list = list(PLAN_RUN_LIMITS)
             cur_tier = ws_usage.get("plan_tier", "FREE")

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.55"
+API_VERSION = "5.56"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (50 OpenAPI routes, 20 SEO pages, 400 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (58 OpenAPI routes, 23 SEO pages, 460 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -76,6 +76,20 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public multi-channel GA4 UTM & Google Ads ValueTrack preset URL generator (6 acquisition channels)",
                     "responses": {"200": {"description": "Tagged multi-channel UTM preset URLs JSON"}},
+                }
+            },
+            "/tools/launch-rubric": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public 10-point StrataMark Pre-Launch Safety Rubric (100 points total across spend caps, PAUSED/DRAFT, SSRF & tracking)",
+                    "responses": {"200": {"description": "Structured 10-point launch safety rubric JSON"}},
+                }
+            },
+            "/tools/audit-readiness": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login deterministic Pre-Launch Campaign Safety & 30.4x Budget Pacing Grader (0-100 score, A+ to F & Markdown sign-off)",
+                    "responses": {"200": {"description": "Deterministic launch readiness score, blockers & Markdown sign-off JSON"}},
                 }
             },
             "/pricing": {
@@ -502,6 +516,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate white-label Client Welcome & 30-Day Safe Kickoff Packet (checklist, score, caps & roadmap; JSON or ?format=html)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Client onboarding pack JSON or printable text/html document"}},
+                }
+            },
+            "/agency/portfolio-summary": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Secret-free multi-workspace Agency Portfolio Rollup & Budget Pacing Command (multi-currency caps, hygiene scores & risk flags; ?format=json|html|csv)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Executive agency portfolio rollup JSON, printable text/html, or formula-safe text/csv"}},
                 }
             },
             "/billing/webhook": {

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads &amp; Instagram Pre-Launch Safety Grader (10-Point Checklist) — StrataMark AI</title>
+  <meta name="description" content="Grade your Google Ads and Instagram launch setup in 30 seconds with zero login. Catch 30.4x daily-vs-monthly budget overspend traps, SSRF URL issues, PAUSED/DRAFT gaps, and export a 1-click Markdown or printable client sign-off sheet." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html" />
+  <meta property="og:title" content="Free 10-Point Google Ads &amp; Instagram Pre-Launch Safety Grader — StrataMark AI" />
+  <meta property="og:description" content="Zero-login 0-100 launch readiness grader with 30.4x spend-cap trap detection, SSRF URL checks, and 1-click Markdown sign-off export across USD, GBP, EUR, and INR." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Pre-Launch Campaign Safety Grader",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html",
+        "description": "Free zero-login 10-point Google Ads and Instagram pre-launch safety grader that detects 30.4x daily-vs-monthly overspend traps, validates HTTPS landing pages, and exports Markdown and printable HTML sign-off sheets.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does Google Ads spend up to 30.4 times my daily budget in a month?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Ads uses 30.4 average days per month as its monthly charging limit. Setting a $150/day budget allows up to $4,560/month in charges even if your target monthly cap was $3,000. Dividing your hard monthly cap by 30.4 prevents surprise overbilling."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can agencies export this pre-launch checklist for client approval?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Click Copy Markdown Sign-Off to paste directly into Slack, Notion, Jira, or email, or download the printable HTML/Save-as-PDF sign-off sheet with zero login required."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .chk-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-top:12px; }
+    .chk-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .chk-field input, .chk-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.9rem; box-sizing:border-box; }
+    .rubric-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:10px; margin-top:14px; }
+    .rubric-item { display:flex; align-items:flex-start; gap:10px; background:#091120; border:1px solid #1e3150; border-radius:12px; padding:12px; cursor:pointer; }
+    .rubric-item input { margin-top:3px; transform:scale(1.15); accent-color:#10b981; }
+    .rubric-item strong { display:block; color:#f8fafc; font-size:0.88rem; }
+    .rubric-item span { display:block; color:#94a3b8; font-size:0.78rem; margin-top:2px; }
+    .verdict-pass { color:#6ee7b7; }
+    .verdict-warn { color:#fde68a; }
+    .verdict-fail { color:#fda4af; }
+    .md-box { width:100%; min-height:175px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="checklist.html" class="active">Launch Grader</a>
+        <a href="templates.html">Ad Templates</a>
+        <a href="negatives.html">Negative Packs</a>
+        <a href="sandbox.html">Guardrail Sandbox</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="embed.html">Embed Widget</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="status.html">System Status</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">100% Free · Zero Login · 10-Point Pre-Launch Safety Grader</span>
+      <h1>Google Ads &amp; Instagram Pre-Launch Safety Grader</h1>
+      <p class="hero-sub">
+        Catch <strong>30.4x daily-vs-monthly overspend traps</strong>, unsafe landing URLs, and missing <strong>PAUSED / DRAFT</strong> locks in 30 seconds before a single cent spends.
+        Export a ready-to-paste <strong>Markdown sign-off sheet</strong> for Slack, Notion, or client emails.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Test launch safety presets">
+        <button type="button" class="currency-btn active" data-preset="safe">Preset: Safe Launch (100/100)</button>
+        <button type="button" class="currency-btn" data-preset="overspend">Preset: 30.4x Overspend Trap</button>
+        <button type="button" class="currency-btn" data-preset="unsafe">Preset: Unpaused + SSRF Danger</button>
+      </div>
+
+      <div class="chk-grid">
+        <div class="chk-field">
+          <label for="chkCampaign">Campaign or Client Name</label>
+          <input id="chkCampaign" type="text" value="Q1 High-Intent Search + IG Launch" maxlength="100" />
+        </div>
+        <div class="chk-field">
+          <label for="chkCurrency">Currency</label>
+          <select id="chkCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="chk-field">
+          <label for="chkMonthly">Hard Monthly Budget Cap</label>
+          <input id="chkMonthly" type="number" min="0" step="50" value="3000" />
+        </div>
+        <div class="chk-field">
+          <label for="chkDaily">Google Ads Daily Budget</label>
+          <input id="chkDaily" type="number" min="0" step="5" value="95" />
+        </div>
+        <div class="chk-field" style="grid-column: 1 / -1;">
+          <label for="chkUrl">Landing Page Destination URL (Must be public https://)</label>
+          <input id="chkUrl" type="url" value="https://example.com/book-demo" maxlength="400" />
+        </div>
+      </div>
+
+      <h2 style="margin-top:18px; font-size:1.05rem;">Guardrail Toggles (10-Point Rubric)</h2>
+      <div class="rubric-list">
+        <label class="rubric-item"><input type="checkbox" id="chkPaused" checked /><div><strong>Google Ads Starts PAUSED (15 pts · Critical)</strong><span>Zero auto-spend until a human reviews keywords &amp; copy.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkDraft" checked /><div><strong>Instagram Starts DRAFT (10 pts · Critical)</strong><span>No image, carousel, story, or reel auto-publishes without approval.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkNegs" checked /><div><strong>Negative Keyword Pack Attached (10 pts)</strong><span>Blocks free, DIY, jobs, cheap, and course click waste.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkUtm" checked /><div><strong>GA4 UTM + ValueTrack Tagged (8 pts)</strong><span>Tracks clicks with utm_source, utm_medium &amp; {keyword}.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkConv" checked /><div><strong>Conversion Tracking Verified (8 pts)</strong><span>Primary lead, booking, or purchase conversion fires cleanly.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkRsa" checked /><div><strong>RSA &le;30 / &le;90 Policy Verified (7 pts)</strong><span>Every headline fits &le;30 chars (no '!') and description &le;90 chars.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkGate" checked /><div><strong>Human Pre-Publish Sign-Off Gate (8 pts)</strong><span>Explicit reviewer confirmation recorded before live launch.</span></div></label>
+        <label class="rubric-item"><input type="checkbox" id="chkKill" checked /><div><strong>Emergency Stop Kill-Switch Tested (7 pts)</strong><span>1-click halt confirmed to block downstream API calls.</span></div></label>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Readiness Score</span><strong id="outScore" class="roi-green">100 / 100</strong></div>
+        <div class="roi-stat"><span>Safety Grade</span><strong id="outGrade" class="roi-cyan">A+</strong></div>
+        <div class="roi-stat"><span>30.4x Projected Spend</span><strong id="outPacing" class="roi-green">USD 2,888</strong></div>
+        <div class="roi-stat"><span>Launch Gate Verdict</span><strong id="outVerdict" class="verdict-pass">READY (PAUSED)</strong></div>
+      </div>
+
+      <div id="outBlockers" style="margin-top:14px;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="copyMdBtn" class="btn-cta">Copy Markdown Sign-Off (Slack / Notion)</button>
+        <button type="button" id="downloadHtmlBtn" class="btn-secondary">Download Printable Sign-Off (HTML/PDF)</button>
+        <button type="button" id="verifyApiBtn" class="btn-secondary">Verify via Live REST API</button>
+      </div>
+      <p id="chkActionStatus" class="muted" style="margin-top:10px; font-size:0.84rem;"></p>
+
+      <label for="mdPreview" class="muted" style="display:block; margin-top:10px; font-size:0.8rem;">Live Markdown Sign-Off Preview</label>
+      <textarea id="mdPreview" class="md-box" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Automate Pre-Launch Grading in Your Agency CI or Workflow</h2>
+      <p class="muted">
+        Inspect the rubric via <a href="https://stratamark-ai-api.onrender.com/tools/launch-rubric" target="_blank" rel="noopener"><code>GET /tools/launch-rubric</code></a>,
+        grade campaigns programmatically via <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener"><code>POST /tools/audit-readiness</code></a>,
+        or roll up every client workspace in one executive report with <code>GET /agency/portfolio-summary</code>.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const LAUNCH_RUBRIC = [
+      { id: "starts_paused", label: "Google Ads Launches Strictly PAUSED", weight: 15, critical: true, fix: "Set Campaign Status = Paused on every API payload and Editor CSV." },
+      { id: "ig_starts_draft", label: "Instagram Posts Start Strictly DRAFT", weight: 10, critical: true, fix: "Keep Instagram items in DRAFT behind human approval." },
+      { id: "budget_pacing_safe", label: "Hard Daily & Monthly Caps Aligned (30.4x Safe)", weight: 15, critical: true, fix: "Lower daily budget to <= monthly cap / 30.4." },
+      { id: "landing_url_safe", label: "Verified Public HTTPS Landing URL (SSRF-Safe)", weight: 12, critical: true, fix: "Use a public https:// landing URL (no localhost or private IPs)." },
+      { id: "has_negative_keywords", label: "Negative Keyword Waste Blocklist Attached", weight: 10, critical: false, fix: "Attach a starter negative keyword pack before unpausing." },
+      { id: "has_utm_tracking", label: "GA4 UTM & ValueTrack Attribution Tagged", weight: 8, critical: false, fix: "Attach utm_source, utm_medium, utm_campaign & {keyword}." },
+      { id: "has_conversion_tracking", label: "Primary Conversion Tracking Verified", weight: 8, critical: false, fix: "Verify primary lead or purchase conversion tag fires cleanly." },
+      { id: "rsa_limits_verified", label: "Google Search RSA <=30 / <=90 Limits Verified", weight: 7, critical: false, fix: "Validate all headlines <=30 chars (no '!') and descriptions <=90 chars." },
+      { id: "human_approval_gate", label: "Explicit Human Pre-Publish Sign-Off Enabled", weight: 8, critical: false, fix: "Require reviewer checkbox sign-off before live launch." },
+      { id: "emergency_stop_tested", label: "1-Click Emergency Stop Kill-Switch Ready", weight: 7, critical: false, fix: "Confirm Emergency Stop immediately blocks downstream actions." }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafePublicHttpsUrl(rawUrl) {
+      const cleaned = String(rawUrl || "").trim();
+      if (!cleaned.toLowerCase().startsWith("https://")) {
+        return { ok: false, detail: "Landing URL must start with https:// (non-HTTPS rejected)." };
+      }
+      const rest = cleaned.slice(8);
+      const host = (rest.split(/[/?#:]/)[0] || "").toLowerCase();
+      if (!host || (host.indexOf(".") === -1 && host !== "localhost")) {
+        return { ok: false, detail: "Landing URL must include a valid public domain." };
+      }
+      if (
+        host === "localhost" ||
+        host === "0.0.0.0" ||
+        host === "metadata.google.internal" ||
+        host.endsWith(".local") ||
+        host.endsWith(".internal") ||
+        host.startsWith("127.") ||
+        host.startsWith("10.") ||
+        host.startsWith("192.168.") ||
+        host.startsWith("169.254.") ||
+        /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+      ) {
+        return { ok: false, detail: "Blocked private/metadata host '" + host + "' (SSRF guardrail)." };
+      }
+      return { ok: true, detail: "Verified public HTTPS destination (" + host + ")." };
+    }
+
+    function evaluateLaunchReadiness(cfg) {
+      const currency = ["USD", "GBP", "EUR", "INR"].indexOf(String(cfg.currency || "USD").toUpperCase()) >= 0
+        ? String(cfg.currency || "USD").toUpperCase()
+        : "USD";
+      const monthly = Math.max(0, Number(cfg.monthly_budget) || 0);
+      const daily = Math.max(0, Number(cfg.daily_budget) || 0);
+      const projected = Math.round(daily * 30.4 * 100) / 100;
+      const safeDailyMax = monthly > 0 ? Math.round((monthly / 30.4) * 100) / 100 : 0;
+      const overspend = monthly > 0 ? Math.max(0, Math.round((projected - monthly) * 100) / 100) : projected;
+      const pacingOk = monthly > 0 && daily > 0 && projected <= monthly * 1.05;
+      const urlCheck = isSafePublicHttpsUrl(cfg.landing_url);
+
+      const flags = {
+        starts_paused: !!cfg.starts_paused,
+        ig_starts_draft: !!cfg.ig_starts_draft,
+        budget_pacing_safe: pacingOk,
+        landing_url_safe: urlCheck.ok,
+        has_negative_keywords: !!cfg.has_negative_keywords,
+        has_utm_tracking: !!cfg.has_utm_tracking,
+        has_conversion_tracking: !!cfg.has_conversion_tracking,
+        rsa_limits_verified: !!cfg.rsa_limits_verified,
+        human_approval_gate: !!cfg.human_approval_gate,
+        emergency_stop_tested: !!cfg.emergency_stop_tested
+      };
+
+      let score = 0;
+      const blockers = [];
+      const checks = LAUNCH_RUBRIC.map((item) => {
+        const passed = !!flags[item.id];
+        const earned = passed ? item.weight : 0;
+        score += earned;
+        let detail = passed ? "Verified active." : item.fix;
+        if (item.id === "budget_pacing_safe") {
+          detail = pacingOk
+            ? "Daily " + currency + " " + daily.toFixed(2) + " x 30.4 = " + currency + " " + projected.toFixed(2) + " fits safely inside " + currency + " " + monthly.toFixed(2) + "/mo."
+            : "Overspend trap: " + currency + " " + daily.toFixed(2) + "/day x 30.4 = " + currency + " " + projected.toFixed(2) + " exceeds " + currency + " " + monthly.toFixed(2) + "/mo (safe daily max: " + currency + " " + safeDailyMax.toFixed(2) + ").";
+        } else if (item.id === "landing_url_safe") {
+          detail = urlCheck.detail;
+        }
+        if (!passed && item.critical) {
+          blockers.push(item.label + ": " + detail);
+        }
+        return {
+          id: item.id,
+          label: item.label,
+          weight: item.weight,
+          earned: earned,
+          critical: item.critical,
+          passed: passed,
+          detail: detail
+        };
+      });
+
+      let grade = "F";
+      if (score >= 95) grade = "A+";
+      else if (score >= 85) grade = "A";
+      else if (score >= 75) grade = "B";
+      else if (score >= 60) grade = "C";
+      else if (score >= 45) grade = "D";
+
+      const verdict = blockers.length > 0
+        ? "BLOCKED_FIX_CRITICAL_GAPS"
+        : (score >= 80 ? "READY_TO_LAUNCH_PAUSED" : "NEEDS_HARDENING");
+
+      return {
+        campaign_name: String(cfg.campaign_name || "Launch Campaign").trim() || "Launch Campaign",
+        currency: currency,
+        monthly_budget: monthly,
+        daily_budget: daily,
+        projected_monthly_30_4x: projected,
+        safe_daily_max: safeDailyMax,
+        overspend_risk_amount: overspend,
+        score: score,
+        grade: grade,
+        launch_verdict: verdict,
+        ready_to_launch: verdict === "READY_TO_LAUNCH_PAUSED",
+        critical_blockers: blockers,
+        checks: checks
+      };
+    }
+
+    function buildMarkdownSignoff(report) {
+      const lines = [
+        "## StrataMark AI Pre-Launch Safety Sign-Off - " + report.campaign_name,
+        "- **Readiness Score:** " + report.score + "/100 (Grade **" + report.grade + "**) | Verdict: `" + report.launch_verdict + "`",
+        "- **Budget Caps:** " + report.currency + " " + report.monthly_budget.toFixed(2) + "/mo | " + report.currency + " " + report.daily_budget.toFixed(2) + "/day (30.4x pacing: " + report.currency + " " + report.projected_monthly_30_4x.toFixed(2) + ")",
+        "",
+        "### 10-Point Guardrail Checklist"
+      ];
+      report.checks.forEach((c) => {
+        lines.push("- [" + (c.passed ? "x" : " ") + "] **" + c.label + "** (" + c.earned + "/" + c.weight + " pts) - " + c.detail);
+      });
+      if (report.critical_blockers.length > 0) {
+        lines.push("");
+        lines.push("### Critical Blockers Before Unpausing");
+        report.critical_blockers.forEach((b) => lines.push("- " + b));
+      }
+      return lines.join("\n");
+    }
+
+    function buildPrintableSignoffHtml(report) {
+      const rows = report.checks.map((c) => (
+        "<tr><td><strong>" + escapeHtml(c.label) + "</strong></td><td>" + c.earned + "/" + c.weight + "</td><td>" +
+        (c.passed ? "PASS" : (c.critical ? "FAIL (CRITICAL)" : "WARN")) + "</td><td>" + escapeHtml(c.detail) + "</td></tr>"
+      )).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Pre-Launch Sign-Off - " +
+        escapeHtml(report.campaign_name) +
+        "</title><style>body{font-family:-apple-system,Segoe UI,sans-serif;padding:24px;background:#070d19;color:#e2e8f0}.box{max-width:860px;margin:0 auto;background:#0f192d;border:1px solid #10b981;border-radius:14px;padding:24px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150}@media print{body{background:#fff;color:#0f172a}.box{background:#fff}}</style></head><body><div class='box'>" +
+        "<h1>StrataMark AI Pre-Launch Safety Sign-Off</h1><p><strong>" + escapeHtml(report.campaign_name) +
+        "</strong> | Score: <strong>" + report.score + "/100 (" + escapeHtml(report.grade) + ")</strong> | Verdict: <code>" +
+        escapeHtml(report.launch_verdict) + "</code></p><p>Budget Caps: " + escapeHtml(report.currency) + " " +
+        report.monthly_budget.toFixed(2) + "/mo | " + report.daily_budget.toFixed(2) + "/day (30.4x: " +
+        report.projected_monthly_30_4x.toFixed(2) + ")</p><table><thead><tr><th>Guardrail</th><th>Points</th><th>Status</th><th>Detail</th></tr></thead><tbody>" +
+        rows + "</tbody></table></div></body></html>";
+    }
+
+    function initChecklistPage() {
+      const readConfig = () => ({
+        campaign_name: document.getElementById("chkCampaign").value,
+        currency: document.getElementById("chkCurrency").value,
+        monthly_budget: parseFloat(document.getElementById("chkMonthly").value) || 0,
+        daily_budget: parseFloat(document.getElementById("chkDaily").value) || 0,
+        landing_url: document.getElementById("chkUrl").value,
+        starts_paused: document.getElementById("chkPaused").checked,
+        ig_starts_draft: document.getElementById("chkDraft").checked,
+        has_negative_keywords: document.getElementById("chkNegs").checked,
+        has_utm_tracking: document.getElementById("chkUtm").checked,
+        has_conversion_tracking: document.getElementById("chkConv").checked,
+        rsa_limits_verified: document.getElementById("chkRsa").checked,
+        human_approval_gate: document.getElementById("chkGate").checked,
+        emergency_stop_tested: document.getElementById("chkKill").checked
+      });
+
+      const render = () => {
+        const rep = evaluateLaunchReadiness(readConfig());
+        document.getElementById("outScore").textContent = rep.score + " / 100";
+        document.getElementById("outGrade").textContent = rep.grade;
+        document.getElementById("outPacing").textContent = rep.currency + " " + Math.round(rep.projected_monthly_30_4x).toLocaleString();
+        const vEl = document.getElementById("outVerdict");
+        vEl.textContent = rep.launch_verdict === "READY_TO_LAUNCH_PAUSED" ? "READY (PAUSED)" : (rep.launch_verdict === "BLOCKED_FIX_CRITICAL_GAPS" ? "BLOCKED" : "HARDEN FIRST");
+        vEl.className = rep.launch_verdict === "READY_TO_LAUNCH_PAUSED" ? "verdict-pass" : (rep.launch_verdict === "BLOCKED_FIX_CRITICAL_GAPS" ? "verdict-fail" : "verdict-warn");
+
+        const blkBox = document.getElementById("outBlockers");
+        if (rep.critical_blockers.length > 0) {
+          blkBox.innerHTML = "<div class='alert alert-error'><strong>Critical Launch Blockers Detected:</strong><ul>" +
+            rep.critical_blockers.map((b) => "<li>" + escapeHtml(b) + "</li>").join("") + "</ul></div>";
+        } else {
+          blkBox.innerHTML = "<div class='alert alert-success'><strong>Zero Critical Blockers:</strong> Safe to stage strictly PAUSED on Google Ads and DRAFT on Instagram.</div>";
+        }
+        document.getElementById("mdPreview").value = buildMarkdownSignoff(rep);
+        return rep;
+      };
+
+      ["chkCampaign", "chkCurrency", "chkMonthly", "chkDaily", "chkUrl", "chkPaused", "chkDraft", "chkNegs", "chkUtm", "chkConv", "chkRsa", "chkGate", "chkKill"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", render);
+        document.getElementById(id).addEventListener("change", render);
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = btn.getAttribute("data-preset");
+          if (p === "safe") {
+            document.getElementById("chkMonthly").value = "3000";
+            document.getElementById("chkDaily").value = "95";
+            document.getElementById("chkUrl").value = "https://example.com/book-demo";
+            ["chkPaused", "chkDraft", "chkNegs", "chkUtm", "chkConv", "chkRsa", "chkGate", "chkKill"].forEach((i) => { document.getElementById(i).checked = true; });
+          } else if (p === "overspend") {
+            document.getElementById("chkMonthly").value = "3000";
+            document.getElementById("chkDaily").value = "200";
+            document.getElementById("chkUrl").value = "https://example.com/offer";
+            ["chkPaused", "chkDraft", "chkNegs", "chkUtm", "chkConv", "chkRsa", "chkGate", "chkKill"].forEach((i) => { document.getElementById(i).checked = true; });
+          } else {
+            document.getElementById("chkMonthly").value = "3000";
+            document.getElementById("chkDaily").value = "250";
+            document.getElementById("chkUrl").value = "http://169.254.169.254/latest/meta-data/";
+            document.getElementById("chkPaused").checked = false;
+            document.getElementById("chkDraft").checked = false;
+            document.getElementById("chkNegs").checked = false;
+          }
+          render();
+        });
+      });
+
+      document.getElementById("copyMdBtn").addEventListener("click", async () => {
+        const md = document.getElementById("mdPreview").value;
+        try {
+          await navigator.clipboard.writeText(md);
+          document.getElementById("chkActionStatus").textContent = "Copied Markdown sign-off sheet to clipboard.";
+        } catch (err) {
+          document.getElementById("chkActionStatus").textContent = "Select and copy the Markdown preview below.";
+        }
+      });
+
+      document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+        const rep = render();
+        const blob = new Blob([buildPrintableSignoffHtml(rep)], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "stratamark-prelaunch-signoff.html";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("chkActionStatus").textContent = "Downloaded printable HTML/PDF sign-off report.";
+      });
+
+      document.getElementById("verifyApiBtn").addEventListener("click", async () => {
+        const status = document.getElementById("chkActionStatus");
+        status.textContent = "Verifying against live Render API POST /tools/audit-readiness...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/audit-readiness", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readConfig())
+          });
+          const data = await res.json();
+          if (res.ok && data.readiness) {
+            status.textContent = "Live API v" + data.version + " confirmed: " + data.readiness.score + "/100 (" + data.readiness.grade + ") - " + data.readiness.launch_verdict;
+          } else {
+            status.textContent = "API returned status " + res.status + ".";
+          }
+        } catch (err) {
+          status.textContent = "Live API waking up or offline; client-side score remains 100% deterministic.";
+        }
+      });
+
+      render();
+    }
+
+    initChecklistPage();
+  </script>
+</body>
+</html>

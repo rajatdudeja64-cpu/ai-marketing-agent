@@ -1364,3 +1364,152 @@ def build_workspace_onboarding_pack_html(
   </div>
 </body>
 </html>"""
+
+
+def build_agency_portfolio_rollup_csv(rollup: dict) -> str:
+    """Build a formula-injection-safe Agency Portfolio Rollup & Budget Pacing CSV."""
+    r = rollup or {}
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Workspace ID",
+            "Workspace Name",
+            "Plan Tier",
+            "Currency",
+            "Monthly Cap",
+            "Daily Cap",
+            "Implied 30.4x Monthly Pacing",
+            "Guardrail Score",
+            "Grade",
+            "Risk Flag",
+            "Runs Used",
+            "Run Limit",
+            "Pending IG Drafts",
+            "Default Locks",
+        ]
+    )
+    for ws in (r.get("workspaces") or []):
+        writer.writerow(
+            [
+                _safe_csv_cell(ws.get("workspace_id", "")),
+                _safe_csv_cell(ws.get("workspace_name", "")),
+                _safe_csv_cell(ws.get("plan_tier", "FREE")),
+                _safe_csv_cell(ws.get("currency", "USD")),
+                f"{float(ws.get('max_monthly_budget') or 0.0):.2f}",
+                f"{float(ws.get('max_daily_budget') or 0.0):.2f}",
+                f"{float(ws.get('implied_monthly_pacing') or 0.0):.2f}",
+                int(ws.get("guardrail_score") or 0),
+                _safe_csv_cell(ws.get("guardrail_grade", "B")),
+                _safe_csv_cell(ws.get("risk_flag", "HEALTHY")),
+                int(ws.get("runs_this_month") or 0),
+                int(ws.get("monthly_run_limit") or 10),
+                int(ws.get("drafts_pending") or 0),
+                _safe_csv_cell(ws.get("default_locks", "PAUSED/DRAFT")),
+            ]
+        )
+    return buf.getvalue()
+
+
+def build_agency_portfolio_rollup_html(
+    rollup: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Multi-Client Agency Portfolio Pacing & Guardrail Report."""
+    r = rollup or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_count = int(r.get("workspace_count") or 0)
+    avg_score = float(r.get("avg_guardrail_score") or 0.0)
+    p_grade = html.escape(str(r.get("portfolio_grade") or "A"))
+    risk = r.get("risk_breakdown") or {}
+    healthy = int(risk.get("healthy") or 0)
+    watch = int(risk.get("watch") or 0)
+    critical = int(risk.get("critical") or 0)
+    total_runs = int(r.get("total_runs_this_month") or 0)
+    total_drafts = int(r.get("total_drafts_pending") or 0)
+    generated = html.escape(str(r.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    cur_rows = "\n".join(
+        f"<tr>"
+        f"<td><strong>{html.escape(str(c.get('currency', 'USD')))}</strong></td>"
+        f"<td>{int(c.get('workspace_count') or 0)}</td>"
+        f"<td>{float(c.get('total_monthly_cap') or 0.0):,.2f}</td>"
+        f"<td>{float(c.get('total_daily_cap') or 0.0):,.2f}</td>"
+        f"<td>{float(c.get('implied_monthly_pacing') or 0.0):,.2f}</td>"
+        f"</tr>"
+        for c in (r.get("currency_cap_totals") or [])
+    ) or "<tr><td colspan='5'>No active client workspaces.</td></tr>"
+
+    ws_rows = "\n".join(
+        f"<tr>"
+        f"<td><strong>{html.escape(str(w.get('workspace_name', '')))}</strong><br/><span class='muted'><code>{html.escape(str(w.get('workspace_id', '')))}</code> · {html.escape(str(w.get('plan_tier', 'FREE')))}</span></td>"
+        f"<td>{html.escape(str(w.get('currency', 'USD')))} {float(w.get('max_monthly_budget') or 0.0):,.0f} / mo<br/><span class='muted'>{float(w.get('max_daily_budget') or 0.0):,.0f}/day</span></td>"
+        f"<td><strong>{int(w.get('guardrail_score') or 0)}/100</strong> ({html.escape(str(w.get('guardrail_grade', 'B')))})</td>"
+        f"<td><span class='pill pill-{html.escape(str(w.get('risk_flag', 'HEALTHY')).lower())}'>{html.escape(str(w.get('risk_flag', 'HEALTHY')))}</span></td>"
+        f"<td>{int(w.get('runs_this_month') or 0)}/{int(w.get('monthly_run_limit') or 10)} runs · {int(w.get('drafts_pending') or 0)} drafts</td>"
+        f"</tr>"
+        for w in (r.get("workspaces") or [])
+    ) or "<tr><td colspan='5'>No client workspaces matched this filter.</td></tr>"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agency Portfolio Guardrail &amp; Pacing Report — {safe_agency}</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:980px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.8rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.12rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:0.84rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; vertical-align:top; }}
+    th {{ color:#94a3b8; font-size:0.74rem; text-transform:uppercase; }}
+    .pill {{ display:inline-block; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.73rem; }}
+    .pill-healthy {{ background:#0d3a32; color:#6ee7b7; }}
+    .pill-watch {{ background:#3b2f0b; color:#fde68a; }}
+    .pill-critical {{ background:#450a19; color:#fda4af; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi {{ background:#f8fafc; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Multi-Client Agency Portfolio Guardrail &amp; Pacing Report</div>
+        <h1>Executive Portfolio Command ({ws_count} Workspaces)</h1>
+        <div class="muted">Generated: {generated} UTC · Risk Summary: {healthy} Healthy · {watch} Watch · {critical} Critical</div>
+      </div>
+      <div><span class="pill pill-healthy">PORTFOLIO GRADE: {p_grade} ({avg_score:.1f}/100)</span></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Client Workspaces</span><strong>{ws_count}</strong></div>
+      <div class="kpi"><span>Avg Hygiene Score</span><strong>{avg_score:.1f} / 100</strong></div>
+      <div class="kpi"><span>AI Runs This Month</span><strong>{total_runs}</strong></div>
+      <div class="kpi"><span>Pending IG Drafts</span><strong>{total_drafts} (DRAFT Lock)</strong></div>
+    </div>
+
+    <h2 style="font-size:1.02rem; margin-bottom:6px;">Combined Hard Spend Caps by Currency</h2>
+    <table>
+      <thead><tr><th>Currency</th><th>Workspaces</th><th>Total Monthly Cap</th><th>Total Daily Cap</th><th>Implied 30.4x Pacing</th></tr></thead>
+      <tbody>{cur_rows}</tbody>
+    </table>
+
+    <h2 style="font-size:1.02rem; margin:18px 0 6px;">Client Workspace Guardrail &amp; Pacing Matrix</h2>
+    <table>
+      <thead><tr><th>Workspace</th><th>Hard Caps</th><th>Hygiene</th><th>Risk</th><th>Activity</th></tr></thead>
+      <tbody>{ws_rows}</tbody>
+    </table>
+
+    <div class="foot">Secret-Free Executive Report · Zero OAuth tokens, webhook secrets, API keys, or customer PII included · Google Ads starts PAUSED · Instagram starts DRAFT.</div>
+  </div>
+</body>
+</html>"""
