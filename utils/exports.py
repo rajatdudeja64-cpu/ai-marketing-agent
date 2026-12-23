@@ -1282,3 +1282,85 @@ def build_workspace_compliance_certificate_html(
   </div>
 </body>
 </html>"""
+
+
+def build_workspace_onboarding_pack_html(
+    pack: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Client Welcome & 30-Day Safe Kickoff Packet."""
+    p = pack or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(p.get("workspace_name") or "Client Workspace").strip())
+    ws_id = html.escape(str(p.get("workspace_id") or "default").strip())
+    plan_tier = html.escape(str(p.get("plan_tier") or "FREE"))
+    currency = html.escape(str(p.get("currency") or "USD"))
+    caps = p.get("hard_caps") or {}
+    cap_m = float(caps.get("max_monthly_budget") or 0.0)
+    cap_d = float(caps.get("max_daily_budget") or 0.0)
+    gs = p.get("guardrail_score") or {}
+    prog = p.get("onboarding_progress") or {}
+    pct = int(prog.get("percent") or 0)
+    generated = html.escape(str(p.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    steps_html = "\n".join(
+        f"<tr><td><strong>{html.escape(str(s.get('title', '')))}</strong></td>"
+        f"<td><span class='pill'>{'COMPLETE' if s.get('done') else 'PENDING'}</span></td></tr>"
+        for s in (prog.get("steps") or [])
+    )
+    roadmap_html = "\n".join(
+        f"<tr><td><strong>{html.escape(str(r.get('week', '')))}</strong></td>"
+        f"<td><strong>{html.escape(str(r.get('title', '')))}</strong></td>"
+        f"<td>{html.escape(str(r.get('deliverable', '')))}</td></tr>"
+        for r in (p.get("roadmap_30d") or [])
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Onboarding &amp; 30-Day Kickoff Pack — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:900px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.85rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.1rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:0.85rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; font-size:0.75rem; text-transform:uppercase; }}
+    .pill {{ display:inline-block; padding:2px 8px; border-radius:999px; background:#0d3a32; color:#6ee7b7; font-weight:700; font-size:0.74rem; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi {{ background:#f8fafc; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Client Welcome &amp; 30-Day Safe Kickoff Pack</div>
+        <h1>{ws_name}</h1>
+        <div class="muted">Workspace: <code>{ws_id}</code> ({plan_tier}) · Generated: {generated} UTC</div>
+      </div>
+      <div><span class="pill">ONBOARDING: {pct}%</span></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Guardrail Score</span><strong>{int(gs.get('score') or 0)}/100 ({html.escape(str(gs.get('grade') or 'A'))})</strong></div>
+      <div class="kpi"><span>Hard Monthly Cap</span><strong>{currency} {cap_m:,.0f}</strong></div>
+      <div class="kpi"><span>Hard Daily Cap</span><strong>{currency} {cap_d:,.0f}</strong></div>
+      <div class="kpi"><span>Launch Locks</span><strong>PAUSED / DRAFT</strong></div>
+    </div>
+    <h2 style="font-size:1.02rem; margin-bottom:6px;">4-Step Workspace Setup Checklist</h2>
+    <table><thead><tr><th>Checklist Step</th><th>Status</th></tr></thead><tbody>{steps_html}</tbody></table>
+    <h2 style="font-size:1.02rem; margin:18px 0 6px;">30-Day Guardrail-First Execution Roadmap</h2>
+    <table><thead><tr><th>Window</th><th>Milestone</th><th>Deliverable</th></tr></thead><tbody>{roadmap_html}</tbody></table>
+    <div class="foot">Zero credentials, OAuth tokens, or private API keys are included in this document. Google Ads starts PAUSED · Instagram starts DRAFT.</div>
+  </div>
+</body>
+</html>"""

@@ -62,6 +62,7 @@ from database.db import (
     build_signed_webhook_preview,
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
+    build_workspace_onboarding_pack,
     clone_workspace_template,
     compare_workflow_runs,
     compute_workspace_guardrail_score,
@@ -89,6 +90,7 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_public_negative_packs,
+    list_public_utm_presets,
     list_workflow_runs,
     list_workspace_api_keys,
     list_workspace_cap_history,
@@ -125,6 +127,7 @@ from utils.exports import (
     build_workspace_billing_statement_html,
     build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
+    build_workspace_onboarding_pack_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -572,6 +575,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "website": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
                 "benchmarks": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/benchmarks.html",
                 "negative_packs": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html",
+                "templates": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/templates.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -607,6 +611,15 @@ async def public_negative_packs_get(request: Request) -> Response:
             headers={"Content-Disposition": 'attachment; filename="stratamark-negative-packs.csv"'},
         )
     return JSONResponse({"version": API_VERSION, **catalog}, status_code=200)
+
+
+async def public_utm_presets_get(request: Request) -> JSONResponse:
+    """Public CORS-enabled GA4 multi-channel UTM & Google Ads ValueTrack preset URL generator."""
+    base_url = str(request.query_params.get("url") or "https://example.com/").strip()
+    campaign = str(request.query_params.get("campaign") or "launch-2026").strip()
+    channel = request.query_params.get("channel")
+    data = list_public_utm_presets(base_url=base_url, campaign=campaign, channel=channel)
+    return JSONResponse({"version": API_VERSION, **data}, status_code=200)
 
 
 async def pricing_catalog(request: Request) -> JSONResponse:
@@ -1251,6 +1264,41 @@ async def workspace_compliance_certificate_get(request: Request) -> Response:
             "filename": filename,
             "agency_name": agency_name,
             "guardrail_score": report,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
+
+
+async def workspace_onboarding_pack_get(request: Request) -> Response:
+    """Return a white-label Client Welcome & 30-Day Safe Kickoff Packet (JSON or ?format=html)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        pack = build_workspace_onboarding_pack(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    agency_name = str(request.query_params.get("agency_name") or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    html_doc = build_workspace_onboarding_pack_html(pack, agency_name=agency_name)
+    slug = safe_export_slug(pack.get("workspace_name") or wid)
+    filename = f"{slug}-client-onboarding-pack.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse(
+        {
+            "workspace_id": wid,
+            "filename": filename,
+            "agency_name": agency_name,
+            "onboarding_pack": pack,
             "html": html_doc,
         },
         status_code=200,
@@ -2469,6 +2517,7 @@ routes = [
     Route("/metrics/public-summary", metrics_public_summary_get, methods=["GET"]),
     Route("/sandbox/simulate", sandbox_simulate_endpoint, methods=["POST"]),
     Route("/tools/negative-packs", public_negative_packs_get, methods=["GET"]),
+    Route("/tools/utm-presets", public_utm_presets_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
     Route("/docs", api_docs_endpoint, methods=["GET"]),
@@ -2525,6 +2574,7 @@ routes = [
     Route("/workspaces/{workspace_id}/guardrails/verify", workspace_guardrails_verify_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/guardrail-score", workspace_guardrail_score_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/compliance-certificate", workspace_compliance_certificate_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/onboarding-pack", workspace_onboarding_pack_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

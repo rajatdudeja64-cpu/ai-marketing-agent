@@ -52,6 +52,7 @@ from database.db import (
     build_signed_webhook_preview,
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
+    build_workspace_onboarding_pack,
     clone_workspace_template,
     compare_workflow_runs,
     compute_workspace_guardrail_score,
@@ -123,11 +124,12 @@ from utils.exports import (
     build_workspace_billing_statement_html,
     build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
+    build_workspace_onboarding_pack_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.54")
+init_sentry_telemetry(release="stratamark-ai@5.55")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -596,6 +598,16 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-guardrail-compliance-certificate.html",
                 mime="text/html",
                 key=f"dl_compliance_cert_{active_workspace_id}",
+                width="stretch",
+            )
+            _onb_pack = build_workspace_onboarding_pack(active_workspace_id, db_path=_db_path)
+            _onb_html = build_workspace_onboarding_pack_html(_onb_pack, agency_name="StrataMark AI")
+            st.download_button(
+                "Download Client Onboarding Kickoff Pack (HTML/PDF)",
+                data=_onb_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-client-onboarding-pack.html",
+                mime="text/html",
+                key=f"dl_onboarding_pack_{active_workspace_id}",
                 width="stretch",
             )
             bp_new_name = st.text_input("Import into New Client Name", placeholder="Harbor MedSpa", key="bp_import_name")

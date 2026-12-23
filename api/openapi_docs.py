@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.54"
+API_VERSION = "5.55"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -69,6 +69,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public curated Google Ads negative keyword packs (6 industry packs, 120+ blockers; JSON or formula-safe ?format=csv)",
                     "responses": {"200": {"description": "Curated negative keyword pack catalog JSON or Google Ads Editor CSV"}},
+                }
+            },
+            "/tools/utm-presets": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public multi-channel GA4 UTM & Google Ads ValueTrack preset URL generator (6 acquisition channels)",
+                    "responses": {"200": {"description": "Tagged multi-channel UTM preset URLs JSON"}},
                 }
             },
             "/pricing": {
@@ -487,6 +494,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate white-label printable Boardroom Guardrail Compliance Certificate with SHA-256 attestation seal (JSON or ?format=html)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Compliance certificate JSON or printable text/html document"}},
+                }
+            },
+            "/workspaces/{workspace_id}/onboarding-pack": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate white-label Client Welcome & 30-Day Safe Kickoff Packet (checklist, score, caps & roadmap; JSON or ?format=html)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Client onboarding pack JSON or printable text/html document"}},
                 }
             },
             "/billing/webhook": {

@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 21,
+            "seo_pages_count": 22,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 420,
+            "automated_ci_tests_count": 440,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -4290,4 +4290,173 @@ def compute_workspace_guardrail_score(
         "pillars": pillars,
         "recommendations": recs,
         "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+PUBLIC_UTM_CHANNEL_PRESETS: list[dict] = [
+    {
+        "id": "google_search",
+        "label": "Google Search Ads (ValueTrack)",
+        "utm_source": "google",
+        "utm_medium": "cpc",
+        "utm_content": "rsa_paused_v1",
+        "utm_term": "{keyword}",
+        "notes": "Auto-captures clicked Search keyword via Google Ads ValueTrack; always import PAUSED.",
+    },
+    {
+        "id": "instagram_reels",
+        "label": "Instagram Reels (Bio CTA)",
+        "utm_source": "instagram",
+        "utm_medium": "organic_reel",
+        "utm_content": "bio_link",
+        "utm_term": "",
+        "notes": "Tracks organic Instagram Reels bio clicks with zero DM-spam automation.",
+    },
+    {
+        "id": "instagram_stories",
+        "label": "Instagram Stories (Link Sticker)",
+        "utm_source": "instagram",
+        "utm_medium": "story_sticker",
+        "utm_content": "launch_story",
+        "utm_term": "",
+        "notes": "Use directly inside clickable Instagram Story Link Stickers.",
+    },
+    {
+        "id": "linkedin_organic",
+        "label": "LinkedIn Founder Post (First Comment)",
+        "utm_source": "linkedin",
+        "utm_medium": "organic_social",
+        "utm_content": "first_comment",
+        "utm_term": "",
+        "notes": "Keeps links in the first comment for clean LinkedIn reach tracking.",
+    },
+    {
+        "id": "product_hunt",
+        "label": "Product Hunt Launch Page",
+        "utm_source": "producthunt",
+        "utm_medium": "launch_referral",
+        "utm_content": "launch_badge",
+        "utm_term": "",
+        "notes": "Attributes Product Hunt launch visitors cleanly inside GA4.",
+    },
+    {
+        "id": "partner_newsletter",
+        "label": "Partner / Agency Email Digest",
+        "utm_source": "newsletter",
+        "utm_medium": "email",
+        "utm_content": "weekly_digest",
+        "utm_term": "",
+        "notes": "Measures executive digest and newsletter click-throughs cleanly.",
+    },
+]
+
+
+def list_public_utm_presets(
+    base_url: str = "https://example.com/",
+    campaign: str = "spring-launch",
+    channel: str | None = None,
+) -> dict:
+    """Build clean GA4 multi-channel UTM & Google Ads ValueTrack preset URLs (zero side effects)."""
+    from urllib.parse import urlencode
+
+    clean_base = str(base_url or "https://example.com/").strip()
+    parsed = urlparse(clean_base)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        clean_base = "https://example.com/"
+    sep = "&" if "?" in clean_base else "?"
+    camp_slug = re.sub(r"[^a-z0-9_-]+", "-", str(campaign or "launch").strip().lower()).strip("-")[:60] or "launch"
+    ch_filter = str(channel or "").strip().lower()
+
+    presets: list[dict] = []
+    for item in PUBLIC_UTM_CHANNEL_PRESETS:
+        if ch_filter and ch_filter != "all" and ch_filter not in item["id"] and ch_filter not in item["label"].lower():
+            continue
+        params = {
+            "utm_source": item["utm_source"],
+            "utm_medium": item["utm_medium"],
+            "utm_campaign": camp_slug,
+            "utm_content": item["utm_content"],
+        }
+        qs = urlencode(params)
+        if item["utm_term"]:
+            qs += f"&utm_term={item['utm_term']}"
+        presets.append(
+            {
+                **item,
+                "utm_campaign": camp_slug,
+                "tagged_url": f"{clean_base}{sep}{qs}",
+            }
+        )
+    return {
+        "base_url": clean_base,
+        "campaign": camp_slug,
+        "preset_count": len(presets),
+        "presets": presets,
+    }
+
+
+def build_workspace_onboarding_pack(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a secret-free Agency Client Welcome & 30-Day Safe Kickoff Packet."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    from database.vault import get_workspace_integrations_status
+
+    vault = get_workspace_integrations_status(ws_id, db_path=db_path)
+    has_channel = bool(
+        vault.get("has_instagram_token")
+        or (vault.get("has_google_ads_token") and vault.get("google_ads_customer_id"))
+    )
+    onboarding = get_workspace_onboarding_progress(ws_id, has_connected_channel=has_channel, db_path=db_path)
+    score = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+
+    roadmap_30d = [
+        {"week": "Week 1", "title": "Hard Caps & Negative Waste Lock", "deliverable": "Set monthly/daily spend caps, import curated negative keyword pack, verify HTTPS landing URL."},
+        {"week": "Week 2", "title": "PAUSED Google Search Staging", "deliverable": "Generate character-validated RSA copy & Exact/Phrase keywords exported strictly PAUSED for review."},
+        {"week": "Week 3", "title": "Calm Instagram DRAFT Calendar", "deliverable": "Stage 3x/week Reels, Carousels & Stories as DRAFT with bio-link CTAs and human approval gate."},
+        {"week": "Week 4", "title": "Executive Digest & Compliance Seal", "deliverable": "Export Weekly Executive Digest, Compliance Certificate (SHA-256) & immutable audit trail."},
+    ]
+
+    return {
+        "pack_version": "stratamark.onboarding.v1",
+        "workspace_id": ws_id,
+        "workspace_name": str(ws["name"]),
+        "plan_tier": score["plan_tier"],
+        "currency": score["currency"],
+        "hard_caps": {
+            "max_monthly_budget": score["max_monthly_budget"],
+            "max_daily_budget": score["max_daily_budget"],
+        },
+        "brand_summary": {
+            "goal": str(settings.get("goal") or "Generate Leads"),
+            "landing_url": str(settings.get("landing_url") or ""),
+        },
+        "channels_connected": {
+            "instagram": bool(vault.get("has_instagram_token")),
+            "google_ads": bool(vault.get("has_google_ads_token")),
+        },
+        "onboarding_progress": onboarding,
+        "guardrail_score": {
+            "score": score["score"],
+            "grade": score["grade"],
+            "certificate_id": score["certificate_id"],
+            "fingerprint": score["verification_fingerprint_sha256"],
+        },
+        "roadmap_30d": roadmap_30d,
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
     }

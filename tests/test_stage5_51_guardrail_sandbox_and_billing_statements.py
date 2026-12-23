@@ -131,7 +131,7 @@ class Stage551GuardrailSandboxAndBillingStatementsTests(unittest.TestCase):
             )
             self.assertNotIn("master-551-secret", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.54")
+            self.assertEqual(body["version"], "5.55")
             self.assertEqual(body["simulation"]["overall_decision"], "BLOCKED_BY_GUARDRAILS")
             self.assertTrue(body["simulation"]["formula_neutralized"])
 
@@ -266,9 +266,9 @@ class Stage551GuardrailSandboxAndBillingStatementsTests(unittest.TestCase):
 
     def test_health_v5_51_and_openapi_documents_45_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.54")
+        self.assertEqual(client.get("/health").json()["version"], "5.55")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.54")
+        self.assertEqual(spec["info"]["version"], "5.55")
         self.assertGreaterEqual(len(spec["paths"]), 45)
         self.assertIn("/sandbox/simulate", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/billing/statement", spec["paths"])
