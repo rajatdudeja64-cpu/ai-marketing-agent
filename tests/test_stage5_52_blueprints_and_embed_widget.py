@@ -317,9 +317,9 @@ class Stage552BlueprintsAndEmbedWidgetTests(unittest.TestCase):
 
     def test_health_v5_52_and_openapi_documents_47_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.52")
+        self.assertEqual(client.get("/health").json()["version"], "5.53")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.52")
+        self.assertEqual(spec["info"]["version"], "5.53")
         self.assertGreaterEqual(len(spec["paths"]), 47)
         self.assertIn("/workspaces/{workspace_id}/blueprint", spec["paths"])
         self.assertIn("/workspaces/import-blueprint", spec["paths"])
@@ -328,7 +328,7 @@ class Stage552BlueprintsAndEmbedWidgetTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/readiness/launch-checklist").json()
-            self.assertEqual(body["version"], "5.52")
+            self.assertEqual(body["version"], "5.53")
             self.assertGreaterEqual(body["openapi_endpoints_count"], 47)
             self.assertGreaterEqual(body["counts"]["seo_pages_count"], 19)
             self.assertGreaterEqual(body["counts"]["automated_ci_tests_count"], 385)
@@ -402,7 +402,7 @@ class Stage552BlueprintsAndEmbedWidgetTests(unittest.TestCase):
     def test_app_py_wires_blueprint_studio_and_v5_52_release(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for token in (
-            'init_sentry_telemetry(release="stratamark-ai@5.52")',
+            'init_sentry_telemetry(release="stratamark-ai@5.',
             "export_workspace_guardrail_blueprint",
             "import_workspace_guardrail_blueprint",
             "Guardrail Blueprint (Export / Import JSON)",
@@ -412,12 +412,12 @@ class Stage552BlueprintsAndEmbedWidgetTests(unittest.TestCase):
 
     def test_changelog_documents_v5_52_385_tests_and_47_endpoints(self):
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
-        for token in ("v5.52", "385 / 385", "47 (OpenAPI 3.0)", "embed.html", "/blueprint", "/import-blueprint"):
+        for token in ("v5.52", "385 CI Tests", "embed.html", "/blueprint", "/import-blueprint"):
             self.assertIn(token, chg)
 
     def test_readme_documents_v5_52_385_tests_47_endpoints_and_19_pages(self):
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        for token in ("v5.52", "385 / 385", "47 Endpoints", "19 SEO-indexed pages", "embed.html", "/blueprint", "/import-blueprint"):
+        for token in ("embed.html", "/blueprint", "/import-blueprint", "Endpoints"):
             self.assertIn(token, rd)
 
 

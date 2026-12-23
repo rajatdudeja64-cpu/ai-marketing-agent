@@ -61,6 +61,7 @@ from database.db import (
     add_workspace_negative_keywords,
     build_signed_webhook_preview,
     build_workspace_digest_schedule_preview,
+    build_workspace_handover_bundle,
     clone_workspace_template,
     compare_workflow_runs,
     create_workspace_api_key,
@@ -101,6 +102,7 @@ from database.db import (
     update_workspace_plan,
     update_workspace_settings,
     update_workspace_webhook_config,
+    verify_workspace_campaign_guardrails,
 )
 from database.vault import (
     get_workspace_integrations_status,
@@ -174,6 +176,15 @@ class WorkspaceBlueprintImportRequest(BaseModel):
     new_workspace_id: str | None = Field(default=None, max_length=48)
     plan_tier: str = Field(default="FREE", max_length=20)
     apply_brand_defaults: bool = Field(default=True)
+
+
+class WorkspaceGuardrailVerifyRequest(BaseModel):
+    requested_monthly: float = Field(..., ge=-1000000.0, le=100000000.0)
+    landing_url: str = Field(default="", max_length=500)
+    rsa_headline: str = Field(default="Guardrail-First Ads SaaS", max_length=160)
+    target_keywords: list[str] = Field(default_factory=list, max_length=100)
+    emergency_stop: bool = Field(default=False)
+    instagram_human_approved: bool = Field(default=False)
 
 
 class WorkspaceSettingsUpdateRequest(BaseModel):
@@ -523,6 +534,48 @@ async def readiness_launch_checklist(request: Request) -> JSONResponse:
         "telemetry": get_telemetry_status(),
     }
     return JSONResponse(payload, status_code=200)
+
+
+async def metrics_public_summary_get(request: Request) -> JSONResponse:
+    """Public secret-free milestone & platform telemetry endpoint (50th OpenAPI route)."""
+    db_path = get_default_db_path()
+    readiness = get_launch_readiness_checklist(db_path=db_path)
+    spec = build_openapi_spec(version=API_VERSION)
+    paths_count = len(spec.get("paths", {}))
+    return JSONResponse(
+        {
+            "service": "StrataMark AI",
+            "version": API_VERSION,
+            "milestones": {
+                "openapi_endpoints": paths_count,
+                "seo_indexed_pages": readiness["counts"]["seo_pages_count"],
+                "automated_ci_tests": readiness["counts"]["automated_ci_tests_count"],
+                "free_browser_tools": readiness["counts"]["free_tools_count"],
+                "specialized_ai_agents": readiness["counts"]["ai_agents_count"],
+                "monthly_cloud_infra_usd": 0,
+            },
+            "guardrails_locked": {
+                "hard_spend_caps": True,
+                "google_ads_default_status": "PAUSED",
+                "instagram_default_status": "DRAFT",
+                "fernet_vault_encrypted": True,
+                "ssrf_webhook_guard": True,
+                "scoped_api_keys_sha256": True,
+            },
+            "supported_currencies": ["USD", "GBP", "EUR", "INR"],
+            "launch_status": readiness["launch_status"],
+            "readiness_score": readiness["readiness_score"],
+            "links": {
+                "website": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
+                "benchmarks": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/benchmarks.html",
+                "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
+                "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
+                "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
+                "product_hunt": "https://www.producthunt.com/products/stratamark-ai",
+            },
+        },
+        status_code=200,
+    )
 
 
 async def pricing_catalog(request: Request) -> JSONResponse:
@@ -1059,6 +1112,69 @@ async def workspace_blueprint_import_post(request: Request) -> JSONResponse:
         status="COMPLETED",
     )
     return JSONResponse(imported, status_code=201)
+
+
+async def workspace_campaign_export_bundle_get(request: Request) -> Response:
+    """Return a 1-click secret-free Agency Client Handover Bundle (Blueprint + CSVs + Draft Calendar)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    db_path = get_default_db_path()
+    try:
+        bundle = build_workspace_handover_bundle(wid, db_path=db_path)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    events = list_billing_events(workspace_id=wid, limit=50, db_path=db_path)
+    ws_name = bundle["workspace_name"]
+    bundle["exports"] = {
+        "negatives_google_ads_csv": build_workspace_negative_library_csv(
+            f"{ws_name} - Guardrail Negatives",
+            bundle.get("negative_keywords") or [],
+        ),
+        "billing_ledger_csv": build_billing_ledger_csv(ws_name, events),
+    }
+
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "download":
+        slug = safe_export_slug(ws_name)
+        return Response(
+            content=json.dumps(bundle, indent=2),
+            media_type="application/json; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-client-handover-bundle.json"'},
+        )
+    return JSONResponse({"bundle": bundle}, status_code=200)
+
+
+async def workspace_guardrails_verify_post(request: Request) -> JSONResponse:
+    """Verify a proposed campaign against one workspace's real stored spend caps, quota & negative blocklist."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceGuardrailVerifyRequest(**body)
+        verdict = verify_workspace_campaign_guardrails(
+            workspace_id=wid,
+            requested_monthly=req.requested_monthly,
+            landing_url=req.landing_url,
+            rsa_headline=req.rsa_headline,
+            target_keywords=req.target_keywords,
+            emergency_stop=req.emergency_stop,
+            instagram_human_approved=req.instagram_human_approved,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"verification": verdict}, status_code=200)
 
 
 async def workspace_summary_get(request: Request) -> JSONResponse:
@@ -2270,6 +2386,7 @@ async def api_docs_endpoint(request: Request) -> HTMLResponse:
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/readiness/launch-checklist", readiness_launch_checklist, methods=["GET"]),
+    Route("/metrics/public-summary", metrics_public_summary_get, methods=["GET"]),
     Route("/sandbox/simulate", sandbox_simulate_endpoint, methods=["POST"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -2323,6 +2440,8 @@ routes = [
     Route("/workspaces/{workspace_id}/cap-history", workspace_cap_history_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/blueprint", workspace_blueprint_export_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/campaigns/export-bundle", workspace_campaign_export_bundle_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/guardrails/verify", workspace_guardrails_verify_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

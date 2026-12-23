@@ -141,7 +141,7 @@ class SentryTelemetryAndContextTests(unittest.TestCase):
         resp = self.client.get("/health")
         self.assertEqual(resp.status_code, 200)
         body = resp.json()
-        self.assertEqual(body["version"], "5.52")
+        self.assertEqual(body["version"], "5.53")
         self.assertEqual(body["telemetry"]["provider"], "sentry")
         self.assertTrue(body["telemetry"]["sdk_installed"])
         self.assertNotIn("dsn", body["telemetry"])

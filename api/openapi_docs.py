@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.52"
+API_VERSION = "5.53"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -48,6 +48,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["System"],
                     "summary": "Public secret-free guardrail & Product Hunt launch readiness self-check",
                     "responses": {"200": {"description": "100/100 launch readiness checklist JSON"}},
+                }
+            },
+            "/metrics/public-summary": {
+                "get": {
+                    "tags": ["System"],
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (50 OpenAPI routes, 20 SEO pages, 400 CI tests, $0/mo infra)",
+                    "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
             "/sandbox/simulate": {
@@ -441,6 +448,22 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Create a new isolated client workspace from a secret-free Guardrail Blueprint JSON (zero credentials or recipient emails imported)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"201": {"description": "Newly created workspace & imported guardrail counts"}},
+                }
+            },
+            "/workspaces/{workspace_id}/campaigns/export-bundle": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Export a 1-click secret-free Agency Client Handover Bundle (Blueprint, PAUSED Negatives CSV, DRAFT Calendar, Billing CSV & Compliance Summary)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Complete client handover bundle JSON or ?format=download attachment"}},
+                }
+            },
+            "/workspaces/{workspace_id}/guardrails/verify": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Preflight-verify a proposed campaign against a workspace's stored hard spend caps, plan run quota, saved negative blocklist & RSA/HTTPS policy",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace-specific guardrail verification verdict JSON"}},
                 }
             },
             "/billing/webhook": {

@@ -51,6 +51,7 @@ from database.db import (
     add_workspace_negative_keywords,
     build_signed_webhook_preview,
     build_workspace_digest_schedule_preview,
+    build_workspace_handover_bundle,
     clone_workspace_template,
     compare_workflow_runs,
     create_workspace_api_key,
@@ -124,7 +125,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.52")
+init_sentry_telemetry(release="stratamark-ai@5.53")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -570,6 +571,15 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-guardrail-blueprint.json",
                 mime="application/json",
                 key=f"dl_blueprint_json_{active_workspace_id}",
+                width="stretch",
+            )
+            _handover_bundle = build_workspace_handover_bundle(active_workspace_id, db_path=_db_path)
+            st.download_button(
+                "Download Client Handover Bundle JSON",
+                data=json.dumps(_handover_bundle, indent=2).encode("utf-8"),
+                file_name=f"{_bp_slug}-client-handover-bundle.json",
+                mime="application/json",
+                key=f"dl_handover_bundle_{active_workspace_id}",
                 width="stretch",
             )
             bp_new_name = st.text_input("Import into New Client Name", placeholder="Harbor MedSpa", key="bp_import_name")

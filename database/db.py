@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 19,
+            "seo_pages_count": 20,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 385,
+            "automated_ci_tests_count": 400,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -3817,4 +3817,188 @@ def import_workspace_guardrail_blueprint(
             "digest_preferences_applied": digest_applied,
         },
         "imported_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def verify_workspace_campaign_guardrails(
+    workspace_id: str,
+    requested_monthly: float,
+    landing_url: str = "",
+    rsa_headline: str = "Guardrail-First Ads SaaS",
+    target_keywords: list[str] | None = None,
+    emergency_stop: bool = False,
+    instagram_human_approved: bool = False,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Verify a proposed campaign against one workspace's real stored caps, quota & negative blocklist."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    usage = get_workspace_usage(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cap_monthly = float(settings.get("max_monthly_budget") or 25000.0)
+    cap_daily = float(settings.get("max_daily_budget") or 1000.0)
+    currency = str(settings.get("currency") or "USD").upper()
+    req_monthly = float(requested_monthly)
+    est_daily = round(req_monthly / 30.0, 2)
+    effective_url = str(landing_url or settings.get("landing_url") or "").strip()
+
+    checks: list[dict] = []
+
+    # 1. Plan run quota check
+    runs_used = int(usage.get("runs_this_month") or 0)
+    run_limit = int(usage.get("monthly_run_limit") or 10)
+    quota_ok = runs_used < run_limit
+    checks.append(
+        {
+            "key": "plan_run_quota",
+            "status": "PASSED" if quota_ok else "BLOCKED",
+            "detail": (
+                f"PASSED: {runs_used}/{run_limit} runs used on {usage.get('plan_tier', 'FREE')} tier."
+                if quota_ok
+                else f"BLOCKED: Monthly plan quota exhausted ({runs_used}/{run_limit} runs)."
+            ),
+        }
+    )
+
+    # 2. Stored hard monthly & daily spend caps + Emergency Stop
+    if emergency_stop:
+        cap_status = "BLOCKED"
+        cap_detail = "BLOCKED: Emergency Stop is active for this verification."
+    elif req_monthly <= 0:
+        cap_status = "BLOCKED"
+        cap_detail = "BLOCKED: Requested monthly budget must be greater than 0."
+    elif req_monthly > cap_monthly:
+        cap_status = "BLOCKED"
+        cap_detail = f"BLOCKED: Requested {currency} {req_monthly:,.2f}/mo exceeds workspace hard monthly cap ({currency} {cap_monthly:,.2f}/mo)."
+    elif est_daily > cap_daily:
+        cap_status = "BLOCKED"
+        cap_detail = f"BLOCKED: Estimated daily spend ({currency} {est_daily:,.2f}/day) exceeds workspace hard daily cap ({currency} {cap_daily:,.2f}/day)."
+    else:
+        cap_status = "PASSED"
+        cap_detail = f"PASSED: {currency} {req_monthly:,.2f}/mo (~{currency} {est_daily:,.2f}/day) inside stored workspace caps."
+    checks.append({"key": "workspace_spend_caps", "status": cap_status, "detail": cap_detail})
+
+    # 3. Saved Negative Keyword Blocklist Conflict Check
+    neg_terms = [str(n.get("keyword") or "").strip().lower() for n in saved_negs if str(n.get("keyword") or "").strip()]
+    conflicts: list[dict] = []
+    for raw_kw in (target_keywords or [])[:100]:
+        kw_clean = str(raw_kw or "").strip()
+        kw_low = kw_clean.lower()
+        if not kw_low:
+            continue
+        for neg in neg_terms:
+            if neg == kw_low or f" {neg} " in f" {kw_low} ":
+                conflicts.append({"target_keyword": kw_clean, "blocked_by_negative": neg})
+                break
+    checks.append(
+        {
+            "key": "negative_keyword_conflicts",
+            "status": "BLOCKED" if conflicts else "PASSED",
+            "detail": (
+                f"BLOCKED: {len(conflicts)} proposed keyword(s) collide with this workspace's saved negative blocklist."
+                if conflicts
+                else f"PASSED: Zero collisions across {len(neg_terms)} saved workspace negative keywords."
+            ),
+        }
+    )
+
+    # 4. HTTPS Landing URL & RSA Headline Policy
+    hl = str(rsa_headline or "").strip()
+    policy_errors: list[str] = []
+    if effective_url:
+        parsed_u = urlparse(effective_url)
+        if parsed_u.scheme != "https" or not parsed_u.netloc or "." not in parsed_u.netloc:
+            policy_errors.append("Landing URL must use https:// with a valid domain.")
+    if not hl:
+        policy_errors.append("RSA headline cannot be empty.")
+    elif len(hl) > 30:
+        policy_errors.append(f"RSA headline exceeds 30-char Google Ads limit ({len(hl)}/30).")
+    if "!" in hl:
+        policy_errors.append("Google Search RSA headlines prohibit exclamation marks.")
+    checks.append(
+        {
+            "key": "policy_and_url",
+            "status": "BLOCKED" if policy_errors else "PASSED",
+            "detail": "BLOCKED: " + " ".join(policy_errors) if policy_errors else f"PASSED: RSA headline ({len(hl)}/30 chars) & URL policy valid.",
+        }
+    )
+
+    # 5. PAUSED / DRAFT Non-Negotiable Execution Locks
+    checks.append(
+        {
+            "key": "paused_and_draft_locks",
+            "status": "ENFORCED",
+            "detail": "ENFORCED: Google Ads launches & CSV exports lock to PAUSED; Instagram posts lock to DRAFT until human click.",
+        }
+    )
+
+    blocked_count = sum(1 for c in checks if c["status"] == "BLOCKED")
+    approved_for_staging = blocked_count == 0
+    return {
+        "workspace_id": ws_id,
+        "workspace_name": str(ws["name"]),
+        "currency": currency,
+        "approved_for_paused_staging": approved_for_staging,
+        "auto_spend_risk": 0,
+        "google_ads_launch_status": "PAUSED" if approved_for_staging else "BLOCKED",
+        "instagram_queue_status": "BLOCKED" if emergency_stop else ("READY_AFTER_HUMAN_CLICK" if instagram_human_approved else "DRAFT"),
+        "stored_caps": {"max_monthly_budget": cap_monthly, "max_daily_budget": cap_daily},
+        "requested": {"monthly_budget": round(req_monthly, 2), "estimated_daily": est_daily},
+        "conflicts": conflicts,
+        "blocked_count": blocked_count,
+        "checks": checks,
+        "verified_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def build_workspace_handover_bundle(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a secret-free Agency Client Handover Manifest strictly scoped to one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    blueprint = export_workspace_guardrail_blueprint(ws_id, db_path=db_path)
+    usage = get_workspace_usage(ws_id, db_path=db_path)
+    calendar_items = list_content_calendar(limit=50, workspace_id=ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    signoffs = list_campaign_signoffs(ws_id, limit=50, db_path=db_path)
+    cap_history = list_workspace_cap_history(ws_id, limit=50, db_path=db_path)
+
+    return {
+        "bundle_version": "stratamark.handover.v1",
+        "workspace_id": ws_id,
+        "workspace_name": blueprint["source_workspace_name"],
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default_status": "PAUSED",
+            "instagram_default_status": "DRAFT",
+        },
+        "summary": {
+            "plan_tier": usage["plan_tier"],
+            "runs_this_month": usage["runs_this_month"],
+            "monthly_run_limit": usage["monthly_run_limit"],
+            "calendar_items_count": len(calendar_items),
+            "negative_keywords_count": len(negatives),
+            "strategy_templates_count": blueprint["summary"]["strategy_templates_count"],
+            "signoffs_count": len(signoffs),
+            "cap_changes_count": len(cap_history),
+        },
+        "blueprint": blueprint,
+        "content_calendar": calendar_items,
+        "negative_keywords": negatives,
+        "recent_signoffs": signoffs[:10],
+        "recent_cap_history": cap_history[:10],
     }
