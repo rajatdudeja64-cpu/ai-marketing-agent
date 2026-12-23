@@ -260,8 +260,9 @@ class Stage553TripleMilestone400Tests50Routes20Pages(unittest.TestCase):
             const ctx = { Math, Number, String, Object, Array };
             vm.createContext(ctx);
             vm.runInContext(src, ctx);
-            const allRows = ctx.filterBenchmarks(ctx.INDUSTRY_BENCHMARKS, "ALL");
-            const localRows = ctx.filterBenchmarks(ctx.INDUSTRY_BENCHMARKS, "LOCAL");
+            const benchRows = vm.runInContext("INDUSTRY_BENCHMARKS", ctx);
+            const allRows = ctx.filterBenchmarks(benchRows, "ALL");
+            const localRows = ctx.filterBenchmarks(benchRows, "LOCAL");
             const inr = ctx.convertBenchmarksForCurrency(allRows, "INR");
             console.log(JSON.stringify({ total: allRows.length, localCount: localRows.length, firstInr: inr[0] }));
             """
