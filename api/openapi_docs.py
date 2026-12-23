@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.51"
+API_VERSION = "5.52"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -425,6 +425,22 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Secret-safe multi-client agency portfolio rollup across all workspaces (JSON or ?format=csv)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Agency portfolio totals, channels, sign-offs, caps & workspace rows"}},
+                }
+            },
+            "/workspaces/{workspace_id}/blueprint": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Export a strictly secret-free Workspace Guardrail Blueprint JSON (caps, negatives, alerts, digest prefs, templates; ?format=json|download)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Portable secret-free Guardrail Blueprint JSON"}},
+                }
+            },
+            "/workspaces/import-blueprint": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Create a new isolated client workspace from a secret-free Guardrail Blueprint JSON (zero credentials or recipient emails imported)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"201": {"description": "Newly created workspace & imported guardrail counts"}},
                 }
             },
             "/billing/webhook": {

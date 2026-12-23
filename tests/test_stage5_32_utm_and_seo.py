@@ -55,7 +55,7 @@ class Stage532UtmAndSeoTests(unittest.TestCase):
         client = TestClient(app)
         h = client.get("/health")
         self.assertEqual(h.status_code, 200)
-        self.assertEqual(h.json()["version"], "5.51")
+        self.assertEqual(h.json()["version"], "5.52")
 
         res = client.post(
             "/audit/utm-links",

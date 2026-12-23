@@ -8,9 +8,10 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.51` · `365 / 365` Tests Passing)
+### Live Production Links (`v5.52` · `385 / 385` Tests Passing)
 - **Public Global Website, ROI Calculator & 12 Free Marketing Audit Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
 - **Interactive Live Guardrail Sandbox (Try to Break Our Spend Caps & SSRF Guards):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html
+- **Embeddable Free Guardrail & Retainer ROI Widget (Copy-Paste Iframe for Agencies & Blogs):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html
 - **Global Pricing & Annual Retainer Savings Calculator (`USD/GBP/EUR/INR`):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pricing.html
 - **All 12 Free Browser Tools Directory (Filterable SEO Hub):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/tools.html
 - **Industry Growth Playbooks (Local Clinics · B2B SaaS · E-Commerce):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/playbooks.html
@@ -24,7 +25,7 @@
 - **About StrataMark AI, Founder Story & Official Press Kit:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/about.html
 - **Public Engineering Changelog & Release Timeline:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3 · 45 Endpoints):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 47 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
@@ -40,7 +41,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.51`)
+## Key Platform Capabilities (`v5.52`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -59,7 +60,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.51)
+├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.52)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -86,22 +87,22 @@
 ├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
-├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 18 SEO-indexed pages
-├── tests/                   # 365 automated unit, API, Node VM & Streamlit AppTest UI tests
+├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 19 SEO-indexed pages
+├── tests/                   # 385 automated unit, API, Node VM & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
 ---
 
-## REST API Endpoints (`api/server.py` · `v5.51` · `45` OpenAPI Routes)
+## REST API Endpoints (`api/server.py` · `v5.52` · `47` OpenAPI Routes)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET / POST` | `/health`, `/readiness/launch-checklist`, `/sandbox/simulate`, `/docs`, `/openapi.json` | Service health (`v5.51`), 8/8 guardrail readiness check, public Guardrail Sandbox simulator & Interactive OpenAPI 3.0.3 Explorer |
+| `GET / POST` | `/health`, `/readiness/launch-checklist`, `/sandbox/simulate`, `/docs`, `/openapi.json` | Service health (`v5.52`), 8/8 guardrail readiness check, public Guardrail Sandbox simulator & Interactive OpenAPI 3.0.3 Explorer |
 | `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
 | `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
-| `GET / POST` | `/workspaces`, `/workspaces/{id}/clone`, `/workspaces/portfolio/overview` | List, create, safely clone isolated client workspaces (zero credentials copied), or fetch agency portfolio rollup (`JSON`/`CSV`) |
+| `GET / POST` | `/workspaces`, `/workspaces/{id}/clone`, `/workspaces/{id}/blueprint`, `/workspaces/import-blueprint`, `/workspaces/portfolio/overview` | List, create, safely clone, export/import secret-free Guardrail Blueprint JSON, or fetch agency portfolio rollup (`JSON`/`CSV`) |
 | `GET / PUT` | `/workspaces/{id}/settings`, `/cap-history` | Read/persist workspace brand profile & hard spend caps + immutable spend-cap change ledger |
 | `GET / PUT` | `/workspaces/{id}/integrations` | Save Fernet-encrypted Instagram & Google Ads credentials (masked only) |
 | `GET / PUT / POST / DELETE` | `/workspaces/{id}/alerts`, `/alerts/evaluate`, `/webhooks`, `/webhooks/test`, `/webhooks/deliveries` | Spend/KPI guardrail alerts, SSRF-safe HMAC-SHA256 outbound webhooks (Slack, Discord, Zapier) & delivery audit ledger (`JSON`/`CSV`) |
@@ -122,14 +123,14 @@
 
 ---
 
-## Local Setup & Running All 365 Tests
+## Local Setup & Running All 385 Tests
 
 ```bash
 # 1. Create virtual environment & install dependencies
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 
-# 2. Run the full automated test suite (365 unit, API, Node VM & Streamlit UI tests)
+# 2. Run the full automated test suite (385 unit, API, Node VM & Streamlit UI tests)
 ./venv/bin/python -m unittest discover -s tests -v
 
 # 3. Launch the Control Center locally

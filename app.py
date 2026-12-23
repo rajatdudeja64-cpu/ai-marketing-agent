@@ -59,6 +59,7 @@ from database.db import (
     delete_workspace_webhook_config,
     ensure_workspace,
     evaluate_workspace_alert_rules,
+    export_workspace_guardrail_blueprint,
     get_agency_portfolio_overview,
     get_kpi_trend_series,
     get_workspace_alert_rules,
@@ -69,6 +70,7 @@ from database.db import (
     get_workspace_settings,
     get_workspace_usage,
     get_workspace_webhook_config,
+    import_workspace_guardrail_blueprint,
     list_activity_events,
     list_campaign_signoffs,
     list_content_calendar,
@@ -122,7 +124,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.51")
+init_sentry_telemetry(release="stratamark-ai@5.52")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -558,6 +560,40 @@ with st.sidebar:
                         st.rerun()
                     except ValueError as err:
                         st.error(str(err))
+        with st.expander("Guardrail Blueprint (Export / Import JSON)", expanded=False):
+            st.caption("Export or stamp hard caps, negatives, alerts & templates — strictly ZERO tokens, keys, or emails.")
+            _bp_payload = export_workspace_guardrail_blueprint(active_workspace_id, db_path=_db_path)
+            _bp_slug = safe_export_slug(_bp_payload.get("source_workspace_name") or active_workspace_id)
+            st.download_button(
+                "Download Secret-Free Blueprint JSON",
+                data=json.dumps(_bp_payload, indent=2).encode("utf-8"),
+                file_name=f"{_bp_slug}-guardrail-blueprint.json",
+                mime="application/json",
+                key=f"dl_blueprint_json_{active_workspace_id}",
+                width="stretch",
+            )
+            bp_new_name = st.text_input("Import into New Client Name", placeholder="Harbor MedSpa", key="bp_import_name")
+            bp_raw_json = st.text_area("Paste Blueprint JSON", height=110, key="bp_import_json")
+            bp_apply_brand = st.checkbox("Apply blueprint brand defaults", value=True, key="bp_import_brand")
+            if st.button("Import Guardrail Blueprint", key="bp_import_btn"):
+                try:
+                    parsed_bp = json.loads(bp_raw_json or "{}")
+                    imp = import_workspace_guardrail_blueprint(
+                        blueprint=parsed_bp,
+                        new_name=bp_new_name.strip(),
+                        apply_brand_defaults=bool(bp_apply_brand),
+                        db_path=_db_path,
+                    )
+                    log_activity(
+                        "WORKSPACE_BLUEPRINT_IMPORTED",
+                        {"workspace_id": imp["workspace"]["id"], "credentials_imported": False},
+                        status="COMPLETED",
+                    )
+                    st.session_state["_pending_workspace_id"] = imp["workspace"]["id"]
+                    st.success(f"Imported '{imp['workspace']['name']}' (zero credentials imported).")
+                    st.rerun()
+                except (json.JSONDecodeError, ValueError) as err:
+                    st.error(f"Blueprint import error: {err}")
         with st.expander("Manage Client Plan Tier", expanded=False):
             tier_list = list(PLAN_RUN_LIMITS)
             cur_tier = ws_usage.get("plan_tier", "FREE")

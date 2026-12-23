@@ -184,7 +184,7 @@ class Stage541PricingAndAlertRulesTests(unittest.TestCase):
 
     def test_health_v5_41_and_openapi_documents_30_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.51")
+        self.assertEqual(client.get("/health").json()["version"], "5.52")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 30)
         self.assertIn("/workspaces/{workspace_id}/alerts", spec["paths"])

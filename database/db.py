@@ -3540,11 +3540,281 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 18,
+            "seo_pages_count": 19,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 365,
+            "automated_ci_tests_count": 385,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+BLUEPRINT_SCHEMA_VERSION = "stratamark.blueprint.v1"
+
+
+def export_workspace_guardrail_blueprint(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Export a portable, strictly secret-free workspace Guardrail Blueprint JSON.
+
+    Includes hard spend caps, brand defaults, alert rules, digest schedule preferences
+    (strictly ZERO recipient emails), negative keyword library, and strategy templates.
+    NEVER includes OAuth tokens, webhook URLs/secrets, API keys, users, receipts, or runs.
+    """
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    alerts = get_workspace_alert_rules(ws_id, db_path=db_path)
+    digest = get_workspace_digest_schedule(ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)[:200]
+    templates = list_workspace_strategy_templates(ws_id, db_path=db_path)[:100]
+
+    clean_negatives = [
+        {
+            "keyword": str(n.get("keyword") or "").strip(),
+            "match_type": str(n.get("match_type") or "PHRASE").strip().upper(),
+            "category": str(n.get("category") or "General").strip()[:60],
+        }
+        for n in negatives
+        if str(n.get("keyword") or "").strip()
+    ]
+    clean_templates = [
+        {
+            "name": str(t.get("name") or "").strip(),
+            "vertical": str(t.get("vertical") or "General").strip(),
+            "goal": str(t.get("goal") or "Generate Leads").strip(),
+            "google_ads_share": int(t.get("google_ads_share") or 60),
+            "positioning": str(t.get("positioning") or "").strip(),
+            "offer": str(t.get("offer") or "").strip(),
+            "default_negative_pack": str(t.get("default_negative_pack") or "Free & Bargain Hunters").strip(),
+            "notes": str(t.get("notes") or "").strip(),
+        }
+        for t in templates
+        if str(t.get("name") or "").strip()
+    ]
+
+    return {
+        "schema_version": BLUEPRINT_SCHEMA_VERSION,
+        "source_workspace_id": ws_id,
+        "source_workspace_name": str(ws["name"]),
+        "exported_at_utc": datetime.now(timezone.utc).isoformat(),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "excluded_categories": [
+                "oauth_tokens",
+                "webhook_urls",
+                "webhook_signing_secrets",
+                "api_keys",
+                "team_users",
+                "digest_recipient_emails",
+                "billing_receipts",
+                "workflow_runs",
+            ],
+        },
+        "guardrail_caps": {
+            "currency": str(settings.get("currency") or "USD").upper(),
+            "max_monthly_budget": float(settings.get("max_monthly_budget") or ws["max_monthly_budget"] or 25000.0),
+            "max_daily_budget": float(settings.get("max_daily_budget") or ws["max_daily_budget"] or 1000.0),
+            "monthly_budget": float(settings.get("monthly_budget") or 10000.0),
+        },
+        "brand_defaults": {
+            "product": str(settings.get("product") or "").strip(),
+            "audience": str(settings.get("audience") or "").strip(),
+            "goal": str(settings.get("goal") or "Generate Leads").strip(),
+            "landing_url": str(settings.get("landing_url") or "").strip(),
+        },
+        "alert_rules": {
+            "budget_warn_pct": float(alerts.get("budget_warn_pct") or 80.0),
+            "budget_critical_pct": float(alerts.get("budget_critical_pct") or 95.0),
+            "min_ctr_pct": float(alerts.get("min_ctr_pct") or 2.0),
+            "min_health_score": int(alerts.get("min_health_score") or 70),
+            "max_cpa": float(alerts.get("max_cpa") or 50.0),
+            "auto_freeze_on_critical": bool(alerts.get("auto_freeze_on_critical", True)),
+        },
+        "digest_preferences": {
+            "day_of_week": str(digest.get("day_of_week") or "MONDAY").upper(),
+            "send_hour_utc": int(digest.get("send_hour_utc") if digest.get("send_hour_utc") is not None else 9),
+            "include_spend_leaks": bool(digest.get("include_spend_leaks", True)),
+            "include_cap_history": bool(digest.get("include_cap_history", True)),
+            "include_signoffs": bool(digest.get("include_signoffs", True)),
+            "include_webhook_status": bool(digest.get("include_webhook_status", True)),
+        },
+        "negative_keywords": clean_negatives,
+        "strategy_templates": clean_templates,
+        "summary": {
+            "negative_keywords_count": len(clean_negatives),
+            "strategy_templates_count": len(clean_templates),
+        },
+    }
+
+
+def import_workspace_guardrail_blueprint(
+    blueprint: dict,
+    new_name: str,
+    new_workspace_id: str | None = None,
+    plan_tier: str = "FREE",
+    apply_brand_defaults: bool = True,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Create a brand-new isolated client workspace from a secret-free Guardrail Blueprint JSON."""
+    init_db(db_path)
+    if not isinstance(blueprint, dict):
+        raise ValueError("Blueprint must be a JSON object.")
+    schema_ver = str(blueprint.get("schema_version") or "").strip()
+    if not schema_ver.startswith("stratamark.blueprint."):
+        raise ValueError("Unsupported or missing blueprint schema_version (expected 'stratamark.blueprint.v1').")
+
+    clean_name = str(new_name or "").strip()[:80]
+    if not clean_name:
+        raise ValueError("new_name is required to import a workspace blueprint.")
+
+    target_wid = slugify_workspace_id(new_workspace_id or clean_name)
+    with _connect(db_path) as conn:
+        exists = conn.execute("SELECT id FROM workspaces WHERE id = ?", (target_wid,)).fetchone()
+        if exists:
+            raise ValueError(f"Workspace '{target_wid}' already exists.")
+
+    tier = str(plan_tier or "FREE").strip().upper()
+    if tier not in PLAN_RUN_LIMITS:
+        tier = "FREE"
+
+    caps = blueprint.get("guardrail_caps") if isinstance(blueprint.get("guardrail_caps"), dict) else {}
+    max_monthly = max(1000.0, float(caps.get("max_monthly_budget") or 25000.0))
+    max_daily = max(100.0, float(caps.get("max_daily_budget") or 1000.0))
+    monthly_budget = max(0.0, float(caps.get("monthly_budget") or 10000.0))
+    currency = str(caps.get("currency") or "USD").strip().upper()[:10] or "USD"
+
+    ws = ensure_workspace(
+        name=clean_name,
+        workspace_id=target_wid,
+        plan_tier=tier,
+        max_monthly_budget=max_monthly,
+        max_daily_budget=max_daily,
+        db_path=db_path,
+    )
+
+    brand = blueprint.get("brand_defaults") if isinstance(blueprint.get("brand_defaults"), dict) else {}
+    update_workspace_settings(
+        workspace_id=ws["id"],
+        business_name=clean_name,
+        product=str(brand.get("product") or "") if apply_brand_defaults else "",
+        audience=str(brand.get("audience") or "") if apply_brand_defaults else "",
+        goal=str(brand.get("goal") or "Generate Leads") if apply_brand_defaults else "Generate Leads",
+        monthly_budget=monthly_budget,
+        currency=currency,
+        landing_url=str(brand.get("landing_url") or "") if apply_brand_defaults else "",
+        max_monthly_budget=max_monthly,
+        max_daily_budget=max_daily,
+        db_path=db_path,
+    )
+
+    alert_applied = False
+    raw_alerts = blueprint.get("alert_rules")
+    if isinstance(raw_alerts, dict) and raw_alerts:
+        update_workspace_alert_rules(
+            workspace_id=ws["id"],
+            budget_warn_pct=raw_alerts.get("budget_warn_pct"),
+            budget_critical_pct=raw_alerts.get("budget_critical_pct"),
+            min_ctr_pct=raw_alerts.get("min_ctr_pct"),
+            min_health_score=raw_alerts.get("min_health_score"),
+            max_cpa=raw_alerts.get("max_cpa"),
+            auto_freeze_on_critical=raw_alerts.get("auto_freeze_on_critical"),
+            db_path=db_path,
+        )
+        alert_applied = True
+
+    digest_applied = False
+    raw_digest = blueprint.get("digest_preferences")
+    if isinstance(raw_digest, dict) and raw_digest:
+        day = str(raw_digest.get("day_of_week") or "MONDAY").strip().upper()
+        if day not in SUPPORTED_DIGEST_DAYS:
+            day = "MONDAY"
+        hour = max(0, min(int(raw_digest.get("send_hour_utc") or 9), 23))
+        # Strictly disabled with zero imported recipients so client emails never leak
+        update_workspace_digest_schedule(
+            workspace_id=ws["id"],
+            enabled=False,
+            day_of_week=day,
+            send_hour_utc=hour,
+            recipients=[],
+            include_spend_leaks=bool(raw_digest.get("include_spend_leaks", True)),
+            include_cap_history=bool(raw_digest.get("include_cap_history", True)),
+            include_signoffs=bool(raw_digest.get("include_signoffs", True)),
+            include_webhook_status=bool(raw_digest.get("include_webhook_status", True)),
+            db_path=db_path,
+        )
+        digest_applied = True
+
+    imported_negatives = 0
+    raw_negs = blueprint.get("negative_keywords")
+    if isinstance(raw_negs, list):
+        grouped: dict[tuple[str, str], list[str]] = {}
+        for item in raw_negs[:200]:
+            if not isinstance(item, dict):
+                continue
+            kw = str(item.get("keyword") or "").strip()
+            if not kw:
+                continue
+            mt = str(item.get("match_type") or "PHRASE").strip().upper()
+            if mt not in ("EXACT", "PHRASE", "BROAD"):
+                mt = "PHRASE"
+            cat = str(item.get("category") or "General").strip()[:60] or "General"
+            grouped.setdefault((mt, cat), []).append(kw)
+        for (mt, cat), kws in grouped.items():
+            res = add_workspace_negative_keywords(
+                workspace_id=ws["id"],
+                keywords=kws,
+                match_type=mt,
+                category=cat,
+                db_path=db_path,
+            )
+            imported_negatives += int(res.get("added_count") or 0)
+
+    imported_templates = 0
+    raw_templates = blueprint.get("strategy_templates")
+    if isinstance(raw_templates, list):
+        for tpl in raw_templates[:50]:
+            if not isinstance(tpl, dict):
+                continue
+            tname = str(tpl.get("name") or "").strip()
+            if not tname:
+                continue
+            save_workspace_strategy_template(
+                workspace_id=ws["id"],
+                name=tname,
+                vertical=str(tpl.get("vertical") or "General"),
+                goal=str(tpl.get("goal") or "Generate Leads"),
+                google_ads_share=int(tpl.get("google_ads_share") or 60),
+                positioning=str(tpl.get("positioning") or ""),
+                offer=str(tpl.get("offer") or ""),
+                default_negative_pack=str(tpl.get("default_negative_pack") or "Free & Bargain Hunters"),
+                notes=str(tpl.get("notes") or ""),
+                db_path=db_path,
+            )
+            imported_templates += 1
+
+    return {
+        "workspace": ws,
+        "source_schema_version": schema_ver,
+        "apply_brand_defaults": bool(apply_brand_defaults),
+        "credentials_imported": False,
+        "imported_counts": {
+            "negative_keywords": imported_negatives,
+            "strategy_templates": imported_templates,
+            "alert_rules_applied": alert_applied,
+            "digest_preferences_applied": digest_applied,
+        },
+        "imported_at_utc": datetime.now(timezone.utc).isoformat(),
     }

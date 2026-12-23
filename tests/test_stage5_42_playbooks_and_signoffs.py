@@ -206,7 +206,7 @@ class Stage542PlaybooksAndSignoffLedgerTests(unittest.TestCase):
 
     def test_health_v5_42_and_openapi_documents_31_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.51")
+        self.assertEqual(client.get("/health").json()["version"], "5.52")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 31)
         self.assertIn("/workspaces/{workspace_id}/signoffs", spec["paths"])

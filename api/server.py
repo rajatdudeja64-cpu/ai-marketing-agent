@@ -69,6 +69,7 @@ from database.db import (
     delete_workspace_webhook_config,
     ensure_workspace,
     evaluate_workspace_alert_rules,
+    export_workspace_guardrail_blueprint,
     get_agency_portfolio_overview,
     get_kpi_trend_series,
     get_launch_readiness_checklist,
@@ -80,6 +81,7 @@ from database.db import (
     get_workspace_settings,
     get_workspace_usage,
     get_workspace_webhook_config,
+    import_workspace_guardrail_blueprint,
     list_activity_events,
     list_campaign_signoffs,
     list_content_calendar,
@@ -164,6 +166,14 @@ class WorkspaceCloneRequest(BaseModel):
     plan_tier: str | None = Field(default=None, max_length=20)
     copy_budget_caps: bool = Field(default=True)
     copy_brand_profile: bool = Field(default=True)
+
+
+class WorkspaceBlueprintImportRequest(BaseModel):
+    blueprint: dict
+    new_name: str = Field(..., min_length=1, max_length=80)
+    new_workspace_id: str | None = Field(default=None, max_length=48)
+    plan_tier: str = Field(default="FREE", max_length=20)
+    apply_brand_defaults: bool = Field(default=True)
 
 
 class WorkspaceSettingsUpdateRequest(BaseModel):
@@ -990,6 +1000,65 @@ async def workspace_clone_post(request: Request) -> JSONResponse:
         status="COMPLETED",
     )
     return JSONResponse(cloned, status_code=201)
+
+
+async def workspace_blueprint_export_get(request: Request) -> Response:
+    """Export a strictly secret-free Workspace Guardrail Blueprint JSON (or downloadable file)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        blueprint = export_workspace_guardrail_blueprint(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "download":
+        slug = safe_export_slug(blueprint.get("source_workspace_name") or wid)
+        return Response(
+            content=json.dumps(blueprint, indent=2),
+            media_type="application/json; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-guardrail-blueprint.json"'},
+        )
+    return JSONResponse({"blueprint": blueprint}, status_code=200)
+
+
+async def workspace_blueprint_import_post(request: Request) -> JSONResponse:
+    """Create a brand-new isolated client workspace from a secret-free Guardrail Blueprint JSON."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = WorkspaceBlueprintImportRequest(**body)
+        imported = import_workspace_guardrail_blueprint(
+            blueprint=req.blueprint,
+            new_name=req.new_name,
+            new_workspace_id=req.new_workspace_id,
+            plan_tier=req.plan_tier,
+            apply_brand_defaults=req.apply_brand_defaults,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        msg = str(exc).lower()
+        status = 409 if "already exists" in msg else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    log_activity(
+        "WORKSPACE_BLUEPRINT_IMPORTED",
+        {
+            "workspace_id": imported["workspace"]["id"],
+            "credentials_imported": False,
+            "imported_counts": imported["imported_counts"],
+        },
+        status="COMPLETED",
+    )
+    return JSONResponse(imported, status_code=201)
 
 
 async def workspace_summary_get(request: Request) -> JSONResponse:
@@ -2211,6 +2280,7 @@ routes = [
     Route("/workspaces", get_workspaces, methods=["GET"]),
     Route("/workspaces", create_workspace, methods=["POST"]),
     Route("/workspaces/portfolio/overview", workspaces_portfolio_overview_get, methods=["GET"]),
+    Route("/workspaces/import-blueprint", workspace_blueprint_import_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/usage", workspace_usage, methods=["GET"]),
     Route("/workspaces/{workspace_id}/runs", workspace_runs, methods=["GET"]),
     Route("/workspaces/{workspace_id}/runs/compare", workspace_runs_compare, methods=["GET"]),
@@ -2252,6 +2322,7 @@ routes = [
     Route("/workspaces/{workspace_id}/templates/{template_id}", workspace_templates_delete, methods=["DELETE"]),
     Route("/workspaces/{workspace_id}/cap-history", workspace_cap_history_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/clone", workspace_clone_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/blueprint", workspace_blueprint_export_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
