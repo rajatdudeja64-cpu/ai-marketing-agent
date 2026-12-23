@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 20,
+            "seo_pages_count": 21,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 400,
+            "automated_ci_tests_count": 420,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -4001,4 +4001,293 @@ def build_workspace_handover_bundle(
         "negative_keywords": negatives,
         "recent_signoffs": signoffs[:10],
         "recent_cap_history": cap_history[:10],
+    }
+
+
+PUBLIC_NEGATIVE_PACK_LIBRARY: list[dict] = [
+    {
+        "id": "free_diy",
+        "name": "Free, Cheap & DIY Click Traps",
+        "vertical": "Universal",
+        "description": "Blocks bargain hunters, pirated downloads, and zero-budget DIY searchers across every ad account.",
+        "keywords": [
+            "free", "cheap", "cheapest", "torrent", "crack", "cracked", "nulled", "pirated",
+            "free trial no card", "discount code", "coupon", "promo code", "voucher", "diy",
+            "do it yourself", "homemade", "sample", "template pdf", "open source free", "gratis",
+        ],
+    },
+    {
+        "id": "jobs_students",
+        "name": "Job Seekers, Salaries & Students",
+        "vertical": "Universal",
+        "description": "Eliminates recruiters, interns, students, and career researchers burning high-CPC buyer clicks.",
+        "keywords": [
+            "jobs", "job", "career", "careers", "salary", "salaries", "wages", "internship",
+            "internships", "hiring", "vacancy", "vacancies", "resume", "cv template", "interview questions",
+            "course", "courses", "certification", "tutorial", "youtube", "syllabus", "pdf download",
+        ],
+    },
+    {
+        "id": "b2b_saas",
+        "name": "B2B SaaS & Software Waste Blockers",
+        "vertical": "B2B SaaS",
+        "description": "Filters existing-user login clicks, student GitHub forks, and non-commercial dev lookups.",
+        "keywords": [
+            "login", "sign in", "dashboard login", "forgot password", "reset password", "status page",
+            "api docs", "github repo", "stackoverflow", "reddit", "wikipedia", "wiki",
+            "definition", "meaning", "what is", "vs free", "student discount", "nonprofit free",
+            "crack download", "mod apk",
+        ],
+    },
+    {
+        "id": "local_clinics",
+        "name": "Local Clinics, Dental & MedSpa Waste",
+        "vertical": "Local Clinics",
+        "description": "Stops public-health info queries, home remedies, and medical school traffic on high-CPC local terms.",
+        "keywords": [
+            "nhs", "medicaid free", "government clinic", "home remedy", "natural cure", "at home kit",
+            "side effects", "symptoms", "webmd", "images", "photos", "before and after reddit",
+            "dental school", "medical school", "hygienist salary", "nurse jobs", "receptionist jobs",
+            "complaints", "lawsuit", "malpractice",
+        ],
+    },
+    {
+        "id": "d2c_ecommerce",
+        "name": "D2C E-Commerce & Retail Waste",
+        "vertical": "E-Commerce",
+        "description": "Protects margin by blocking wholesale/alibaba researchers, used/secondhand buyers, and manual lookups.",
+        "keywords": [
+            "wholesale", "bulk supplier", "alibaba", "aliexpress", "dhgate", "dropshipping",
+            "used", "second hand", "refurbished", "ebay", "craigslist", "facebook marketplace",
+            "pawn shop", "repair manual", "replacement part", "broken", "recall", "fake",
+            "replica", "dupe",
+        ],
+    },
+    {
+        "id": "support_info",
+        "name": "Customer Support, Refunds & Info Seekers",
+        "vertical": "Universal",
+        "description": "Prevents paying Google Ads CPCs for existing customers looking for phone numbers or cancellations.",
+        "keywords": [
+            "customer service", "support number", "phone number", "helpline", "contact email",
+            "cancel", "cancellation", "unsubscribe", "refund", "refund policy", "return address",
+            "complaint", "scam", "fraud", "bbb rating", "headquarters", "ceo", "stock price",
+            "investor relations", "press release",
+        ],
+    },
+]
+
+
+def list_public_negative_packs(vertical: str | None = None) -> dict:
+    """Return curated zero-cost Google Ads negative keyword packs (optionally filtered by vertical)."""
+    v_filter = str(vertical or "").strip().lower()
+    packs = [
+        {
+            **p,
+            "keyword_count": len(p["keywords"]),
+        }
+        for p in PUBLIC_NEGATIVE_PACK_LIBRARY
+        if not v_filter or v_filter == "all" or v_filter in p["vertical"].lower() or v_filter in p["id"].lower()
+    ]
+    unique_terms = {kw.lower() for p in packs for kw in p["keywords"]}
+    return {
+        "pack_count": len(packs),
+        "total_unique_keywords": len(unique_terms),
+        "packs": packs,
+    }
+
+
+def compute_workspace_guardrail_score(
+    workspace_id: str,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Compute a secret-free 0-100 Guardrail Hygiene Score & SHA-256 attestation fingerprint."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name, plan_tier FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    from database.vault import get_workspace_integrations_status
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    usage = get_workspace_usage(ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    alerts = get_workspace_alert_rules(ws_id, db_path=db_path)
+    webhook = get_workspace_webhook_config(ws_id, db_path=db_path)
+    api_keys = list_workspace_api_keys(ws_id, include_revoked=False, db_path=db_path)
+    signoffs = list_campaign_signoffs(ws_id, limit=50, db_path=db_path)
+    templates = list_workspace_strategy_templates(ws_id, db_path=db_path)
+    vault = get_workspace_integrations_status(ws_id, db_path=db_path)
+
+    cap_m = float(settings.get("max_monthly_budget") or 0.0)
+    cap_d = float(settings.get("max_daily_budget") or 0.0)
+    currency = str(settings.get("currency") or "USD").upper()
+    landing_url = str(settings.get("landing_url") or "").strip()
+
+    pillars: list[dict] = []
+    recs: list[str] = []
+
+    # 1. Hard Spend Caps & Execution Locks (25 pts)
+    caps_ok = cap_m >= 1000.0 and cap_d >= 100.0 and cap_d <= cap_m
+    p1 = 25 if caps_ok else 10
+    pillars.append(
+        {
+            "key": "hard_spend_caps",
+            "label": "Hard Spend Caps & PAUSED/DRAFT Locks",
+            "score": p1,
+            "max_score": 25,
+            "status": "PASS" if caps_ok else "WARN",
+            "detail": f"Hard caps active: {currency} {cap_m:,.0f}/mo & {currency} {cap_d:,.0f}/day; PAUSED Google Ads & DRAFT IG enforced.",
+        }
+    )
+    if not caps_ok:
+        recs.append("Configure explicit hard monthly (>=1000) and daily (>=100) spend caps in Workspace Settings.")
+
+    # 2. Negative Keyword Blocklist Depth (20 pts)
+    neg_count = len(negatives)
+    if neg_count >= 10:
+        p2, s2 = 20, "PASS"
+    elif neg_count >= 3:
+        p2, s2 = 12, "WARN"
+        recs.append(f"Add {10 - neg_count} more negative keywords from the Starter Packs to reach full 20/20 waste protection.")
+    elif neg_count >= 1:
+        p2, s2 = 5, "WARN"
+        recs.append("Expand your workspace negative keyword blocklist to at least 10 non-buyer click traps.")
+    else:
+        p2, s2 = 0, "WARN"
+        recs.append("Import a starter Negative Keyword Pack (e.g., Free & Bargain Hunters) to block wasted Google Ads clicks.")
+    pillars.append(
+        {
+            "key": "negative_blocklist",
+            "label": "Negative Keyword Waste Blocklist",
+            "score": p2,
+            "max_score": 20,
+            "status": s2,
+            "detail": f"{neg_count} workspace-isolated negative keywords active.",
+        }
+    )
+
+    # 3. Alert Rules & Auto-Freeze (15 pts)
+    auto_freeze = bool(alerts.get("auto_freeze_on_critical", True))
+    crit_pct = float(alerts.get("budget_critical_pct") or 95.0)
+    p3 = 15 if (auto_freeze and crit_pct <= 95.0) else 8
+    pillars.append(
+        {
+            "key": "alert_rules_freeze",
+            "label": "Spend Threshold Alerts & Auto-Freeze",
+            "score": p3,
+            "max_score": 15,
+            "status": "PASS" if p3 == 15 else "WARN",
+            "detail": f"Warn at {alerts.get('budget_warn_pct', 80)}%, Critical at {crit_pct}%, Auto-freeze: {auto_freeze}.",
+        }
+    )
+    if p3 < 15:
+        recs.append("Enable Auto-Freeze on critical budget threshold (<=95%) in Guardrail Alert Rules.")
+
+    # 4. HTTPS Landing URL & Brand Setup (10 pts)
+    https_ok = landing_url.lower().startswith("https://") and "." in landing_url
+    p4 = 10 if https_ok else 4
+    pillars.append(
+        {
+            "key": "https_landing",
+            "label": "HTTPS Landing URL & Brand Profile",
+            "score": p4,
+            "max_score": 10,
+            "status": "PASS" if https_ok else "WARN",
+            "detail": "Verified HTTPS landing destination configured." if https_ok else "No HTTPS landing page saved yet.",
+        }
+    )
+    if not https_ok:
+        recs.append("Save a verified https:// landing URL in Workspace Brand Settings for Quality Score & policy safety.")
+
+    # 5. Fernet Encrypted Channel Vault (10 pts)
+    connected_channels = int(bool(vault.get("has_instagram_token"))) + int(bool(vault.get("has_google_ads_token")))
+    p5 = 10 if connected_channels >= 1 else 6
+    pillars.append(
+        {
+            "key": "fernet_vault",
+            "label": "Fernet AES-128 Encrypted Channel Vault",
+            "score": p5,
+            "max_score": 10,
+            "status": "PASS" if connected_channels >= 1 else "INFO",
+            "detail": f"{connected_channels} encrypted channel(s) connected (AES-128-CBC + HMAC-SHA256 at rest).",
+        }
+    )
+
+    # 6. Human Sign-Offs & Reusable Strategy Governance (10 pts)
+    gov_ok = len(signoffs) >= 1 or len(templates) >= 1
+    p6 = 10 if gov_ok else 4
+    pillars.append(
+        {
+            "key": "human_governance",
+            "label": "Human Sign-Offs & Strategy Governance",
+            "score": p6,
+            "max_score": 10,
+            "status": "PASS" if gov_ok else "WARN",
+            "detail": f"{len(signoffs)} immutable sign-off(s) and {len(templates)} saved strategy template(s).",
+        }
+    )
+    if not gov_ok:
+        recs.append("Record a human Campaign Sign-Off or save a reusable Strategy Template for agency governance.")
+
+    # 7. Outbound Alert Webhooks & API Key Hygiene (10 pts)
+    wh_enabled = bool(webhook.get("configured") and webhook.get("enabled"))
+    admin_keys = sum(1 for k in api_keys if str(k.get("scope") or "").upper() == "ADMIN")
+    key_hygiene_ok = admin_keys <= 2
+    p7 = 10 if (wh_enabled and key_hygiene_ok) else (7 if key_hygiene_ok else 4)
+    pillars.append(
+        {
+            "key": "webhooks_and_keys",
+            "label": "SSRF Webhooks & Scoped API Key Hygiene",
+            "score": p7,
+            "max_score": 10,
+            "status": "PASS" if p7 == 10 else "INFO",
+            "detail": f"Outbound HMAC webhook enabled: {wh_enabled} · Active scoped API keys: {len(api_keys)} (ADMIN: {admin_keys}).",
+        }
+    )
+    if not wh_enabled:
+        recs.append("Connect an SSRF-safe Slack, Discord, or Zapier HMAC alert webhook for real-time spend notifications.")
+    if not key_hygiene_ok:
+        recs.append("Audit workspace API keys and downgrade unused ADMIN keys to READ_ONLY or READ_WRITE.")
+
+    total_score = sum(p["score"] for p in pillars)
+    if total_score >= 95:
+        grade = "A+"
+    elif total_score >= 85:
+        grade = "A"
+    elif total_score >= 75:
+        grade = "B"
+    elif total_score >= 60:
+        grade = "C"
+    else:
+        grade = "D"
+
+    canonical = f"{ws_id}|{currency}|{cap_m:.2f}|{cap_d:.2f}|{neg_count}|{total_score}|PAUSED|DRAFT"
+    fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16].upper()
+
+    return {
+        "workspace_id": ws_id,
+        "workspace_name": str(ws["name"]),
+        "plan_tier": str(usage.get("plan_tier") or ws["plan_tier"] or "FREE").upper(),
+        "currency": currency,
+        "max_monthly_budget": cap_m,
+        "max_daily_budget": cap_d,
+        "score": total_score,
+        "max_score": 100,
+        "grade": grade,
+        "certificate_id": f"SMK-CERT-{fingerprint[:8]}",
+        "verification_fingerprint_sha256": fingerprint,
+        "guardrails_locked": {
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "fernet_vault": True,
+            "ssrf_webhook_guard": True,
+        },
+        "pillars": pillars,
+        "recommendations": recs,
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
     }

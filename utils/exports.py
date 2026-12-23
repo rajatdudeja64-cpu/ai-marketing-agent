@@ -1170,3 +1170,115 @@ def build_workspace_billing_statement_html(
   </div>
 </body>
 </html>"""
+
+
+def build_workspace_compliance_certificate_html(
+    guardrail_score: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Boardroom Guardrail Compliance Certificate."""
+    gs = guardrail_score or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(gs.get("workspace_name") or "Workspace").strip())
+    ws_id = html.escape(str(gs.get("workspace_id") or "default").strip())
+    cert_id = html.escape(str(gs.get("certificate_id") or "SMK-CERT-00000000"))
+    fingerprint = html.escape(str(gs.get("verification_fingerprint_sha256") or "0000000000000000"))
+    grade = html.escape(str(gs.get("grade") or "A"))
+    score = int(gs.get("score") or 0)
+    plan_tier = html.escape(str(gs.get("plan_tier") or "FREE"))
+    currency = html.escape(str(gs.get("currency") or "USD"))
+    cap_m = float(gs.get("max_monthly_budget") or 0.0)
+    cap_d = float(gs.get("max_daily_budget") or 0.0)
+    evaluated_at = html.escape(str(gs.get("evaluated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    pillar_rows = "\n".join(
+        f"<tr>"
+        f"<td><strong>{html.escape(str(p.get('label', '')))}</strong></td>"
+        f"<td>{int(p.get('score', 0))} / {int(p.get('max_score', 0))}</td>"
+        f"<td><span class='pill'>{html.escape(str(p.get('status', 'PASS')))}</span></td>"
+        f"<td>{html.escape(str(p.get('detail', '')))}</td>"
+        f"</tr>"
+        for p in (gs.get("pillars") or [])
+    )
+
+    recs = gs.get("recommendations") or []
+    if recs:
+        rec_items = "".join(f"<li>{html.escape(str(r))}</li>" for r in recs)
+        rec_html = f"<h2 style='font-size:1.02rem; margin-top:18px;'>Recommended Hardening Steps</h2><ul>{rec_items}</ul>"
+    else:
+        rec_html = "<div class='ok-box'><strong>100/100 Guardrail Hygiene Achieved:</strong> Every spend cap, negative blocklist, alert rule, encrypted vault, and governance control passed.</div>"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardrail Compliance Certificate — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .cert {{ max-width:920px; margin:0 auto; background:#0f192d; border:2px solid #10b981; border-radius:18px; padding:30px; }}
+    .hdr {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:18px; }}
+    .eyebrow {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.1em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.65rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.85rem; }}
+    .grade-box {{ text-align:center; background:#0b2a29; border:1px solid #10b981; border-radius:14px; padding:12px 20px; min-width:130px; }}
+    .grade-box .g {{ font-size:2rem; font-weight:800; color:#6ee7b7; line-height:1.1; }}
+    .grade-box .s {{ font-size:0.85rem; color:#cbd5e1; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:20px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.08rem; color:#38bdf8; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:0.84rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; font-size:0.75rem; text-transform:uppercase; }}
+    .pill {{ display:inline-block; padding:2px 8px; border-radius:999px; background:#0d3a32; color:#6ee7b7; font-weight:700; font-size:0.74rem; }}
+    .ok-box {{ margin-top:18px; background:#0b2a29; border:1px solid #10b981; border-radius:12px; padding:14px; color:#d1fae5; font-size:0.88rem; }}
+    .seal {{ margin-top:22px; padding-top:14px; border-top:1px solid #233654; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.78rem; color:#94a3b8; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .cert {{ background:#fff; border-color:#059669; }} .kpi, .grade-box, .ok-box {{ background:#f8fafc; color:#0f172a; }} h1, .grade-box .g, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="cert">
+    <div class="hdr">
+      <div>
+        <div class="eyebrow">{safe_agency} · Official AI Marketing Guardrail Compliance Certificate</div>
+        <h1>{ws_name}</h1>
+        <div class="muted">Certificate ID: <code>{cert_id}</code> · Workspace: <code>{ws_id}</code> ({plan_tier}) · Issued: {evaluated_at} UTC</div>
+      </div>
+      <div class="grade-box">
+        <div class="g">{grade}</div>
+        <div class="s">{score} / 100 Score</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Hard Monthly Cap</span><strong>{currency} {cap_m:,.0f}</strong></div>
+      <div class="kpi"><span>Hard Daily Cap</span><strong>{currency} {cap_d:,.0f}</strong></div>
+      <div class="kpi"><span>Google Ads Default</span><strong>PAUSED ($0 Auto-Spend)</strong></div>
+      <div class="kpi"><span>Instagram Default</span><strong>DRAFT (Human Approval)</strong></div>
+    </div>
+
+    <h2 style="font-size:1.05rem; margin-bottom:6px;">7-Pillar Guardrail Verification Ledger</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Safety Pillar</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Verified Control</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pillar_rows}
+      </tbody>
+    </table>
+
+    {rec_html}
+
+    <div class="seal">
+      <span>SHA-256 Attestation Fingerprint: <code>{fingerprint}</code></span>
+      <span>Secret-Free Compliance Document · Zero OAuth Tokens, Keys, or PII Included</span>
+    </div>
+  </div>
+</body>
+</html>"""

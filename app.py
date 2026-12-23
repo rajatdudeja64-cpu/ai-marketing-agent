@@ -54,6 +54,7 @@ from database.db import (
     build_workspace_handover_bundle,
     clone_workspace_template,
     compare_workflow_runs,
+    compute_workspace_guardrail_score,
     create_workspace_api_key,
     delete_workspace_negative_keyword,
     delete_workspace_strategy_template,
@@ -120,12 +121,13 @@ from utils.exports import (
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_billing_statement_html,
+    build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.53")
+init_sentry_telemetry(release="stratamark-ai@5.54")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -580,6 +582,20 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-client-handover-bundle.json",
                 mime="application/json",
                 key=f"dl_handover_bundle_{active_workspace_id}",
+                width="stretch",
+            )
+            _g_score = compute_workspace_guardrail_score(active_workspace_id, db_path=_db_path)
+            st.caption(
+                f"Guardrail Hygiene Score: **{_g_score['score']}/100 ({_g_score['grade']})** · "
+                f"Seal: `{_g_score['certificate_id']}`"
+            )
+            _cert_html = build_workspace_compliance_certificate_html(_g_score, agency_name="StrataMark AI")
+            st.download_button(
+                "Download Guardrail Compliance Certificate (HTML/PDF)",
+                data=_cert_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-guardrail-compliance-certificate.html",
+                mime="text/html",
+                key=f"dl_compliance_cert_{active_workspace_id}",
                 width="stretch",
             )
             bp_new_name = st.text_input("Import into New Client Name", placeholder="Harbor MedSpa", key="bp_import_name")

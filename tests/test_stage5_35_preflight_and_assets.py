@@ -77,7 +77,7 @@ class Stage535PreflightAndAssetsTests(unittest.TestCase):
 
     def test_health_v5_35_and_openapi_documents_22_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.53")
+        self.assertEqual(client.get("/health").json()["version"], "5.54")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 22)
         self.assertIn("/audit/preflight", spec["paths"])

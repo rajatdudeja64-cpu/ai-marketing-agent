@@ -64,6 +64,7 @@ from database.db import (
     build_workspace_handover_bundle,
     clone_workspace_template,
     compare_workflow_runs,
+    compute_workspace_guardrail_score,
     create_workspace_api_key,
     delete_workspace_negative_keyword,
     delete_workspace_strategy_template,
@@ -87,6 +88,7 @@ from database.db import (
     list_campaign_signoffs,
     list_content_calendar,
     list_performance_snapshots,
+    list_public_negative_packs,
     list_workflow_runs,
     list_workspace_api_keys,
     list_workspace_cap_history,
@@ -121,6 +123,7 @@ from utils.exports import (
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_billing_statement_html,
+    build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
     safe_export_slug,
 )
@@ -568,6 +571,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
             "links": {
                 "website": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/",
                 "benchmarks": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/benchmarks.html",
+                "negative_packs": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -576,6 +580,33 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
         },
         status_code=200,
     )
+
+
+async def public_negative_packs_get(request: Request) -> Response:
+    """Public CORS-enabled catalog of curated Google Ads negative keyword packs (JSON or ?format=csv)."""
+    vertical = request.query_params.get("vertical")
+    catalog = list_public_negative_packs(vertical=vertical)
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "csv":
+        campaign_name = str(request.query_params.get("campaign_name") or "StrataMark AI - Negative Packs").strip()[:100]
+        match_type = str(request.query_params.get("match_type") or "PHRASE").strip().upper()
+        if match_type not in ("EXACT", "PHRASE", "BROAD"):
+            match_type = "PHRASE"
+        seen: set[str] = set()
+        items: list[dict] = []
+        for pack in catalog["packs"]:
+            for kw in pack["keywords"]:
+                low = kw.lower()
+                if low not in seen:
+                    seen.add(low)
+                    items.append({"keyword": low, "match_type": match_type})
+        csv_doc = build_workspace_negative_library_csv(campaign_name, items)
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="stratamark-negative-packs.csv"'},
+        )
+    return JSONResponse({"version": API_VERSION, **catalog}, status_code=200)
 
 
 async def pricing_catalog(request: Request) -> JSONResponse:
@@ -1175,6 +1206,55 @@ async def workspace_guardrails_verify_post(request: Request) -> JSONResponse:
         status = 404 if "not found" in str(exc).lower() else 400
         return JSONResponse({"error": str(exc)}, status_code=status)
     return JSONResponse({"verification": verdict}, status_code=200)
+
+
+async def workspace_guardrail_score_get(request: Request) -> JSONResponse:
+    """Return a workspace's live 0-100 Guardrail Hygiene Score, 7 pillars & SHA-256 fingerprint."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        report = compute_workspace_guardrail_score(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+    return JSONResponse({"guardrail_score": report}, status_code=200)
+
+
+async def workspace_compliance_certificate_get(request: Request) -> Response:
+    """Generate a white-label printable Boardroom Guardrail Compliance Certificate (JSON or ?format=html)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    try:
+        report = compute_workspace_guardrail_score(wid, db_path=get_default_db_path())
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    agency_name = str(request.query_params.get("agency_name") or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    html_doc = build_workspace_compliance_certificate_html(report, agency_name=agency_name)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-guardrail-compliance-certificate.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse(
+        {
+            "workspace_id": wid,
+            "filename": filename,
+            "agency_name": agency_name,
+            "guardrail_score": report,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
 
 
 async def workspace_summary_get(request: Request) -> JSONResponse:
@@ -2388,6 +2468,7 @@ routes = [
     Route("/readiness/launch-checklist", readiness_launch_checklist, methods=["GET"]),
     Route("/metrics/public-summary", metrics_public_summary_get, methods=["GET"]),
     Route("/sandbox/simulate", sandbox_simulate_endpoint, methods=["POST"]),
+    Route("/tools/negative-packs", public_negative_packs_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
     Route("/docs", api_docs_endpoint, methods=["GET"]),
@@ -2442,6 +2523,8 @@ routes = [
     Route("/workspaces/{workspace_id}/blueprint", workspace_blueprint_export_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/campaigns/export-bundle", workspace_campaign_export_bundle_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/guardrails/verify", workspace_guardrails_verify_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/guardrail-score", workspace_guardrail_score_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/compliance-certificate", workspace_compliance_certificate_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

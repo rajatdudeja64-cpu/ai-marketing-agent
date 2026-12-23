@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Negative Keyword Packs (2026 · 120+ Waste Blockers CSV) — StrataMark AI</title>
+  <meta name="description" content="Download free 2026 Google Ads negative keyword lists across 6 industry packs (Free/DIY, Jobs/Students, B2B SaaS, Local Clinics, D2C E-Commerce, Support). Zero login, formula-safe Google Ads Editor CSV export." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html" />
+  <meta property="og:title" content="Free 2026 Google Ads Negative Keyword Packs (120+ Blockers · Editor CSV)" />
+  <meta property="og:description" content="Mix and match 6 curated Google Ads waste-blocker packs and download a formula-safe Campaign Negative CSV for Google Ads Editor in 1 click." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Dataset",
+        "name": "StrataMark AI 2026 Curated Google Ads Negative Keyword Pack Library",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html",
+        "description": "Six curated Google Ads negative keyword packs covering 120+ non-buyer click traps across universal, B2B SaaS, Local Clinics, and D2C E-Commerce accounts.",
+        "creator": { "@type": "Organization", "name": "StrataMark AI" },
+        "license": "https://github.com/rajatdudeja64-cpu/ai-marketing-agent"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I import this negative keyword CSV into Google Ads Editor safely?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Download the formula-safe CSV from this page, open Google Ads Editor, go to Keywords and targeting > Keywords, Negative > Make multiple changes, and paste or import the file. All rows use safe Campaign Negative Phrase or Exact formatting."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I also pull these curated negative packs programmatically via REST API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Call the public GET https://stratamark-ai-api.onrender.com/tools/negative-packs endpoint in JSON or ?format=csv mode with zero login required."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="negatives.html" class="active">Negative Packs</a>
+        <a href="sandbox.html">Guardrail Sandbox</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="embed.html">Embed Widget</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="security.html">Security</a>
+        <a href="status.html">System Status</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">100% Free · Zero Login · 6 Industry Packs · Formula-Safe Google Ads Editor CSV</span>
+      <h1>Free Google Ads Negative Keyword Pack Library</h1>
+      <p class="hero-sub">
+        Stop paying for <code>free</code>, <code>jobs</code>, <code>salary</code>, <code>diy</code>, and <code>login</code> clicks.
+        Select the packs matching your business below and export a clean, deduplicated <strong>Google Ads Editor CSV</strong> in one click.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div class="status-tile-head">
+        <h2>1. Pick Your Negative Keyword Packs</h2>
+        <span id="nkSelectedBadge" class="status-pill status-ok">0 Terms Selected</span>
+      </div>
+      <div id="nkPacksGrid" class="status-grid" style="margin-top: 12px;"></div>
+
+      <div class="leak-inputs" style="margin-top: 18px;">
+        <label class="field">
+          <span>Target Google Ads Campaign Name</span>
+          <input type="text" id="nkCampaignName" value="StrataMark AI - High Intent Search" />
+        </label>
+        <label class="field">
+          <span>Negative Match Type</span>
+          <select id="nkMatchType">
+            <option value="PHRASE" selected>Campaign Negative Phrase ("term")</option>
+            <option value="EXACT">Campaign Negative Exact ([term])</option>
+            <option value="BROAD">Campaign Negative Broad (term)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="hero-actions" style="margin-top: 16px;">
+        <button type="button" id="nkDownloadCsvBtn" class="btn-cta">Download Google Ads Editor CSV</button>
+        <button type="button" id="nkCopyListBtn" class="btn-outline">Copy Clean Keyword List</button>
+        <a href="https://stratamark-ai-api.onrender.com/tools/negative-packs" target="_blank" rel="noopener" class="btn-outline">View Public JSON API ↗</a>
+        <a href="sandbox.html" class="btn-outline">Test Guardrail Sandbox →</a>
+      </div>
+      <p id="nkStatusNote" class="muted" style="margin-top: 8px; font-size: 0.82rem;"></p>
+
+      <details class="expander" style="margin-top: 14px;" open>
+        <summary>Live Deduplicated Negative Keyword Preview (<span id="nkPreviewCount">0</span> terms)</summary>
+        <pre id="nkPreviewBox" class="code-box" style="max-height: 220px; overflow:auto;"></pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const FORMULA_PREFIXES = ["=", "+", "-", "@", "\t", "\r"];
+    const CURATED_PACKS = [
+      {
+        id: "free_diy",
+        name: "Free, Cheap & DIY Click Traps",
+        vertical: "Universal",
+        defaultOn: true,
+        description: "Blocks bargain hunters, pirated downloads, and zero-budget DIY searchers.",
+        keywords: ["free", "cheap", "cheapest", "torrent", "crack", "cracked", "nulled", "pirated", "free trial no card", "discount code", "coupon", "promo code", "voucher", "diy", "do it yourself", "homemade", "sample", "template pdf", "open source free", "gratis"],
+      },
+      {
+        id: "jobs_students",
+        name: "Job Seekers, Salaries & Students",
+        vertical: "Universal",
+        defaultOn: true,
+        description: "Eliminates recruiters, interns, students, and career researchers.",
+        keywords: ["jobs", "job", "career", "careers", "salary", "salaries", "wages", "internship", "internships", "hiring", "vacancy", "vacancies", "resume", "cv template", "interview questions", "course", "courses", "certification", "tutorial", "youtube", "syllabus", "pdf download"],
+      },
+      {
+        id: "b2b_saas",
+        name: "B2B SaaS & Software Waste Blockers",
+        vertical: "B2B SaaS",
+        defaultOn: false,
+        description: "Filters existing-user login clicks, student GitHub forks, and dev lookups.",
+        keywords: ["login", "sign in", "dashboard login", "forgot password", "reset password", "status page", "api docs", "github repo", "stackoverflow", "reddit", "wikipedia", "wiki", "definition", "meaning", "what is", "vs free", "student discount", "nonprofit free", "crack download", "mod apk"],
+      },
+      {
+        id: "local_clinics",
+        name: "Local Clinics, Dental & MedSpa Waste",
+        vertical: "Local Clinics",
+        defaultOn: false,
+        description: "Stops public-health info queries, home remedies, and medical school traffic.",
+        keywords: ["nhs", "medicaid free", "government clinic", "home remedy", "natural cure", "at home kit", "side effects", "symptoms", "webmd", "images", "photos", "before and after reddit", "dental school", "medical school", "hygienist salary", "nurse jobs", "receptionist jobs", "complaints", "lawsuit", "malpractice"],
+      },
+      {
+        id: "d2c_ecommerce",
+        name: "D2C E-Commerce & Retail Waste",
+        vertical: "E-Commerce",
+        defaultOn: false,
+        description: "Protects margin by blocking wholesale researchers and secondhand buyers.",
+        keywords: ["wholesale", "bulk supplier", "alibaba", "aliexpress", "dhgate", "dropshipping", "used", "second hand", "refurbished", "ebay", "craigslist", "facebook marketplace", "pawn shop", "repair manual", "replacement part", "broken", "recall", "fake", "replica", "dupe"],
+      },
+      {
+        id: "support_info",
+        name: "Customer Support, Refunds & Info Seekers",
+        vertical: "Universal",
+        defaultOn: true,
+        description: "Prevents paying Google Ads CPCs for existing-customer support queries.",
+        keywords: ["customer service", "support number", "phone number", "helpline", "contact email", "cancel", "cancellation", "unsubscribe", "refund", "refund policy", "return address", "complaint", "scam", "fraud", "bbb rating", "headquarters", "ceo", "stock price", "investor relations", "press release"],
+      },
+    ];
+
+    function safeCsvCell(val) {
+      let text = String(val === undefined || val === null ? "" : val).trim();
+      if (text && FORMULA_PREFIXES.includes(text[0])) {
+        text = `'${text}`;
+      }
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    function buildNegativePackSelection(packIds, matchType) {
+      const wanted = new Set(Array.isArray(packIds) ? packIds : []);
+      const seen = new Set();
+      const terms = [];
+      for (const pack of CURATED_PACKS) {
+        if (!wanted.has(pack.id)) continue;
+        for (const kw of pack.keywords) {
+          const low = String(kw).trim().toLowerCase();
+          if (low && !seen.has(low)) {
+            seen.add(low);
+            terms.push(low);
+          }
+        }
+      }
+      const mt = String(matchType || "PHRASE").toUpperCase();
+      const formatted = terms.map((t) => {
+        if (mt === "EXACT") return `[${t}]`;
+        if (mt === "BROAD") return t;
+        return `"${t}"`;
+      });
+      return { terms, formatted, count: terms.length, matchType: mt };
+    }
+
+    function buildNegativePacksEditorCsv(campaignName, keywords, matchType) {
+      const mt = String(matchType || "PHRASE").toUpperCase();
+      const criterion = mt === "EXACT" ? "Campaign Negative Exact" : (mt === "BROAD" ? "Campaign Negative Broad" : "Campaign Negative Phrase");
+      const camp = String(campaignName || "StrataMark AI - Negative Library").trim() || "StrataMark AI - Negative Library";
+      const lines = ["Campaign,Keyword,Criterion Type"];
+      for (const kw of (keywords || [])) {
+        lines.push([safeCsvCell(camp), safeCsvCell(kw), safeCsvCell(criterion)].join(","));
+      }
+      return "\ufeff" + lines.join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function initNegativePacksPage() {
+      if (typeof document === "undefined") return;
+      const grid = document.getElementById("nkPacksGrid");
+      grid.innerHTML = CURATED_PACKS.map((p) => `
+        <section class="status-tile">
+          <div class="status-tile-head">
+            <label class="toggle-row" style="margin:0;">
+              <input type="checkbox" class="nk-pack-cb" value="${escapeHtml(p.id)}" ${p.defaultOn ? "checked" : ""} />
+              <strong>${escapeHtml(p.name)}</strong>
+            </label>
+            <span class="status-pill status-ok">${p.keywords.length} terms</span>
+          </div>
+          <p class="status-meta" style="margin-top:8px;">${escapeHtml(p.description)}</p>
+          <p class="muted" style="font-size:0.78rem; margin-top:6px;">Vertical: <strong>${escapeHtml(p.vertical)}</strong> · Sample: <code>${escapeHtml(p.keywords.slice(0, 5).join(", "))}</code></p>
+        </section>
+      `).join("");
+
+      function getSelectedIds() {
+        return Array.from(document.querySelectorAll(".nk-pack-cb:checked")).map((el) => el.value);
+      }
+
+      function refresh() {
+        const mt = document.getElementById("nkMatchType").value;
+        const sel = buildNegativePackSelection(getSelectedIds(), mt);
+        document.getElementById("nkSelectedBadge").textContent = `${sel.count} Unique Blockers`;
+        document.getElementById("nkPreviewCount").textContent = String(sel.count);
+        document.getElementById("nkPreviewBox").textContent = sel.formatted.length
+          ? sel.formatted.join("\n")
+          : "Select at least one negative keyword pack above.";
+      }
+
+      grid.addEventListener("change", refresh);
+      document.getElementById("nkMatchType").addEventListener("change", refresh);
+
+      document.getElementById("nkDownloadCsvBtn").addEventListener("click", () => {
+        const mt = document.getElementById("nkMatchType").value;
+        const camp = document.getElementById("nkCampaignName").value;
+        const sel = buildNegativePackSelection(getSelectedIds(), mt);
+        if (!sel.count) {
+          document.getElementById("nkStatusNote").textContent = "Select at least one pack first.";
+          return;
+        }
+        const csv = buildNegativePacksEditorCsv(camp, sel.terms, mt);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "stratamark-negative-keyword-packs.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        document.getElementById("nkStatusNote").textContent = `Downloaded formula-safe Google Ads Editor CSV (${sel.count} blockers).`;
+      });
+
+      document.getElementById("nkCopyListBtn").addEventListener("click", async () => {
+        const text = document.getElementById("nkPreviewBox").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById("nkStatusNote").textContent = "Copied negative keyword list to clipboard!";
+        } catch (_) {
+          document.getElementById("nkStatusNote").textContent = "Select and copy from the preview box below.";
+        }
+      });
+
+      refresh();
+    }
+
+    initNegativePacksPage();
+  </script>
+</body>
+</html>

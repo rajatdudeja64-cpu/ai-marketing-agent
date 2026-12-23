@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.53"
+API_VERSION = "5.54"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -62,6 +62,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login interactive guardrail attack simulator (spend caps, Emergency Stop, SSRF, RSA & CSV formula shield)",
                     "responses": {"200": {"description": "Deterministic 6-guardrail simulation verdict JSON"}},
+                }
+            },
+            "/tools/negative-packs": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public curated Google Ads negative keyword packs (6 industry packs, 120+ blockers; JSON or formula-safe ?format=csv)",
+                    "responses": {"200": {"description": "Curated negative keyword pack catalog JSON or Google Ads Editor CSV"}},
                 }
             },
             "/pricing": {
@@ -464,6 +471,22 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Preflight-verify a proposed campaign against a workspace's stored hard spend caps, plan run quota, saved negative blocklist & RSA/HTTPS policy",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace-specific guardrail verification verdict JSON"}},
+                }
+            },
+            "/workspaces/{workspace_id}/guardrail-score": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Compute live 0-100 Workspace Guardrail Hygiene Score (A+ to D), 7-pillar breakdown, SHA-256 fingerprint & hardening recommendations",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Secret-free workspace guardrail hygiene score JSON"}},
+                }
+            },
+            "/workspaces/{workspace_id}/compliance-certificate": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate white-label printable Boardroom Guardrail Compliance Certificate with SHA-256 attestation seal (JSON or ?format=html)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Compliance certificate JSON or printable text/html document"}},
                 }
             },
             "/billing/webhook": {
