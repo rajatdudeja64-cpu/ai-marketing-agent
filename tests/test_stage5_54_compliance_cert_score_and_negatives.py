@@ -194,9 +194,9 @@ class Stage554ComplianceCertScoreAndNegativesTests(unittest.TestCase):
 
     def test_health_v5_54_and_openapi_documents_53_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.57")
+        self.assertEqual(client.get("/health").json()["version"], "5.58")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.57")
+        self.assertEqual(spec["info"]["version"], "5.58")
         self.assertGreaterEqual(len(spec["paths"]), 53)
         for path in (
             "/tools/negative-packs",
@@ -209,7 +209,7 @@ class Stage554ComplianceCertScoreAndNegativesTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.57")
+            self.assertEqual(body["version"], "5.58")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 53)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 21)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 420)

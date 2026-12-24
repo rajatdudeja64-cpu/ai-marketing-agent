@@ -65,6 +65,7 @@ from database.db import (
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
+    build_workspace_safety_brief,
     clone_workspace_template,
     compare_workflow_runs,
     compute_workspace_guardrail_score,
@@ -93,6 +94,7 @@ from database.db import (
     list_content_calendar,
     list_performance_snapshots,
     list_public_before_after_scenarios,
+    list_public_guided_demo_steps,
     list_public_launch_rubric,
     list_public_negative_packs,
     list_public_utm_presets,
@@ -136,6 +138,7 @@ from utils.exports import (
     build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
     build_workspace_onboarding_pack_html,
+    build_workspace_safety_brief_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -183,6 +186,11 @@ class WorkspaceBeforeAfterReportRequest(BaseModel):
     monthly_ad_spend: float | None = Field(default=None, gt=0.0, le=100000000.0)
     waste_pct: float = Field(default=28.0, ge=5.0, le=60.0)
     agency_retainer: float = Field(default=2000.0, ge=0.0, le=1000000.0)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceSafetyBriefRequest(BaseModel):
+    client_contact: str = Field(default="", max_length=100)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
@@ -609,6 +617,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "templates": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/templates.html",
                 "checklist": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html",
                 "roi_proof": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/roi-proof.html",
+                "guided_demo": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -666,6 +675,71 @@ async def public_before_after_scenarios_get(request: Request) -> JSONResponse:
     vertical = request.query_params.get("vertical")
     data = list_public_before_after_scenarios(currency=currency, vertical=vertical)
     return JSONResponse({"version": API_VERSION, **data}, status_code=200)
+
+
+async def public_guided_demo_get(request: Request) -> JSONResponse:
+    """Public CORS-enabled 4-step 60-Second Interactive Safety Walkthrough specification."""
+    currency = str(request.query_params.get("currency") or "USD").strip().upper()
+    data = list_public_guided_demo_steps(currency=currency)
+    return JSONResponse({"version": API_VERSION, **data}, status_code=200)
+
+
+async def workspace_safety_brief_post(request: Request) -> Response:
+    """Generate a white-label secret-free 1-Page Client Safety & Trust Brief (?format=json|html|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceSafetyBriefRequest(**body)
+        brief = build_workspace_safety_brief(
+            workspace_id=wid,
+            client_contact=req.client_contact,
+            agency_name=req.agency_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_workspace_safety_brief_html(brief, agency_name=brief["agency_name"])
+    slug = safe_export_slug(brief.get("workspace_name") or wid)
+    filename = f"{slug}-client-safety-brief.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(
+            content=brief["markdown"],
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-client-safety-brief.md"'},
+        )
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "safety_brief": brief,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
 
 
 async def workspace_before_after_report_post(request: Request) -> Response:
@@ -2688,6 +2762,7 @@ routes = [
     Route("/tools/launch-rubric", public_launch_rubric_get, methods=["GET"]),
     Route("/tools/audit-readiness", public_audit_readiness_post, methods=["POST"]),
     Route("/tools/before-after-scenarios", public_before_after_scenarios_get, methods=["GET"]),
+    Route("/tools/guided-demo", public_guided_demo_get, methods=["GET"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -2747,6 +2822,7 @@ routes = [
     Route("/workspaces/{workspace_id}/compliance-certificate", workspace_compliance_certificate_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/onboarding-pack", workspace_onboarding_pack_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/before-after-report", workspace_before_after_report_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/safety-brief", workspace_safety_brief_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

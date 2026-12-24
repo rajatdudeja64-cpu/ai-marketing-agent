@@ -55,6 +55,7 @@ from database.db import (
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
+    build_workspace_safety_brief,
     clone_workspace_template,
     compare_workflow_runs,
     compute_workspace_guardrail_score,
@@ -130,11 +131,12 @@ from utils.exports import (
     build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
     build_workspace_onboarding_pack_html,
+    build_workspace_safety_brief_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.57")
+init_sentry_telemetry(release="stratamark-ai@5.58")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -671,6 +673,16 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-before-after-impact-report.html",
                 mime="text/html",
                 key=f"dl_before_after_html_{active_workspace_id}",
+                width="stretch",
+            )
+            _sb_data = build_workspace_safety_brief(active_workspace_id, db_path=_db_path)
+            _sb_html = build_workspace_safety_brief_html(_sb_data, agency_name="StrataMark AI")
+            st.download_button(
+                "Download 1-Page Client Safety & Trust Brief (HTML/PDF)",
+                data=_sb_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-client-safety-brief.html",
+                mime="text/html",
+                key=f"dl_safety_brief_html_{active_workspace_id}",
                 width="stretch",
             )
         with st.expander("Manage Client Plan Tier", expanded=False):

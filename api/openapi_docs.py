@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.57"
+API_VERSION = "5.58"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (60 OpenAPI routes, 24 SEO pages, 480 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (62 OpenAPI routes, 25 SEO pages, 500 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -97,6 +97,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public transparent Before vs. After Google Ads Spend-Leak & Retainer benchmark models across Local Clinics, B2B SaaS & D2C (USD/GBP/EUR/INR)",
                     "responses": {"200": {"description": "Multi-currency before/after spend-leak benchmark scenarios JSON"}},
+                }
+            },
+            "/tools/guided-demo": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public 4-step 60-Second Interactive Safety Walkthrough specification (overspend block, PAUSED Ads, DRAFT IG & Emergency Stop)",
+                    "responses": {"200": {"description": "Structured 60-second safety walkthrough JSON"}},
                 }
             },
             "/pricing": {
@@ -539,6 +546,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate a white-label secret-free Before vs. After Spend-Leak & Retainer Impact Report for one client workspace (JSON or printable ?format=html)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Personalized before/after impact report JSON or printable text/html document"}},
+                }
+            },
+            "/workspaces/{workspace_id}/safety-brief": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate a white-label secret-free 1-Page Client Safety & Trust Brief (caps, score, SHA-256 seal & 4 guarantees; ?format=json|html|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "1-Page Client Safety & Trust Brief in JSON, text/html, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

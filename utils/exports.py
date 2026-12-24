@@ -1608,3 +1608,84 @@ def build_before_after_impact_html(
   </div>
 </body>
 </html>"""
+
+
+def build_workspace_safety_brief_html(
+    brief: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable 1-Page Client Safety & Trust Brief."""
+    b = brief or {}
+    safe_agency = html.escape(str(agency_name or b.get("agency_name") or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(b.get("workspace_name") or "Client Workspace").strip())
+    ws_id = html.escape(str(b.get("workspace_id") or "default").strip())
+    contact = html.escape(str(b.get("client_contact") or "").strip())
+    plan_tier = html.escape(str(b.get("plan_tier") or "PRO"))
+    cur = html.escape(str(b.get("currency") or "USD"))
+    sym = html.escape(str(b.get("symbol") or "$"))
+    caps = b.get("hard_caps") or {}
+    gs = b.get("guardrail_score") or {}
+    negs = int(b.get("active_negative_keywords") or 0)
+    generated = html.escape(str(b.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    guarantees_html = "\n".join(
+        f"<li><strong>&#10003;</strong> {html.escape(str(item))}</li>"
+        for item in (b.get("guarantees") or [])
+    )
+    contact_line = f" · Prepared for: <strong>{contact}</strong>" if contact else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Page Client Safety &amp; Trust Brief — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:900px; margin:0 auto; background:#0f192d; border:2px solid #10b981; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.1rem; color:#6ee7b7; }}
+    .g-list {{ list-style:none; padding:0; margin:12px 0 0; display:grid; gap:10px; }}
+    .g-list li {{ background:#091120; border:1px solid #1e3150; border-radius:10px; padding:12px 14px; font-size:0.88rem; line-height:1.5; }}
+    .g-list strong {{ color:#34d399; margin-right:6px; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#059669; }} .kpi, .g-list li {{ background:#f8fafc; color:#0f172a; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · 1-Page Client Safety &amp; Trust Brief</div>
+        <h1>{ws_name}</h1>
+        <div class="muted">Workspace: <code>{ws_id}</code> ({plan_tier}){contact_line} · Generated: {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">{int(gs.get('score') or 0)}/100 ({html.escape(str(gs.get('grade') or 'A'))})</div>
+        <div class="muted">Seal: <code>{html.escape(str(gs.get('certificate_id') or 'SMK-CERT'))}</code></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Hard Monthly Cap</span><strong>{sym}{float(caps.get('max_monthly_budget') or 0.0):,.0f} ({cur})</strong></div>
+      <div class="kpi"><span>Hard Daily Cap</span><strong>{sym}{float(caps.get('max_daily_budget') or 0.0):,.0f}/day</strong></div>
+      <div class="kpi"><span>Active Negatives</span><strong>{negs} Blockers</strong></div>
+      <div class="kpi"><span>Default Safety Locks</span><strong>PAUSED / DRAFT</strong></div>
+    </div>
+
+    <h2 style="font-size:1.05rem; margin-bottom:4px;">4 Non-Negotiable Financial &amp; Publishing Guarantees</h2>
+    <ul class="g-list">{guarantees_html}</ul>
+
+    <div class="foot">
+      <span>SHA-256 Fingerprint: <code>{html.escape(str(gs.get('fingerprint') or ''))}</code></span>
+      <span>Secret-Free Trust Brief · Zero OAuth Tokens, Webhook Secrets, API Keys, or Customer PII Included</span>
+    </div>
+  </div>
+</body>
+</html>"""

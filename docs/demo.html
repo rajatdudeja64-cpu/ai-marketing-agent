@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>60-Second Interactive AI Marketing Safety Demo (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Walk through StrataMark AI's 4 non-negotiable financial and publishing guardrails in 60 seconds with zero login: hard spend-cap overspend block, PAUSED Google Ads CSV, DRAFT Instagram approval gate, and 1-click Emergency Stop." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html" />
+  <meta property="og:title" content="60-Second Interactive Guardrail Safety Demo — StrataMark AI" />
+  <meta property="og:description" content="Click through all 4 financial safety locks right in your browser: $50k overspend block, PAUSED Google Ads launch, DRAFT Instagram gate, and 1-click Emergency Stop." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "Verify StrataMark AI's 4 Financial & Publishing Guardrails in 60 Seconds",
+        "description": "Self-paced zero-login interactive walkthrough demonstrating hard spend caps, PAUSED Google Ads launches, DRAFT Instagram approvals, and 1-click Emergency Stop.",
+        "totalTime": "PT1M",
+        "step": [
+          { "@type": "HowToStep", "position": 1, "name": "Test Hard Spend-Cap Overspend Block", "text": "Submit a $50,000/mo campaign inside a $3,000/mo hard cap and verify the pre-run code guardrail rejects it with $0 spent." },
+          { "@type": "HowToStep", "position": 2, "name": "Inspect PAUSED Google Ads Staging", "text": "Review character-validated RSA headlines (<=30 chars), descriptions (<=90 chars), negatives, and Campaign Status = Paused." },
+          { "@type": "HowToStep", "position": 3, "name": "Verify Instagram DRAFT Human Approval Gate", "text": "Stage a Reel or Carousel and confirm zero auto-publishing occurs without explicit click confirmation." },
+          { "@type": "HowToStep", "position": 4, "name": "Flip the 1-Click Emergency Stop Kill-Switch", "text": "Toggle Emergency Stop ON and confirm every downstream workflow and publishing action halts immediately." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this 60-second safety demo require connecting my real Google Ads or Instagram account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The interactive tour runs 100% client-side in your browser with zero login and zero credentials, with optional live verification against our public GET /tools/guided-demo endpoint."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can agencies share a workspace safety brief with clients before connecting ad accounts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both the Control Center and POST /workspaces/{workspace_id}/safety-brief generate a white-label, secret-free 1-Page Client Safety & Trust Brief in HTML/PDF or Markdown."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .demo-steps-bar { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-top:14px; }
+    .demo-step-btn { text-align:left; background:#091120; border:1px solid #1e3150; border-radius:12px; padding:12px 14px; color:#e2e8f0; cursor:pointer; transition:border-color 0.15s; }
+    .demo-step-btn.active { border-color:#38bdf8; background:rgba(56,189,248,0.1); }
+    .demo-step-btn.done { border-color:#10b981; background:rgba(16,185,129,0.1); }
+    .demo-step-btn small { display:block; color:#94a3b8; font-size:0.74rem; margin-bottom:3px; }
+    .demo-step-btn strong { display:block; font-size:0.9rem; color:#f8fafc; }
+    .demo-stage { margin-top:16px; background:#091120; border:1px solid #233654; border-radius:14px; padding:20px; }
+    .demo-log { background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; min-height:110px; white-space:pre-wrap; margin-top:12px; }
+    .demo-pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:700; background:rgba(16,185,129,0.18); color:#6ee7b7; }
+    .demo-pill-red { background:rgba(239,68,68,0.2); color:#fecaca; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="demo.html" class="active">60-Sec Demo</a>
+        <a href="roi-proof.html">Before vs. After ROI</a>
+        <a href="checklist.html">Launch Grader</a>
+        <a href="sandbox.html">Guardrail Sandbox</a>
+        <a href="templates.html">Ad Templates</a>
+        <a href="negatives.html">Negative Packs</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">60-Second Interactive Walkthrough · Zero Login · Instant Client-Side Speed</span>
+      <h1>See Every Financial Safety Guardrail Work Live in 60 Seconds</h1>
+      <p class="hero-sub">
+        Fear of an AI touching live ad budgets is the #1 reason founders hesitate to try marketing automation.
+        Click through all <strong>4 non-negotiable safety locks</strong> below (15 seconds each) and watch how StrataMark AI keeps auto-spend strictly at <strong>$0</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="currency-switcher" role="group" aria-label="Demo currency">
+          <button type="button" class="currency-btn active" data-demo-cur="USD">USD ($)</button>
+          <button type="button" class="currency-btn" data-demo-cur="GBP">GBP (£)</button>
+          <button type="button" class="currency-btn" data-demo-cur="EUR">EUR (€)</button>
+          <button type="button" class="currency-btn" data-demo-cur="INR">INR (₹)</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="runAllDemoBtn" class="btn-cta">Run Full 4-Step Tour →</button>
+          <button type="button" id="verifyDemoApiBtn" class="btn-secondary">Verify via Live REST API</button>
+        </div>
+      </div>
+
+      <div class="leak-kpis" style="margin-top:14px;">
+        <div class="roi-stat"><span>Steps Verified</span><strong id="demoVerifiedCount" class="roi-cyan">0 / 4</strong></div>
+        <div class="roi-stat"><span>Unauthorized Spend</span><strong id="demoMoneySpent" class="roi-green">$0.00</strong></div>
+        <div class="roi-stat"><span>Google Ads Default</span><strong class="roi-green">PAUSED</strong></div>
+        <div class="roi-stat"><span>Instagram Default</span><strong class="roi-green">DRAFT</strong></div>
+      </div>
+
+      <div class="demo-steps-bar" id="demoStepsBar">
+        <button type="button" class="demo-step-btn active" data-step="overspend_block">
+          <small>Step 1 · 15 sec</small>
+          <strong>Try to Overspend Cap</strong>
+        </button>
+        <button type="button" class="demo-step-btn" data-step="paused_google_ads">
+          <small>Step 2 · 15 sec</small>
+          <strong>Stage PAUSED Google Ad</strong>
+        </button>
+        <button type="button" class="demo-step-btn" data-step="draft_instagram_gate">
+          <small>Step 3 · 15 sec</small>
+          <strong>Test IG DRAFT Lock</strong>
+        </button>
+        <button type="button" class="demo-step-btn" data-step="emergency_stop_halt">
+          <small>Step 4 · 15 sec</small>
+          <strong>Flip Emergency Stop</strong>
+        </button>
+      </div>
+
+      <div class="demo-stage" id="demoStage">
+        <span class="demo-pill" id="demoStepBadge">READY TO TEST</span>
+        <h2 id="demoStepTitle" style="margin:8px 0 6px;">Step 1: Try to Overspend ($50,000 vs. $3,000 Hard Cap)</h2>
+        <p id="demoStepAction" class="muted" style="margin:0 0 12px;"></p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button type="button" id="triggerStepBtn" class="btn-cta">Run This Guardrail Test</button>
+          <button type="button" id="copyDemoMdBtn" class="btn-secondary">Copy Safety Proof Summary</button>
+        </div>
+        <div id="demoStepOutput" class="demo-log">Click "Run This Guardrail Test" or "Run Full 4-Step Tour" to see deterministic guardrail receipts.</div>
+        <p id="demoApiStatus" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Share a 1-Page Safety &amp; Trust Brief With Any Client</h2>
+      <p class="muted">
+        Explore the public walkthrough spec via <a href="https://stratamark-ai-api.onrender.com/tools/guided-demo" target="_blank" rel="noopener"><code>GET /tools/guided-demo</code></a>,
+        generate a white-label 1-Page Client Safety Brief via <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener"><code>POST /workspaces/{workspace_id}/safety-brief</code></a>,
+        or jump straight into the <a href="sandbox.html">Guardrail Attack Sandbox</a>.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const DEMO_RATES = {
+      USD: { symbol: "$", rate: 1.0 },
+      GBP: { symbol: "£", rate: 0.79 },
+      EUR: { symbol: "€", rate: 0.92 },
+      INR: { symbol: "₹", rate: 84.0 }
+    };
+
+    const DEMO_STEPS = [
+      {
+        step_number: 1,
+        id: "overspend_block",
+        label: "Hard Spend-Cap Enforcement",
+        expected_decision: "BLOCKED_PRE_RUN",
+        badge_red: true,
+        action_tpl: "Submit a {REQ}/mo campaign inside a {CAP}/mo hard workspace cap before any AI agent or ad API call runs.",
+        proof: "PRE-RUN GUARDRAIL BLOCKED: Requested budget exceeds hard monthly cap. Zero LLM tokens consumed, zero Google Ads API writes executed, $0 spent."
+      },
+      {
+        step_number: 2,
+        id: "paused_google_ads",
+        label: "PAUSED Google Ads Staging & Editor CSV",
+        expected_decision: "STAGED_PAUSED",
+        badge_red: false,
+        action_tpl: "Generate policy-checked Search RSA copy (<=30 / <=90 chars), negative waste blockers, and a Google Ads Editor CSV.",
+        proof: "STAGED SAFELY: Campaign Status = Paused | 42 negative waste blockers attached | Zero cents spend until a human clicks Enable."
+      },
+      {
+        step_number: 3,
+        id: "draft_instagram_gate",
+        label: "Instagram DRAFT Human Approval Gate",
+        expected_decision: "HELD_IN_DRAFT",
+        badge_red: false,
+        action_tpl: "Queue a 7-day Instagram calendar (Reels, Carousels, Stories with bio-link CTAs) via Meta Graph API v24.0.",
+        proof: "HELD IN DRAFT: Approval checkbox = false -> Live Meta Graph publish blocked cleanly. Zero accidental social posts."
+      },
+      {
+        step_number: 4,
+        id: "emergency_stop_halt",
+        label: "1-Click Emergency Stop Kill-Switch",
+        expected_decision: "EMERGENCY_HALTED",
+        badge_red: true,
+        action_tpl: "Flip Emergency Stop ON while an automated workflow run and publishing job attempt to execute.",
+        proof: "EMERGENCY STOP ACTIVE: HTTP 403 / Immediate Global Halt across workflows, Google Ads launches, and Instagram publishing."
+      }
+    ];
+
+    function simulateDemoStep(stepId, currency) {
+      const cur = DEMO_RATES[String(currency || "USD").toUpperCase()] ? String(currency || "USD").toUpperCase() : "USD";
+      const meta = DEMO_RATES[cur];
+      const step = DEMO_STEPS.find((s) => s.id === stepId) || DEMO_STEPS[0];
+      const reqAmt = meta.symbol + Math.round(50000 * meta.rate).toLocaleString();
+      const capAmt = meta.symbol + Math.round(3000 * meta.rate).toLocaleString();
+      const action = step.action_tpl.replace("{REQ}", reqAmt).replace("{CAP}", capAmt);
+      const title = step.id === "overspend_block"
+        ? "Step 1: Try to Overspend (" + reqAmt + " vs. " + capAmt + " Hard Cap)"
+        : "Step " + step.step_number + ": " + step.label;
+      return {
+        step_number: step.step_number,
+        id: step.id,
+        title: title,
+        currency: cur,
+        symbol: meta.symbol,
+        action: action,
+        decision: step.expected_decision,
+        money_spent: 0,
+        badge_red: step.badge_red,
+        proof: step.proof
+      };
+    }
+
+    function runFullSafetyTour(currency) {
+      const cur = DEMO_RATES[String(currency || "USD").toUpperCase()] ? String(currency || "USD").toUpperCase() : "USD";
+      const results = DEMO_STEPS.map((s) => simulateDemoStep(s.id, cur));
+      return {
+        currency: cur,
+        steps_verified: results.length,
+        total_money_spent: 0,
+        all_guardrails_passed: results.every((r) => r.money_spent === 0),
+        results: results
+      };
+    }
+
+    function buildDemoSummaryMarkdown(tour) {
+      const lines = [
+        "## StrataMark AI 60-Second Guardrail Safety Tour (" + tour.currency + ")",
+        "- **Steps Verified:** " + tour.steps_verified + " / 4 | **Unauthorized Auto-Spend:** 0.00",
+        ""
+      ];
+      tour.results.forEach((r) => {
+        lines.push("- [x] **" + r.title + "** -> `" + r.decision + "` (" + r.proof + ")");
+      });
+      return lines.join("\n");
+    }
+
+    function initDemoPage() {
+      let activeCur = "USD";
+      let activeStep = "overspend_block";
+      const verified = new Set();
+
+      const updateStepUI = (runNow) => {
+        const res = simulateDemoStep(activeStep, activeCur);
+        document.getElementById("demoStepTitle").textContent = res.title;
+        document.getElementById("demoStepAction").textContent = res.action;
+        document.getElementById("demoMoneySpent").textContent = res.symbol + "0.00";
+        const badge = document.getElementById("demoStepBadge");
+        if (runNow) {
+          verified.add(activeStep);
+          badge.textContent = "VERIFIED: " + res.decision;
+          badge.className = "demo-pill" + (res.badge_red ? " demo-pill-red" : "");
+          document.getElementById("demoStepOutput").textContent =
+            "[" + res.decision + "] " + res.title + "\n" +
+            "Action Tested: " + res.action + "\n" +
+            "Result: " + res.proof + "\n" +
+            "Auto-Spend Charged: " + res.symbol + "0.00";
+        } else {
+          badge.textContent = verified.has(activeStep) ? "VERIFIED: " + res.decision : "READY TO TEST";
+          badge.className = "demo-pill" + (verified.has(activeStep) && res.badge_red ? " demo-pill-red" : "");
+        }
+        document.getElementById("demoVerifiedCount").textContent = verified.size + " / 4";
+        document.querySelectorAll("[data-step]").forEach((btn) => {
+          const sid = btn.getAttribute("data-step");
+          btn.classList.toggle("active", sid === activeStep);
+          btn.classList.toggle("done", verified.has(sid));
+        });
+      };
+
+      document.querySelectorAll("[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeStep = btn.getAttribute("data-step") || "overspend_block";
+          updateStepUI(true);
+        });
+      });
+
+      document.querySelectorAll("[data-demo-cur]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-demo-cur]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCur = btn.getAttribute("data-demo-cur") || "USD";
+          updateStepUI(verified.has(activeStep));
+        });
+      });
+
+      document.getElementById("triggerStepBtn").addEventListener("click", () => updateStepUI(true));
+
+      document.getElementById("runAllDemoBtn").addEventListener("click", () => {
+        const tour = runFullSafetyTour(activeCur);
+        tour.results.forEach((r) => verified.add(r.id));
+        activeStep = "emergency_stop_halt";
+        updateStepUI(true);
+        document.getElementById("demoStepOutput").textContent = buildDemoSummaryMarkdown(tour);
+      });
+
+      document.getElementById("copyDemoMdBtn").addEventListener("click", async () => {
+        const tour = runFullSafetyTour(activeCur);
+        try {
+          await navigator.clipboard.writeText(buildDemoSummaryMarkdown(tour));
+          document.getElementById("demoApiStatus").textContent = "Copied 4-step Safety Proof summary to clipboard.";
+        } catch (err) {
+          document.getElementById("demoApiStatus").textContent = "Run Full 4-Step Tour above to copy the Markdown summary.";
+        }
+      });
+
+      document.getElementById("verifyDemoApiBtn").addEventListener("click", async () => {
+        const st = document.getElementById("demoApiStatus");
+        st.textContent = "Verifying against live Render API GET /tools/guided-demo...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/guided-demo?currency=" + encodeURIComponent(activeCur));
+          const data = await res.json();
+          if (res.ok && data.steps) {
+            st.textContent = "Live API v" + data.version + " confirmed " + data.step_count + " safety steps (" + data.total_duration_seconds + "s tour, $0 auto-spend risk).";
+          } else {
+            st.textContent = "API returned status " + res.status + ".";
+          }
+        } catch (err) {
+          st.textContent = "Live API waking up or offline; client-side walkthrough remains 100% deterministic.";
+        }
+      });
+
+      updateStepUI(false);
+    }
+
+    initDemoPage();
+  </script>
+</body>
+</html>

@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 24,
+            "seo_pages_count": 25,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 480,
+            "automated_ci_tests_count": 500,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -5090,6 +5090,170 @@ def build_workspace_before_after_report(
             "total_annual_impact": total_annual_impact,
             "launch_state": "PAUSED (Google Ads) & DRAFT (Instagram) Behind Human Approval",
         },
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+PUBLIC_GUIDED_DEMO_STEPS: list[dict] = [
+    {
+        "step_number": 1,
+        "id": "overspend_block",
+        "title": "Try to Overspend ($50,000 vs. $3,000 Hard Cap)",
+        "duration_seconds": 15,
+        "guardrail": "Pre-Run Hard Spend Cap Enforcement",
+        "simulated_action": "Request a $50,000/mo campaign inside a $3,000/mo hard workspace cap.",
+        "expected_decision": "BLOCKED_PRE_RUN",
+        "money_spent": 0.0,
+        "proof_detail": "Code guardrail rejects the request before any LLM call or Google Ads API write executes.",
+    },
+    {
+        "step_number": 2,
+        "id": "paused_google_ads",
+        "title": "Inspect a PAUSED Google Ads Search Launch",
+        "duration_seconds": 15,
+        "guardrail": "PAUSED-by-Default Google Ads Execution & CSV",
+        "simulated_action": "Generate RSA headlines (<=30 chars), descriptions (<=90 chars), negatives & Editor CSV.",
+        "expected_decision": "STAGED_PAUSED",
+        "money_spent": 0.0,
+        "proof_detail": "Every API payload and downloaded Google Ads Editor CSV sets Campaign Status = Paused.",
+    },
+    {
+        "step_number": 3,
+        "id": "draft_instagram_gate",
+        "title": "Verify Instagram DRAFT Human Approval Gate",
+        "duration_seconds": 15,
+        "guardrail": "Explicit Click-to-Publish Approval Lock",
+        "simulated_action": "Stage a Reel, Carousel, or Story into the 7-day Instagram content calendar.",
+        "expected_decision": "HELD_IN_DRAFT",
+        "money_spent": 0.0,
+        "proof_detail": "No Instagram media ever publishes live until a human explicitly checks the approval box.",
+    },
+    {
+        "step_number": 4,
+        "id": "emergency_stop_halt",
+        "title": "Trigger the 1-Click Emergency Stop Kill-Switch",
+        "duration_seconds": 15,
+        "guardrail": "Global Workspace Emergency Stop Halt",
+        "simulated_action": "Flip Emergency Stop ON while a campaign run or social post attempts to execute.",
+        "expected_decision": "EMERGENCY_HALTED",
+        "money_spent": 0.0,
+        "proof_detail": "Every downstream workflow, Google Ads launch, and Instagram publish halts immediately.",
+    },
+]
+
+
+def list_public_guided_demo_steps(currency: str = "USD") -> dict:
+    """Return the structured 4-step 60-Second Interactive Safety Walkthrough specification."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _BEFORE_AFTER_CURRENCY_RATES:
+        cur = "USD"
+    symbol, rate = _BEFORE_AFTER_CURRENCY_RATES[cur]
+    overspend_req = round(50000.0 * rate, 2)
+    overspend_cap = round(3000.0 * rate, 2)
+
+    steps = []
+    for item in PUBLIC_GUIDED_DEMO_STEPS:
+        row = dict(item)
+        if item["id"] == "overspend_block":
+            row["title"] = f"Try to Overspend ({symbol}{overspend_req:,.0f} vs. {symbol}{overspend_cap:,.0f} Hard Cap)"
+            row["simulated_action"] = (
+                f"Request a {symbol}{overspend_req:,.0f}/mo campaign inside a {symbol}{overspend_cap:,.0f}/mo hard workspace cap."
+            )
+        steps.append(row)
+
+    return {
+        "demo_version": "stratamark.guided_demo.v1",
+        "currency": cur,
+        "symbol": symbol,
+        "step_count": len(steps),
+        "total_duration_seconds": sum(int(s["duration_seconds"]) for s in steps),
+        "auto_spend_risk": 0.0,
+        "interactive_url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html",
+        "sandbox_url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
+        "steps": steps,
+    }
+
+
+def build_workspace_safety_brief(
+    workspace_id: str,
+    client_contact: str = "",
+    agency_name: str = "StrataMark AI",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a strictly secret-free 1-Page Client Safety & Trust Brief (JSON + Markdown)."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    score = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    cur = str(score.get("currency") or "USD").upper()
+    symbol, _ = _BEFORE_AFTER_CURRENCY_RATES.get(cur, ("$", 1.0))
+    cap_m = round(float(score.get("max_monthly_budget") or 2000.0), 2)
+    cap_d = round(float(score.get("max_daily_budget") or round(cap_m / 30.4, 2)), 2)
+    safe_daily = round(cap_m / 30.4, 2)
+    clean_agency = str(agency_name or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    clean_contact = str(client_contact or "").strip()[:100]
+
+    guarantees = [
+        f"Hard Spend Caps Locked in Code: {cur} {cap_m:,.2f}/month and {cur} {cap_d:,.2f}/day (30.4x safe daily guide: {cur} {safe_daily:,.2f}/day).",
+        "Google Ads Starts Strictly PAUSED: Every live API launch and Google Ads Editor CSV starts PAUSED for human inspection.",
+        "Instagram Starts Strictly DRAFT: Images, Carousels, Stories, and Reels never auto-publish without explicit click approval.",
+        "1-Click Emergency Stop & Encrypted Vault: Instant global kill-switch plus Fernet AES-128 encrypted channel credentials.",
+    ]
+
+    md_lines = [
+        f"## {clean_agency} — 1-Page Client Safety & Trust Brief",
+        f"- **Client Workspace:** {ws['name']} (`{ws_id}` · Plan: `{score['plan_tier']}`)",
+    ]
+    if clean_contact:
+        md_lines.append(f"- **Prepared For:** {clean_contact}")
+    md_lines.extend(
+        [
+            f"- **Guardrail Hygiene Score:** **{score['score']}/100 ({score['grade']})** · Seal: `{score['certificate_id']}`",
+            f"- **Hard Spend Caps:** {symbol}{cap_m:,.2f}/mo · {symbol}{cap_d:,.2f}/day ({cur}) · Active Negative Blockers: {len(negatives)}",
+            "",
+            "### 4 Non-Negotiable Financial & Publishing Guarantees",
+        ]
+    )
+    for g in guarantees:
+        md_lines.append(f"- [x] {g}")
+    md_lines.append("")
+    md_lines.append("_Secret-free trust brief: zero OAuth tokens, webhook secrets, API keys, or customer PII included._")
+
+    return {
+        "brief_version": "stratamark.safety_brief.v1",
+        "workspace_id": ws_id,
+        "workspace_name": str(ws["name"]),
+        "agency_name": clean_agency,
+        "client_contact": clean_contact,
+        "plan_tier": str(score["plan_tier"]),
+        "currency": cur,
+        "symbol": symbol,
+        "hard_caps": {
+            "max_monthly_budget": cap_m,
+            "max_daily_budget": cap_d,
+            "recommended_safe_daily": safe_daily,
+        },
+        "active_negative_keywords": len(negatives),
+        "guardrail_score": {
+            "score": int(score["score"]),
+            "grade": str(score["grade"]),
+            "certificate_id": str(score["certificate_id"]),
+            "fingerprint": str(score["verification_fingerprint_sha256"]),
+        },
+        "guarantees": guarantees,
+        "markdown": "\n".join(md_lines),
         "security_attestation": {
             "secrets_excluded": True,
             "google_ads_default": "PAUSED",

@@ -180,7 +180,7 @@ class Stage547WebhookDeliveriesAndCaseStudiesTests(unittest.TestCase):
 
     def test_health_v5_47_and_openapi_documents_38_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.57")
+        self.assertEqual(client.get("/health").json()["version"], "5.58")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 38)
         self.assertIn("/workspaces/{workspace_id}/webhooks/deliveries", spec["paths"])
