@@ -74,6 +74,7 @@ from database.db import (
     delete_workspace_strategy_template,
     delete_workspace_webhook_config,
     ensure_workspace,
+    evaluate_ad_spend_anomaly,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
@@ -107,6 +108,7 @@ from database.db import (
     list_workspaces,
     record_campaign_signoff,
     revoke_workspace_api_key,
+    run_workspace_anomaly_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_digest_schedule,
@@ -134,6 +136,7 @@ from utils.exports import (
     build_compliance_audit_trail_csv,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
+    build_workspace_anomaly_audit_html,
     build_workspace_billing_statement_html,
     build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
@@ -191,6 +194,31 @@ class WorkspaceBeforeAfterReportRequest(BaseModel):
 
 class WorkspaceSafetyBriefRequest(BaseModel):
     client_contact: str = Field(default="", max_length=100)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicAnomalyCheckRequest(BaseModel):
+    daily_budget_cap: float = Field(default=100.0, gt=0.0, le=10000000.0)
+    today_spend: float = Field(default=92.0, ge=0.0, le=10000000.0)
+    baseline_cpc: float = Field(default=2.50, gt=0.0, le=100000.0)
+    current_cpc: float = Field(default=2.65, ge=0.0, le=100000.0)
+    baseline_ctr_pct: float = Field(default=4.5, gt=0.0, le=100.0)
+    current_ctr_pct: float = Field(default=4.3, ge=0.0, le=100.0)
+    baseline_cvr_pct: float = Field(default=5.0, gt=0.0, le=100.0)
+    current_cvr_pct: float = Field(default=4.8, ge=0.0, le=100.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Search Core Campaign", max_length=120)
+
+
+class WorkspaceAnomalyAuditRequest(BaseModel):
+    today_spend: float | None = Field(default=None, ge=0.0, le=10000000.0)
+    baseline_cpc: float = Field(default=2.50, gt=0.0, le=100000.0)
+    current_cpc: float = Field(default=4.50, ge=0.0, le=100000.0)
+    baseline_ctr_pct: float = Field(default=4.5, gt=0.0, le=100.0)
+    current_ctr_pct: float = Field(default=3.1, ge=0.0, le=100.0)
+    baseline_cvr_pct: float = Field(default=5.0, gt=0.0, le=100.0)
+    current_cvr_pct: float = Field(default=2.4, ge=0.0, le=100.0)
+    campaign_name: str = Field(default="Primary Search Campaign", max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
@@ -618,6 +646,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "checklist": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html",
                 "roi_proof": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/roi-proof.html",
                 "guided_demo": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html",
+                "anomaly_guard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -682,6 +711,90 @@ async def public_guided_demo_get(request: Request) -> JSONResponse:
     currency = str(request.query_params.get("currency") or "USD").strip().upper()
     data = list_public_guided_demo_steps(currency=currency)
     return JSONResponse({"version": API_VERSION, **data}, status_code=200)
+
+
+async def public_anomaly_check_post(request: Request) -> JSONResponse:
+    """Public CORS-enabled zero-login Google Ads Spend Surge, CPC Spike & CVR Crash detector."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAnomalyCheckRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    report = evaluate_ad_spend_anomaly(
+        daily_budget_cap=req.daily_budget_cap,
+        today_spend=req.today_spend,
+        baseline_cpc=req.baseline_cpc,
+        current_cpc=req.current_cpc,
+        baseline_ctr_pct=req.baseline_ctr_pct,
+        current_ctr_pct=req.current_ctr_pct,
+        baseline_cvr_pct=req.baseline_cvr_pct,
+        current_cvr_pct=req.current_cvr_pct,
+        currency=req.currency,
+        campaign_name=req.campaign_name,
+    )
+    return JSONResponse({"version": API_VERSION, "anomaly": report}, status_code=200)
+
+
+async def workspace_anomaly_audit_post(request: Request) -> Response:
+    """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAnomalyAuditRequest(**body)
+        audit = run_workspace_anomaly_audit(
+            workspace_id=wid,
+            today_spend=req.today_spend,
+            baseline_cpc=req.baseline_cpc,
+            current_cpc=req.current_cpc,
+            baseline_ctr_pct=req.baseline_ctr_pct,
+            current_ctr_pct=req.current_ctr_pct,
+            baseline_cvr_pct=req.baseline_cvr_pct,
+            current_cvr_pct=req.current_cvr_pct,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    agency_name = str(req.agency_name or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    html_doc = build_workspace_anomaly_audit_html(audit, agency_name=agency_name)
+    slug = safe_export_slug(audit.get("workspace_name") or wid)
+    filename = f"{slug}-anomaly-freeze-report.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "agency_name": agency_name,
+            "filename": filename,
+            "anomaly_audit": audit,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
 
 
 async def workspace_safety_brief_post(request: Request) -> Response:
@@ -2763,6 +2876,7 @@ routes = [
     Route("/tools/audit-readiness", public_audit_readiness_post, methods=["POST"]),
     Route("/tools/before-after-scenarios", public_before_after_scenarios_get, methods=["GET"]),
     Route("/tools/guided-demo", public_guided_demo_get, methods=["GET"]),
+    Route("/tools/anomaly-check", public_anomaly_check_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -2823,6 +2937,7 @@ routes = [
     Route("/workspaces/{workspace_id}/onboarding-pack", workspace_onboarding_pack_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/before-after-report", workspace_before_after_report_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/safety-brief", workspace_safety_brief_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/anomaly-audit", workspace_anomaly_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

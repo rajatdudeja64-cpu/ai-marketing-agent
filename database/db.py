@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 25,
+            "seo_pages_count": 26,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 500,
+            "automated_ci_tests_count": 520,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -5254,6 +5254,235 @@ def build_workspace_safety_brief(
         },
         "guarantees": guarantees,
         "markdown": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def evaluate_ad_spend_anomaly(
+    daily_budget_cap: float = 100.0,
+    today_spend: float = 92.0,
+    baseline_cpc: float = 2.50,
+    current_cpc: float = 2.65,
+    baseline_ctr_pct: float = 4.5,
+    current_ctr_pct: float = 4.3,
+    baseline_cvr_pct: float = 5.0,
+    current_cvr_pct: float = 4.8,
+    currency: str = "USD",
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministically detect Google Ads spend surges, CPC inflation, CTR fatigue & CVR crashes (zero side effects)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _BEFORE_AFTER_CURRENCY_RATES:
+        cur = "USD"
+    symbol, _ = _BEFORE_AFTER_CURRENCY_RATES[cur]
+    cap_d = max(1.0, round(float(daily_budget_cap or 100.0), 2))
+    spend_t = max(0.0, round(float(today_spend or 0.0), 2))
+    b_cpc = max(0.01, round(float(baseline_cpc or 2.50), 2))
+    c_cpc = max(0.0, round(float(current_cpc or 0.0), 2))
+    b_ctr = max(0.05, round(float(baseline_ctr_pct or 4.5), 2))
+    c_ctr = max(0.0, round(float(current_ctr_pct or 0.0), 2))
+    b_cvr = max(0.05, round(float(baseline_cvr_pct or 5.0), 2))
+    c_cvr = max(0.0, round(float(current_cvr_pct or 0.0), 2))
+
+    spend_ratio = round(spend_t / cap_d, 2)
+    cpc_delta_pct = round(((c_cpc - b_cpc) / b_cpc) * 100.0, 1)
+    ctr_delta_pct = round(((c_ctr - b_ctr) / b_ctr) * 100.0, 1)
+    cvr_delta_pct = round(((c_cvr - b_cvr) / b_cvr) * 100.0, 1)
+
+    signals: list[dict] = []
+    actions: list[str] = []
+    sev_rank = {"NORMAL": 0, "WATCH": 1, "CRITICAL": 2}
+    overall = "NORMAL"
+
+    def _bump(level: str):
+        nonlocal overall
+        if sev_rank[level] > sev_rank[overall]:
+            overall = level
+
+    # 1. Daily Spend Surge vs. Hard Daily Cap
+    if spend_ratio >= 1.5:
+        s_sev = "CRITICAL"
+        actions.append(f"Trigger Emergency Stop or pause campaign immediately: spend hit {spend_ratio:.2f}x hard daily cap ({symbol}{spend_t:,.2f} vs {symbol}{cap_d:,.2f}).")
+    elif spend_ratio >= 1.15:
+        s_sev = "WATCH"
+        actions.append(f"Audit hourly spend pacing: today's spend ({symbol}{spend_t:,.2f}) exceeds daily cap ({symbol}{cap_d:,.2f}) by {round((spend_ratio - 1) * 100, 1)}%.")
+    else:
+        s_sev = "NORMAL"
+    _bump(s_sev)
+    signals.append(
+        {
+            "metric": "daily_spend_ratio",
+            "label": "Daily Spend vs. Hard Cap",
+            "severity": s_sev,
+            "value": spend_ratio,
+            "detail": f"{symbol}{spend_t:,.2f} spent vs. {symbol}{cap_d:,.2f} hard daily cap ({spend_ratio:.2f}x).",
+        }
+    )
+
+    # 2. CPC Spike Detection
+    if cpc_delta_pct >= 65.0:
+        cpc_sev = "CRITICAL"
+        actions.append(f"Pause runaway keywords or cap Max CPC bids: CPC jumped +{cpc_delta_pct:.1f}% ({symbol}{b_cpc:.2f} -> {symbol}{c_cpc:.2f}).")
+    elif cpc_delta_pct >= 35.0:
+        cpc_sev = "WATCH"
+        actions.append(f"Inspect Search Terms & auction competitors: CPC rose +{cpc_delta_pct:.1f}% above baseline.")
+    else:
+        cpc_sev = "NORMAL"
+    _bump(cpc_sev)
+    signals.append(
+        {
+            "metric": "cpc_spike_pct",
+            "label": "CPC Auction Inflation",
+            "severity": cpc_sev,
+            "value": cpc_delta_pct,
+            "detail": f"CPC moved {cpc_delta_pct:+.1f}% ({symbol}{b_cpc:.2f} baseline -> {symbol}{c_cpc:.2f} current).",
+        }
+    )
+
+    # 3. CTR Crash Detection
+    if ctr_delta_pct <= -45.0:
+        ctr_sev = "CRITICAL"
+        actions.append(f"Block irrelevant search match drift & refresh RSA copy: CTR dropped {ctr_delta_pct:.1f}%.")
+    elif ctr_delta_pct <= -25.0:
+        ctr_sev = "WATCH"
+        actions.append(f"Review Search Terms report for broad-match waste: CTR declined {ctr_delta_pct:.1f}%.")
+    else:
+        ctr_sev = "NORMAL"
+    _bump(ctr_sev)
+    signals.append(
+        {
+            "metric": "ctr_drop_pct",
+            "label": "CTR Relevance & Ad Fatigue",
+            "severity": ctr_sev,
+            "value": ctr_delta_pct,
+            "detail": f"CTR moved {ctr_delta_pct:+.1f}% ({b_ctr:.2f}% -> {c_ctr:.2f}%).",
+        }
+    )
+
+    # 4. CVR Crash (Broken Landing Page / Conversion Tag)
+    if cvr_delta_pct <= -45.0:
+        cvr_sev = "CRITICAL"
+        actions.append(f"Check landing page checkout/form & conversion tag immediately: CVR crashed {cvr_delta_pct:.1f}% ({b_cvr:.2f}% -> {c_cvr:.2f}%).")
+    elif cvr_delta_pct <= -25.0:
+        cvr_sev = "WATCH"
+        actions.append(f"Audit landing page load speed & message match: CVR softened {cvr_delta_pct:.1f}%.")
+    else:
+        cvr_sev = "NORMAL"
+    _bump(cvr_sev)
+    signals.append(
+        {
+            "metric": "cvr_crash_pct",
+            "label": "Conversion Rate & Tracking Integrity",
+            "severity": cvr_sev,
+            "value": cvr_delta_pct,
+            "detail": f"CVR moved {cvr_delta_pct:+.1f}% ({b_cvr:.2f}% -> {c_cvr:.2f}%).",
+        }
+    )
+
+    excess_daily = max(0.0, spend_t - cap_d)
+    cpc_waste_daily = spend_t * max(0.0, (c_cpc - b_cpc) / max(c_cpc, 0.01)) if c_cpc > b_cpc else 0.0
+    cvr_waste_daily = spend_t * max(0.0, (b_cvr - c_cvr) / b_cvr) if cvr_delta_pct <= -25.0 else 0.0
+    daily_loss_at_risk = round(max(excess_daily, cpc_waste_daily, cvr_waste_daily), 2)
+    seven_day_loss_prevented = round(daily_loss_at_risk * 7.0, 2)
+    auto_pause = overall == "CRITICAL"
+
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:100] or "Search Core Campaign"
+    md_lines = [
+        f"## StrataMark AI Spend Anomaly Guard — {clean_camp}",
+        f"- **Severity:** `{overall}` · **Auto-Freeze Recommended:** `{'YES (PAUSE IMMEDIATELY)' if auto_pause else 'NO (MONITOR)'}`",
+        f"- **Est. 7-Day Runaway Loss Prevented:** **{symbol}{seven_day_loss_prevented:,.2f}** ({cur})",
+        "",
+        "### Signal Diagnostics",
+    ]
+    for sig in signals:
+        md_lines.append(f"- **[{sig['severity']}] {sig['label']}:** {sig['detail']}")
+    if actions:
+        md_lines.append("")
+        md_lines.append("### Immediate Containment Actions")
+        for act in actions:
+            md_lines.append(f"- [ ] {act}")
+
+    return {
+        "anomaly_version": "stratamark.anomaly_guard.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "severity": overall,
+        "auto_pause_recommended": auto_pause,
+        "spend_ratio": spend_ratio,
+        "cpc_delta_pct": cpc_delta_pct,
+        "ctr_delta_pct": ctr_delta_pct,
+        "cvr_delta_pct": cvr_delta_pct,
+        "daily_loss_at_risk": daily_loss_at_risk,
+        "seven_day_loss_prevented": seven_day_loss_prevented,
+        "signals": signals,
+        "recommended_actions": actions,
+        "markdown_alert": "\n".join(md_lines),
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_anomaly_audit(
+    workspace_id: str,
+    today_spend: float | None = None,
+    baseline_cpc: float = 2.50,
+    current_cpc: float = 4.50,
+    baseline_ctr_pct: float = 4.5,
+    current_ctr_pct: float = 3.1,
+    baseline_cvr_pct: float = 5.0,
+    current_cvr_pct: float = 2.4,
+    campaign_name: str = "Primary Search Campaign",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Evaluate an ad spend anomaly drill against a workspace's stored daily cap, currency & auto-freeze policy (secret-free)."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    alerts = get_workspace_alert_rules(ws_id, db_path=db_path)
+    cur = str(settings.get("currency") or "USD").upper()
+    cap_d = max(1.0, float(settings.get("max_daily_budget") or 100.0))
+    cap_m = max(1.0, float(settings.get("max_monthly_budget") or 3000.0))
+    spend_val = float(today_spend) if (today_spend is not None and float(today_spend) >= 0) else round(cap_d * 1.65, 2)
+
+    evaluation = evaluate_ad_spend_anomaly(
+        daily_budget_cap=cap_d,
+        today_spend=spend_val,
+        baseline_cpc=baseline_cpc,
+        current_cpc=current_cpc,
+        baseline_ctr_pct=baseline_ctr_pct,
+        current_ctr_pct=current_ctr_pct,
+        baseline_cvr_pct=baseline_cvr_pct,
+        current_cvr_pct=current_cvr_pct,
+        currency=cur,
+        campaign_name=campaign_name,
+    )
+    auto_freeze_enabled = bool(alerts.get("auto_freeze_on_critical", True))
+    would_auto_freeze = bool(auto_freeze_enabled and evaluation["auto_pause_recommended"])
+
+    return {
+        "audit_version": "stratamark.workspace_anomaly_audit.v1",
+        "workspace_id": ws_id,
+        "workspace_name": str(ws["name"]),
+        "currency": cur,
+        "stored_caps": {
+            "max_monthly_budget": round(cap_m, 2),
+            "max_daily_budget": round(cap_d, 2),
+        },
+        "workspace_auto_freeze_enabled": auto_freeze_enabled,
+        "would_trigger_auto_freeze": would_auto_freeze,
+        "evaluation": evaluation,
         "security_attestation": {
             "secrets_excluded": True,
             "google_ads_default": "PAUSED",

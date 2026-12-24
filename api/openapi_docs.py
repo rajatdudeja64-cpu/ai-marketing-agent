@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.58"
+API_VERSION = "5.59"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (62 OpenAPI routes, 25 SEO pages, 500 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (64 OpenAPI routes, 26 SEO pages, 520 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -104,6 +104,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public 4-step 60-Second Interactive Safety Walkthrough specification (overspend block, PAUSED Ads, DRAFT IG & Emergency Stop)",
                     "responses": {"200": {"description": "Structured 60-second safety walkthrough JSON"}},
+                }
+            },
+            "/tools/anomaly-check": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login deterministic Google Ads Spend Surge, CPC Spike, CTR Fatigue & CVR Crash detector with 7-day loss estimate",
+                    "responses": {"200": {"description": "4-signal spend anomaly diagnosis, auto-freeze verdict & Markdown alert JSON"}},
                 }
             },
             "/pricing": {
@@ -554,6 +561,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate a white-label secret-free 1-Page Client Safety & Trust Brief (caps, score, SHA-256 seal & 4 guarantees; ?format=json|html|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "1-Page Client Safety & Trust Brief in JSON, text/html, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/anomaly-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored daily/monthly caps (JSON or printable ?format=html)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace spend anomaly audit JSON or printable text/html incident report"}},
                 }
             },
             "/billing/webhook": {

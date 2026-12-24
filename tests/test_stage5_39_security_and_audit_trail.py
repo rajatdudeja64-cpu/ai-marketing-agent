@@ -168,7 +168,7 @@ class Stage539SecurityTrustCenterAndAuditTrailTests(unittest.TestCase):
 
     def test_health_v5_39_and_openapi_documents_26_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.58")
+        self.assertEqual(client.get("/health").json()["version"], "5.59")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 26)
         self.assertIn("/workspaces/{workspace_id}/audit-trail", spec["paths"])

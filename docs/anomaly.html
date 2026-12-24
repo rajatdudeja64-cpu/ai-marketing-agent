@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Spend Anomaly &amp; CPC Spike Guard Detector (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Detect Google Ads weekend spend surges, sudden CPC auction inflation, CTR fatigue, and broken checkout CVR crashes in seconds with zero login. Get an instant Auto-Freeze verdict, 7-day loss prevented estimate, and Slack incident alert Markdown." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html" />
+  <meta property="og:title" content="Free Google Ads Spend Anomaly &amp; CPC Spike Guard — StrataMark AI" />
+  <meta property="og:description" content="Catch 2x daily cap surges, +65% CPC spikes, and broken conversion tags before they drain a week of ad budget. Free zero-login detector across USD, GBP, EUR, and INR." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Spend Anomaly & CPC Spike Guard",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html",
+        "description": "Free zero-login Google Ads spend surge, CPC spike, CTR fatigue, and CVR crash detector with instant Auto-Freeze recommendations and Slack incident alert export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why can Google Ads spend 2x my daily budget in a single day?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Ads permits daily overdelivery up to 2x your set daily budget on high-traffic days. Monitoring daily spend against your hard cap plus sudden CPC and CVR drops catches runaway spend before a week of budget disappears."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What triggers a CRITICAL Auto-Freeze recommendation?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Any single-day spend reaching 1.5x or more of your hard daily cap, a CPC surge of +65% or higher above baseline, or a CTR/CVR drop of 45% or worse triggers a CRITICAL Auto-Freeze recommendation."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .an-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:12px; }
+    .an-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .an-field input, .an-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.9rem; box-sizing:border-box; }
+    .an-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .an-preset-btn.active { background:rgba(56,189,248,0.18); color:#bae6fd; border-color:#38bdf8; }
+    .an-table { width:100%; border-collapse:collapse; margin-top:14px; font-size:0.86rem; }
+    .an-table th, .an-table td { text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; }
+    .an-table th { color:#94a3b8; font-size:0.74rem; text-transform:uppercase; }
+    .an-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.73rem; }
+    .an-normal { background:#0d3a32; color:#6ee7b7; }
+    .an-watch { background:#3b2f0b; color:#fde68a; }
+    .an-critical { background:#450a19; color:#fda4af; }
+    .an-md { width:100%; min-height:160px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="anomaly.html" class="active">Anomaly Guard</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="roi-proof.html">Before vs. After ROI</a>
+        <a href="checklist.html">Launch Grader</a>
+        <a href="sandbox.html">Guardrail Sandbox</a>
+        <a href="templates.html">Ad Templates</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">100% Free · Zero Login · 4-Signal Spend Surge &amp; CPC Spike Guard</span>
+      <h1>Google Ads Spend Anomaly &amp; CPC Spike Guard</h1>
+      <p class="hero-sub">
+        Catch <strong>2x weekend budget surges</strong>, sudden <strong>+65% CPC auction spikes</strong>, and <strong>broken checkout CVR crashes</strong> before they drain a week of budget.
+        Get an instant Auto-Freeze verdict and copy-paste Slack/client incident alert.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Anomaly simulation presets">
+        <button type="button" class="an-preset-btn active" data-an-preset="healthy">Preset: Healthy Day</button>
+        <button type="button" class="an-preset-btn" data-an-preset="surge">Preset: Weekend Spend Surge (2.1x Cap)</button>
+        <button type="button" class="an-preset-btn" data-an-preset="crash">Preset: CPC +90% &amp; Broken Checkout</button>
+      </div>
+
+      <div class="an-grid">
+        <div class="an-field">
+          <label for="anCampaign">Campaign Name</label>
+          <input id="anCampaign" type="text" value="Search Core Campaign" maxlength="100" />
+        </div>
+        <div class="an-field">
+          <label for="anCurrency">Currency</label>
+          <select id="anCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="an-field">
+          <label for="anCap">Hard Daily Budget Cap</label>
+          <input id="anCap" type="number" min="1" step="10" value="100" />
+        </div>
+        <div class="an-field">
+          <label for="anSpend">Today's Spend So Far</label>
+          <input id="anSpend" type="number" min="0" step="10" value="92" />
+        </div>
+        <div class="an-field">
+          <label for="anBaseCpc">Baseline CPC (30d Avg)</label>
+          <input id="anBaseCpc" type="number" min="0.05" step="0.1" value="2.50" />
+        </div>
+        <div class="an-field">
+          <label for="anCurCpc">Current CPC (Today)</label>
+          <input id="anCurCpc" type="number" min="0" step="0.1" value="2.65" />
+        </div>
+        <div class="an-field">
+          <label for="anBaseCtr">Baseline CTR (%)</label>
+          <input id="anBaseCtr" type="number" min="0.1" step="0.1" value="4.5" />
+        </div>
+        <div class="an-field">
+          <label for="anCurCtr">Current CTR (%)</label>
+          <input id="anCurCtr" type="number" min="0" step="0.1" value="4.3" />
+        </div>
+        <div class="an-field">
+          <label for="anBaseCvr">Baseline CVR (%)</label>
+          <input id="anBaseCvr" type="number" min="0.1" step="0.1" value="5.0" />
+        </div>
+        <div class="an-field">
+          <label for="anCurCvr">Current CVR (%)</label>
+          <input id="anCurCvr" type="number" min="0" step="0.1" value="4.8" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Overall Severity</span><strong id="anOutSev" class="roi-green">NORMAL</strong></div>
+        <div class="roi-stat"><span>Spend vs. Hard Cap</span><strong id="anOutRatio" class="roi-cyan">0.92x</strong></div>
+        <div class="roi-stat"><span>Auto-Freeze Verdict</span><strong id="anOutFreeze" class="roi-green">MONITOR</strong></div>
+        <div class="roi-stat"><span>7-Day Loss Prevented</span><strong id="anOutPrevented" class="roi-green">$0</strong></div>
+      </div>
+
+      <table class="an-table">
+        <thead><tr><th>Signal</th><th>Status</th><th>Measured Delta</th></tr></thead>
+        <tbody id="anSignalsBody"></tbody>
+      </table>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" id="anCopyMdBtn" class="btn-cta">Copy Slack / Client Incident Alert</button>
+        <button type="button" id="anPrintBtn" class="btn-secondary">Download Printable Incident Report (HTML/PDF)</button>
+        <button type="button" id="anApiBtn" class="btn-secondary">Verify via Live REST API</button>
+      </div>
+      <p id="anStatus" class="muted" style="margin-top:10px; font-size:0.84rem;"></p>
+      <textarea id="anMdPreview" class="an-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Automate Spend Anomaly Drills Across Client Workspaces</h2>
+      <p class="muted">
+        Call our public detector via <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener"><code>POST /tools/anomaly-check</code></a>
+        or run workspace-scoped auto-freeze drills via <code>POST /workspaces/{workspace_id}/anomaly-audit</code> (`JSON` or printable `?format=html`).
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const ANOMALY_SYMBOLS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+
+    const ANOMALY_PRESETS = {
+      healthy: { campaign_name: "Search Core Campaign", daily_budget_cap: 100, today_spend: 92, baseline_cpc: 2.5, current_cpc: 2.65, baseline_ctr_pct: 4.5, current_ctr_pct: 4.3, baseline_cvr_pct: 5.0, current_cvr_pct: 4.8 },
+      surge: { campaign_name: "Weekend Brand + Non-Brand Search", daily_budget_cap: 150, today_spend: 315, baseline_cpc: 2.2, current_cpc: 3.7, baseline_ctr_pct: 4.8, current_ctr_pct: 3.4, baseline_cvr_pct: 5.2, current_cvr_pct: 4.1 },
+      crash: { campaign_name: "High-Intent Checkout Search", daily_budget_cap: 200, today_spend: 260, baseline_cpc: 3.0, current_cpc: 5.7, baseline_ctr_pct: 5.0, current_ctr_pct: 2.4, baseline_cvr_pct: 6.0, current_cvr_pct: 1.5 }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function evaluateAnomalyMetrics(cfg) {
+      const cur = ANOMALY_SYMBOLS[String(cfg.currency || "USD").toUpperCase()] ? String(cfg.currency || "USD").toUpperCase() : "USD";
+      const sym = ANOMALY_SYMBOLS[cur];
+      const cap = Math.max(1, Number(cfg.daily_budget_cap) || 100);
+      const spend = Math.max(0, Number(cfg.today_spend) || 0);
+      const bCpc = Math.max(0.01, Number(cfg.baseline_cpc) || 2.5);
+      const cCpc = Math.max(0, Number(cfg.current_cpc) || 0);
+      const bCtr = Math.max(0.05, Number(cfg.baseline_ctr_pct) || 4.5);
+      const cCtr = Math.max(0, Number(cfg.current_ctr_pct) || 0);
+      const bCvr = Math.max(0.05, Number(cfg.baseline_cvr_pct) || 5.0);
+      const cCvr = Math.max(0, Number(cfg.current_cvr_pct) || 0);
+
+      const spendRatio = Math.round((spend / cap) * 100) / 100;
+      const cpcDelta = Math.round(((cCpc - bCpc) / bCpc) * 1000) / 10;
+      const ctrDelta = Math.round(((cCtr - bCtr) / bCtr) * 1000) / 10;
+      const cvrDelta = Math.round(((cCvr - bCvr) / bCvr) * 1000) / 10;
+
+      const rank = { NORMAL: 0, WATCH: 1, CRITICAL: 2 };
+      let overall = "NORMAL";
+      const bump = (s) => { if (rank[s] > rank[overall]) overall = s; };
+
+      const sSev = spendRatio >= 1.5 ? "CRITICAL" : (spendRatio >= 1.15 ? "WATCH" : "NORMAL");
+      const cpcSev = cpcDelta >= 65 ? "CRITICAL" : (cpcDelta >= 35 ? "WATCH" : "NORMAL");
+      const ctrSev = ctrDelta <= -45 ? "CRITICAL" : (ctrDelta <= -25 ? "WATCH" : "NORMAL");
+      const cvrSev = cvrDelta <= -45 ? "CRITICAL" : (cvrDelta <= -25 ? "WATCH" : "NORMAL");
+      [sSev, cpcSev, ctrSev, cvrSev].forEach(bump);
+
+      const signals = [
+        { metric: "daily_spend_ratio", label: "Daily Spend vs. Hard Cap", severity: sSev, detail: sym + spend.toFixed(2) + " spent vs. " + sym + cap.toFixed(2) + " cap (" + spendRatio.toFixed(2) + "x)." },
+        { metric: "cpc_spike_pct", label: "CPC Auction Inflation", severity: cpcSev, detail: "CPC moved " + (cpcDelta >= 0 ? "+" : "") + cpcDelta.toFixed(1) + "% (" + sym + bCpc.toFixed(2) + " -> " + sym + cCpc.toFixed(2) + ")." },
+        { metric: "ctr_drop_pct", label: "CTR Relevance & Fatigue", severity: ctrSev, detail: "CTR moved " + (ctrDelta >= 0 ? "+" : "") + ctrDelta.toFixed(1) + "% (" + bCtr.toFixed(2) + "% -> " + cCtr.toFixed(2) + "%)." },
+        { metric: "cvr_crash_pct", label: "CVR & Conversion Tag Integrity", severity: cvrSev, detail: "CVR moved " + (cvrDelta >= 0 ? "+" : "") + cvrDelta.toFixed(1) + "% (" + bCvr.toFixed(2) + "% -> " + cCvr.toFixed(2) + "%)." }
+      ];
+
+      const excessDaily = Math.max(0, spend - cap);
+      const cpcWaste = cCpc > bCpc ? spend * ((cCpc - bCpc) / Math.max(cCpc, 0.01)) : 0;
+      const cvrWaste = cvrDelta <= -25 ? spend * Math.max(0, (bCvr - cCvr) / bCvr) : 0;
+      const dailyAtRisk = Math.round(Math.max(excessDaily, cpcWaste, cvrWaste) * 100) / 100;
+      const sevenDayPrevented = Math.round(dailyAtRisk * 7 * 100) / 100;
+
+      return {
+        campaign_name: String(cfg.campaign_name || "Search Core Campaign").trim() || "Search Core Campaign",
+        currency: cur,
+        symbol: sym,
+        severity: overall,
+        auto_pause_recommended: overall === "CRITICAL",
+        spend_ratio: spendRatio,
+        cpc_delta_pct: cpcDelta,
+        ctr_delta_pct: ctrDelta,
+        cvr_delta_pct: cvrDelta,
+        daily_loss_at_risk: dailyAtRisk,
+        seven_day_loss_prevented: sevenDayPrevented,
+        signals: signals
+      };
+    }
+
+    function buildAnomalyMarkdown(rep) {
+      const lines = [
+        "## StrataMark AI Spend Anomaly Guard - " + rep.campaign_name,
+        "- **Severity:** `" + rep.severity + "` | **Auto-Freeze:** `" + (rep.auto_pause_recommended ? "YES (PAUSE IMMEDIATELY)" : "NO (MONITOR)") + "`",
+        "- **Est. 7-Day Runaway Loss Prevented:** **" + rep.symbol + rep.seven_day_loss_prevented.toFixed(2) + "** (" + rep.currency + ")",
+        "",
+        "### 4-Signal Diagnostics"
+      ];
+      rep.signals.forEach((s) => {
+        lines.push("- **[" + s.severity + "] " + s.label + ":** " + s.detail);
+      });
+      return lines.join("\n");
+    }
+
+    function buildAnomalyPrintHtml(rep) {
+      const rows = rep.signals.map((s) => (
+        "<tr><td><strong>" + escapeHtml(s.label) + "</strong></td><td>" + escapeHtml(s.severity) + "</td><td>" + escapeHtml(s.detail) + "</td></tr>"
+      )).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Spend Anomaly Report - " +
+        escapeHtml(rep.campaign_name) +
+        "</title><style>body{font-family:-apple-system,Segoe UI,sans-serif;padding:24px;background:#070d19;color:#e2e8f0}.box{max-width:860px;margin:0 auto;background:#0f192d;border:1px solid #10b981;border-radius:14px;padding:24px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150}@media print{body{background:#fff;color:#0f172a}.box{background:#fff}}</style></head><body><div class='box'>" +
+        "<h1>StrataMark AI Spend Anomaly &amp; Auto-Freeze Report</h1><p><strong>" + escapeHtml(rep.campaign_name) +
+        "</strong> | Severity: <strong>" + escapeHtml(rep.severity) + "</strong> | 7-Day Loss Prevented: <strong>" +
+        escapeHtml(rep.symbol) + rep.seven_day_loss_prevented.toFixed(2) + "</strong></p>" +
+        "<table><thead><tr><th>Signal</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table></div></body></html>";
+    }
+
+    function initAnomalyPage() {
+      const readCfg = () => ({
+        campaign_name: document.getElementById("anCampaign").value,
+        currency: document.getElementById("anCurrency").value,
+        daily_budget_cap: parseFloat(document.getElementById("anCap").value) || 100,
+        today_spend: parseFloat(document.getElementById("anSpend").value) || 0,
+        baseline_cpc: parseFloat(document.getElementById("anBaseCpc").value) || 2.5,
+        current_cpc: parseFloat(document.getElementById("anCurCpc").value) || 0,
+        baseline_ctr_pct: parseFloat(document.getElementById("anBaseCtr").value) || 4.5,
+        current_ctr_pct: parseFloat(document.getElementById("anCurCtr").value) || 0,
+        baseline_cvr_pct: parseFloat(document.getElementById("anBaseCvr").value) || 5.0,
+        current_cvr_pct: parseFloat(document.getElementById("anCurCvr").value) || 0
+      });
+
+      const render = () => {
+        const rep = evaluateAnomalyMetrics(readCfg());
+        const sevEl = document.getElementById("anOutSev");
+        sevEl.textContent = rep.severity;
+        sevEl.className = rep.severity === "CRITICAL" ? "leak-red" : (rep.severity === "WATCH" ? "roi-cyan" : "roi-green");
+        document.getElementById("anOutRatio").textContent = rep.spend_ratio.toFixed(2) + "x";
+        const fEl = document.getElementById("anOutFreeze");
+        fEl.textContent = rep.auto_pause_recommended ? "PAUSE NOW" : "MONITOR";
+        fEl.className = rep.auto_pause_recommended ? "leak-red" : "roi-green";
+        document.getElementById("anOutPrevented").textContent = rep.symbol + Math.round(rep.seven_day_loss_prevented).toLocaleString();
+
+        document.getElementById("anSignalsBody").innerHTML = rep.signals.map((s) => (
+          "<tr><td><strong>" + escapeHtml(s.label) + "</strong></td>" +
+          "<td><span class='an-pill an-" + s.severity.toLowerCase() + "'>" + escapeHtml(s.severity) + "</span></td>" +
+          "<td>" + escapeHtml(s.detail) + "</td></tr>"
+        )).join("");
+        document.getElementById("anMdPreview").value = buildAnomalyMarkdown(rep);
+        return rep;
+      };
+
+      ["anCampaign", "anCurrency", "anCap", "anSpend", "anBaseCpc", "anCurCpc", "anBaseCtr", "anCurCtr", "anBaseCvr", "anCurCvr"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", render);
+        document.getElementById(id).addEventListener("change", render);
+      });
+
+      document.querySelectorAll("[data-an-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-an-preset]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = ANOMALY_PRESETS[btn.getAttribute("data-an-preset")] || ANOMALY_PRESETS.healthy;
+          document.getElementById("anCampaign").value = p.campaign_name;
+          document.getElementById("anCap").value = String(p.daily_budget_cap);
+          document.getElementById("anSpend").value = String(p.today_spend);
+          document.getElementById("anBaseCpc").value = String(p.baseline_cpc);
+          document.getElementById("anCurCpc").value = String(p.current_cpc);
+          document.getElementById("anBaseCtr").value = String(p.baseline_ctr_pct);
+          document.getElementById("anCurCtr").value = String(p.current_ctr_pct);
+          document.getElementById("anBaseCvr").value = String(p.baseline_cvr_pct);
+          document.getElementById("anCurCvr").value = String(p.current_cvr_pct);
+          render();
+        });
+      });
+
+      document.getElementById("anCopyMdBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById("anMdPreview").value);
+          document.getElementById("anStatus").textContent = "Copied Markdown incident alert to clipboard.";
+        } catch (err) {
+          document.getElementById("anStatus").textContent = "Copy directly from the Markdown alert box below.";
+        }
+      });
+
+      document.getElementById("anPrintBtn").addEventListener("click", () => {
+        const rep = render();
+        const blob = new Blob([buildAnomalyPrintHtml(rep)], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "stratamark-spend-anomaly-report.html";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("anStatus").textContent = "Downloaded printable HTML/PDF spend anomaly report.";
+      });
+
+      document.getElementById("anApiBtn").addEventListener("click", async () => {
+        const st = document.getElementById("anStatus");
+        st.textContent = "Verifying against live Render API POST /tools/anomaly-check...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/anomaly-check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readCfg())
+          });
+          const data = await res.json();
+          if (res.ok && data.anomaly) {
+            st.textContent = "Live API v" + data.version + " confirmed: " + data.anomaly.severity + " (Auto-Freeze: " + data.anomaly.auto_pause_recommended + ").";
+          } else {
+            st.textContent = "API returned status " + res.status + ".";
+          }
+        } catch (err) {
+          st.textContent = "Live API waking up or offline; client-side anomaly detector remains 100% deterministic.";
+        }
+      });
+
+      render();
+    }
+
+    initAnomalyPage();
+  </script>
+</body>
+</html>

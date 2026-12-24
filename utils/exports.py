@@ -1689,3 +1689,91 @@ def build_workspace_safety_brief_html(
   </div>
 </body>
 </html>"""
+
+
+def build_workspace_anomaly_audit_html(
+    audit: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Spend Anomaly & Auto-Freeze Incident Report."""
+    a = audit or {}
+    ev = a.get("evaluation") or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(a.get("workspace_name") or "Workspace").strip())
+    ws_id = html.escape(str(a.get("workspace_id") or "default").strip())
+    camp = html.escape(str(ev.get("campaign_name") or "Primary Campaign"))
+    sev = html.escape(str(ev.get("severity") or "NORMAL"))
+    cur = html.escape(str(ev.get("currency") or a.get("currency") or "USD"))
+    sym = html.escape(str(ev.get("symbol") or "$"))
+    prevented = float(ev.get("seven_day_loss_prevented") or 0.0)
+    caps = a.get("stored_caps") or {}
+    freeze_txt = "AUTO-FREEZE TRIGGERED (PAUSED)" if a.get("would_trigger_auto_freeze") else "MONITORING ACTIVE"
+    generated = html.escape(str(a.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    sig_rows = "\n".join(
+        f"<tr><td><strong>{html.escape(str(s.get('label', '')))}</strong></td>"
+        f"<td><span class='pill pill-{html.escape(str(s.get('severity', 'NORMAL')).lower())}'>{html.escape(str(s.get('severity', 'NORMAL')))}</span></td>"
+        f"<td>{html.escape(str(s.get('detail', '')))}</td></tr>"
+        for s in (ev.get("signals") or [])
+    )
+    act_items = "\n".join(f"<li>{html.escape(str(item))}</li>" for item in (ev.get("recommended_actions") or []))
+    act_block = (
+        f"<h2 style='font-size:1.02rem; margin-top:18px;'>Immediate Containment Actions</h2><ul>{act_items}</ul>"
+        if act_items
+        else "<p class='muted' style='margin-top:16px;'>All anomaly signals are within normal operating thresholds.</p>"
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spend Anomaly &amp; Auto-Freeze Report — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:920px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.08rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:0.85rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; font-size:0.74rem; text-transform:uppercase; }}
+    .pill {{ display:inline-block; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.73rem; }}
+    .pill-normal {{ background:#0d3a32; color:#6ee7b7; }}
+    .pill-watch {{ background:#3b2f0b; color:#fde68a; }}
+    .pill-critical {{ background:#450a19; color:#fda4af; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi {{ background:#f8fafc; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Ad Spend Anomaly &amp; CPC Spike Guard Report</div>
+        <h1>{ws_name} — {camp}</h1>
+        <div class="muted">Workspace: <code>{ws_id}</code> ({cur}) · Evaluated: {generated} UTC</div>
+      </div>
+      <div><span class="pill pill-{sev.lower()}">SEVERITY: {sev}</span></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Hard Daily Cap</span><strong>{sym}{float(caps.get('max_daily_budget') or 0.0):,.0f}/day</strong></div>
+      <div class="kpi"><span>Spend vs. Cap Ratio</span><strong>{float(ev.get('spend_ratio') or 0.0):.2f}x</strong></div>
+      <div class="kpi"><span>7-Day Loss Prevented</span><strong>{sym}{prevented:,.2f}</strong></div>
+      <div class="kpi"><span>Guardrail Action</span><strong>{freeze_txt}</strong></div>
+    </div>
+
+    <h2 style="font-size:1.02rem; margin-bottom:6px;">4-Signal Anomaly Diagnostics</h2>
+    <table><thead><tr><th>Signal</th><th>Status</th><th>Measured Delta</th></tr></thead><tbody>{sig_rows}</tbody></table>
+    {act_block}
+
+    <div class="foot">Secret-Free Incident Drill Report · Zero OAuth tokens, webhook secrets, API keys, or PII included · Google Ads starts PAUSED · Instagram starts DRAFT.</div>
+  </div>
+</body>
+</html>"""

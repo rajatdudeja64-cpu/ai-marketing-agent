@@ -90,6 +90,7 @@ from database.db import (
     list_workspaces,
     record_campaign_signoff,
     revoke_workspace_api_key,
+    run_workspace_anomaly_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
     seed_calm_instagram_schedule,
@@ -127,6 +128,7 @@ from utils.exports import (
     build_negative_keywords_csv,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
+    build_workspace_anomaly_audit_html,
     build_workspace_billing_statement_html,
     build_workspace_compliance_certificate_html,
     build_workspace_negative_library_csv,
@@ -136,7 +138,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.58")
+init_sentry_telemetry(release="stratamark-ai@5.59")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -683,6 +685,16 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-client-safety-brief.html",
                 mime="text/html",
                 key=f"dl_safety_brief_html_{active_workspace_id}",
+                width="stretch",
+            )
+            _anom_audit = run_workspace_anomaly_audit(active_workspace_id, db_path=_db_path)
+            _anom_html = build_workspace_anomaly_audit_html(_anom_audit, agency_name="StrataMark AI")
+            st.download_button(
+                "Download Spend Anomaly & Freeze Drill Report (HTML/PDF)",
+                data=_anom_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-anomaly-freeze-report.html",
+                mime="text/html",
+                key=f"dl_anomaly_audit_html_{active_workspace_id}",
                 width="stretch",
             )
         with st.expander("Manage Client Plan Tier", expanded=False):
