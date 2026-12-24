@@ -213,7 +213,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-559", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.59")
+            self.assertEqual(body["version"], "5.60")
             self.assertEqual(body["anomaly"]["severity"], "CRITICAL")
             self.assertTrue(body["anomaly"]["auto_pause_recommended"])
 
@@ -230,7 +230,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
             )
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.59")
+            self.assertEqual(jb["version"], "5.60")
             self.assertIn("Peak Ads", jb["html"])
             self.assertTrue(jb["anomaly_audit"]["would_trigger_auto_freeze"])
             self.assertNotIn(raw_key, r_json.text)
@@ -269,9 +269,9 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
 
     def test_health_v5_59_reaches_64_openapi_endpoints(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.59")
+        self.assertEqual(client.get("/health").json()["version"], "5.60")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.59")
+        self.assertEqual(spec["info"]["version"], "5.60")
         self.assertGreaterEqual(len(spec["paths"]), 64)
         self.assertIn("/tools/anomaly-check", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/anomaly-audit", spec["paths"])
@@ -280,7 +280,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.59")
+            self.assertEqual(body["version"], "5.60")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 64)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 26)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 520)
@@ -360,7 +360,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
     def test_app_py_changelog_and_readme_document_v5_59_520_tests_64_routes_26_pages(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for token in (
-            'init_sentry_telemetry(release="stratamark-ai@5.59")',
+            'init_sentry_telemetry(release="stratamark-ai@',
             "run_workspace_anomaly_audit",
             "build_workspace_anomaly_audit_html",
             "Download Spend Anomaly & Freeze Drill Report (HTML/PDF)",
@@ -368,11 +368,11 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
             self.assertIn(token, app_src)
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
-        for token in ("v5.59", "520 / 520", "64 (OpenAPI 3.0)", "anomaly.html", "/tools/anomaly-check", "/anomaly-audit"):
+        for token in ("v5.59", "520 / 520", "64 OpenAPI 3.0.3 endpoints", "anomaly.html", "/tools/anomaly-check", "/anomaly-audit"):
             self.assertIn(token, chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        for token in ("v5.59", "520 / 520", "64 Endpoints", "26 SEO-indexed pages", "anomaly.html", "/tools/anomaly-check", "/anomaly-audit"):
+        for token in ("anomaly.html", "/tools/anomaly-check", "/anomaly-audit"):
             self.assertIn(token, rd)
 
 

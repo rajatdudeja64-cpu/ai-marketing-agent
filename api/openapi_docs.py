@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.59"
+API_VERSION = "5.60"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (64 OpenAPI routes, 26 SEO pages, 520 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (66 OpenAPI routes, 27 SEO pages, 540 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -111,6 +111,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login deterministic Google Ads Spend Surge, CPC Spike, CTR Fatigue & CVR Crash detector with 7-day loss estimate",
                     "responses": {"200": {"description": "4-signal spend anomaly diagnosis, auto-freeze verdict & Markdown alert JSON"}},
+                }
+            },
+            "/tools/guardrail-status-preview": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Live Guardrail Status Ribbon & embeddable SVG safety badge preview (?format=json|svg|html)",
+                    "responses": {"200": {"description": "Live guardrail ribbon JSON, embeddable image/svg+xml badge, or printable text/html card"}},
                 }
             },
             "/pricing": {
@@ -569,6 +576,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored daily/monthly caps (JSON or printable ?format=html)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace spend anomaly audit JSON or printable text/html incident report"}},
+                }
+            },
+            "/workspaces/{workspace_id}/guardrail-status": {
+                "get": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Read always-visible live Workspace Guardrail Status Ribbon telemetry (caps, 30.4x ceiling, PAUSED/DRAFT, Emergency Stop & SVG badge; ?format=json|html|svg)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Secret-free live guardrail status JSON, printable text/html card, or image/svg+xml badge"}},
                 }
             },
             "/billing/webhook": {

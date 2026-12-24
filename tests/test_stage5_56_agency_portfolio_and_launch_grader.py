@@ -271,7 +271,7 @@ class Stage556AgencyPortfolioAndLaunchGraderTests(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-556", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.59")
+            self.assertEqual(body["version"], "5.60")
             self.assertEqual(body["criteria_count"], 10)
             self.assertEqual(body["total_points"], 100)
 
@@ -292,7 +292,7 @@ class Stage556AgencyPortfolioAndLaunchGraderTests(unittest.TestCase):
             self.assertEqual(res.status_code, 200)
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             body = res.json()
-            self.assertEqual(body["version"], "5.59")
+            self.assertEqual(body["version"], "5.60")
             self.assertEqual(body["readiness"]["launch_verdict"], "BLOCKED_FIX_CRITICAL_GAPS")
             self.assertEqual(body["readiness"]["pacing_math"]["projected_monthly_30_4x"], 6080.0)
 
@@ -307,7 +307,7 @@ class Stage556AgencyPortfolioAndLaunchGraderTests(unittest.TestCase):
             r_json = client.get(f"/agency/portfolio-summary?workspace_ids={ws1['id']},{ws2['id']}&agency_name=Northstar+Media")
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.59")
+            self.assertEqual(jb["version"], "5.60")
             self.assertEqual(jb["portfolio"]["workspace_count"], 2)
             self.assertIn("Northstar Media", jb["html"])
             self.assertNotIn(raw_key, r_json.text)
@@ -338,15 +338,15 @@ class Stage556AgencyPortfolioAndLaunchGraderTests(unittest.TestCase):
     def test_health_v5_56_openapi_58_paths_and_public_metrics_460_tests_23_pages(self):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
-            self.assertEqual(client.get("/health").json()["version"], "5.59")
+            self.assertEqual(client.get("/health").json()["version"], "5.60")
             spec = client.get("/openapi.json").json()
-            self.assertEqual(spec["info"]["version"], "5.59")
+            self.assertEqual(spec["info"]["version"], "5.60")
             self.assertGreaterEqual(len(spec["paths"]), 58)
             for path in ("/tools/launch-rubric", "/tools/audit-readiness", "/agency/portfolio-summary"):
                 self.assertIn(path, spec["paths"])
 
             metrics = client.get("/metrics/public-summary").json()
-            self.assertEqual(metrics["version"], "5.59")
+            self.assertEqual(metrics["version"], "5.60")
             self.assertGreaterEqual(metrics["milestones"]["openapi_endpoints"], 58)
             self.assertGreaterEqual(metrics["milestones"]["seo_indexed_pages"], 23)
             self.assertGreaterEqual(metrics["milestones"]["automated_ci_tests"], 460)

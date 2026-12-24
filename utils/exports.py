@@ -1777,3 +1777,136 @@ def build_workspace_anomaly_audit_html(
   </div>
 </body>
 </html>"""
+
+
+def build_guardrail_status_badge_svg(status_doc: dict) -> str:
+    """Build an XSS-safe, embeddable SVG shield badge summarizing live workspace guardrail status."""
+    s = status_doc or {}
+    caps = s.get("caps") or {}
+    sym = str(s.get("symbol") or "$")
+    cap_d = float(caps.get("max_daily_budget") or 0.0)
+    estop = bool(s.get("emergency_stop_engaged"))
+    grade = str(s.get("grade") or "A+")
+
+    left_text = "StrataMark AI Guardrails"
+    if estop:
+        right_text = "EMERGENCY STOP · FROZEN"
+        right_bg = "#be123c"
+    elif s.get("protection_state") == "CAP_PACING_WARNING":
+        right_text = f"{grade} · {sym}{cap_d:,.0f}/day · 30.4x WARN"
+        right_bg = "#b45309"
+    else:
+        right_text = f"{grade} · {sym}{cap_d:,.0f}/day · PAUSED/DRAFT"
+        right_bg = "#059669"
+
+    safe_left = html.escape(left_text)
+    safe_right = html.escape(right_text)
+    left_w = 166
+    right_w = max(170, len(right_text) * 7 + 26)
+    total_w = left_w + right_w
+    right_cx = left_w + (right_w // 2)
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{total_w}" height="28" role="img" '
+        f'aria-label="{safe_left}: {safe_right}">'
+        f'<title>{safe_left}: {safe_right}</title>'
+        f'<clipPath id="smkBadgeR"><rect width="{total_w}" height="28" rx="6" fill="#fff"/></clipPath>'
+        f'<g clip-path="url(#smkBadgeR)">'
+        f'<rect width="{left_w}" height="28" fill="#0f172a"/>'
+        f'<rect x="{left_w}" width="{right_w}" height="28" fill="{right_bg}"/>'
+        f'</g>'
+        f'<g fill="#f8fafc" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" font-weight="700">'
+        f'<text x="{left_w // 2}" y="18">{safe_left}</text>'
+        f'<text x="{right_cx}" y="18">{safe_right}</text>'
+        f'</g></svg>'
+    )
+
+
+def build_workspace_guardrail_status_html(
+    status_doc: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Live Workspace Guardrail Status Card (HTML/PDF)."""
+    s = status_doc or {}
+    caps = s.get("caps") or {}
+    defs = s.get("defaults") or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(s.get("workspace_name") or "Workspace").strip())
+    ws_id = html.escape(str(s.get("workspace_id") or "preview").strip())
+    plan_tier = html.escape(str(s.get("plan_tier") or "FREE").strip())
+    cur = html.escape(str(s.get("currency") or "USD").strip())
+    sym = html.escape(str(s.get("symbol") or "$"))
+    label = html.escape(str(s.get("protection_label") or "ACTIVE PROTECTION"))
+    grade = html.escape(str(s.get("grade") or "A+"))
+    estop = bool(s.get("emergency_stop_engaged"))
+    hygiene = int(s.get("hygiene_score") or 0)
+    cert_id = html.escape(str(s.get("certificate_id") or "LIVE-PREVIEW"))
+    fp = html.escape(str(s.get("sha256_fingerprint") or "deterministic-preview"))
+    evaluated = html.escape(str(s.get("evaluated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    state_color = "#fda4af" if estop else ("#fde68a" if s.get("protection_state") == "CAP_PACING_WARNING" else "#6ee7b7")
+    state_bg = "#450a19" if estop else ("#3b2f0b" if s.get("protection_state") == "CAP_PACING_WARNING" else "#0d3a32")
+
+    pill_cards = "\n".join(
+        f"<div class='kpi'><span>{html.escape(str(p.get('label', '')))}</span>"
+        f"<strong class='st-{html.escape(str(p.get('status', 'SAFE')).lower())}'>{html.escape(str(p.get('value', '')))}</strong></div>"
+        for p in (s.get("pills") or [])
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Guardrail Status Card — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:920px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .banner {{ margin:16px 0; padding:12px 16px; border-radius:12px; background:{state_bg}; color:{state_color}; font-weight:700; font-size:0.9rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:16px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.02rem; }}
+    .st-safe {{ color:#6ee7b7; }}
+    .st-warn {{ color:#fde68a; }}
+    .st-critical {{ color:#fda4af; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi {{ background:#f8fafc; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Always-Visible Workspace Guardrail Status Card</div>
+        <h1>{ws_name}</h1>
+        <div class="muted">Workspace: <code>{ws_id}</code> ({plan_tier} · {cur}) · Checked: {evaluated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.4rem; font-weight:800; color:{state_color};">Grade: {grade}</div>
+        <div class="muted">Hygiene: {hygiene}/100 · Seal: <code>{cert_id}</code></div>
+      </div>
+    </div>
+
+    <div class="banner">{label}</div>
+
+    <div class="kpis">{pill_cards}</div>
+
+    <div class="muted">
+      Safe Daily Recommended Ceiling: <strong>{sym}{float(caps.get('safe_daily_recommended') or 0.0):,.2f}/day</strong> ·
+      Auto-Freeze on Critical Anomaly: <strong>{'ENABLED' if defs.get('auto_freeze_on_critical') else 'DISABLED'}</strong> ·
+      Encrypted Channels: <strong>{int(defs.get('connected_channels_count') or 0)}/2 ({html.escape(str(defs.get('vault_encryption') or 'Fernet AES-128'))})</strong> ·
+      Active Negatives: <strong>{int(defs.get('negative_keywords_count') or 0)}</strong>
+    </div>
+
+    <div class="foot">
+      <span>Fingerprint: <code>{fp}</code></span>
+      <span>Secret-Free Live Guardrail Status · Zero OAuth tokens, webhook secrets, API keys, or PII included</span>
+    </div>
+  </div>
+</body>
+</html>"""

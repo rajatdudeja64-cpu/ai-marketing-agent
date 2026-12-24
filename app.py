@@ -1,4 +1,5 @@
 import hmac
+import html as html_lib
 import json
 import os
 from pathlib import Path
@@ -53,6 +54,7 @@ from database.db import (
     build_signed_webhook_preview,
     build_workspace_before_after_report,
     build_workspace_digest_schedule_preview,
+    build_workspace_guardrail_status,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
     build_workspace_safety_brief,
@@ -124,6 +126,7 @@ from utils.exports import (
     build_compliance_audit_trail_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
+    build_guardrail_status_badge_svg,
     build_instagram_calendar_csv,
     build_negative_keywords_csv,
     build_webhook_deliveries_csv,
@@ -131,6 +134,7 @@ from utils.exports import (
     build_workspace_anomaly_audit_html,
     build_workspace_billing_statement_html,
     build_workspace_compliance_certificate_html,
+    build_workspace_guardrail_status_html,
     build_workspace_negative_library_csv,
     build_workspace_onboarding_pack_html,
     build_workspace_safety_brief_html,
@@ -138,7 +142,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.59")
+init_sentry_telemetry(release="stratamark-ai@5.60")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -697,6 +701,25 @@ with st.sidebar:
                 key=f"dl_anomaly_audit_html_{active_workspace_id}",
                 width="stretch",
             )
+            _gr_status = build_workspace_guardrail_status(active_workspace_id, db_path=_db_path)
+            _gr_html = build_workspace_guardrail_status_html(_gr_status, agency_name="StrataMark AI")
+            _gr_svg = build_guardrail_status_badge_svg(_gr_status)
+            st.download_button(
+                "Download Live Guardrail Status Card (HTML/PDF)",
+                data=_gr_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-guardrail-status-card.html",
+                mime="text/html",
+                key=f"dl_guardrail_status_html_{active_workspace_id}",
+                width="stretch",
+            )
+            st.download_button(
+                "Download Live Guardrail Shield Badge (SVG)",
+                data=_gr_svg.encode("utf-8"),
+                file_name=f"{_bp_slug}-guardrail-badge.svg",
+                mime="image/svg+xml",
+                key=f"dl_guardrail_badge_svg_{active_workspace_id}",
+                width="stretch",
+            )
         with st.expander("Manage Client Plan Tier", expanded=False):
             tier_list = list(PLAN_RUN_LIMITS)
             cur_tier = ws_usage.get("plan_tier", "FREE")
@@ -937,6 +960,52 @@ if not is_admin_session:
         for step in onboarding["steps"]:
             marker = "✅" if step["done"] else "⬜"
             st.markdown(f"{marker} **{step['title']}** — {step['hint']}")
+
+try:
+    _live_ribbon = build_workspace_guardrail_status(
+        active_workspace_id,
+        emergency_stop=bool(emergency_stop),
+        db_path=_db_path,
+    )
+    _rb_cur = str(st.session_state.get("biz_currency") or _live_ribbon["currency"]).upper()
+    _rb_sym = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}.get(_rb_cur, "$")
+    _rb_daily = float(max_daily)
+    _rb_monthly = float(max_monthly)
+    _rb_30_4x = round(_rb_daily * 30.4, 2)
+    _rb_30_4x_ok = _rb_30_4x <= round(_rb_monthly * 1.05, 2)
+    _rb_estop = bool(emergency_stop)
+    _rb_border = "#f43f5e" if _rb_estop else ("#f59e0b" if not _rb_30_4x_ok else "#10b981")
+    _rb_bg = "rgba(190,18,60,0.14)" if _rb_estop else ("rgba(180,83,9,0.14)" if not _rb_30_4x_ok else "rgba(16,185,129,0.10)")
+    _rb_headline = (
+        "EMERGENCY STOP ENGAGED — ALL AD SPEND & PUBLISHING FROZEN"
+        if _rb_estop
+        else (
+            f"LIVE GUARDRAIL RIBBON ACTIVE · GRADE {_live_ribbon['grade']} · ZERO AUTO-SPEND ENFORCED"
+            if _rb_30_4x_ok
+            else f"LIVE GUARDRAIL RIBBON · 30.4x DAILY CEILING WARNING ({_rb_sym}{_rb_30_4x:,.0f} > {_rb_sym}{_rb_monthly:,.0f})"
+        )
+    )
+    _rb_conn = int((_live_ribbon.get("channels") or {}).get("connected_count") or 0)
+    st.markdown(
+        f"""
+        <div style="border:1px solid {_rb_border}; background:{_rb_bg}; border-radius:12px; padding:12px 16px; margin-bottom:12px;">
+          <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px;">
+            🛡️ {html_lib.escape(_rb_headline)}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.82rem; opacity:0.95;">
+            <span><strong>Daily Cap:</strong> {html_lib.escape(_rb_sym)}{_rb_daily:,.0f}/day</span>
+            <span><strong>Monthly Cap:</strong> {html_lib.escape(_rb_sym)}{_rb_monthly:,.0f}/mo ({html_lib.escape(_rb_cur)})</span>
+            <span><strong>Google Ads:</strong> PAUSED by Default</span>
+            <span><strong>Instagram:</strong> DRAFT (Human Approval)</span>
+            <span><strong>Emergency Stop:</strong> {'ENGAGED' if _rb_estop else 'ARMED & READY'}</span>
+            <span><strong>Vault:</strong> {_rb_conn}/2 Encrypted (Fernet AES-128)</span>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+except ValueError:
+    pass
 
 try:
     ws_summary = get_workspace_executive_summary(active_workspace_id, db_path=_db_path)

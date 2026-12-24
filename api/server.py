@@ -60,9 +60,11 @@ from database.db import (
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
     build_agency_portfolio_rollup,
+    build_public_guardrail_status_preview,
     build_signed_webhook_preview,
     build_workspace_before_after_report,
     build_workspace_digest_schedule_preview,
+    build_workspace_guardrail_status,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
     build_workspace_safety_brief,
@@ -134,11 +136,13 @@ from utils.exports import (
     build_campaign_signoffs_csv,
     build_cap_history_csv,
     build_compliance_audit_trail_csv,
+    build_guardrail_status_badge_svg,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
     build_workspace_billing_statement_html,
     build_workspace_compliance_certificate_html,
+    build_workspace_guardrail_status_html,
     build_workspace_negative_library_csv,
     build_workspace_onboarding_pack_html,
     build_workspace_safety_brief_html,
@@ -647,6 +651,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "roi_proof": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/roi-proof.html",
                 "guided_demo": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html",
                 "anomaly_guard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html",
+                "guardrails_ribbon": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -735,6 +740,97 @@ async def public_anomaly_check_post(request: Request) -> JSONResponse:
         campaign_name=req.campaign_name,
     )
     return JSONResponse({"version": API_VERSION, "anomaly": report}, status_code=200)
+
+
+def _parse_bool_query(raw_val: str | None, default: bool = False) -> bool:
+    if raw_val is None:
+        return default
+    low = str(raw_val).strip().lower()
+    if low in ("1", "true", "yes", "on"):
+        return True
+    if low in ("0", "false", "no", "off"):
+        return False
+    return default
+
+
+async def public_guardrail_status_preview_get(request: Request) -> Response:
+    """Public CORS-enabled Live Guardrail Status Ribbon & embeddable SVG badge preview (?format=json|svg|html)."""
+    qp = request.query_params
+    try:
+        max_monthly = float(qp.get("max_monthly_budget") or 3000.0)
+        max_daily = float(qp.get("max_daily_budget") or 100.0)
+        conn_ch = int(qp.get("connected_channels") or 2)
+        neg_cnt = int(qp.get("negative_keywords_count") or 42)
+    except ValueError:
+        return JSONResponse({"error": "Numeric budget/count query parameters must be valid numbers."}, status_code=422)
+
+    status_doc = build_public_guardrail_status_preview(
+        workspace_name=str(qp.get("workspace_name") or "StrataMark Demo Workspace"),
+        currency=str(qp.get("currency") or "USD"),
+        max_monthly_budget=max_monthly,
+        max_daily_budget=max_daily,
+        emergency_stop=_parse_bool_query(qp.get("emergency_stop"), False),
+        connected_channels=conn_ch,
+        negative_keywords_count=neg_cnt,
+        auto_freeze_on_critical=_parse_bool_query(qp.get("auto_freeze_on_critical"), True),
+    )
+    svg_doc = build_guardrail_status_badge_svg(status_doc)
+    fmt = str(qp.get("format", "json")).strip().lower()
+    if fmt == "svg":
+        return Response(content=svg_doc, media_type="image/svg+xml; charset=utf-8")
+    if fmt == "html":
+        html_doc = build_workspace_guardrail_status_html(status_doc, agency_name="StrataMark AI")
+        return Response(content=html_doc, media_type="text/html; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "guardrail_status": status_doc, "badge_svg": svg_doc},
+        status_code=200,
+    )
+
+
+async def workspace_guardrail_status_get(request: Request) -> Response:
+    """Read live always-visible Workspace Guardrail Status Ribbon telemetry (?format=json|html|svg)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    qp = request.query_params
+    estop = _parse_bool_query(qp.get("emergency_stop"), False)
+    try:
+        status_doc = build_workspace_guardrail_status(
+            workspace_id=wid,
+            emergency_stop=estop,
+            db_path=get_default_db_path(),
+        )
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    agency_name = str(qp.get("agency_name") or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    svg_doc = build_guardrail_status_badge_svg(status_doc)
+    html_doc = build_workspace_guardrail_status_html(status_doc, agency_name=agency_name)
+    slug = safe_export_slug(status_doc.get("workspace_name") or wid)
+    filename = f"{slug}-guardrail-status-card.html"
+    fmt = str(qp.get("format", "json")).strip().lower()
+    if fmt == "svg":
+        return Response(content=svg_doc, media_type="image/svg+xml; charset=utf-8")
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "agency_name": agency_name,
+            "filename": filename,
+            "guardrail_status": status_doc,
+            "badge_svg": svg_doc,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
 
 
 async def workspace_anomaly_audit_post(request: Request) -> Response:
@@ -2877,6 +2973,7 @@ routes = [
     Route("/tools/before-after-scenarios", public_before_after_scenarios_get, methods=["GET"]),
     Route("/tools/guided-demo", public_guided_demo_get, methods=["GET"]),
     Route("/tools/anomaly-check", public_anomaly_check_post, methods=["POST"]),
+    Route("/tools/guardrail-status-preview", public_guardrail_status_preview_get, methods=["GET"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -2938,6 +3035,7 @@ routes = [
     Route("/workspaces/{workspace_id}/before-after-report", workspace_before_after_report_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/safety-brief", workspace_safety_brief_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/anomaly-audit", workspace_anomaly_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/guardrail-status", workspace_guardrail_status_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

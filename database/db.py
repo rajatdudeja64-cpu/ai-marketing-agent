@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 26,
+            "seo_pages_count": 27,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 520,
+            "automated_ci_tests_count": 540,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -5490,3 +5490,182 @@ def run_workspace_anomaly_audit(
         },
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
     }
+
+
+def build_public_guardrail_status_preview(
+    workspace_name: str = "StrataMark Demo Workspace",
+    currency: str = "USD",
+    max_monthly_budget: float = 3000.0,
+    max_daily_budget: float = 100.0,
+    emergency_stop: bool = False,
+    connected_channels: int = 2,
+    negative_keywords_count: int = 42,
+    auto_freeze_on_critical: bool = True,
+) -> dict:
+    """Compute a deterministic, secret-free Live Guardrail Status Ribbon telemetry snapshot."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _BEFORE_AFTER_CURRENCY_RATES:
+        cur = "USD"
+    symbol, _ = _BEFORE_AFTER_CURRENCY_RATES[cur]
+
+    clean_name = str(workspace_name or "StrataMark Demo Workspace").strip()[:80] or "StrataMark Demo Workspace"
+    cap_m = max(100.0, round(float(max_monthly_budget or 3000.0), 2))
+    cap_d = max(10.0, round(float(max_daily_budget or 100.0), 2))
+    conn_ch = max(0, min(2, int(connected_channels or 0)))
+    neg_cnt = max(0, int(negative_keywords_count or 0))
+    auto_freeze = bool(auto_freeze_on_critical)
+    estop = bool(emergency_stop)
+
+    projected_30_4x = round(cap_d * 30.4, 2)
+    safe_daily_recommended = round(cap_m / 30.4, 2)
+    pacing_safe = projected_30_4x <= round(cap_m * 1.05, 2)
+
+    if estop:
+        state = "EMERGENCY_STOP_FROZEN"
+        label = "EMERGENCY STOP ENGAGED — ALL AD SPEND & PUBLISHING FROZEN"
+        grade = "FROZEN"
+    elif not pacing_safe:
+        state = "CAP_PACING_WARNING"
+        label = "ACTIVE PROTECTION — DAILY CAP EXCEEDS 30.4x MONTHLY CEILING"
+        grade = "B"
+    elif auto_freeze and neg_cnt >= 15:
+        state = "ACTIVE_PROTECTED"
+        label = "ACTIVE PROTECTION — HARD CAPS & HUMAN APPROVAL LOCKED"
+        grade = "A+"
+    else:
+        state = "ACTIVE_PROTECTED"
+        label = "ACTIVE PROTECTION — HARD CAPS & HUMAN APPROVAL LOCKED"
+        grade = "A"
+
+    pills = [
+        {
+            "key": "emergency_stop",
+            "label": "Emergency Stop",
+            "value": "ENGAGED (FROZEN)" if estop else "ARMED & READY",
+            "status": "CRITICAL" if estop else "SAFE",
+        },
+        {
+            "key": "daily_cap",
+            "label": "Hard Daily Cap",
+            "value": f"{symbol}{cap_d:,.0f}/day",
+            "status": "SAFE" if pacing_safe else "WARN",
+        },
+        {
+            "key": "monthly_cap",
+            "label": "Hard Monthly Cap",
+            "value": f"{symbol}{cap_m:,.0f}/mo ({cur})",
+            "status": "SAFE",
+        },
+        {
+            "key": "pacing_30_4x",
+            "label": "30.4x Ceiling Check",
+            "value": (
+                f"SAFE ({symbol}{projected_30_4x:,.0f})"
+                if pacing_safe
+                else f"WARN ({symbol}{projected_30_4x:,.0f} > cap)"
+            ),
+            "status": "SAFE" if pacing_safe else "WARN",
+        },
+        {
+            "key": "google_ads_default",
+            "label": "Google Ads Default",
+            "value": "PAUSED (Zero Auto-Spend)",
+            "status": "SAFE",
+        },
+        {
+            "key": "instagram_default",
+            "label": "Instagram Default",
+            "value": "DRAFT (Human Approval)",
+            "status": "SAFE",
+        },
+    ]
+
+    return {
+        "ribbon_version": "stratamark.guardrail_ribbon.v1",
+        "workspace_name": clean_name,
+        "currency": cur,
+        "symbol": symbol,
+        "protection_state": state,
+        "protection_label": label,
+        "grade": grade,
+        "emergency_stop_engaged": estop,
+        "caps": {
+            "max_daily_budget": cap_d,
+            "max_monthly_budget": cap_m,
+            "projected_30_4x_ceiling": projected_30_4x,
+            "safe_daily_recommended": safe_daily_recommended,
+            "pacing_30_4x_safe": pacing_safe,
+        },
+        "defaults": {
+            "google_ads_status": "PAUSED",
+            "instagram_status": "DRAFT",
+            "auto_freeze_on_critical": auto_freeze,
+            "vault_encryption": "Fernet AES-128-CBC + HMAC-SHA256",
+            "connected_channels_count": conn_ch,
+            "negative_keywords_count": neg_cnt,
+        },
+        "pills": pills,
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "zero_auto_spend_enforced": True,
+        },
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def build_workspace_guardrail_status(
+    workspace_id: str,
+    emergency_stop: bool = False,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a live, secret-free Guardrail Status Ribbon snapshot from one workspace's real stored settings."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    alerts = get_workspace_alert_rules(ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    from database.vault import get_workspace_integrations_status
+
+    vault_st = get_workspace_integrations_status(ws_id, db_path=db_path)
+    connected_count = int(bool(vault_st.get("has_instagram_token"))) + int(bool(vault_st.get("has_google_ads_token")))
+
+    ribbon = build_public_guardrail_status_preview(
+        workspace_name=str(settings.get("business_name") or ws["name"] or ws_id),
+        currency=str(settings.get("currency") or "USD"),
+        max_monthly_budget=float(settings.get("max_monthly_budget") or ws["max_monthly_budget"] or 25000.0),
+        max_daily_budget=float(settings.get("max_daily_budget") or ws["max_daily_budget"] or 1000.0),
+        emergency_stop=bool(emergency_stop),
+        connected_channels=connected_count,
+        negative_keywords_count=len(negatives),
+        auto_freeze_on_critical=bool(alerts.get("auto_freeze_on_critical", True)),
+    )
+    ribbon.update(
+        {
+            "workspace_id": ws_id,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "hygiene_score": int(score_doc.get("score") or 0),
+            "hygiene_grade": str(score_doc.get("grade") or "A"),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+            "channels": {
+                "google_ads_connected": bool(vault_st.get("has_google_ads_token")),
+                "instagram_connected": bool(vault_st.get("has_instagram_token")),
+                "connected_count": connected_count,
+            },
+        }
+    )
+    return ribbon

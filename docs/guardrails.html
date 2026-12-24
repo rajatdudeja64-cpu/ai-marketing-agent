@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Workspace Guardrail Status Ribbon &amp; Embeddable Safety Badge (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Preview StrataMark AI's always-visible workspace Guardrail Status Ribbon, test hard daily/monthly spend caps, 30.4x overdelivery protection, Emergency Stop freeze mode, and generate an embeddable SVG safety badge with zero login." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html" />
+  <meta property="og:title" content="Live Workspace Guardrail Status Ribbon &amp; Safety Badge Builder — StrataMark AI" />
+  <meta property="og:description" content="See how StrataMark AI keeps hard spend caps, PAUSED Google Ads, DRAFT Instagram, and Emergency Stop visible at the top of every workspace—never buried in settings." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Live Workspace Guardrail Status Ribbon & Safety Badge Builder",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html",
+        "description": "Free zero-login interactive workspace guardrail status ribbon previewer and embeddable SVG safety badge generator across USD, GBP, EUR, and INR.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are guardrail settings visible inside the actual StrataMark AI workspace dashboard?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. An always-visible Live Guardrail Status Ribbon sits permanently at the top of the StrataMark AI Control Center workspace showing your active daily cap, monthly cap, 30.4x ceiling check, PAUSED Google Ads lock, DRAFT Instagram lock, encrypted vault count, and Emergency Stop state."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when Emergency Stop is toggled on?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The top guardrail ribbon immediately turns crimson (EMERGENCY STOP ENGAGED), the status grade switches to FROZEN, and all multi-agent runs, Google Ads campaign launches, and Instagram publishing buttons are locked across the workspace."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .gr-ribbon-live { border-radius:14px; padding:16px 18px; border:1px solid #10b981; background:rgba(16,185,129,0.10); transition:all 0.18s ease; }
+    .gr-ribbon-live.gr-warn { border-color:#f59e0b; background:rgba(180,83,9,0.14); }
+    .gr-ribbon-live.gr-frozen { border-color:#f43f5e; background:rgba(190,18,60,0.16); }
+    .gr-ribbon-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+    .gr-ribbon-title { font-weight:800; font-size:0.95rem; color:#f8fafc; }
+    .gr-grade-badge { padding:4px 12px; border-radius:999px; font-weight:800; font-size:0.8rem; background:#0d3a32; color:#6ee7b7; }
+    .gr-ribbon-live.gr-warn .gr-grade-badge { background:#3b2f0b; color:#fde68a; }
+    .gr-ribbon-live.gr-frozen .gr-grade-badge { background:#450a19; color:#fda4af; }
+    .gr-pills-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; }
+    .gr-pill-box { background:rgba(7,13,25,0.78); border:1px solid #1e3150; border-radius:10px; padding:10px 12px; }
+    .gr-pill-box span { display:block; font-size:0.72rem; color:#94a3b8; margin-bottom:3px; text-transform:uppercase; letter-spacing:0.04em; }
+    .gr-pill-box strong { font-size:0.86rem; color:#6ee7b7; }
+    .gr-pill-box strong.st-warn { color:#fde68a; }
+    .gr-pill-box strong.st-critical { color:#fda4af; }
+    .gr-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .gr-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .gr-field input, .gr-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.9rem; box-sizing:border-box; }
+    .gr-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .gr-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .gr-toggles { display:flex; flex-wrap:wrap; gap:18px; margin-top:14px; font-size:0.86rem; color:#e2e8f0; }
+    .gr-toggles label { display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+    .gr-badge-stage { margin-top:14px; padding:14px; border-radius:12px; background:#050a14; border:1px solid #1e3150; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .gr-code { width:100%; min-height:130px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="guardrails.html" class="active">Live Guardrails</a>
+        <a href="anomaly.html">Anomaly Guard</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="roi-proof.html">Before vs. After ROI</a>
+        <a href="checklist.html">Launch Grader</a>
+        <a href="sandbox.html">Guardrail Sandbox</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">Always Visible Inside the Product · Zero Login Preview · Embeddable SVG Shield</span>
+      <h1>Always-Visible Workspace Guardrail Status Ribbon</h1>
+      <p class="hero-sub">
+        Small business owners should never have to hunt through hidden settings tabs to know their ad budget is safe.
+        Test the exact <strong>Always-Visible Guardrail Status Ribbon</strong> that runs at the top of every StrataMark AI workspace and generate an embeddable <strong>SVG Shield Badge</strong> for client portals.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" aria-label="Live Always-Visible Workspace Guardrail Ribbon">
+      <div id="grLiveRibbon" class="gr-ribbon-live">
+        <div class="gr-ribbon-head">
+          <div id="grRibbonHeadline" class="gr-ribbon-title">ACTIVE PROTECTION — HARD CAPS &amp; HUMAN APPROVAL LOCKED</div>
+          <span id="grRibbonGrade" class="gr-grade-badge">Grade: A+</span>
+        </div>
+        <div id="grPillsRow" class="gr-pills-row"></div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;" role="group" aria-label="Guardrail ribbon presets">
+        <button type="button" class="gr-preset-btn active" data-gr-preset="safe">Preset: Protected Clinic (A+)</button>
+        <button type="button" class="gr-preset-btn" data-gr-preset="warning">Preset: 30.4x Daily Cap Trap (Warn B)</button>
+        <button type="button" class="gr-preset-btn" data-gr-preset="frozen">Preset: Emergency Stop Engaged (Frozen)</button>
+      </div>
+
+      <div class="gr-grid">
+        <div class="gr-field">
+          <label for="grWsName">Workspace / Client Name</label>
+          <input id="grWsName" type="text" value="BrightSmile Dental Clinic" maxlength="80" />
+        </div>
+        <div class="gr-field">
+          <label for="grCurrency">Currency</label>
+          <select id="grCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="gr-field">
+          <label for="grDailyCap">Hard Daily Spend Cap</label>
+          <input id="grDailyCap" type="number" min="10" step="10" value="95" />
+        </div>
+        <div class="gr-field">
+          <label for="grMonthlyCap">Hard Monthly Spend Cap</label>
+          <input id="grMonthlyCap" type="number" min="100" step="100" value="3000" />
+        </div>
+        <div class="gr-field">
+          <label for="grChannels">Encrypted OAuth Channels (0–2)</label>
+          <select id="grChannels">
+            <option value="2" selected>2 / 2 (Google Ads + Instagram)</option>
+            <option value="1">1 / 2 (Single Channel Connected)</option>
+            <option value="0">0 / 2 (Sandbox / CSV Mode)</option>
+          </select>
+        </div>
+        <div class="gr-field">
+          <label for="grNegatives">Active Negative Blockers</label>
+          <input id="grNegatives" type="number" min="0" step="5" value="42" />
+        </div>
+      </div>
+
+      <div class="gr-toggles">
+        <label><input id="grEstop" type="checkbox" /> <strong>Emergency Stop (Freeze All Spend &amp; Publishing)</strong></label>
+        <label><input id="grAutoFreeze" type="checkbox" checked /> <strong>Auto-Freeze on Critical Anomaly</strong></label>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="margin-top:0;">Embeddable Live SVG Guardrail Shield &amp; Client Handover Card</h2>
+      <div class="gr-badge-stage">
+        <div>
+          <div class="muted" style="font-size:0.78rem; margin-bottom:6px;">Live SVG Shield Preview (Zero External Dependencies):</div>
+          <div id="grSvgPreview"></div>
+        </div>
+        <div class="muted" style="font-size:0.8rem;">
+          Safe Daily Ceiling: <strong id="grSafeDaily">$98.68/day</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="grCopySvgBtn" class="btn-cta">Copy Embeddable SVG Shield</button>
+        <button type="button" id="grCopyMdBtn" class="btn-secondary">Copy Markdown Guardrail Summary</button>
+        <button type="button" id="grPrintBtn" class="btn-secondary">Download Printable Guardrail Card (HTML/PDF)</button>
+        <button type="button" id="grApiBtn" class="btn-secondary">Verify via Live REST API</button>
+      </div>
+      <p id="grStatus" class="muted" style="margin-top:10px; font-size:0.84rem;"></p>
+      <textarea id="grOutputBox" class="gr-code" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Fetch Live Workspace Guardrail Telemetry via REST API</h2>
+      <p class="muted">
+        Preview publicly via <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener"><code>GET /tools/guardrail-status-preview?format=json|svg|html</code></a>
+        or fetch your real authenticated workspace ribbon via <code>GET /workspaces/{workspace_id}/guardrail-status</code> (<code>JSON</code>, printable <code>?format=html</code>, or live <code>?format=svg</code> badge).
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const GR_SYMBOLS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+
+    const GR_PRESETS = {
+      safe: { workspace_name: "BrightSmile Dental Clinic", currency: "USD", max_daily_budget: 95, max_monthly_budget: 3000, connected_channels: 2, negative_keywords_count: 42, emergency_stop: false, auto_freeze_on_critical: true },
+      warning: { workspace_name: "Overdelivery Trap Workspace", currency: "USD", max_daily_budget: 180, max_monthly_budget: 3000, connected_channels: 2, negative_keywords_count: 10, emergency_stop: false, auto_freeze_on_critical: true },
+      frozen: { workspace_name: "Emergency Freeze Drill Client", currency: "GBP", max_daily_budget: 80, max_monthly_budget: 2500, connected_channels: 2, negative_keywords_count: 55, emergency_stop: true, auto_freeze_on_critical: true }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function evaluateGuardrailRibbon(cfg) {
+      const curRaw = String(cfg.currency || "USD").toUpperCase();
+      const cur = GR_SYMBOLS[curRaw] ? curRaw : "USD";
+      const sym = GR_SYMBOLS[cur];
+      const name = String(cfg.workspace_name || "StrataMark Demo Workspace").trim().slice(0, 80) || "StrataMark Demo Workspace";
+      const capM = Math.max(100, Math.round((Number(cfg.max_monthly_budget) || 3000) * 100) / 100);
+      const capD = Math.max(10, Math.round((Number(cfg.max_daily_budget) || 100) * 100) / 100);
+      const conn = Math.max(0, Math.min(2, parseInt(cfg.connected_channels, 10) || 0));
+      const negs = Math.max(0, parseInt(cfg.negative_keywords_count, 10) || 0);
+      const estop = Boolean(cfg.emergency_stop);
+      const autoFreeze = cfg.auto_freeze_on_critical !== false;
+
+      const proj304 = Math.round(capD * 30.4 * 100) / 100;
+      const safeDaily = Math.round((capM / 30.4) * 100) / 100;
+      const pacingSafe = proj304 <= Math.round(capM * 1.05 * 100) / 100;
+
+      let state = "ACTIVE_PROTECTED";
+      let label = "ACTIVE PROTECTION — HARD CAPS & HUMAN APPROVAL LOCKED";
+      let grade = "A";
+      if (estop) {
+        state = "EMERGENCY_STOP_FROZEN";
+        label = "EMERGENCY STOP ENGAGED — ALL AD SPEND & PUBLISHING FROZEN";
+        grade = "FROZEN";
+      } else if (!pacingSafe) {
+        state = "CAP_PACING_WARNING";
+        label = "ACTIVE PROTECTION — DAILY CAP EXCEEDS 30.4x MONTHLY CEILING";
+        grade = "B";
+      } else if (autoFreeze && negs >= 15) {
+        grade = "A+";
+      }
+
+      const pills = [
+        { key: "emergency_stop", label: "Emergency Stop", value: estop ? "ENGAGED (FROZEN)" : "ARMED & READY", status: estop ? "CRITICAL" : "SAFE" },
+        { key: "daily_cap", label: "Hard Daily Cap", value: sym + Math.round(capD).toLocaleString("en-US") + "/day", status: pacingSafe ? "SAFE" : "WARN" },
+        { key: "monthly_cap", label: "Hard Monthly Cap", value: sym + Math.round(capM).toLocaleString("en-US") + "/mo (" + cur + ")", status: "SAFE" },
+        { key: "pacing_30_4x", label: "30.4x Ceiling Check", value: pacingSafe ? ("SAFE (" + sym + Math.round(proj304).toLocaleString("en-US") + ")") : ("WARN (" + sym + Math.round(proj304).toLocaleString("en-US") + " > cap)"), status: pacingSafe ? "SAFE" : "WARN" },
+        { key: "google_ads_default", label: "Google Ads Default", value: "PAUSED (Zero Auto-Spend)", status: "SAFE" },
+        { key: "instagram_default", label: "Instagram Default", value: "DRAFT (Human Approval)", status: "SAFE" }
+      ];
+
+      return {
+        workspace_name: name,
+        currency: cur,
+        symbol: sym,
+        protection_state: state,
+        protection_label: label,
+        grade: grade,
+        emergency_stop_engaged: estop,
+        caps: {
+          max_daily_budget: capD,
+          max_monthly_budget: capM,
+          projected_30_4x_ceiling: proj304,
+          safe_daily_recommended: safeDaily,
+          pacing_30_4x_safe: pacingSafe
+        },
+        defaults: {
+          google_ads_status: "PAUSED",
+          instagram_status: "DRAFT",
+          auto_freeze_on_critical: autoFreeze,
+          connected_channels_count: conn,
+          negative_keywords_count: negs
+        },
+        pills: pills
+      };
+    }
+
+    function buildGuardrailBadgeSvg(rep) {
+      const leftText = "StrataMark AI Guardrails";
+      let rightText = rep.grade + " · " + rep.symbol + Math.round(rep.caps.max_daily_budget) + "/day · PAUSED/DRAFT";
+      let rightBg = "#059669";
+      if (rep.emergency_stop_engaged) {
+        rightText = "EMERGENCY STOP · FROZEN";
+        rightBg = "#be123c";
+      } else if (rep.protection_state === "CAP_PACING_WARNING") {
+        rightText = rep.grade + " · " + rep.symbol + Math.round(rep.caps.max_daily_budget) + "/day · 30.4x WARN";
+        rightBg = "#b45309";
+      }
+      const leftW = 166;
+      const rightW = Math.max(175, rightText.length * 7 + 26);
+      const totalW = leftW + rightW;
+      const rightCx = leftW + Math.floor(rightW / 2);
+      return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + totalW + '" height="28" role="img" aria-label="' + escapeHtml(leftText + ": " + rightText) + '">' +
+        '<title>' + escapeHtml(leftText + ": " + rightText) + '</title>' +
+        '<clipPath id="smkBadgePrev"><rect width="' + totalW + '" height="28" rx="6" fill="#fff"/></clipPath>' +
+        '<g clip-path="url(#smkBadgePrev)"><rect width="' + leftW + '" height="28" fill="#0f172a"/><rect x="' + leftW + '" width="' + rightW + '" height="28" fill="' + rightBg + '"/></g>' +
+        '<g fill="#f8fafc" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" font-weight="700">' +
+        '<text x="' + Math.floor(leftW / 2) + '" y="18">' + escapeHtml(leftText) + '</text>' +
+        '<text x="' + rightCx + '" y="18">' + escapeHtml(rightText) + '</text>' +
+        '</g></svg>'
+      );
+    }
+
+    function buildGuardrailMarkdown(rep) {
+      const lines = [
+        "## StrataMark AI Live Workspace Guardrail Status — " + rep.workspace_name,
+        "- **Status:** `" + rep.protection_state + "` | **Grade:** `" + rep.grade + "`",
+        "- **Safe Daily Cap Recommendation:** **" + rep.symbol + rep.caps.safe_daily_recommended.toFixed(2) + "/day** (" + rep.currency + ")",
+        "- **Encrypted Channels:** `" + rep.defaults.connected_channels_count + "/2 (Fernet AES-128)` | **Active Negatives:** `" + rep.defaults.negative_keywords_count + "`",
+        ""
+      ];
+      rep.pills.forEach((p) => {
+        lines.push("- **[" + p.status + "] " + p.label + ":** " + p.value);
+      });
+      return lines.join("\n");
+    }
+
+    function buildGuardrailPrintHtml(rep) {
+      const pillsHtml = rep.pills.map((p) => (
+        "<div style='border:1px solid #cbd5e1; border-radius:8px; padding:10px;'>" +
+        "<div style='font-size:11px; color:#475569; text-transform:uppercase;'>" + escapeHtml(p.label) + "</div>" +
+        "<div style='font-size:14px; font-weight:700; margin-top:4px;'>" + escapeHtml(p.value) + "</div></div>"
+      )).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Guardrail Status Card - " +
+        escapeHtml(rep.workspace_name) +
+        "</title></head><body style='font-family:sans-serif; padding:28px; color:#0f172a;'>" +
+        "<h1>StrataMark AI — Live Workspace Guardrail Status</h1>" +
+        "<p><strong>Workspace:</strong> " + escapeHtml(rep.workspace_name) + " · <strong>Grade:</strong> " + escapeHtml(rep.grade) + "</p>" +
+        "<p><strong>Status:</strong> " + escapeHtml(rep.protection_label) + "</p>" +
+        "<div style='display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0;'>" + pillsHtml + "</div>" +
+        "<p style='font-size:12px; color:#475569;'>Zero OAuth tokens, API keys, or secrets included. Google Ads starts PAUSED · Instagram starts DRAFT.</p>" +
+        "</body></html>";
+    }
+
+    function readRibbonInputs() {
+      return {
+        workspace_name: document.getElementById("grWsName").value,
+        currency: document.getElementById("grCurrency").value,
+        max_daily_budget: Number(document.getElementById("grDailyCap").value),
+        max_monthly_budget: Number(document.getElementById("grMonthlyCap").value),
+        connected_channels: Number(document.getElementById("grChannels").value),
+        negative_keywords_count: Number(document.getElementById("grNegatives").value),
+        emergency_stop: document.getElementById("grEstop").checked,
+        auto_freeze_on_critical: document.getElementById("grAutoFreeze").checked
+      };
+    }
+
+    function renderGuardrailsPage() {
+      const rep = evaluateGuardrailRibbon(readRibbonInputs());
+      const ribbon = document.getElementById("grLiveRibbon");
+      ribbon.className = "gr-ribbon-live" + (rep.emergency_stop_engaged ? " gr-frozen" : (rep.protection_state === "CAP_PACING_WARNING" ? " gr-warn" : ""));
+      document.getElementById("grRibbonHeadline").textContent = rep.protection_label;
+      document.getElementById("grRibbonGrade").textContent = "Grade: " + rep.grade;
+      document.getElementById("grSafeDaily").textContent = rep.symbol + rep.caps.safe_daily_recommended.toFixed(2) + "/day";
+      document.getElementById("grPillsRow").innerHTML = rep.pills.map((p) => (
+        '<div class="gr-pill-box"><span>' + escapeHtml(p.label) + '</span><strong class="st-' + escapeHtml(p.status.toLowerCase()) + '">' + escapeHtml(p.value) + '</strong></div>'
+      )).join("");
+      const svg = buildGuardrailBadgeSvg(rep);
+      document.getElementById("grSvgPreview").innerHTML = svg;
+      document.getElementById("grOutputBox").value = buildGuardrailMarkdown(rep);
+      return { rep: rep, svg: svg };
+    }
+
+    function applyGuardrailPreset(key) {
+      const p = GR_PRESETS[key];
+      if (!p) return;
+      document.getElementById("grWsName").value = p.workspace_name;
+      document.getElementById("grCurrency").value = p.currency;
+      document.getElementById("grDailyCap").value = p.max_daily_budget;
+      document.getElementById("grMonthlyCap").value = p.max_monthly_budget;
+      document.getElementById("grChannels").value = String(p.connected_channels);
+      document.getElementById("grNegatives").value = p.negative_keywords_count;
+      document.getElementById("grEstop").checked = p.emergency_stop;
+      document.getElementById("grAutoFreeze").checked = p.auto_freeze_on_critical;
+      document.querySelectorAll(".gr-preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.grPreset === key));
+      renderGuardrailsPage();
+    }
+
+    function initGuardrailsPage() {
+      ["grWsName", "grCurrency", "grDailyCap", "grMonthlyCap", "grChannels", "grNegatives", "grEstop", "grAutoFreeze"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", renderGuardrailsPage);
+        if (el) el.addEventListener("change", renderGuardrailsPage);
+      });
+      document.querySelectorAll(".gr-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyGuardrailPreset(btn.dataset.grPreset));
+      });
+      document.getElementById("grCopySvgBtn").addEventListener("click", async () => {
+        const { svg } = renderGuardrailsPage();
+        document.getElementById("grOutputBox").value = svg;
+        try { await navigator.clipboard.writeText(svg); } catch (_) {}
+        document.getElementById("grStatus").textContent = "Copied embeddable SVG guardrail shield to clipboard.";
+      });
+      document.getElementById("grCopyMdBtn").addEventListener("click", async () => {
+        const { rep } = renderGuardrailsPage();
+        const md = buildGuardrailMarkdown(rep);
+        document.getElementById("grOutputBox").value = md;
+        try { await navigator.clipboard.writeText(md); } catch (_) {}
+        document.getElementById("grStatus").textContent = "Copied Markdown guardrail status summary to clipboard.";
+      });
+      document.getElementById("grPrintBtn").addEventListener("click", () => {
+        const { rep } = renderGuardrailsPage();
+        const blob = new Blob([buildGuardrailPrintHtml(rep)], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "stratamark-guardrail-status-card.html";
+        a.click();
+        document.getElementById("grStatus").textContent = "Downloaded printable Live Guardrail Status Card HTML.";
+      });
+      document.getElementById("grApiBtn").addEventListener("click", async () => {
+        const inp = readRibbonInputs();
+        const qs = new URLSearchParams({
+          workspace_name: inp.workspace_name,
+          currency: inp.currency,
+          max_daily_budget: String(inp.max_daily_budget),
+          max_monthly_budget: String(inp.max_monthly_budget),
+          connected_channels: String(inp.connected_channels),
+          negative_keywords_count: String(inp.negative_keywords_count),
+          emergency_stop: String(inp.emergency_stop),
+          auto_freeze_on_critical: String(inp.auto_freeze_on_critical)
+        });
+        const statusEl = document.getElementById("grStatus");
+        statusEl.textContent = "Verifying against live Render REST API...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/guardrail-status-preview?" + qs.toString());
+          const data = await res.json();
+          if (res.ok && data.guardrail_status) {
+            statusEl.textContent = "Live API v" + data.version + " verified: " + data.guardrail_status.protection_state + " (Grade " + data.guardrail_status.grade + ").";
+          } else {
+            statusEl.textContent = "API returned status " + res.status + " — local browser calculation remains 100% active.";
+          }
+        } catch (_) {
+          statusEl.textContent = "Live API is waking from free-tier sleep — local client-side guardrail calculation remains 100% instant.";
+        }
+      });
+      renderGuardrailsPage();
+    }
+
+    initGuardrailsPage();
+  </script>
+</body>
+</html>
