@@ -317,9 +317,9 @@ class Stage552BlueprintsAndEmbedWidgetTests(unittest.TestCase):
 
     def test_health_v5_52_and_openapi_documents_47_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.56")
+        self.assertEqual(client.get("/health").json()["version"], "5.57")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.56")
+        self.assertEqual(spec["info"]["version"], "5.57")
         self.assertGreaterEqual(len(spec["paths"]), 47)
         self.assertIn("/workspaces/{workspace_id}/blueprint", spec["paths"])
         self.assertIn("/workspaces/import-blueprint", spec["paths"])
@@ -328,7 +328,7 @@ class Stage552BlueprintsAndEmbedWidgetTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/readiness/launch-checklist").json()
-            self.assertEqual(body["version"], "5.56")
+            self.assertEqual(body["version"], "5.57")
             self.assertGreaterEqual(body["openapi_endpoints_count"], 47)
             self.assertGreaterEqual(body["counts"]["seo_pages_count"], 19)
             self.assertGreaterEqual(body["counts"]["automated_ci_tests_count"], 385)

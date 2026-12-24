@@ -51,6 +51,7 @@ from database.db import (
     add_workspace_negative_keywords,
     build_agency_portfolio_rollup,
     build_signed_webhook_preview,
+    build_workspace_before_after_report,
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
@@ -114,6 +115,7 @@ from utils.exports import (
     build_agency_portfolio_rollup_html,
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_before_after_impact_html,
     build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
@@ -132,7 +134,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.56")
+init_sentry_telemetry(release="stratamark-ai@5.57")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -659,6 +661,16 @@ with st.sidebar:
                 file_name="stratamark-agency-portfolio-pacing.csv",
                 mime="text/csv",
                 key="dl_agency_portfolio_csv",
+                width="stretch",
+            )
+            _ba_rep = build_workspace_before_after_report(active_workspace_id, db_path=_db_path)
+            _ba_html = build_before_after_impact_html(_ba_rep, agency_name="StrataMark AI")
+            st.download_button(
+                "Download Before vs. After Impact Report (HTML/PDF)",
+                data=_ba_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-before-after-impact-report.html",
+                mime="text/html",
+                key=f"dl_before_after_html_{active_workspace_id}",
                 width="stretch",
             )
         with st.expander("Manage Client Plan Tier", expanded=False):

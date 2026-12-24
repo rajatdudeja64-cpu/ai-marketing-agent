@@ -184,6 +184,9 @@
           <a href="checklist.html" class="btn-outline">
             Launch Safety Grader
           </a>
+          <a href="roi-proof.html" class="btn-outline">
+            Before vs. After ROI
+          </a>
           <a href="https://www.instagram.com/stratamark.ai/" target="_blank" rel="noopener" class="btn-outline">
             Follow @stratamark.ai
           </a>
@@ -196,6 +199,70 @@
           <span><strong>$0</strong> Auto-Spend Risk</span>
           <span><strong>10</strong> Free AI Runs / Month</span>
           <span><strong>USD · GBP · EUR · INR</strong> Global Ready</span>
+        </div>
+      </section>
+
+      <section id="beforeAfterProof" class="card ba-proof-card" aria-label="Before vs. After Spend-Leak Audit Snapshot">
+        <div class="ba-proof-head">
+          <div>
+            <span class="hero-pill">See the Concrete Outcome First · Before vs. After Audit Snapshot</span>
+            <h2 style="margin: 8px 0 4px;">Stop Leaking 24%–28% of Ad Spend Before a Single Dollar Runs</h2>
+            <p class="muted" style="margin: 0;">
+              Pick a business below to compare an unprotected Google Ads + agency setup against StrataMark AI's 60-second guardrail audit.
+            </p>
+          </div>
+          <div class="currency-switcher" role="group" aria-label="Before vs. After currency">
+            <button type="button" class="currency-btn active" data-ba-cur="USD">USD</button>
+            <button type="button" class="currency-btn" data-ba-cur="GBP">GBP</button>
+            <button type="button" class="currency-btn" data-ba-cur="EUR">EUR</button>
+            <button type="button" class="currency-btn" data-ba-cur="INR">INR</button>
+          </div>
+        </div>
+
+        <div class="ba-controls" role="group" aria-label="Before vs. After industry benchmark">
+          <button type="button" class="roi-plan-btn active" data-ba-vert="local_dental">Local Dental Clinic</button>
+          <button type="button" class="roi-plan-btn" data-ba-vert="b2b_saas">Bootstrapped B2B SaaS</button>
+          <button type="button" class="roi-plan-btn" data-ba-vert="d2c_ecommerce">D2C E-Commerce Store</button>
+        </div>
+
+        <div class="ba-proof-grid">
+          <div class="ba-pane ba-pane-before">
+            <span class="ba-pane-tag ba-tag-red">BEFORE StrataMark AI (Unprotected)</span>
+            <h3 id="baBeforeTitle">Local Dental &amp; Medical Clinic</h3>
+            <ul class="ba-list" id="baBeforeList">
+              <li><strong>Monthly Ad Spend:</strong> $3,000/mo</li>
+              <li><strong>Non-Buyer Spend Leak (28%):</strong> <span class="leak-red">$840/mo ($10,080/yr wasted)</span></li>
+              <li><strong>Unaligned 30.4x Overspend Risk:</strong> $180/day cap can charge up to $5,472/mo</li>
+              <li><strong>Agency Retainer + Setup:</strong> $2,200/mo · Campaigns launch LIVE automatically</li>
+            </ul>
+            <div class="ba-term-chips" id="baBlockedChips">
+              <span class="ba-chip">Blocked: free dental checkup</span>
+              <span class="ba-chip">Blocked: dental assistant jobs</span>
+              <span class="ba-chip">Blocked: diy teeth whitening</span>
+              <span class="ba-chip">Blocked: cheap dentures near me</span>
+            </div>
+          </div>
+
+          <div class="ba-pane ba-pane-after">
+            <span class="ba-pane-tag ba-tag-green">AFTER StrataMark AI (60 Seconds)</span>
+            <h3 id="baAfterTitle">$840/mo Ad Waste Blocked · $36,192/yr Total Modeled Impact</h3>
+            <ul class="ba-list" id="baAfterList">
+              <li><strong>Wasted Spend Blocked Pre-Launch:</strong> <span class="roi-green">$840/mo ($10,080/yr recovered)</span></li>
+              <li><strong>Hard Daily Cap Locked (30.4x Safe):</strong> $99/day max inside $3,000/mo ceiling</li>
+              <li><strong>42 Waste Terms Blocked + PAUSED CSV:</strong> Every Google Ad starts PAUSED; every IG post starts DRAFT</li>
+              <li><strong>StrataMark Pro Cost:</strong> $24/mo (saves $26,112/yr vs. $2,200/mo retainer)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ba-footer-row">
+          <span class="muted" style="font-size: 0.78rem;">
+            Transparent benchmark audit model based on typical SMB CPCs &amp; negative-keyword leaks. Test your own real account numbers free below.
+          </span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="#spendLeakScanner" class="btn-cta">Audit Your Own Spend Free ↓</a>
+            <a href="roi-proof.html" class="btn-outline">Customize Before vs. After Calculator →</a>
+          </div>
         </div>
       </section>
 
@@ -1161,6 +1228,7 @@ marketing</textarea>
           <a href="pricing.html">Pricing</a>
           <a href="tools.html">All 12 Free Tools</a>
           <a href="playbooks.html">Playbooks</a>
+          <a href="roi-proof.html">Before vs. After ROI</a>
         <a href="case-studies.html">Case Studies</a>
           <a href="agencies.html">For Agencies</a>
           <a href="integrations.html">Integrations</a>
@@ -1185,5 +1253,81 @@ marketing</textarea>
   </div>
 
   <script src="app.js"></script>
+  <script>
+    (() => {
+      const RATES = { USD: ["$", 1], GBP: ["£", 0.79], EUR: ["€", 0.92], INR: ["₹", 84] };
+      const SCENARIOS = {
+        local_dental: {
+          title: "Local Dental & Medical Clinic",
+          spend: 3000, wastePct: 28, beforeDaily: 180, retainer: 2200, planCost: 24, negCount: 42,
+          terms: ["free dental checkup", "dental assistant jobs", "diy teeth whitening", "cheap dentures near me"]
+        },
+        b2b_saas: {
+          title: "Bootstrapped B2B SaaS Team",
+          spend: 5000, wastePct: 26, beforeDaily: 280, retainer: 3000, planCost: 24, negCount: 58,
+          terms: ["open source free crm", "saas internship", "login support", "free pdf template"]
+        },
+        d2c_ecommerce: {
+          title: "D2C E-Commerce Store",
+          spend: 4000, wastePct: 24, beforeDaily: 220, retainer: 2500, planCost: 24, negCount: 48,
+          terms: ["coupon code free", "wholesale dropship", "used secondhand", "cheap knockoff"]
+        }
+      };
+      let cur = "USD";
+      let vert = "local_dental";
+      const fmt = (val) => {
+        const [sym, rate] = RATES[cur] || RATES.USD;
+        return sym + Math.round(val * rate).toLocaleString();
+      };
+      const render = () => {
+        const s = SCENARIOS[vert] || SCENARIOS.local_dental;
+        const mWaste = s.spend * (s.wastePct / 100);
+        const aWaste = mWaste * 12;
+        const exposure = s.beforeDaily * 30.4;
+        const safeDaily = s.spend / 30.4;
+        const retSaved = Math.max(0, s.retainer - s.planCost) * 12;
+        const totalImpact = aWaste + retSaved;
+
+        const bt = document.getElementById("baBeforeTitle");
+        const at = document.getElementById("baAfterTitle");
+        const bl = document.getElementById("baBeforeList");
+        const al = document.getElementById("baAfterList");
+        const chips = document.getElementById("baBlockedChips");
+        if (!bt || !at || !bl || !al || !chips) return;
+
+        bt.textContent = s.title;
+        at.textContent = fmt(mWaste) + "/mo Ad Waste Blocked · " + fmt(totalImpact) + "/yr Total Modeled Impact";
+        bl.innerHTML =
+          "<li><strong>Monthly Ad Spend:</strong> " + fmt(s.spend) + "/mo</li>" +
+          "<li><strong>Non-Buyer Spend Leak (" + s.wastePct + "%):</strong> <span class='leak-red'>" + fmt(mWaste) + "/mo (" + fmt(aWaste) + "/yr wasted)</span></li>" +
+          "<li><strong>Unaligned 30.4x Overspend Risk:</strong> " + fmt(s.beforeDaily) + "/day cap can charge up to " + fmt(exposure) + "/mo</li>" +
+          "<li><strong>Agency Retainer + Setup:</strong> " + fmt(s.retainer) + "/mo · Campaigns launch LIVE automatically</li>";
+        al.innerHTML =
+          "<li><strong>Wasted Spend Blocked Pre-Launch:</strong> <span class='roi-green'>" + fmt(mWaste) + "/mo (" + fmt(aWaste) + "/yr recovered)</span></li>" +
+          "<li><strong>Hard Daily Cap Locked (30.4x Safe):</strong> " + fmt(safeDaily) + "/day max inside " + fmt(s.spend) + "/mo ceiling</li>" +
+          "<li><strong>" + s.negCount + " Waste Terms Blocked + PAUSED CSV:</strong> Every Google Ad starts PAUSED; every IG post starts DRAFT</li>" +
+          "<li><strong>StrataMark Pro Cost:</strong> " + fmt(s.planCost) + "/mo (saves " + fmt(retSaved) + "/yr vs. " + fmt(s.retainer) + "/mo retainer)</li>";
+        chips.innerHTML = s.terms.map((t) => "<span class='ba-chip'>Blocked: " + t + "</span>").join("");
+      };
+
+      document.querySelectorAll("[data-ba-vert]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-ba-vert]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          vert = btn.getAttribute("data-ba-vert") || "local_dental";
+          render();
+        });
+      });
+      document.querySelectorAll("[data-ba-cur]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-ba-cur]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          cur = btn.getAttribute("data-ba-cur") || "USD";
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
 </body>
 </html>

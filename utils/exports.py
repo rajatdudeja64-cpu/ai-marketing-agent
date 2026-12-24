@@ -1513,3 +1513,98 @@ def build_agency_portfolio_rollup_html(
   </div>
 </body>
 </html>"""
+
+
+def build_before_after_impact_html(
+    report: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Before vs. After Spend-Leak & Retainer Impact Report."""
+    r = report or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(r.get("workspace_name") or "Client Workspace").strip())
+    ws_id = html.escape(str(r.get("workspace_id") or "default").strip())
+    plan_tier = html.escape(str(r.get("plan_tier") or "PRO"))
+    cur = html.escape(str(r.get("currency") or "USD"))
+    sym = html.escape(str(r.get("symbol") or "$"))
+    gs = r.get("guardrail_score") or {}
+    b = r.get("before") or {}
+    a = r.get("after") or {}
+    generated = html.escape(str(r.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before vs. After Spend-Leak Impact Report — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:940px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:28px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.2rem; color:#6ee7b7; }}
+    .split {{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-top:16px; }}
+    .pane {{ border-radius:14px; padding:18px; }}
+    .pane-before {{ background:rgba(239,68,68,0.08); border:1px solid rgba(248,113,113,0.4); }}
+    .pane-after {{ background:rgba(16,185,129,0.08); border:1px solid rgba(52,211,153,0.45); }}
+    .pane h2 {{ margin:0 0 10px; font-size:1.05rem; }}
+    .pane-before h2 {{ color:#fca5a5; }}
+    .pane-after h2 {{ color:#6ee7b7; }}
+    ul {{ margin:0; padding-left:18px; font-size:0.88rem; line-height:1.65; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi, .pane {{ background:#f8fafc; color:#0f172a; }} h1, .kpi strong, .pane h2 {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Before vs. After Spend-Leak &amp; Retainer Impact Report</div>
+        <h1>{ws_name}</h1>
+        <div class="muted">Workspace: <code>{ws_id}</code> ({plan_tier}) · Guardrail Score: <strong>{int(gs.get('score') or 0)}/100 ({html.escape(str(gs.get('grade') or 'A'))})</strong> · Generated: {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="muted">Currency: <strong>{cur}</strong></div>
+        <div class="muted">Seal: <code>{html.escape(str(gs.get('certificate_id') or 'SMK-CERT'))}</code></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Monthly Ad Waste Blocked</span><strong>{sym}{float(a.get('monthly_waste_blocked') or 0.0):,.0f} / mo</strong></div>
+      <div class="kpi"><span>Annual Retainer Saved</span><strong>{sym}{float(a.get('annual_retainer_saved') or 0.0):,.0f} / yr</strong></div>
+      <div class="kpi"><span>Total Modeled Annual Impact</span><strong>{sym}{float(a.get('total_annual_impact') or 0.0):,.0f} / yr</strong></div>
+    </div>
+
+    <div class="split">
+      <div class="pane pane-before">
+        <h2>BEFORE StrataMark AI (Unprotected)</h2>
+        <ul>
+          <li><strong>Monthly Ad Spend:</strong> {sym}{float(b.get('monthly_ad_spend') or 0.0):,.0f} ({cur})</li>
+          <li><strong>Non-Buyer Spend Leak ({float(b.get('estimated_waste_pct') or 28.0):.0f}%):</strong> {sym}{float(b.get('monthly_waste_leak') or 0.0):,.0f}/mo ({sym}{float(b.get('annual_waste_leak') or 0.0):,.0f}/yr)</li>
+          <li><strong>Unaligned 30.4x Overspend Exposure:</strong> up to {sym}{float(b.get('unaligned_30_4x_exposure') or 0.0):,.0f}/mo</li>
+          <li><strong>Traditional Agency Retainer:</strong> {sym}{float(b.get('monthly_agency_retainer') or 0.0):,.0f}/mo</li>
+          <li><strong>Launch Behavior:</strong> {html.escape(str(b.get('launch_state') or 'Unprotected LIVE'))}</li>
+        </ul>
+      </div>
+      <div class="pane pane-after">
+        <h2>AFTER StrataMark AI (Guardrail-Locked)</h2>
+        <ul>
+          <li><strong>Hard Monthly Cap:</strong> {sym}{float(a.get('hard_monthly_cap') or 0.0):,.0f} · <strong>Safe Daily Cap:</strong> {sym}{float(a.get('recommended_safe_daily_cap') or 0.0):,.0f}/day</li>
+          <li><strong>Recoverable Ad Spend:</strong> {sym}{float(a.get('monthly_waste_blocked') or 0.0):,.0f}/mo ({sym}{float(a.get('annual_waste_blocked') or 0.0):,.0f}/yr)</li>
+          <li><strong>Active Negative Blockers:</strong> {int(a.get('active_negative_keywords') or 0)} workspace negatives</li>
+          <li><strong>StrataMark Plan Cost ({plan_tier}):</strong> {sym}{float(a.get('stratamark_monthly_cost') or 0.0):,.0f}/mo</li>
+          <li><strong>Launch Guarantee:</strong> {html.escape(str(a.get('launch_state') or 'PAUSED / DRAFT'))}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot">Modeled guardrail audit report · Secret-free (zero OAuth tokens, webhook secrets, API keys, or customer PII) · Google Ads starts PAUSED · Instagram starts DRAFT.</div>
+  </div>
+</body>
+</html>"""

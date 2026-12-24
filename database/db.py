@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 23,
+            "seo_pages_count": 24,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 460,
+            "automated_ci_tests_count": 480,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -4862,6 +4862,234 @@ def build_agency_portfolio_rollup(
         "total_drafts_pending": total_drafts,
         "currency_cap_totals": [currency_totals[k] for k in sorted(currency_totals.keys())],
         "workspaces": rows,
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+_BEFORE_AFTER_CURRENCY_RATES: dict[str, tuple[str, float]] = {
+    "USD": ("$", 1.0),
+    "GBP": ("£", 0.79),
+    "EUR": ("€", 0.92),
+    "INR": ("₹", 84.0),
+}
+
+PUBLIC_BEFORE_AFTER_SCENARIOS: list[dict] = [
+    {
+        "id": "local_dental",
+        "vertical": "Local Dental & Medical Clinic",
+        "short_label": "Local Clinic",
+        "monthly_ad_spend_usd": 3000.0,
+        "waste_pct": 28.0,
+        "before_daily_cap_usd": 180.0,
+        "agency_retainer_usd": 2200.0,
+        "stratamark_plan": "PRO",
+        "stratamark_cost_usd": 24.0,
+        "blocked_negatives_count": 42,
+        "sample_blocked_terms": [
+            "free dental checkup",
+            "dental assistant jobs",
+            "diy teeth whitening",
+            "cheap dentures near me",
+            "dental school clinic",
+        ],
+        "before_summary": "Broad-match search clicks leaking 28% to free/job queries with an unaligned daily cap ($180/day x 30.4 risk).",
+        "after_summary": "42 non-buyer negatives blocked before launch, hard 30.4x daily cap locked, PAUSED Editor CSV & DRAFT IG calendar.",
+    },
+    {
+        "id": "b2b_saas",
+        "vertical": "Bootstrapped B2B SaaS Team",
+        "short_label": "B2B SaaS",
+        "monthly_ad_spend_usd": 5000.0,
+        "waste_pct": 26.0,
+        "before_daily_cap_usd": 280.0,
+        "agency_retainer_usd": 3000.0,
+        "stratamark_plan": "PRO",
+        "stratamark_cost_usd": 24.0,
+        "blocked_negatives_count": 58,
+        "sample_blocked_terms": [
+            "open source free crm",
+            "saas internship",
+            "login support",
+            "free pdf template",
+            "crack download",
+        ],
+        "before_summary": "Agency retainer + broad B2B clicks bleeding 26% on free-tool, student, and customer-login searches.",
+        "after_summary": "58 waste traps blocked pre-launch, Exact/Phrase match structure, hard caps enforced & Slack cap webhooks ready.",
+    },
+    {
+        "id": "d2c_ecommerce",
+        "vertical": "D2C E-Commerce Store",
+        "short_label": "D2C E-Commerce",
+        "monthly_ad_spend_usd": 4000.0,
+        "waste_pct": 24.0,
+        "before_daily_cap_usd": 220.0,
+        "agency_retainer_usd": 2500.0,
+        "stratamark_plan": "PRO",
+        "stratamark_cost_usd": 24.0,
+        "blocked_negatives_count": 48,
+        "sample_blocked_terms": [
+            "coupon code free",
+            "wholesale dropship",
+            "used secondhand",
+            "cheap knockoff",
+            "return policy",
+        ],
+        "before_summary": "Bargain-hunter clicks and unmonitored daily budget surges quietly eroding product gross margin.",
+        "after_summary": "48 non-buyer blockers active, margin-safe daily ceiling locked, PAUSED Search campaigns & calm DRAFT Reels.",
+    },
+]
+
+
+def list_public_before_after_scenarios(
+    currency: str = "USD",
+    vertical: str | None = None,
+) -> dict:
+    """Return transparent multi-currency Before vs. After Spend-Leak & Retainer benchmark models."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _BEFORE_AFTER_CURRENCY_RATES:
+        cur = "USD"
+    symbol, rate = _BEFORE_AFTER_CURRENCY_RATES[cur]
+    v_filter = str(vertical or "").strip().lower()
+
+    scenarios: list[dict] = []
+    for s in PUBLIC_BEFORE_AFTER_SCENARIOS:
+        if v_filter and v_filter != "all" and v_filter not in s["id"] and v_filter not in s["vertical"].lower():
+            continue
+        spend = round(s["monthly_ad_spend_usd"] * rate, 2)
+        waste_pct = float(s["waste_pct"])
+        monthly_waste = round(spend * (waste_pct / 100.0), 2)
+        annual_waste = round(monthly_waste * 12.0, 2)
+        before_daily = round(s["before_daily_cap_usd"] * rate, 2)
+        unaligned_30_4x = round(before_daily * 30.4, 2)
+        safe_daily = round(spend / 30.4, 2)
+        retainer = round(s["agency_retainer_usd"] * rate, 2)
+        sm_cost = round(s["stratamark_cost_usd"] * rate, 2)
+        monthly_retainer_saved = round(max(0.0, retainer - sm_cost), 2)
+        annual_retainer_saved = round(monthly_retainer_saved * 12.0, 2)
+        total_annual_impact = round(annual_waste + annual_retainer_saved, 2)
+
+        scenarios.append(
+            {
+                "id": s["id"],
+                "vertical": s["vertical"],
+                "short_label": s["short_label"],
+                "currency": cur,
+                "symbol": symbol,
+                "benchmark_model": True,
+                "before": {
+                    "monthly_ad_spend": spend,
+                    "waste_pct": waste_pct,
+                    "monthly_waste": monthly_waste,
+                    "annual_waste": annual_waste,
+                    "daily_cap": before_daily,
+                    "unaligned_30_4x_exposure": unaligned_30_4x,
+                    "monthly_agency_retainer": retainer,
+                    "launch_default": "LIVE (Auto-Spend Risk)",
+                    "summary": s["before_summary"],
+                },
+                "after": {
+                    "monthly_waste_blocked": monthly_waste,
+                    "annual_waste_blocked": annual_waste,
+                    "safe_daily_cap": safe_daily,
+                    "hard_monthly_cap": spend,
+                    "blocked_negatives_count": int(s["blocked_negatives_count"]),
+                    "sample_blocked_terms": list(s["sample_blocked_terms"]),
+                    "stratamark_plan": s["stratamark_plan"],
+                    "stratamark_monthly_cost": sm_cost,
+                    "annual_retainer_saved": annual_retainer_saved,
+                    "total_annual_impact": total_annual_impact,
+                    "launch_default": "PAUSED (Google Ads) / DRAFT (Instagram)",
+                    "summary": s["after_summary"],
+                },
+            }
+        )
+
+    return {
+        "model_version": "stratamark.before_after.v1",
+        "currency": cur,
+        "symbol": symbol,
+        "scenario_count": len(scenarios),
+        "disclaimer": "Transparent benchmark audit model based on typical small-business CPCs and negative-keyword waste. Test your own numbers free with zero login.",
+        "scenarios": scenarios,
+    }
+
+
+def build_workspace_before_after_report(
+    workspace_id: str,
+    monthly_ad_spend: float | None = None,
+    waste_pct: float = 28.0,
+    agency_retainer: float = 2000.0,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a strictly secret-free personalized Before vs. After Spend-Leak & Retainer Impact Report."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute("SELECT id, name FROM workspaces WHERE id = ?", (ws_id,)).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    score = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    cur = str(score.get("currency") or "USD").upper()
+    symbol, rate = _BEFORE_AFTER_CURRENCY_RATES.get(cur, ("$", 1.0))
+    cap_m = round(float(score.get("max_monthly_budget") or 2000.0), 2)
+    cap_d = round(float(score.get("max_daily_budget") or round(cap_m / 30.4, 2)), 2)
+
+    spend = round(float(monthly_ad_spend) if (monthly_ad_spend is not None and float(monthly_ad_spend) > 0) else cap_m, 2)
+    clamped_waste = max(5.0, min(60.0, float(waste_pct or 28.0)))
+    retainer = max(0.0, round(float(agency_retainer or 0.0), 2))
+    plan_tier = str(score.get("plan_tier") or "FREE").upper()
+    plan_usd_map = {"FREE": 0.0, "PRO": 24.0, "AGENCY": 79.0}
+    sm_cost = round(plan_usd_map.get(plan_tier, 24.0) * rate, 2)
+
+    monthly_waste = round(spend * (clamped_waste / 100.0), 2)
+    annual_waste = round(monthly_waste * 12.0, 2)
+    safe_daily = round(spend / 30.4, 2)
+    before_unaligned_exposure = round(max(cap_d, safe_daily * 1.45) * 30.4, 2)
+    annual_retainer_saved = round(max(0.0, retainer - sm_cost) * 12.0, 2)
+    total_annual_impact = round(annual_waste + annual_retainer_saved, 2)
+
+    return {
+        "report_version": "stratamark.workspace_before_after.v1",
+        "workspace_id": ws_id,
+        "workspace_name": str(ws["name"]),
+        "plan_tier": plan_tier,
+        "currency": cur,
+        "symbol": symbol,
+        "guardrail_score": {
+            "score": int(score["score"]),
+            "grade": str(score["grade"]),
+            "certificate_id": str(score["certificate_id"]),
+        },
+        "before": {
+            "monthly_ad_spend": spend,
+            "estimated_waste_pct": clamped_waste,
+            "monthly_waste_leak": monthly_waste,
+            "annual_waste_leak": annual_waste,
+            "unaligned_30_4x_exposure": before_unaligned_exposure,
+            "monthly_agency_retainer": retainer,
+            "launch_state": "Unprotected LIVE Campaigns (No Pre-Run Cap Gate)",
+        },
+        "after": {
+            "hard_monthly_cap": cap_m,
+            "hard_daily_cap": cap_d,
+            "recommended_safe_daily_cap": safe_daily,
+            "active_negative_keywords": len(negatives),
+            "monthly_waste_blocked": monthly_waste,
+            "annual_waste_blocked": annual_waste,
+            "stratamark_monthly_cost": sm_cost,
+            "annual_retainer_saved": annual_retainer_saved,
+            "total_annual_impact": total_annual_impact,
+            "launch_state": "PAUSED (Google Ads) & DRAFT (Instagram) Behind Human Approval",
+        },
         "security_attestation": {
             "secrets_excluded": True,
             "google_ads_default": "PAUSED",

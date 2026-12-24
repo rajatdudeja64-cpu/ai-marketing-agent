@@ -1510,7 +1510,8 @@ th {
   .roas-input-grid,
   .lead-form-grid,
   .tools-hub-grid,
-  .preflight-grid {
+  .preflight-grid,
+  .ba-proof-grid {
     grid-template-columns: 1fr;
   }
   .layout {
@@ -1541,4 +1542,108 @@ th {
   .section-header {
     flex-direction: column;
   }
+}
+
+.ba-proof-card {
+  margin-top: 18px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.11), transparent 55%),
+              var(--surface);
+}
+
+.ba-proof-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ba-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.ba-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.ba-pane {
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.ba-pane-before {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+}
+
+.ba-pane-after {
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.ba-pane-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.ba-tag-red {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+}
+
+.ba-tag-green {
+  background: rgba(16, 185, 129, 0.2);
+  color: #a7f3d0;
+}
+
+.ba-pane h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.ba-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.ba-term-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ba-chip {
+  font-size: 0.74rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+.ba-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
 }

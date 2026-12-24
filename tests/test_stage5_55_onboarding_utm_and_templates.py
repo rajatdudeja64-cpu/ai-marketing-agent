@@ -138,7 +138,7 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-555", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.56")
+            self.assertEqual(body["version"], "5.57")
             self.assertEqual(body["preset_count"], 6)
 
     def test_rest_onboarding_pack_json_html_and_404(self):
@@ -175,9 +175,9 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
 
     def test_health_v5_55_and_openapi_reaches_55_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.56")
+        self.assertEqual(client.get("/health").json()["version"], "5.57")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.56")
+        self.assertEqual(spec["info"]["version"], "5.57")
         self.assertGreaterEqual(len(spec["paths"]), 55)
         self.assertIn("/tools/utm-presets", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/onboarding-pack", spec["paths"])
@@ -186,7 +186,7 @@ class Stage555OnboardingUtmAndTemplatesTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.56")
+            self.assertEqual(body["version"], "5.57")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 55)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 22)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 440)

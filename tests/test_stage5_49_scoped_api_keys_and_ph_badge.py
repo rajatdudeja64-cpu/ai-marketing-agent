@@ -153,7 +153,7 @@ class Stage549ScopedApiKeysAndProductHuntBadgeTests(unittest.TestCase):
 
     def test_health_v5_49_and_openapi_documents_42_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.56")
+        self.assertEqual(client.get("/health").json()["version"], "5.57")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 42)
         self.assertIn("/workspaces/{workspace_id}/api-keys", spec["paths"])

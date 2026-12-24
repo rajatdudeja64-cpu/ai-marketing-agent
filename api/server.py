@@ -61,6 +61,7 @@ from database.db import (
     add_workspace_negative_keywords,
     build_agency_portfolio_rollup,
     build_signed_webhook_preview,
+    build_workspace_before_after_report,
     build_workspace_digest_schedule_preview,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
@@ -91,6 +92,7 @@ from database.db import (
     list_campaign_signoffs,
     list_content_calendar,
     list_performance_snapshots,
+    list_public_before_after_scenarios,
     list_public_launch_rubric,
     list_public_negative_packs,
     list_public_utm_presets,
@@ -123,6 +125,7 @@ from utils.exports import (
     build_agency_portfolio_rollup_html,
     build_agency_proposal_html,
     build_audit_log_csv,
+    build_before_after_impact_html,
     build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
@@ -174,6 +177,13 @@ class PublicLaunchReadinessRequest(BaseModel):
     human_approval_gate: bool = Field(default=True)
     emergency_stop_tested: bool = Field(default=True)
     campaign_name: str = Field(default="Launch Campaign", max_length=120)
+
+
+class WorkspaceBeforeAfterReportRequest(BaseModel):
+    monthly_ad_spend: float | None = Field(default=None, gt=0.0, le=100000000.0)
+    waste_pct: float = Field(default=28.0, ge=5.0, le=60.0)
+    agency_retainer: float = Field(default=2000.0, ge=0.0, le=1000000.0)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
 class LoginUserRequest(BaseModel):
@@ -598,6 +608,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "negative_packs": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/negatives.html",
                 "templates": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/templates.html",
                 "checklist": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/checklist.html",
+                "roi_proof": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/roi-proof.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -647,6 +658,69 @@ async def public_utm_presets_get(request: Request) -> JSONResponse:
 async def public_launch_rubric_get(request: Request) -> JSONResponse:
     """Public CORS-enabled 10-point StrataMark Pre-Launch Safety Rubric."""
     return JSONResponse({"version": API_VERSION, **list_public_launch_rubric()}, status_code=200)
+
+
+async def public_before_after_scenarios_get(request: Request) -> JSONResponse:
+    """Public CORS-enabled multi-currency Before vs. After Spend-Leak benchmark models."""
+    currency = str(request.query_params.get("currency") or "USD").strip().upper()
+    vertical = request.query_params.get("vertical")
+    data = list_public_before_after_scenarios(currency=currency, vertical=vertical)
+    return JSONResponse({"version": API_VERSION, **data}, status_code=200)
+
+
+async def workspace_before_after_report_post(request: Request) -> Response:
+    """Generate a secret-free Before vs. After Spend-Leak & Retainer Impact Report for one workspace."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceBeforeAfterReportRequest(**body)
+        report = build_workspace_before_after_report(
+            workspace_id=wid,
+            monthly_ad_spend=req.monthly_ad_spend,
+            waste_pct=req.waste_pct,
+            agency_retainer=req.agency_retainer,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    agency_name = str(req.agency_name or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    html_doc = build_before_after_impact_html(report, agency_name=agency_name)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-before-after-impact-report.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "agency_name": agency_name,
+            "filename": filename,
+            "report": report,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
 
 
 async def public_audit_readiness_post(request: Request) -> JSONResponse:
@@ -2613,6 +2687,7 @@ routes = [
     Route("/tools/utm-presets", public_utm_presets_get, methods=["GET"]),
     Route("/tools/launch-rubric", public_launch_rubric_get, methods=["GET"]),
     Route("/tools/audit-readiness", public_audit_readiness_post, methods=["POST"]),
+    Route("/tools/before-after-scenarios", public_before_after_scenarios_get, methods=["GET"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -2671,6 +2746,7 @@ routes = [
     Route("/workspaces/{workspace_id}/guardrail-score", workspace_guardrail_score_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/compliance-certificate", workspace_compliance_certificate_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/onboarding-pack", workspace_onboarding_pack_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/before-after-report", workspace_before_after_report_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

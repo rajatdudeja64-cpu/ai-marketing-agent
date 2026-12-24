@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.56"
+API_VERSION = "5.57"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (58 OpenAPI routes, 23 SEO pages, 460 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (60 OpenAPI routes, 24 SEO pages, 480 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -90,6 +90,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login deterministic Pre-Launch Campaign Safety & 30.4x Budget Pacing Grader (0-100 score, A+ to F & Markdown sign-off)",
                     "responses": {"200": {"description": "Deterministic launch readiness score, blockers & Markdown sign-off JSON"}},
+                }
+            },
+            "/tools/before-after-scenarios": {
+                "get": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public transparent Before vs. After Google Ads Spend-Leak & Retainer benchmark models across Local Clinics, B2B SaaS & D2C (USD/GBP/EUR/INR)",
+                    "responses": {"200": {"description": "Multi-currency before/after spend-leak benchmark scenarios JSON"}},
                 }
             },
             "/pricing": {
@@ -524,6 +531,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Secret-free multi-workspace Agency Portfolio Rollup & Budget Pacing Command (multi-currency caps, hygiene scores & risk flags; ?format=json|html|csv)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Executive agency portfolio rollup JSON, printable text/html, or formula-safe text/csv"}},
+                }
+            },
+            "/workspaces/{workspace_id}/before-after-report": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate a white-label secret-free Before vs. After Spend-Leak & Retainer Impact Report for one client workspace (JSON or printable ?format=html)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Personalized before/after impact report JSON or printable text/html document"}},
                 }
             },
             "/billing/webhook": {

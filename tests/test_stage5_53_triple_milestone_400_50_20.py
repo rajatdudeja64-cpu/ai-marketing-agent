@@ -200,7 +200,7 @@ class Stage553TripleMilestone400Tests50Routes20Pages(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-master-400", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.56")
+            self.assertEqual(body["version"], "5.57")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 50)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 20)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 400)
@@ -210,9 +210,9 @@ class Stage553TripleMilestone400Tests50Routes20Pages(unittest.TestCase):
 
     def test_health_v5_53_and_openapi_reaches_50_documented_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.56")
+        self.assertEqual(client.get("/health").json()["version"], "5.57")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.56")
+        self.assertEqual(spec["info"]["version"], "5.57")
         self.assertGreaterEqual(len(spec["paths"]), 50)
         for path in (
             "/metrics/public-summary",
