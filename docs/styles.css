@@ -1567,6 +1567,36 @@ th {
   margin-top: 12px;
 }
 
+.ba-vert-btn,
+.ba-cur-btn {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ba-vert-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border-color: #38bdf8;
+}
+
+.ba-cur-btn {
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+.ba-cur-btn.active {
+  background: #38bdf8;
+  color: #082f49;
+  border-color: #38bdf8;
+}
+
 .ba-proof-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

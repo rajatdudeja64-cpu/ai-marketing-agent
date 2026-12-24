@@ -263,10 +263,10 @@ class Stage557BeforeAfterProofAnd60RoutesTests(unittest.TestCase):
     def test_index_html_before_after_snapshot_has_3_verticals_4_currencies_and_disclaimer(self):
         txt = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for token in (
-            'data-ba-vert="local_dental"',
-            'data-ba-vert="b2b_saas"',
-            'data-ba-vert="d2c_ecommerce"',
-            'data-ba-cur="USD"',
+            'class="ba-vert-btn active" data-ba-vert="local_dental"',
+            'class="ba-vert-btn" data-ba-vert="b2b_saas"',
+            'class="ba-vert-btn" data-ba-vert="d2c_ecommerce"',
+            'class="ba-cur-btn active" data-ba-cur="USD"',
             'data-ba-cur="GBP"',
             'data-ba-cur="EUR"',
             'data-ba-cur="INR"',
@@ -274,6 +274,9 @@ class Stage557BeforeAfterProofAnd60RoutesTests(unittest.TestCase):
             'href="roi-proof.html"',
         ):
             self.assertIn(token, txt)
+        proof_sec = txt[txt.find('id="beforeAfterProof"'):txt.find('id="pricing"')]
+        self.assertNotIn("roi-plan-btn", proof_sec)
+        self.assertNotIn("currency-btn", proof_sec)
 
     def test_roi_proof_html_structure_schema_presets_ph_badge_and_zero_dm_spam(self):
         txt = (ROOT / "docs" / "roi-proof.html").read_text(encoding="utf-8")
