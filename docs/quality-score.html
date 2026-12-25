@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Quality Score &amp; CPC Savings Simulator (1–10 Calculator) — StrataMark AI</title>
+  <meta name="description" content="Calculate how much a low Google Ads Quality Score costs you in CPC tax—and how many extra high-intent clicks and leads you unlock at the exact same hard budget cap by moving from QS 3–5 to QS 8–10. Free zero-login calculator across USD, GBP, EUR, and INR." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html" />
+  <meta property="og:title" content="Google Ads Quality Score &amp; CPC Savings Simulator — StrataMark AI" />
+  <meta property="og:description" content="Model Expected CTR, Ad Relevance, and Landing Page Experience to see exact CPC savings and extra conversions unlocked without increasing your ad spend cap." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Quality Score & CPC Savings Simulator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html",
+        "description": "Free zero-login Google Ads Quality Score (1-10) auction CPC tax calculator showing monthly/annual savings, extra clicks at the same spend cap, and a 3-pillar fix playbook.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much cheaper is CPC when Google Ads Quality Score rises from 4 to 8?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Under Google Ads' Ad Rank auction model (CPC proportional to 1 / Quality Score), moving from Quality Score 4 to Quality Score 8 reduces effective CPC by roughly 50%, letting you either save half your budget or capture up to 2x as many clicks under the exact same hard monthly spend cap."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the three components of Google Ads Quality Score?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Expected Click-Through Rate (CTR), Ad Relevance, and Landing Page Experience—each rated Below Average, Average, or Above Average."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .qs-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .qs-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .qs-field input, .qs-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.9rem; box-sizing:border-box; }
+    .qs-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .qs-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .qs-meter-bar { margin:14px 0; height:14px; border-radius:999px; background:#091120; border:1px solid #1e3150; overflow:hidden; }
+    .qs-meter-fill { height:100%; width:40%; background:linear-gradient(90deg, #f43f5e, #f59e0b, #10b981); transition:width 0.2s ease; }
+    .qs-table { width:100%; border-collapse:collapse; margin-top:14px; font-size:0.86rem; }
+    .qs-table th, .qs-table td { text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; vertical-align:top; }
+    .qs-table th { color:#94a3b8; font-size:0.74rem; text-transform:uppercase; }
+    .qs-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="quality-score.html" class="active">Quality Score</a>
+        <a href="proposal.html">Proposal Deck</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="anomaly.html">Anomaly Guard</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="roi-proof.html">Before vs. After ROI</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">100% Free · Zero Login · Google Ads Ad Rank &amp; CPC Savings Simulator</span>
+      <h1>Google Ads Quality Score &amp; CPC Savings Simulator</h1>
+      <p class="hero-sub">
+        Paying a hidden <strong>+67% to +400% CPC tax</strong> on low Quality Score keywords?
+        Model your <strong>Expected CTR</strong>, <strong>Ad Relevance</strong>, and <strong>Landing Page Experience</strong> to see exact CPC savings and extra conversions unlocked at the <strong>exact same hard budget cap</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Quality Score presets">
+        <button type="button" class="qs-preset-btn active" data-qs-preset="bleeding_qs3">Preset: Bleeding CPC Tax (QS 2–3)</button>
+        <button type="button" class="qs-preset-btn" data-qs-preset="average_qs5">Preset: Average Account (QS 5–6)</button>
+        <button type="button" class="qs-preset-btn" data-qs-preset="optimized_qs9">Preset: Guardrail-Tuned (QS 9–10)</button>
+      </div>
+
+      <div class="qs-grid">
+        <div class="qs-field">
+          <label for="qsCampaign">Campaign / Ad Group Name</label>
+          <input id="qsCampaign" type="text" value="Core High-Intent Search" maxlength="100" />
+        </div>
+        <div class="qs-field">
+          <label for="qsCurrency">Currency</label>
+          <select id="qsCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="qs-field">
+          <label for="qsSpend">Hard Monthly Ad Spend Cap</label>
+          <input id="qsSpend" type="number" min="100" step="250" value="3000" />
+        </div>
+        <div class="qs-field">
+          <label for="qsCpc">Current Average CPC</label>
+          <input id="qsCpc" type="number" min="0.05" step="0.1" value="4.20" />
+        </div>
+        <div class="qs-field">
+          <label for="qsCvr">Landing Page Conversion Rate (%)</label>
+          <input id="qsCvr" type="number" min="0.1" max="50" step="0.1" value="4.5" />
+        </div>
+        <div class="qs-field">
+          <label for="qsCtr">Expected CTR Rating</label>
+          <select id="qsCtr">
+            <option value="below_average" selected>Below Average</option>
+            <option value="average">Average</option>
+            <option value="above_average">Above Average</option>
+          </select>
+        </div>
+        <div class="qs-field">
+          <label for="qsRel">Ad Relevance Rating</label>
+          <select id="qsRel">
+            <option value="below_average">Below Average</option>
+            <option value="average" selected>Average</option>
+            <option value="above_average">Above Average</option>
+          </select>
+        </div>
+        <div class="qs-field">
+          <label for="qsLp">Landing Page Experience</label>
+          <select id="qsLp">
+            <option value="below_average" selected>Below Average</option>
+            <option value="average">Average</option>
+            <option value="above_average">Above Average</option>
+          </select>
+        </div>
+        <div class="qs-field">
+          <label for="qsTarget">Target Quality Score (1–10)</label>
+          <input id="qsTarget" type="number" min="1" max="10" step="1" value="8" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong id="qsHeadline">Current Quality Score: 2/10 (CRITICAL_CPC_TAX) → Target 8/10</strong>
+        <span id="qsCpcDrop" class="muted">-75.0% Projected CPC Drop</span>
+      </div>
+      <div class="qs-meter-bar"><div id="qsMeterFill" class="qs-meter-fill"></div></div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Projected CPC</span><strong id="qsOutCpc" class="roi-cyan">$4.20 → $1.05</strong></div>
+        <div class="roi-stat"><span>Annual CPC Savings</span><strong id="qsOutSavings" class="roi-green">$27,000/yr</strong></div>
+        <div class="roi-stat"><span>Extra Clicks (Same Cap)</span><strong id="qsOutClicks" class="roi-green">+2,143/mo</strong></div>
+        <div class="roi-stat"><span>Extra Leads (Same Cap)</span><strong id="qsOutLeads" class="roi-green">+96.4/mo</strong></div>
+      </div>
+
+      <h2 style="margin-top:16px; margin-bottom:6px; font-size:1.05rem;">3-Pillar Quality Score Fix Playbook</h2>
+      <table class="qs-table">
+        <thead><tr><th>Pillar</th><th>Current</th><th>Priority</th><th>Action Plan (PAUSED Launch Safe)</th></tr></thead>
+        <tbody id="qsFixBody"></tbody>
+      </table>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" id="qsPrintBtn" class="btn-cta">Download Action Plan (HTML / PDF)</button>
+        <button type="button" id="qsCopyMdBtn" class="btn-secondary">Copy Markdown Audit</button>
+        <button type="button" id="qsApiBtn" class="btn-secondary">Verify via Live REST API</button>
+      </div>
+      <p id="qsStatus" class="muted" style="margin-top:10px; font-size:0.84rem;"></p>
+      <textarea id="qsMdPreview" class="qs-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Automate Quality Score Audits Across Client Workspaces</h2>
+      <p class="muted">
+        Call our public simulator via <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener"><code>POST /tools/quality-score-audit</code></a>
+        or audit any isolated workspace against its stored cap &amp; HTTPS landing URL via <code>POST /workspaces/{workspace_id}/quality-score-audit</code> (<strong>70 OpenAPI 3.0.3 Endpoints</strong>).
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const QS_SYMBOLS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const QS_MULTIPLIERS = { 1: 5.0, 2: 2.5, 3: 1.667, 4: 1.25, 5: 1.0, 6: 0.833, 7: 0.714, 8: 0.625, 9: 0.556, 10: 0.5 };
+    const QS_POINTS = {
+      expected_ctr: { below_average: 0, average: 1.75, above_average: 3.5 },
+      ad_relevance: { below_average: 0, average: 1.0, above_average: 2.0 },
+      landing_page_experience: { below_average: 0, average: 1.75, above_average: 3.5 }
+    };
+
+    const QS_PRESETS = {
+      bleeding_qs3: { campaign_name: "Core High-Intent Search", currency: "USD", monthly_ad_spend: 3000, current_cpc: 4.2, conversion_rate_pct: 4.5, expected_ctr: "below_average", ad_relevance: "average", landing_page_experience: "below_average", target_quality_score: 8 },
+      average_qs5: { campaign_name: "B2B Demo Search", currency: "GBP", monthly_ad_spend: 4500, current_cpc: 3.4, conversion_rate_pct: 5.0, expected_ctr: "average", ad_relevance: "average", landing_page_experience: "average", target_quality_score: 9 },
+      optimized_qs9: { campaign_name: "Exact-Match Buyer Brand", currency: "USD", monthly_ad_spend: 5000, current_cpc: 1.85, conversion_rate_pct: 7.2, expected_ctr: "above_average", ad_relevance: "above_average", landing_page_experience: "above_average", target_quality_score: 10 }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function evaluateQualityScore(cfg) {
+      const curRaw = String(cfg.currency || "USD").toUpperCase();
+      const cur = QS_SYMBOLS[curRaw] ? curRaw : "USD";
+      const sym = QS_SYMBOLS[cur];
+      const camp = String(cfg.campaign_name || "Core High-Intent Search").trim().slice(0, 100) || "Core High-Intent Search";
+      const spend = Math.max(100, Math.round((Number(cfg.monthly_ad_spend) || 3000) * 100) / 100);
+      const cpcNow = Math.max(0.05, Math.round((Number(cfg.current_cpc) || 4.2) * 100) / 100);
+      const cvr = Math.max(0.1, Math.min(50, Math.round((Number(cfg.conversion_rate_pct) || 4.5) * 100) / 100));
+
+      const norm = (v) => (v === "below_average" || v === "average" || v === "above_average") ? v : "average";
+      const rCtr = norm(cfg.expected_ctr);
+      const rRel = norm(cfg.ad_relevance);
+      const rLp = norm(cfg.landing_page_experience);
+
+      const derived = Math.max(1, Math.min(10, Math.round(1 + QS_POINTS.expected_ctr[rCtr] + QS_POINTS.ad_relevance[rRel] + QS_POINTS.landing_page_experience[rLp])));
+      const target = Math.max(derived, Math.min(10, parseInt(cfg.target_quality_score, 10) || 8));
+
+      const curMult = QS_MULTIPLIERS[derived];
+      const tgtMult = QS_MULTIPLIERS[target];
+      const ratio = tgtMult / curMult;
+      const cpcDropPct = Math.round(Math.max(0, (1 - ratio) * 100) * 10) / 10;
+      const projCpc = Math.max(0.05, Math.round(cpcNow * ratio * 100) / 100);
+
+      const curClicks = Math.round(spend / cpcNow);
+      const projClicks = Math.round(spend / projCpc);
+      const extraClicks = Math.max(0, projClicks - curClicks);
+      const extraLeads = Math.round(extraClicks * (cvr / 100) * 10) / 10;
+      const monthlySavings = Math.round(spend * Math.max(0, 1 - ratio) * 100) / 100;
+      const annualSavings = Math.round(monthlySavings * 12 * 100) / 100;
+      const band = derived <= 4 ? "CRITICAL_CPC_TAX" : (derived <= 6 ? "OPTIMIZATION_OPPORTUNITY" : "HIGH_EFFICIENCY");
+
+      const fixes = [];
+      if (rCtr !== "above_average") fixes.push({ component: "Expected CTR", current_rating: rCtr, priority: rCtr === "below_average" ? "HIGH" : "MEDIUM", action: "Tighten broad terms into [Exact] & \"Phrase\" intent clusters, attach 30+ negative blockers, and lead RSA Headline 1 with concrete offer proof." });
+      if (rRel !== "above_average") fixes.push({ component: "Ad Relevance", current_rating: rRel, priority: rRel === "below_average" ? "HIGH" : "MEDIUM", action: "Split mixed intents into single-theme ad groups (<=12 keywords) and mirror the exact search phrase in Headlines 1–2." });
+      if (rLp !== "above_average") fixes.push({ component: "Landing Page Experience", current_rating: rLp, priority: rLp === "below_average" ? "HIGH" : "MEDIUM", action: "Enforce HTTPS, repeat the ad's exact offer in the above-the-fold H1, keep mobile load under 2.5s, and remove form friction." });
+      if (!fixes.length) fixes.push({ component: "Auction Defense", current_rating: "above_average", priority: "LOW", action: "All 3 pillars are Above Average — keep new ad tests PAUSED until sign-off and guard CPC with Anomaly Guard." });
+
+      return {
+        campaign_name: camp,
+        currency: cur,
+        symbol: sym,
+        current_quality_score: derived,
+        target_quality_score: target,
+        efficiency_band: band,
+        current_cpc: cpcNow,
+        projected_cpc: projCpc,
+        cpc_reduction_pct: cpcDropPct,
+        monthly_ad_spend: spend,
+        extra_monthly_clicks_same_cap: extraClicks,
+        extra_monthly_conversions_same_cap: extraLeads,
+        monthly_cpc_savings: monthlySavings,
+        annual_cpc_savings: annualSavings,
+        priority_fixes: fixes
+      };
+    }
+
+    function buildQualityScoreMarkdown(rep) {
+      const lines = [
+        "## StrataMark AI Quality Score & CPC Savings Audit — " + rep.campaign_name,
+        "- **Quality Score:** `" + rep.current_quality_score + "/10` (`" + rep.efficiency_band + "`) -> `" + rep.target_quality_score + "/10`",
+        "- **Projected CPC:** **" + rep.symbol + rep.current_cpc.toFixed(2) + " -> " + rep.symbol + rep.projected_cpc.toFixed(2) + "** (`-" + rep.cpc_reduction_pct.toFixed(1) + "%`)",
+        "- **Annual CPC Savings:** **" + rep.symbol + rep.annual_cpc_savings.toFixed(0) + "/yr** (" + rep.currency + ")",
+        "- **Extra Volume at Same Hard Cap:** **+" + rep.extra_monthly_clicks_same_cap + " clicks/mo** (~**+" + rep.extra_monthly_conversions_same_cap.toFixed(1) + " conversions/mo**)",
+        "",
+        "### Priority Fix Playbook"
+      ];
+      rep.priority_fixes.forEach((f) => {
+        lines.push("- **[" + f.priority + "] " + f.component + " (" + f.current_rating + "):** " + f.action);
+      });
+      return lines.join("\n");
+    }
+
+    function buildQualityScorePrintHtml(rep) {
+      const rows = rep.priority_fixes.map((f) => (
+        "<tr><td><strong>" + escapeHtml(f.component) + "</strong></td><td>" + escapeHtml(f.current_rating) + "</td><td><strong>" + escapeHtml(f.priority) + "</strong></td><td>" + escapeHtml(f.action) + "</td></tr>"
+      )).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Quality Score Action Plan - " +
+        escapeHtml(rep.campaign_name) +
+        "</title></head><body style='font-family:sans-serif; padding:28px; color:#0f172a;'>" +
+        "<h1>StrataMark AI — Google Ads Quality Score Action Plan</h1>" +
+        "<p><strong>Campaign:</strong> " + escapeHtml(rep.campaign_name) + " · <strong>QS:</strong> " + rep.current_quality_score + "/10 → " + rep.target_quality_score + "/10 · <strong>Annual Savings:</strong> " + escapeHtml(rep.symbol) + rep.annual_cpc_savings.toFixed(0) + "/yr</p>" +
+        "<table border='1' cellspacing='0' cellpadding='8' style='border-collapse:collapse; width:100%;'><thead><tr><th>Pillar</th><th>Current</th><th>Priority</th><th>Action</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "</body></html>";
+    }
+
+    function readQsInputs() {
+      return {
+        campaign_name: document.getElementById("qsCampaign").value,
+        currency: document.getElementById("qsCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("qsSpend").value),
+        current_cpc: Number(document.getElementById("qsCpc").value),
+        conversion_rate_pct: Number(document.getElementById("qsCvr").value),
+        expected_ctr: document.getElementById("qsCtr").value,
+        ad_relevance: document.getElementById("qsRel").value,
+        landing_page_experience: document.getElementById("qsLp").value,
+        target_quality_score: Number(document.getElementById("qsTarget").value)
+      };
+    }
+
+    function renderQualityScorePage() {
+      const rep = evaluateQualityScore(readQsInputs());
+      document.getElementById("qsHeadline").textContent = "Current Quality Score: " + rep.current_quality_score + "/10 (" + rep.efficiency_band + ") → Target " + rep.target_quality_score + "/10";
+      document.getElementById("qsCpcDrop").textContent = "-" + rep.cpc_reduction_pct.toFixed(1) + "% Projected CPC Drop";
+      document.getElementById("qsMeterFill").style.width = (rep.current_quality_score * 10) + "%";
+      document.getElementById("qsOutCpc").textContent = rep.symbol + rep.current_cpc.toFixed(2) + " → " + rep.symbol + rep.projected_cpc.toFixed(2);
+      document.getElementById("qsOutSavings").textContent = rep.symbol + Math.round(rep.annual_cpc_savings).toLocaleString("en-US") + "/yr";
+      document.getElementById("qsOutClicks").textContent = "+" + rep.extra_monthly_clicks_same_cap.toLocaleString("en-US") + "/mo";
+      document.getElementById("qsOutLeads").textContent = "+" + rep.extra_monthly_conversions_same_cap.toFixed(1) + "/mo";
+      document.getElementById("qsFixBody").innerHTML = rep.priority_fixes.map((f) => (
+        "<tr><td><strong>" + escapeHtml(f.component) + "</strong></td><td>" + escapeHtml(f.current_rating) + "</td><td><strong>" + escapeHtml(f.priority) + "</strong></td><td>" + escapeHtml(f.action) + "</td></tr>"
+      )).join("");
+      document.getElementById("qsMdPreview").value = buildQualityScoreMarkdown(rep);
+      return rep;
+    }
+
+    function applyQsPreset(key) {
+      const p = QS_PRESETS[key];
+      if (!p) return;
+      document.getElementById("qsCampaign").value = p.campaign_name;
+      document.getElementById("qsCurrency").value = p.currency;
+      document.getElementById("qsSpend").value = p.monthly_ad_spend;
+      document.getElementById("qsCpc").value = p.current_cpc;
+      document.getElementById("qsCvr").value = p.conversion_rate_pct;
+      document.getElementById("qsCtr").value = p.expected_ctr;
+      document.getElementById("qsRel").value = p.ad_relevance;
+      document.getElementById("qsLp").value = p.landing_page_experience;
+      document.getElementById("qsTarget").value = p.target_quality_score;
+      document.querySelectorAll(".qs-preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.qsPreset === key));
+      renderQualityScorePage();
+    }
+
+    function initQualityScorePage() {
+      ["qsCampaign", "qsCurrency", "qsSpend", "qsCpc", "qsCvr", "qsCtr", "qsRel", "qsLp", "qsTarget"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", renderQualityScorePage);
+        if (el) el.addEventListener("change", renderQualityScorePage);
+      });
+      document.querySelectorAll(".qs-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyQsPreset(btn.dataset.qsPreset));
+      });
+      document.getElementById("qsPrintBtn").addEventListener("click", () => {
+        const rep = renderQualityScorePage();
+        const blob = new Blob([buildQualityScorePrintHtml(rep)], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "stratamark-quality-score-action-plan.html";
+        a.click();
+        document.getElementById("qsStatus").textContent = "Downloaded printable Quality Score & CPC Savings Action Plan HTML.";
+      });
+      document.getElementById("qsCopyMdBtn").addEventListener("click", async () => {
+        const rep = renderQualityScorePage();
+        const md = buildQualityScoreMarkdown(rep);
+        try { await navigator.clipboard.writeText(md); } catch (_) {}
+        document.getElementById("qsStatus").textContent = "Copied Markdown Quality Score audit to clipboard.";
+      });
+      document.getElementById("qsApiBtn").addEventListener("click", async () => {
+        const inp = readQsInputs();
+        const statusEl = document.getElementById("qsStatus");
+        statusEl.textContent = "Verifying against live Render REST API...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/quality-score-audit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(inp)
+          });
+          const data = await res.json();
+          if (res.ok && data.quality_score_audit) {
+            statusEl.textContent = "Live API v" + data.version + " verified: QS " + data.quality_score_audit.current_quality_score + "/10 -> " + data.quality_score_audit.target_quality_score + "/10 (" + data.quality_score_audit.symbol + data.quality_score_audit.economics.annual_cpc_savings.toFixed(0) + "/yr saved).";
+          } else {
+            statusEl.textContent = "API returned status " + res.status + " — local browser calculation remains 100% active.";
+          }
+        } catch (_) {
+          statusEl.textContent = "Live API is waking from free-tier sleep — local client-side calculation remains 100% instant.";
+        }
+      });
+      renderQualityScorePage();
+    }
+
+    initQualityScorePage();
+  </script>
+</body>
+</html>

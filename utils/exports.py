@@ -1910,3 +1910,172 @@ def build_workspace_guardrail_status_html(
   </div>
 </body>
 </html>"""
+
+
+def build_client_proposal_deck_html(deck: dict) -> str:
+    """Build an XSS-safe, white-label printable 10-Second Client Google Ads Proposal Deck (HTML/PDF)."""
+    d = deck or {}
+    bp = d.get("budget_plan") or {}
+    roi = d.get("roi_projection") or {}
+    safe_agency = html.escape(str(d.get("agency_name") or "StrataMark AI").strip() or "StrataMark AI")
+    safe_client = html.escape(str(d.get("client_name") or "Client").strip() or "Client")
+    safe_vert = html.escape(str(d.get("vertical_label") or "Growth Campaign"))
+    safe_kpi = html.escape(str(d.get("target_kpi") or "Qualified Leads"))
+    cur = html.escape(str(d.get("currency") or "USD"))
+    sym = html.escape(str(d.get("symbol") or "$"))
+    ws_id = html.escape(str(d.get("workspace_id") or "public-preview"))
+    cert_id = html.escape(str(d.get("certificate_id") or "SMK-PROPOSAL"))
+    generated = html.escape(str(d.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    roadmap_rows = "\n".join(
+        f"<tr><td><strong>{html.escape(str(r.get('week', '')))}</strong></td>"
+        f"<td><strong>{html.escape(str(r.get('title', '')))}</strong></td>"
+        f"<td>{html.escape(str(r.get('deliverable', '')))}</td></tr>"
+        for r in (d.get("four_week_rollout") or [])
+    )
+    guarantees_li = "\n".join(
+        f"<li>✓ {html.escape(str(item))}</li>" for item in (d.get("safety_guarantees") or [])
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Ads Proposal Deck — {safe_client} (Prepared by {safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:940px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:30px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.6rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.12rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:0.86rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; vertical-align:top; }}
+    th {{ color:#94a3b8; font-size:0.74rem; text-transform:uppercase; }}
+    ul.g-list {{ list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }}
+    ul.g-list li {{ background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 14px; font-size:0.86rem; color:#d1fae5; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi, ul.g-list li {{ background:#f8fafc; color:#0f172a; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · 10-Second Guardrail-First Google Ads Proposal</div>
+        <h1>Growth Proposal for {safe_client}</h1>
+        <div class="muted">{safe_vert} · Target KPI: <strong>{safe_kpi}</strong> · Workspace: <code>{ws_id}</code> · {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">{sym}{float(roi.get('annual_waste_reclaimed') or 0.0):,.0f}/yr</div>
+        <div class="muted">Modeled Ad Waste Reclaimed · Seal: <code>{cert_id}</code></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Managed Ad Spend</span><strong>{sym}{float(bp.get('monthly_ad_spend') or 0.0):,.0f}/mo ({cur})</strong></div>
+      <div class="kpi"><span>Safe Daily Cap (30.4x)</span><strong>{sym}{float(bp.get('safe_daily_cap') or 0.0):,.2f}/day</strong></div>
+      <div class="kpi"><span>Proposed Retainer</span><strong>{sym}{float(roi.get('proposed_retainer') or 0.0):,.0f}/mo</strong></div>
+      <div class="kpi"><span>Waste-Recovery Multiple</span><strong>{float(roi.get('waste_recovery_multiple') or 0.0):.2f}x ({int(roi.get('estimated_payback_days') or 1)}d payback)</strong></div>
+    </div>
+
+    <h2 style="font-size:1.05rem; margin-bottom:6px;">30-Day Guardrail-Protected Rollout Plan</h2>
+    <table><thead><tr><th>Phase</th><th>Milestone</th><th>Protected Deliverable</th></tr></thead><tbody>{roadmap_rows}</tbody></table>
+
+    <h2 style="font-size:1.05rem; margin-top:18px; margin-bottom:4px;">4 Non-Negotiable Financial &amp; Publishing Guarantees</h2>
+    <ul class="g-list">{guarantees_li}</ul>
+
+    <div class="foot">
+      <span>Prepared by {safe_agency} · Powered by StrataMark AI Guardrails</span>
+      <span>Secret-Free Client Proposal · Zero OAuth tokens, API keys, or internal secrets included</span>
+    </div>
+  </div>
+</body>
+</html>"""
+
+
+def build_quality_score_action_plan_html(
+    audit: dict,
+    agency_name: str = "StrataMark AI",
+) -> str:
+    """Build an XSS-safe, white-label printable Google Ads Quality Score & CPC Savings Action Plan (HTML/PDF)."""
+    a = audit or {}
+    ec = a.get("economics") or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    ws_name = html.escape(str(a.get("workspace_name") or a.get("campaign_name") or "Workspace").strip())
+    camp = html.escape(str(a.get("campaign_name") or "Primary Search Campaign").strip())
+    cur = html.escape(str(a.get("currency") or "USD"))
+    sym = html.escape(str(a.get("symbol") or "$"))
+    cur_qs = int(a.get("current_quality_score") or 5)
+    tgt_qs = int(a.get("target_quality_score") or 8)
+    band = html.escape(str(a.get("efficiency_band") or "OPTIMIZATION_OPPORTUNITY"))
+    generated = html.escape(str(a.get("evaluated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    fix_rows = "\n".join(
+        f"<tr><td><strong>{html.escape(str(f.get('component', '')))}</strong></td>"
+        f"<td>{html.escape(str(f.get('current_rating', '')))}</td>"
+        f"<td><strong>{html.escape(str(f.get('priority', '')))}</strong></td>"
+        f"<td>{html.escape(str(f.get('action', '')))}</td></tr>"
+        for f in (a.get("priority_fixes") or [])
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quality Score &amp; CPC Savings Action Plan — {ws_name} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:940px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:30px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.1rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:0.86rem; }}
+    th, td {{ text-align:left; padding:10px 8px; border-bottom:1px solid #1e3150; vertical-align:top; }}
+    th {{ color:#94a3b8; font-size:0.74rem; text-transform:uppercase; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi {{ background:#f8fafc; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Google Ads Quality Score &amp; CPC Savings Action Plan</div>
+        <h1>{ws_name} — {camp}</h1>
+        <div class="muted">Band: <code>{band}</code> · Currency: {cur} · Evaluated: {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">QS {cur_qs}/10 → {tgt_qs}/10</div>
+        <div class="muted">-{float(ec.get('cpc_reduction_pct') or 0.0):.1f}% Projected CPC Drop</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>CPC Projection</span><strong>{sym}{float(ec.get('current_cpc') or 0.0):.2f} → {sym}{float(ec.get('projected_cpc') or 0.0):.2f}</strong></div>
+      <div class="kpi"><span>Annual CPC Savings</span><strong>{sym}{float(ec.get('annual_cpc_savings') or 0.0):,.0f}/yr</strong></div>
+      <div class="kpi"><span>Extra Clicks (Same Cap)</span><strong>+{int(ec.get('extra_monthly_clicks_same_cap') or 0):,}/mo</strong></div>
+      <div class="kpi"><span>Extra Leads (Same Cap)</span><strong>+{float(ec.get('extra_monthly_conversions_same_cap') or 0.0):.1f}/mo</strong></div>
+    </div>
+
+    <h2 style="font-size:1.05rem; margin-bottom:6px;">3-Pillar Quality Score Fix Playbook</h2>
+    <table><thead><tr><th>Pillar</th><th>Current</th><th>Priority</th><th>Recommended Action (PAUSED Launch Safe)</th></tr></thead><tbody>{fix_rows}</tbody></table>
+
+    <div class="foot">
+      <span>Prepared by {safe_agency} · StrataMark AI Guardrails</span>
+      <span>Secret-Free Action Plan · Zero OAuth tokens, API keys, or secrets included</span>
+    </div>
+  </div>
+</body>
+</html>"""

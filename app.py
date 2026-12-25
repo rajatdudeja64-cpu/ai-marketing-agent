@@ -57,6 +57,7 @@ from database.db import (
     build_workspace_guardrail_status,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
+    build_workspace_proposal_deck,
     build_workspace_safety_brief,
     clone_workspace_template,
     compare_workflow_runs,
@@ -93,6 +94,7 @@ from database.db import (
     record_campaign_signoff,
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
+    run_workspace_quality_score_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
     seed_calm_instagram_schedule,
@@ -123,12 +125,14 @@ from utils.exports import (
     build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
+    build_client_proposal_deck_html,
     build_compliance_audit_trail_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
     build_guardrail_status_badge_svg,
     build_instagram_calendar_csv,
     build_negative_keywords_csv,
+    build_quality_score_action_plan_html,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
@@ -142,7 +146,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.60")
+init_sentry_telemetry(release="stratamark-ai@5.62")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -718,6 +722,26 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-guardrail-badge.svg",
                 mime="image/svg+xml",
                 key=f"dl_guardrail_badge_svg_{active_workspace_id}",
+                width="stretch",
+            )
+            _prop_deck = build_workspace_proposal_deck(active_workspace_id, agency_name="StrataMark AI", db_path=_db_path)
+            _prop_html = build_client_proposal_deck_html(_prop_deck)
+            st.download_button(
+                "Download 10-Second Client Proposal Deck (HTML/PDF)",
+                data=_prop_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-google-ads-proposal-deck.html",
+                mime="text/html",
+                key=f"dl_proposal_deck_html_{active_workspace_id}",
+                width="stretch",
+            )
+            _qs_audit = run_workspace_quality_score_audit(active_workspace_id, db_path=_db_path)
+            _qs_html = build_quality_score_action_plan_html(_qs_audit, agency_name="StrataMark AI")
+            st.download_button(
+                "Download Quality Score & CPC Savings Action Plan (HTML/PDF)",
+                data=_qs_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-quality-score-action-plan.html",
+                mime="text/html",
+                key=f"dl_quality_score_html_{active_workspace_id}",
                 width="stretch",
             )
         with st.expander("Manage Client Plan Tier", expanded=False):

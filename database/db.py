@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 27,
+            "seo_pages_count": 29,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 540,
+            "automated_ci_tests_count": 580,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -5669,3 +5669,468 @@ def build_workspace_guardrail_status(
         }
     )
     return ribbon
+
+
+PROPOSAL_VERTICAL_PRESETS: dict[str, dict] = {
+    "local_clinic": {
+        "label": "Local Clinic & Medical Practice",
+        "default_waste_pct": 28.0,
+        "recommended_negatives": 45,
+        "target_kpi": "Booked Patient Appointments",
+        "recommended_google_share": 70,
+    },
+    "b2b_saas": {
+        "label": "Bootstrapped B2B SaaS",
+        "default_waste_pct": 25.0,
+        "recommended_negatives": 60,
+        "target_kpi": "Qualified Product Demos & Trials",
+        "recommended_google_share": 65,
+    },
+    "d2c_ecommerce": {
+        "label": "D2C E-Commerce Brand",
+        "default_waste_pct": 24.0,
+        "recommended_negatives": 50,
+        "target_kpi": "Profitable ROAS & Repeat Orders",
+        "recommended_google_share": 60,
+    },
+    "home_services": {
+        "label": "Local Home Services (HVAC / Plumbing / Solar)",
+        "default_waste_pct": 30.0,
+        "recommended_negatives": 55,
+        "target_kpi": "High-Intent Phone Calls & Estimates",
+        "recommended_google_share": 75,
+    },
+}
+
+
+def build_public_client_proposal_deck(
+    agency_name: str = "StrataMark Growth Partners",
+    client_name: str = "BrightSmile Dental Clinic",
+    vertical: str = "local_clinic",
+    currency: str = "USD",
+    monthly_ad_spend: float = 3000.0,
+    current_waste_pct: float | None = None,
+    proposed_retainer: float = 1200.0,
+    google_ads_share_pct: int | None = None,
+    negative_keywords_planned: int | None = None,
+) -> dict:
+    """Build a deterministic, secret-free 10-second Client Google Ads & Guardrail Proposal Deck."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _BEFORE_AFTER_CURRENCY_RATES:
+        cur = "USD"
+    symbol, _ = _BEFORE_AFTER_CURRENCY_RATES[cur]
+
+    v_key = str(vertical or "local_clinic").strip().lower()
+    if v_key not in PROPOSAL_VERTICAL_PRESETS:
+        v_key = "local_clinic"
+    v_meta = PROPOSAL_VERTICAL_PRESETS[v_key]
+
+    clean_agency = str(agency_name or "StrataMark Growth Partners").strip()[:100] or "StrataMark Growth Partners"
+    clean_client = str(client_name or "Client Workspace").strip()[:100] or "Client Workspace"
+
+    spend_m = max(100.0, round(float(monthly_ad_spend or 3000.0), 2))
+    waste_pct = (
+        max(5.0, min(60.0, round(float(current_waste_pct), 1)))
+        if current_waste_pct is not None
+        else float(v_meta["default_waste_pct"])
+    )
+    retainer_m = max(0.0, round(float(proposed_retainer if proposed_retainer is not None else 1200.0), 2))
+    g_share = (
+        max(20, min(90, int(google_ads_share_pct)))
+        if google_ads_share_pct is not None
+        else int(v_meta["recommended_google_share"])
+    )
+    ig_share = 100 - g_share
+    neg_planned = (
+        max(10, int(negative_keywords_planned))
+        if negative_keywords_planned is not None
+        else int(v_meta["recommended_negatives"])
+    )
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    projected_30_4x = round(safe_daily_cap * 30.4, 2)
+    google_budget = round(spend_m * (g_share / 100.0), 2)
+    instagram_budget = round(spend_m - google_budget, 2)
+
+    monthly_waste_reclaimed = round(spend_m * (waste_pct / 100.0), 2)
+    annual_waste_reclaimed = round(monthly_waste_reclaimed * 12.0, 2)
+    annual_retainer_cost = round(retainer_m * 12.0, 2)
+    net_monthly_value = round(monthly_waste_reclaimed - retainer_m, 2)
+    roi_multiple = round((annual_waste_reclaimed / annual_retainer_cost), 2) if annual_retainer_cost > 0 else 10.0
+    payback_days = (
+        max(1, int(round((retainer_m / monthly_waste_reclaimed) * 30.0)))
+        if (retainer_m > 0 and monthly_waste_reclaimed > 0)
+        else 1
+    )
+
+    rollout = [
+        {
+            "week": "Week 1",
+            "title": "Spend-Leak Audit & Hard Cap Lock",
+            "deliverable": f"Lock {symbol}{safe_daily_cap:,.2f}/day hard daily cap ({symbol}{spend_m:,.0f}/mo ceiling), attach {neg_planned} pre-launch negative blockers, and enable the Always-Visible Guardrail Status Ribbon.",
+        },
+        {
+            "week": "Week 2",
+            "title": "PAUSED Google Search Launch & RSA Verification",
+            "deliverable": f"Deploy exact/phrase buyer search campaigns ({g_share}% budget · {symbol}{google_budget:,.0f}/mo) strictly PAUSED by default for client sign-off before any cent spends.",
+        },
+        {
+            "week": "Week 3",
+            "title": "DRAFT Instagram Calendar & Anomaly Freeze Guard",
+            "deliverable": f"Stage approval-gated DRAFT Instagram creative ({ig_share}% budget · {symbol}{instagram_budget:,.0f}/mo) and activate 4-signal CPC spike & 2x weekend surge auto-freeze alerts.",
+        },
+        {
+            "week": "Week 4",
+            "title": "Executive ROI Review & Controlled Scaling",
+            "deliverable": f"Deliver white-label Spend-Leak Recovery report targeting {v_meta['target_kpi']} with zero unauthorized spend and full SHA-256 compliance audit trail.",
+        },
+    ]
+
+    guarantees = [
+        f"Hard Spend Caps Enforced Pre-Run: {symbol}{safe_daily_cap:,.2f}/day ceiling ({symbol}{spend_m:,.0f}/mo max) protects against Google's 30.4x overdelivery trap.",
+        "Google Ads Starts PAUSED: Every API launch and Editor CSV begins PAUSED until explicit client approval.",
+        "Instagram Starts DRAFT: Every Post, Carousel, Story, and Reel requires manual checkbox sign-off.",
+        "1-Click Emergency Stop & Fernet AES-128 Vault: Instant global freeze switch with encrypted per-workspace credentials.",
+    ]
+
+    md_lines = [
+        f"# {clean_agency} — 10-Second Google Ads & Guardrail Proposal for {clean_client}",
+        f"- **Vertical:** {v_meta['label']} · **Primary KPI:** {v_meta['target_kpi']}",
+        f"- **Managed Ad Spend:** {symbol}{spend_m:,.0f}/mo ({cur}) · **Safe Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        f"- **Channel Split:** {g_share}% Google Ads ({symbol}{google_budget:,.0f}) / {ig_share}% Instagram ({symbol}{instagram_budget:,.0f})",
+        f"- **Modeled Spend Waste Blocked ({waste_pct:.1f}%):** **{symbol}{monthly_waste_reclaimed:,.0f}/mo** (**{symbol}{annual_waste_reclaimed:,.0f}/yr**)",
+        f"- **Proposed Monthly Retainer:** {symbol}{retainer_m:,.0f}/mo · **Waste-Recovery Multiple:** `{roi_multiple:.2f}x` · **Est. Payback:** `{payback_days} days`",
+        "",
+        "## 30-Day Safe Rollout Roadmap",
+    ]
+    for step in rollout:
+        md_lines.append(f"- **{step['week']} — {step['title']}:** {step['deliverable']}")
+    md_lines.append("")
+    md_lines.append("## 4 Non-Negotiable Financial Guardrails")
+    for g in guarantees:
+        md_lines.append(f"- [x] {g}")
+
+    return {
+        "proposal_version": "stratamark.client_proposal_deck.v1",
+        "agency_name": clean_agency,
+        "client_name": clean_client,
+        "vertical": v_key,
+        "vertical_label": v_meta["label"],
+        "target_kpi": v_meta["target_kpi"],
+        "currency": cur,
+        "symbol": symbol,
+        "budget_plan": {
+            "monthly_ad_spend": spend_m,
+            "safe_daily_cap": safe_daily_cap,
+            "projected_30_4x_ceiling": projected_30_4x,
+            "google_ads_share_pct": g_share,
+            "instagram_share_pct": ig_share,
+            "google_ads_budget": google_budget,
+            "instagram_budget": instagram_budget,
+            "negative_keywords_planned": neg_planned,
+        },
+        "roi_projection": {
+            "current_waste_pct": waste_pct,
+            "monthly_waste_reclaimed": monthly_waste_reclaimed,
+            "annual_waste_reclaimed": annual_waste_reclaimed,
+            "proposed_retainer": retainer_m,
+            "annual_retainer_cost": annual_retainer_cost,
+            "net_monthly_value": net_monthly_value,
+            "waste_recovery_multiple": roi_multiple,
+            "estimated_payback_days": payback_days,
+        },
+        "four_week_rollout": rollout,
+        "safety_guarantees": guarantees,
+        "markdown_proposal": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def build_workspace_proposal_deck(
+    workspace_id: str,
+    agency_name: str = "StrataMark AI",
+    vertical: str = "local_clinic",
+    proposed_retainer: float = 1200.0,
+    current_waste_pct: float | None = None,
+    google_ads_share_pct: int | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Build a secret-free white-label Client Proposal Deck grounded in one workspace's real caps & hygiene score."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    negatives = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    cap_m = max(100.0, float(settings.get("max_monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    planned_negs = max(len(negatives), int(PROPOSAL_VERTICAL_PRESETS.get(vertical, PROPOSAL_VERTICAL_PRESETS["local_clinic"])["recommended_negatives"]))
+
+    deck = build_public_client_proposal_deck(
+        agency_name=agency_name,
+        client_name=str(settings.get("business_name") or ws["name"] or ws_id),
+        vertical=vertical,
+        currency=cur,
+        monthly_ad_spend=cap_m,
+        current_waste_pct=current_waste_pct,
+        proposed_retainer=proposed_retainer,
+        google_ads_share_pct=google_ads_share_pct,
+        negative_keywords_planned=planned_negs,
+    )
+    deck.update(
+        {
+            "workspace_id": ws_id,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_negatives_count": len(negatives),
+            "workspace_hygiene_score": int(score_doc.get("score") or 0),
+            "workspace_hygiene_grade": str(score_doc.get("grade") or "A"),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return deck
+
+
+QUALITY_SCORE_CPC_MULTIPLIERS: dict[int, float] = {
+    1: 5.000,
+    2: 2.500,
+    3: 1.667,
+    4: 1.250,
+    5: 1.000,
+    6: 0.833,
+    7: 0.714,
+    8: 0.625,
+    9: 0.556,
+    10: 0.500,
+}
+
+_QS_RATING_POINTS: dict[str, dict[str, float]] = {
+    "expected_ctr": {"below_average": 0.0, "average": 1.75, "above_average": 3.5},
+    "ad_relevance": {"below_average": 0.0, "average": 1.0, "above_average": 2.0},
+    "landing_page_experience": {"below_average": 0.0, "average": 1.75, "above_average": 3.5},
+}
+
+
+def evaluate_google_ads_quality_score(
+    campaign_name: str = "Core High-Intent Search",
+    currency: str = "USD",
+    monthly_ad_spend: float = 3000.0,
+    current_cpc: float = 4.20,
+    conversion_rate_pct: float = 4.5,
+    expected_ctr: str = "below_average",
+    ad_relevance: str = "average",
+    landing_page_experience: str = "below_average",
+    target_quality_score: int = 8,
+    current_quality_score_override: int | None = None,
+) -> dict:
+    """Deterministically model Google Ads Quality Score (1-10) CPC penalty, savings & extra clicks at the same hard spend cap."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in _BEFORE_AFTER_CURRENCY_RATES:
+        cur = "USD"
+    symbol, _ = _BEFORE_AFTER_CURRENCY_RATES[cur]
+
+    clean_camp = str(campaign_name or "Core High-Intent Search").strip()[:100] or "Core High-Intent Search"
+    spend_m = max(100.0, round(float(monthly_ad_spend or 3000.0), 2))
+    cpc_now = max(0.05, round(float(current_cpc or 4.20), 2))
+    cvr = max(0.1, min(50.0, round(float(conversion_rate_pct or 4.5), 2)))
+
+    def _norm_rating(val: str) -> str:
+        r = str(val or "average").strip().lower().replace(" ", "_").replace("-", "_")
+        return r if r in ("below_average", "average", "above_average") else "average"
+
+    r_ctr = _norm_rating(expected_ctr)
+    r_rel = _norm_rating(ad_relevance)
+    r_lp = _norm_rating(landing_page_experience)
+
+    derived_qs = int(
+        round(
+            1.0
+            + _QS_RATING_POINTS["expected_ctr"][r_ctr]
+            + _QS_RATING_POINTS["ad_relevance"][r_rel]
+            + _QS_RATING_POINTS["landing_page_experience"][r_lp]
+        )
+    )
+    current_qs = (
+        max(1, min(10, int(current_quality_score_override)))
+        if current_quality_score_override is not None
+        else max(1, min(10, derived_qs))
+    )
+    target_qs = max(current_qs, min(10, int(target_quality_score or 8)))
+
+    cur_mult = QUALITY_SCORE_CPC_MULTIPLIERS[current_qs]
+    tgt_mult = QUALITY_SCORE_CPC_MULTIPLIERS[target_qs]
+    ratio = tgt_mult / cur_mult
+    cpc_reduction_pct = round(max(0.0, (1.0 - ratio) * 100.0), 1)
+    projected_cpc = max(0.05, round(cpc_now * ratio, 2))
+
+    current_clicks = int(round(spend_m / cpc_now))
+    projected_clicks = int(round(spend_m / projected_cpc))
+    extra_clicks = max(0, projected_clicks - current_clicks)
+    current_conversions = round(current_clicks * (cvr / 100.0), 1)
+    extra_conversions = round(extra_clicks * (cvr / 100.0), 1)
+
+    monthly_savings = round(spend_m * max(0.0, 1.0 - ratio), 2)
+    annual_savings = round(monthly_savings * 12.0, 2)
+
+    if current_qs <= 4:
+        band = "CRITICAL_CPC_TAX"
+    elif current_qs <= 6:
+        band = "OPTIMIZATION_OPPORTUNITY"
+    else:
+        band = "HIGH_EFFICIENCY"
+
+    fixes: list[dict] = []
+    if r_ctr != "above_average":
+        fixes.append(
+            {
+                "component": "Expected CTR",
+                "current_rating": r_ctr,
+                "priority": "HIGH" if r_ctr == "below_average" else "MEDIUM",
+                "action": "Tighten broad keywords into [Exact] & \"Phrase\" intent clusters, attach 30+ negative blockers, and include concrete offer numbers in RSA Headline 1.",
+            }
+        )
+    if r_rel != "above_average":
+        fixes.append(
+            {
+                "component": "Ad Relevance",
+                "current_rating": r_rel,
+                "priority": "HIGH" if r_rel == "below_average" else "MEDIUM",
+                "action": "Split mismatched themes into single-intent ad groups (<=12 keywords each) and mirror the exact primary keyword in RSA Headlines 1–2 and Display Path.",
+            }
+        )
+    if r_lp != "above_average":
+        fixes.append(
+            {
+                "component": "Landing Page Experience",
+                "current_rating": r_lp,
+                "priority": "HIGH" if r_lp == "below_average" else "MEDIUM",
+                "action": "Enforce HTTPS, repeat the ad's exact headline promise in the above-the-fold H1, cut mobile load time under 2.5s, and keep the primary CTA visible without scrolling.",
+            }
+        )
+    if not fixes:
+        fixes.append(
+            {
+                "component": "Auction Defense",
+                "current_rating": "above_average",
+                "priority": "LOW",
+                "action": "All 3 Quality Score pillars are Above Average — keep campaigns PAUSED on new tests, monitor CPC spikes with Anomaly Guard, and refresh RSA copy quarterly.",
+            }
+        )
+
+    md_lines = [
+        f"## StrataMark AI Quality Score & CPC Savings Audit — {clean_camp}",
+        f"- **Current Quality Score:** `{current_qs}/10` (`{band}`) -> **Target:** `{target_qs}/10`",
+        f"- **Projected CPC Drop:** **{symbol}{cpc_now:.2f} -> {symbol}{projected_cpc:.2f}** (`-{cpc_reduction_pct:.1f}%`)",
+        f"- **Same-Clicks CPC Savings:** **{symbol}{monthly_savings:,.2f}/mo** (**{symbol}{annual_savings:,.2f}/yr** in {cur})",
+        f"- **Extra Clicks at Same Hard Spend Cap ({symbol}{spend_m:,.0f}/mo):** **+{extra_clicks:,} clicks/mo** (~**+{extra_conversions:.1f} conversions/mo**)",
+        "",
+        "### Priority Fix Playbook",
+    ]
+    for fx in fixes:
+        md_lines.append(f"- **[{fx['priority']}] {fx['component']} ({fx['current_rating']}):** {fx['action']}")
+
+    return {
+        "audit_version": "stratamark.quality_score.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "current_quality_score": current_qs,
+        "target_quality_score": target_qs,
+        "efficiency_band": band,
+        "components": {
+            "expected_ctr": r_ctr,
+            "ad_relevance": r_rel,
+            "landing_page_experience": r_lp,
+        },
+        "economics": {
+            "monthly_ad_spend": spend_m,
+            "current_cpc": cpc_now,
+            "projected_cpc": projected_cpc,
+            "cpc_reduction_pct": cpc_reduction_pct,
+            "current_monthly_clicks": current_clicks,
+            "projected_monthly_clicks": projected_clicks,
+            "extra_monthly_clicks_same_cap": extra_clicks,
+            "current_monthly_conversions": current_conversions,
+            "extra_monthly_conversions_same_cap": extra_conversions,
+            "monthly_cpc_savings": monthly_savings,
+            "annual_cpc_savings": annual_savings,
+        },
+        "priority_fixes": fixes,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+        },
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_quality_score_audit(
+    workspace_id: str,
+    current_cpc: float = 4.20,
+    conversion_rate_pct: float = 4.5,
+    expected_ctr: str = "below_average",
+    ad_relevance: str = "average",
+    landing_page_experience: str | None = None,
+    target_quality_score: int = 8,
+    campaign_name: str = "Primary Search Campaign",
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Quality Score & CPC Savings audit grounded in one workspace's stored cap, currency & HTTPS URL."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    cur = str(settings.get("currency") or "USD").upper()
+    cap_m = max(100.0, float(settings.get("max_monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    landing = str(settings.get("landing_url") or "").strip()
+    inferred_lp = landing_page_experience or ("average" if landing.lower().startswith("https://") else "below_average")
+
+    audit = evaluate_google_ads_quality_score(
+        campaign_name=campaign_name,
+        currency=cur,
+        monthly_ad_spend=cap_m,
+        current_cpc=current_cpc,
+        conversion_rate_pct=conversion_rate_pct,
+        expected_ctr=expected_ctr,
+        ad_relevance=ad_relevance,
+        landing_page_experience=inferred_lp,
+        target_quality_score=target_quality_score,
+    )
+    audit.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": str(settings.get("business_name") or ws["name"] or ws_id),
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "https_landing_configured": landing.lower().startswith("https://"),
+            "workspace_hygiene_score": int(score_doc.get("score") or 0),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+        }
+    )
+    return audit

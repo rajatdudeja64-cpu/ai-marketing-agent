@@ -60,6 +60,7 @@ from database.db import (
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
     build_agency_portfolio_rollup,
+    build_public_client_proposal_deck,
     build_public_guardrail_status_preview,
     build_signed_webhook_preview,
     build_workspace_before_after_report,
@@ -67,6 +68,7 @@ from database.db import (
     build_workspace_guardrail_status,
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
+    build_workspace_proposal_deck,
     build_workspace_safety_brief,
     clone_workspace_template,
     compare_workflow_runs,
@@ -77,6 +79,7 @@ from database.db import (
     delete_workspace_webhook_config,
     ensure_workspace,
     evaluate_ad_spend_anomaly,
+    evaluate_google_ads_quality_score,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
@@ -111,6 +114,7 @@ from database.db import (
     record_campaign_signoff,
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
+    run_workspace_quality_score_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_digest_schedule,
@@ -135,8 +139,10 @@ from utils.exports import (
     build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
+    build_client_proposal_deck_html,
     build_compliance_audit_trail_csv,
     build_guardrail_status_badge_svg,
+    build_quality_score_action_plan_html,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
@@ -223,6 +229,51 @@ class WorkspaceAnomalyAuditRequest(BaseModel):
     baseline_cvr_pct: float = Field(default=5.0, gt=0.0, le=100.0)
     current_cvr_pct: float = Field(default=2.4, ge=0.0, le=100.0)
     campaign_name: str = Field(default="Primary Search Campaign", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicProposalDeckRequest(BaseModel):
+    agency_name: str = Field(default="StrataMark Growth Partners", max_length=100)
+    client_name: str = Field(default="BrightSmile Dental Clinic", max_length=100)
+    vertical: str = Field(default="local_clinic", max_length=40)
+    currency: str = Field(default="USD", max_length=10)
+    monthly_ad_spend: float = Field(default=3000.0, gt=0.0, le=50000000.0)
+    current_waste_pct: float | None = Field(default=None, ge=5.0, le=60.0)
+    proposed_retainer: float = Field(default=1200.0, ge=0.0, le=5000000.0)
+    google_ads_share_pct: int | None = Field(default=None, ge=20, le=90)
+    negative_keywords_planned: int | None = Field(default=None, ge=10, le=5000)
+
+
+class WorkspaceProposalDeckRequest(BaseModel):
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+    vertical: str = Field(default="local_clinic", max_length=40)
+    proposed_retainer: float = Field(default=1200.0, ge=0.0, le=5000000.0)
+    current_waste_pct: float | None = Field(default=None, ge=5.0, le=60.0)
+    google_ads_share_pct: int | None = Field(default=None, ge=20, le=90)
+
+
+class PublicQualityScoreRequest(BaseModel):
+    campaign_name: str = Field(default="Core High-Intent Search", max_length=100)
+    currency: str = Field(default="USD", max_length=10)
+    monthly_ad_spend: float = Field(default=3000.0, gt=0.0, le=50000000.0)
+    current_cpc: float = Field(default=4.20, gt=0.0, le=100000.0)
+    conversion_rate_pct: float = Field(default=4.5, gt=0.0, le=50.0)
+    expected_ctr: str = Field(default="below_average", max_length=30)
+    ad_relevance: str = Field(default="average", max_length=30)
+    landing_page_experience: str = Field(default="below_average", max_length=30)
+    target_quality_score: int = Field(default=8, ge=1, le=10)
+    current_quality_score_override: int | None = Field(default=None, ge=1, le=10)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceQualityScoreRequest(BaseModel):
+    campaign_name: str = Field(default="Primary Search Campaign", max_length=100)
+    current_cpc: float = Field(default=4.20, gt=0.0, le=100000.0)
+    conversion_rate_pct: float = Field(default=4.5, gt=0.0, le=50.0)
+    expected_ctr: str = Field(default="below_average", max_length=30)
+    ad_relevance: str = Field(default="average", max_length=30)
+    landing_page_experience: str | None = Field(default=None, max_length=30)
+    target_quality_score: int = Field(default=8, ge=1, le=10)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
@@ -652,6 +703,8 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "guided_demo": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html",
                 "anomaly_guard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html",
                 "guardrails_ribbon": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html",
+                "proposal_builder": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/proposal.html",
+                "quality_score_simulator": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -827,6 +880,204 @@ async def workspace_guardrail_status_get(request: Request) -> Response:
             "filename": filename,
             "guardrail_status": status_doc,
             "badge_svg": svg_doc,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_proposal_deck_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login 10-Second Client Google Ads Proposal Deck generator (?format=json|html|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicProposalDeckRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+
+    deck = build_public_client_proposal_deck(
+        agency_name=req.agency_name,
+        client_name=req.client_name,
+        vertical=req.vertical,
+        currency=req.currency,
+        monthly_ad_spend=req.monthly_ad_spend,
+        current_waste_pct=req.current_waste_pct,
+        proposed_retainer=req.proposed_retainer,
+        google_ads_share_pct=req.google_ads_share_pct,
+        negative_keywords_planned=req.negative_keywords_planned,
+    )
+    html_doc = build_client_proposal_deck_html(deck)
+    slug = safe_export_slug(deck.get("client_name") or "client")
+    filename = f"{slug}-google-ads-proposal-deck.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=deck["markdown_proposal"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "proposal_deck": deck, "html": html_doc},
+        status_code=200,
+    )
+
+
+async def workspace_proposal_deck_post(request: Request) -> Response:
+    """Generate a secret-free white-label 10-Second Client Proposal Deck for one workspace (?format=json|html|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceProposalDeckRequest(**body)
+        deck = build_workspace_proposal_deck(
+            workspace_id=wid,
+            agency_name=req.agency_name,
+            vertical=req.vertical,
+            proposed_retainer=req.proposed_retainer,
+            current_waste_pct=req.current_waste_pct,
+            google_ads_share_pct=req.google_ads_share_pct,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_client_proposal_deck_html(deck)
+    slug = safe_export_slug(deck.get("client_name") or wid)
+    filename = f"{slug}-google-ads-proposal-deck.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=deck["markdown_proposal"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "proposal_deck": deck,
+            "html": html_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_quality_score_audit_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Quality Score & CPC Savings simulator (?format=json|html|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicQualityScoreRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+
+    audit = evaluate_google_ads_quality_score(
+        campaign_name=req.campaign_name,
+        currency=req.currency,
+        monthly_ad_spend=req.monthly_ad_spend,
+        current_cpc=req.current_cpc,
+        conversion_rate_pct=req.conversion_rate_pct,
+        expected_ctr=req.expected_ctr,
+        ad_relevance=req.ad_relevance,
+        landing_page_experience=req.landing_page_experience,
+        target_quality_score=req.target_quality_score,
+        current_quality_score_override=req.current_quality_score_override,
+    )
+    agency_name = str(req.agency_name or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    html_doc = build_quality_score_action_plan_html(audit, agency_name=agency_name)
+    slug = safe_export_slug(audit.get("campaign_name") or "campaign")
+    filename = f"{slug}-quality-score-action-plan.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=audit["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "quality_score_audit": audit, "html": html_doc},
+        status_code=200,
+    )
+
+
+async def workspace_quality_score_audit_post(request: Request) -> Response:
+    """Run a secret-free Quality Score & CPC Savings audit for one workspace (?format=json|html|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceQualityScoreRequest(**body)
+        audit = run_workspace_quality_score_audit(
+            workspace_id=wid,
+            current_cpc=req.current_cpc,
+            conversion_rate_pct=req.conversion_rate_pct,
+            expected_ctr=req.expected_ctr,
+            ad_relevance=req.ad_relevance,
+            landing_page_experience=req.landing_page_experience,
+            target_quality_score=req.target_quality_score,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    agency_name = str(req.agency_name or "StrataMark AI").strip()[:100] or "StrataMark AI"
+    html_doc = build_quality_score_action_plan_html(audit, agency_name=agency_name)
+    slug = safe_export_slug(audit.get("workspace_name") or wid)
+    filename = f"{slug}-quality-score-action-plan.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=audit["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "agency_name": agency_name,
+            "filename": filename,
+            "quality_score_audit": audit,
             "html": html_doc,
         },
         status_code=200,
@@ -2974,6 +3225,8 @@ routes = [
     Route("/tools/guided-demo", public_guided_demo_get, methods=["GET"]),
     Route("/tools/anomaly-check", public_anomaly_check_post, methods=["POST"]),
     Route("/tools/guardrail-status-preview", public_guardrail_status_preview_get, methods=["GET"]),
+    Route("/tools/proposal-deck", public_proposal_deck_post, methods=["POST"]),
+    Route("/tools/quality-score-audit", public_quality_score_audit_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -3036,6 +3289,8 @@ routes = [
     Route("/workspaces/{workspace_id}/safety-brief", workspace_safety_brief_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/anomaly-audit", workspace_anomaly_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/guardrail-status", workspace_guardrail_status_get, methods=["GET"]),
+    Route("/workspaces/{workspace_id}/proposal-deck", workspace_proposal_deck_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/quality-score-audit", workspace_quality_score_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

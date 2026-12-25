@@ -59,7 +59,7 @@ class Stage528RsaBackendAndScorecardTests(unittest.TestCase):
         client = TestClient(app)
         h = client.get("/health")
         self.assertEqual(h.status_code, 200)
-        self.assertEqual(h.json()["version"], "5.60")
+        self.assertEqual(h.json()["version"], "5.62")
 
         res = client.post(
             "/audit/rsa-copy",

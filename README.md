@@ -8,8 +8,10 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.60` · `540 / 540` Tests Passing · `66` OpenAPI Routes · `27` SEO Pages)
+### Live Production Links (`v5.62` · `580 / 580` Tests Passing · `70` OpenAPI Routes · `29` SEO Pages)
 - **Public Global Website, Above-the-Fold Before vs. After Audit & 12 Free Marketing Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+- **Free Google Ads Quality Score (1–10) & CPC Savings Simulator (Extra Clicks at Same Cap):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html
+- **Free 10-Second Client Google Ads Proposal Deck Builder (White-Label HTML/PDF & Share URL):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/proposal.html
 - **Always-Visible Workspace Guardrail Status Ribbon & Embeddable SVG Safety Badge:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html
 - **Free Google Ads Spend Anomaly & CPC Spike Guard (Auto-Freeze + Slack Alert):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/anomaly.html
 - **60-Second Interactive Guardrail Safety Demo (4 Non-Negotiable Safety Locks, Zero Login):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/demo.html
@@ -33,7 +35,7 @@
 - **About StrataMark AI, Founder Story & Official Press Kit:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/about.html
 - **Public Engineering Changelog & Release Timeline:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3 · 66 Endpoints):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 70 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
@@ -49,7 +51,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.60`)
+## Key Platform Capabilities (`v5.62`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -68,7 +70,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.60)
+├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.62)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -95,22 +97,22 @@
 ├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
-├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 27 SEO-indexed pages
-├── tests/                   # 540 automated unit, API, Node VM & Streamlit AppTest UI tests
+├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 29 SEO-indexed pages
+├── tests/                   # 580 automated unit, API, Node VM & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render
 ```
 
 ---
 
-## REST API Endpoints (`api/server.py` · `v5.60` · `66` OpenAPI Routes)
+## REST API Endpoints (`api/server.py` · `v5.62` · `70` OpenAPI Routes)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET / POST` | `/health`, `/readiness/launch-checklist`, `/metrics/public-summary`, `/sandbox/simulate`, `/tools/negative-packs`, `/tools/utm-presets`, `/tools/launch-rubric`, `/tools/audit-readiness`, `/tools/before-after-scenarios`, `/tools/guided-demo`, `/tools/anomaly-check`, `/tools/guardrail-status-preview`, `/docs`, `/openapi.json` | Service health (`v5.60`), 8/8 guardrail check, public milestone metrics, Sandbox, Negative Packs CSV, UTM Presets, Launch Grader, Before/After Scenarios, 60-Sec Demo, Spend Anomaly Guard, Live Guardrail Ribbon/SVG Badge & OpenAPI Explorer |
+| `GET / POST` | `/health`, `/readiness/launch-checklist`, `/metrics/public-summary`, `/sandbox/simulate`, `/tools/negative-packs`, `/tools/utm-presets`, `/tools/launch-rubric`, `/tools/audit-readiness`, `/tools/before-after-scenarios`, `/tools/guided-demo`, `/tools/anomaly-check`, `/tools/guardrail-status-preview`, `/tools/proposal-deck`, `/tools/quality-score-audit`, `/docs`, `/openapi.json` | Service health (`v5.62`), 8/8 guardrail check, public milestone metrics, Sandbox, Negative Packs CSV, UTM Presets, Launch Grader, Before/After Scenarios, 60-Sec Demo, Spend Anomaly Guard, Live Guardrail Ribbon/SVG Badge, 10-Sec Client Proposal Deck, Quality Score Simulator & OpenAPI Explorer |
 | `GET` | `/pricing` | Global multi-currency plan catalog (`USD · GBP · EUR · INR`) |
 | `POST` | `/auth/register`, `/auth/login` | Customer account registration & PBKDF2 authentication |
-| `GET / POST` | `/workspaces`, `/clone`, `/blueprint`, `/import-blueprint`, `/campaigns/export-bundle`, `/guardrails/verify`, `/guardrail-score`, `/guardrail-status`, `/compliance-certificate`, `/onboarding-pack`, `/before-after-report`, `/safety-brief`, `/anomaly-audit`, `/agency/portfolio-summary`, `/portfolio/overview` | Workspace lifecycle, blueprints, handover bundles, preflight, 0–100 score, live guardrail status ribbon/SVG, compliance certificates, onboarding packs, Before/After reports, Safety Briefs, Anomaly Auto-Freeze Drills & Agency Portfolio Command |
+| `GET / POST` | `/workspaces`, `/clone`, `/blueprint`, `/import-blueprint`, `/campaigns/export-bundle`, `/guardrails/verify`, `/guardrail-score`, `/guardrail-status`, `/proposal-deck`, `/quality-score-audit`, `/compliance-certificate`, `/onboarding-pack`, `/before-after-report`, `/safety-brief`, `/anomaly-audit`, `/agency/portfolio-summary`, `/portfolio/overview` | Workspace lifecycle, blueprints, handover bundles, preflight, 0–100 score, live guardrail status ribbon/SVG, 10-sec white-label proposal decks, Quality Score CPC action plans, compliance certificates, onboarding packs, Before/After reports, Safety Briefs, Anomaly Auto-Freeze Drills & Agency Portfolio Command |
 | `GET / PUT` | `/workspaces/{id}/settings`, `/cap-history` | Read/persist workspace brand profile & hard spend caps + immutable spend-cap change ledger |
 | `GET / PUT` | `/workspaces/{id}/integrations` | Save Fernet-encrypted Instagram & Google Ads credentials (masked only) |
 | `GET / PUT / POST / DELETE` | `/workspaces/{id}/alerts`, `/alerts/evaluate`, `/webhooks`, `/webhooks/test`, `/webhooks/deliveries` | Spend/KPI guardrail alerts, SSRF-safe HMAC-SHA256 outbound webhooks (Slack, Discord, Zapier) & delivery audit ledger (`JSON`/`CSV`) |

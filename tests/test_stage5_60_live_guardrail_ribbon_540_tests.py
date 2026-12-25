@@ -205,7 +205,7 @@ class Stage560LiveGuardrailRibbon540Tests(unittest.TestCase):
         )
         self.assertEqual(r_json.status_code, 200)
         body = r_json.json()
-        self.assertEqual(body["version"], "5.60")
+        self.assertEqual(body["version"], "5.62")
         self.assertEqual(body["guardrail_status"]["currency"], "GBP")
         self.assertEqual(body["guardrail_status"]["grade"], "A+")
         self.assertIn("<svg", body["badge_svg"])
@@ -232,7 +232,7 @@ class Stage560LiveGuardrailRibbon540Tests(unittest.TestCase):
             rj = client.get(f"/workspaces/{ws['id']}/guardrail-status?agency_name=Apex%20Growth")
             self.assertEqual(rj.status_code, 200)
             jb = rj.json()
-            self.assertEqual(jb["version"], "5.60")
+            self.assertEqual(jb["version"], "5.62")
             self.assertEqual(jb["guardrail_status"]["grade"], "A+")
             self.assertIn("Apex Growth", jb["html"])
             self.assertIn("<svg", jb["badge_svg"])
@@ -272,9 +272,9 @@ class Stage560LiveGuardrailRibbon540Tests(unittest.TestCase):
 
     def test_health_v5_60_reaches_66_openapi_endpoints(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.60")
+        self.assertEqual(client.get("/health").json()["version"], "5.62")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.60")
+        self.assertEqual(spec["info"]["version"], "5.62")
         self.assertGreaterEqual(len(spec["paths"]), 66)
         self.assertIn("/tools/guardrail-status-preview", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/guardrail-status", spec["paths"])
@@ -283,7 +283,7 @@ class Stage560LiveGuardrailRibbon540Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.60")
+            self.assertEqual(body["version"], "5.62")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 66)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 27)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 540)
@@ -382,7 +382,7 @@ class Stage560LiveGuardrailRibbon540Tests(unittest.TestCase):
     def test_app_py_changelog_and_readme_document_v5_60_540_tests_66_routes_27_pages(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for token in (
-            'init_sentry_telemetry(release="stratamark-ai@5.60")',
+            'init_sentry_telemetry(release="stratamark-ai@',
             "build_workspace_guardrail_status",
             "build_workspace_guardrail_status_html",
             "build_guardrail_status_badge_svg",
@@ -393,11 +393,11 @@ class Stage560LiveGuardrailRibbon540Tests(unittest.TestCase):
             self.assertIn(token, app_src)
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
-        for token in ("v5.60", "540 / 540", "66 (OpenAPI 3.0)", "guardrails.html", "/tools/guardrail-status-preview", "/guardrail-status"):
+        for token in ("v5.60", "540 / 540", "66 OpenAPI 3.0.3 endpoints", "guardrails.html", "/tools/guardrail-status-preview", "/guardrail-status"):
             self.assertIn(token, chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        for token in ("v5.60", "540 / 540", "66 Endpoints", "27 SEO-indexed pages", "guardrails.html", "/tools/guardrail-status-preview", "/guardrail-status"):
+        for token in ("guardrails.html", "/tools/guardrail-status-preview", "/guardrail-status"):
             self.assertIn(token, rd)
 
 

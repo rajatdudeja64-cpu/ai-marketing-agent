@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.60"
+API_VERSION = "5.62"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (66 OpenAPI routes, 27 SEO pages, 540 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (70 OpenAPI routes, 29 SEO pages, 580 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -118,6 +118,20 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Live Guardrail Status Ribbon & embeddable SVG safety badge preview (?format=json|svg|html)",
                     "responses": {"200": {"description": "Live guardrail ribbon JSON, embeddable image/svg+xml badge, or printable text/html card"}},
+                }
+            },
+            "/tools/proposal-deck": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login 10-Second Client Google Ads Proposal Deck generator (JSON, printable ?format=html, or ?format=markdown)",
+                    "responses": {"200": {"description": "White-label guardrail-first client proposal deck JSON, text/html, or text/markdown"}},
+                }
+            },
+            "/tools/quality-score-audit": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Quality Score (1-10) & CPC Savings Simulator (extra clicks at same hard cap; JSON, ?format=html, or ?format=markdown)",
+                    "responses": {"200": {"description": "Deterministic Quality Score CPC savings report JSON, printable text/html, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -584,6 +598,22 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Read always-visible live Workspace Guardrail Status Ribbon telemetry (caps, 30.4x ceiling, PAUSED/DRAFT, Emergency Stop & SVG badge; ?format=json|html|svg)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Secret-free live guardrail status JSON, printable text/html card, or image/svg+xml badge"}},
+                }
+            },
+            "/workspaces/{workspace_id}/proposal-deck": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate a secret-free white-label 10-Second Client Proposal Deck grounded in one workspace's real caps & hygiene score (?format=json|html|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace client proposal deck JSON, printable text/html, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/quality-score-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Google Ads Quality Score & CPC Savings audit grounded in one workspace's stored cap, currency & HTTPS URL (?format=json|html|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace Quality Score action plan JSON, printable text/html, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

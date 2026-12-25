@@ -213,7 +213,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-559", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.60")
+            self.assertEqual(body["version"], "5.62")
             self.assertEqual(body["anomaly"]["severity"], "CRITICAL")
             self.assertTrue(body["anomaly"]["auto_pause_recommended"])
 
@@ -230,7 +230,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
             )
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.60")
+            self.assertEqual(jb["version"], "5.62")
             self.assertIn("Peak Ads", jb["html"])
             self.assertTrue(jb["anomaly_audit"]["would_trigger_auto_freeze"])
             self.assertNotIn(raw_key, r_json.text)
@@ -269,9 +269,9 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
 
     def test_health_v5_59_reaches_64_openapi_endpoints(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.60")
+        self.assertEqual(client.get("/health").json()["version"], "5.62")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.60")
+        self.assertEqual(spec["info"]["version"], "5.62")
         self.assertGreaterEqual(len(spec["paths"]), 64)
         self.assertIn("/tools/anomaly-check", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/anomaly-audit", spec["paths"])
@@ -280,7 +280,7 @@ class Stage559AnomalyGuard520Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.60")
+            self.assertEqual(body["version"], "5.62")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 64)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 26)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 520)
