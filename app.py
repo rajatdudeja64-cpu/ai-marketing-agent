@@ -58,6 +58,7 @@ from database.db import (
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
     build_workspace_proposal_deck,
+    build_workspace_qbr_scorecard,
     build_workspace_safety_brief,
     clone_workspace_template,
     compare_workflow_runs,
@@ -132,6 +133,8 @@ from utils.exports import (
     build_guardrail_status_badge_svg,
     build_instagram_calendar_csv,
     build_negative_keywords_csv,
+    build_qbr_scorecard_csv,
+    build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
@@ -146,7 +149,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.62")
+init_sentry_telemetry(release="stratamark-ai@5.63")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -742,6 +745,25 @@ with st.sidebar:
                 file_name=f"{_bp_slug}-quality-score-action-plan.html",
                 mime="text/html",
                 key=f"dl_quality_score_html_{active_workspace_id}",
+                width="stretch",
+            )
+            _qbr_doc = build_workspace_qbr_scorecard(active_workspace_id, agency_name="StrataMark AI", db_path=_db_path)
+            _qbr_html = build_qbr_scorecard_html(_qbr_doc)
+            _qbr_csv = build_qbr_scorecard_csv(_qbr_doc)
+            st.download_button(
+                "Download Quarterly QBR Executive Scorecard (HTML/PDF)",
+                data=_qbr_html.encode("utf-8"),
+                file_name=f"{_bp_slug}-qbr-executive-scorecard.html",
+                mime="text/html",
+                key=f"dl_qbr_scorecard_html_{active_workspace_id}",
+                width="stretch",
+            )
+            st.download_button(
+                "Download Quarterly QBR Ledger CSV",
+                data=_qbr_csv.encode("utf-8"),
+                file_name=f"{_bp_slug}-qbr-scorecard.csv",
+                mime="text/csv",
+                key=f"dl_qbr_scorecard_csv_{active_workspace_id}",
                 width="stretch",
             )
         with st.expander("Manage Client Plan Tier", expanded=False):

@@ -2079,3 +2079,127 @@ def build_quality_score_action_plan_html(
   </div>
 </body>
 </html>"""
+
+
+def build_qbr_scorecard_csv(qbr: dict) -> str:
+    """Build a formula-injection-safe CSV summary for a Quarterly Business Review (QBR) Scorecard."""
+    q = qbr or {}
+    fin = q.get("financials") or {}
+    ga = q.get("guardrail_activity") or {}
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Quarter",
+            "Agency",
+            "Client",
+            "Currency",
+            "Grade",
+            "Quarterly Cap",
+            "Actual Spend",
+            "Cap Adherence %",
+            "Under Cap Compliant",
+            "Attributed Revenue",
+            "Blended ROAS",
+            "Conversions",
+            "Blended CPA",
+            "Waste Blocked",
+            "PAUSED Launches",
+            "DRAFT IG Approvals",
+        ]
+    )
+    writer.writerow(
+        [
+            _safe_csv_cell(q.get("quarter_label", "Q4 2026")),
+            _safe_csv_cell(q.get("agency_name", "StrataMark AI")),
+            _safe_csv_cell(q.get("client_name", "Client")),
+            _safe_csv_cell(q.get("currency", "USD")),
+            _safe_csv_cell(q.get("qbr_grade", "A")),
+            f"{float(fin.get('quarterly_budget_cap') or 0.0):.2f}",
+            f"{float(fin.get('quarterly_actual_spend') or 0.0):.2f}",
+            f"{float(fin.get('cap_adherence_pct') or 0.0):.1f}",
+            "YES" if fin.get("under_cap_compliant") else "NO",
+            f"{float(fin.get('quarterly_revenue') or 0.0):.2f}",
+            f"{float(fin.get('blended_roas') or 0.0):.2f}",
+            str(int(fin.get("quarterly_conversions") or 0)),
+            f"{float(fin.get('blended_cpa') or 0.0):.2f}",
+            f"{float(fin.get('waste_blocked_amount') or 0.0):.2f}",
+            str(int(ga.get("campaigns_launched_paused") or 0)),
+            str(int(ga.get("ig_posts_approved_draft") or 0)),
+        ]
+    )
+    return buf.getvalue()
+
+
+def build_qbr_scorecard_html(qbr: dict) -> str:
+    """Build an XSS-safe, white-label printable Boardroom Quarterly Business Review (QBR) Scorecard (HTML/PDF)."""
+    q = qbr or {}
+    fin = q.get("financials") or {}
+    ga = q.get("guardrail_activity") or {}
+    safe_agency = html.escape(str(q.get("agency_name") or "StrataMark AI").strip() or "StrataMark AI")
+    safe_client = html.escape(str(q.get("client_name") or "Client").strip() or "Client")
+    safe_q = html.escape(str(q.get("quarter_label") or "Q4 2026"))
+    safe_grade = html.escape(str(q.get("qbr_grade") or "A+"))
+    safe_status = html.escape(str(q.get("status_label") or "GUARDRAIL-PROTECTED QUARTER"))
+    cur = html.escape(str(q.get("currency") or "USD"))
+    sym = html.escape(str(q.get("symbol") or "$"))
+    cert_id = html.escape(str(q.get("certificate_id") or "SMK-QBR"))
+    generated = html.escape(str(q.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    pri_li = "\n".join(f"<li>✓ {html.escape(str(item))}</li>" for item in (q.get("next_quarter_priorities") or []))
+    grade_col = "#fda4af" if not fin.get("under_cap_compliant") else "#6ee7b7"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{safe_q} Executive QBR Scorecard — {safe_client} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:940px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:30px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.6rem; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.12rem; color:#6ee7b7; }}
+    ul.p-list {{ list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }}
+    ul.p-list li {{ background:#091120; border:1px solid #1e3150; border-radius:10px; padding:11px 14px; font-size:0.86rem; color:#d1fae5; }}
+    .foot {{ margin-top:20px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi, ul.p-list li {{ background:#f8fafc; color:#0f172a; }} h1, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · {safe_q} Executive Quarterly Business Review (QBR)</div>
+        <h1>{safe_client}</h1>
+        <div class="muted">{safe_status} · Currency: {cur} · Seal: <code>{cert_id}</code> · {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.55rem; font-weight:800; color:{grade_col};">QBR Grade: {safe_grade}</div>
+        <div class="muted">Cap Utilization: {float(fin.get('cap_adherence_pct') or 0.0):.1f}%</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Spend vs. Hard Cap</span><strong>{sym}{float(fin.get('quarterly_actual_spend') or 0.0):,.0f} / {sym}{float(fin.get('quarterly_budget_cap') or 0.0):,.0f}</strong></div>
+      <div class="kpi"><span>Attributed Revenue</span><strong>{sym}{float(fin.get('quarterly_revenue') or 0.0):,.0f} ({float(fin.get('blended_roas') or 0.0):.2f}x ROAS)</strong></div>
+      <div class="kpi"><span>Waste Blocked</span><strong>{sym}{float(fin.get('waste_blocked_amount') or 0.0):,.0f}</strong></div>
+      <div class="kpi"><span>Guardrail Compliance</span><strong>{int(ga.get('campaigns_launched_paused') or 0)} PAUSED · {int(ga.get('ig_posts_approved_draft') or 0)} DRAFT</strong></div>
+    </div>
+
+    <h2 style="font-size:1.05rem; margin-top:16px; margin-bottom:4px;">Next-Quarter Growth &amp; Guardrail Priorities</h2>
+    <ul class="p-list">{pri_li}</ul>
+
+    <div class="foot">
+      <span>Prepared by {safe_agency} · StrataMark AI Guardrails</span>
+      <span>Secret-Free Boardroom QBR · Zero OAuth tokens, API keys, or internal secrets included</span>
+    </div>
+  </div>
+</body>
+</html>"""

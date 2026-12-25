@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Client QBR Executive Scorecard &amp; Guardrail Audit Builder (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Build a boardroom-ready Quarterly Business Review (QBR) Executive Scorecard for Google Ads &amp; Instagram clients in seconds with zero login. Proves hard cap compliance, ROAS, CPA, blocked click waste, PAUSED/DRAFT governance, printable HTML/PDF, and formula-safe CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html" />
+  <meta property="og:title" content="Client QBR Executive Scorecard &amp; Guardrail Audit Builder — StrataMark AI" />
+  <meta property="og:description" content="Turn raw quarterly ad spend, revenue, and blocked click waste into a clean A+ to C Executive QBR Scorecard with printable HTML/PDF and formula-safe CSV export across USD, GBP, EUR, and INR." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Client QBR Executive Scorecard & Guardrail Audit Builder",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html",
+        "description": "Free zero-login agency Quarterly Business Review (QBR) Executive Scorecard builder proving hard spend cap compliance, ROAS, CPA, blocked ad waste, and PAUSED/DRAFT governance.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What makes a guardrail-first Google Ads QBR scorecard better for client retention?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Small business owners and CFOs care about budget discipline as much as ROAS. Showing exact spend vs. hard quarterly cap, waste blocked by negative keywords, and PAUSED/DRAFT governance on one executive page builds immediate trust for the next quarter."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I export both a printable PDF/HTML executive deck and a spreadsheet CSV?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can download a white-label printable HTML/PDF QBR scorecard, a formula-injection-safe CSV summary, or copy Markdown straight into Notion, Slack, or client emails."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .qbr-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .qbr-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .qbr-field input, .qbr-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.9rem; box-sizing:border-box; }
+    .qbr-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .qbr-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .qbr-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .qbr-banner.qbr-over { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .qbr-pri-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .qbr-pri-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .qbr-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="qbr.html" class="active">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="proposal.html">Proposal Deck</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="anomaly.html">Anomaly Guard</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">30th Free Page · Zero Login · White-Label QBR Executive Scorecard</span>
+      <h1>Client Quarterly Business Review (QBR) Scorecard</h1>
+      <p class="hero-sub">
+        Prove hard spend-cap discipline, blended <strong>ROAS &amp; CPA</strong>, <strong>blocked click waste</strong>, and <strong>PAUSED Google Ads / DRAFT Instagram governance</strong>
+        on one printable white-label boardroom page — in 10 seconds across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="QBR scorecard presets">
+        <button type="button" class="qbr-preset-btn active" data-qbr-preset="high_roas_clinic">Preset: High-ROAS Clinic (Grade A+)</button>
+        <button type="button" class="qbr-preset-btn" data-qbr-preset="scaling_saas">Preset: Scaling B2B SaaS (Grade A)</button>
+        <button type="button" class="qbr-preset-btn" data-qbr-preset="overcap_recovery">Preset: Over-Cap Recovery (Grade C)</button>
+      </div>
+
+      <div class="qbr-grid">
+        <div class="qbr-field">
+          <label for="qbrAgency">Agency / Consultant Name</label>
+          <input id="qbrAgency" type="text" value="StrataMark Growth Partners" maxlength="100" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrClient">Client Business Name</label>
+          <input id="qbrClient" type="text" value="BrightSmile Dental Clinic" maxlength="100" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrQuarter">Quarter Label</label>
+          <input id="qbrQuarter" type="text" value="Q4 2026" maxlength="30" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrCurrency">Currency</label>
+          <select id="qbrCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="qbr-field">
+          <label for="qbrCap">Hard Quarterly Budget Cap</label>
+          <input id="qbrCap" type="number" min="100" step="500" value="9000" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrSpend">Actual Quarterly Spend</label>
+          <input id="qbrSpend" type="number" min="0" step="250" value="8450" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrRevenue">Attributed Quarterly Revenue</label>
+          <input id="qbrRevenue" type="number" min="0" step="1000" value="42250" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrConvs">Quarterly Conversions / Leads</label>
+          <input id="qbrConvs" type="number" min="0" step="5" value="165" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrWaste">Ad Waste Blocked by Guardrails</label>
+          <input id="qbrWaste" type="number" min="0" step="100" value="2520" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrPaused">PAUSED Google Ads Launches</label>
+          <input id="qbrPaused" type="number" min="0" step="1" value="6" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrDraft">DRAFT Instagram Approvals</label>
+          <input id="qbrDraft" type="number" min="0" step="1" value="24" />
+        </div>
+        <div class="qbr-field">
+          <label for="qbrEstop">Emergency Stops Triggered</label>
+          <input id="qbrEstop" type="number" min="0" step="1" value="0" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="qbrBanner" class="qbr-banner">
+        <strong id="qbrStatusHeadline">GUARDRAIL-PROTECTED HIGH-ROAS QUARTER</strong>
+        <strong id="qbrGradeBadge">Grade: A+</strong>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Spend vs. Hard Cap</span><strong id="qbrOutSpend" class="roi-cyan">$8,450 / $9,000</strong></div>
+        <div class="roi-stat"><span>Blended ROAS</span><strong id="qbrOutRoas" class="roi-green">5.00x</strong></div>
+        <div class="roi-stat"><span>Blended CPA</span><strong id="qbrOutCpa" class="roi-cyan">$51.21</strong></div>
+        <div class="roi-stat"><span>Total Protected Value</span><strong id="qbrOutValue" class="roi-green">$44,770</strong></div>
+      </div>
+
+      <h2 style="margin-top:16px; margin-bottom:6px; font-size:1.05rem;">Next-Quarter Growth &amp; Guardrail Priorities</h2>
+      <ul id="qbrPrioritiesList" class="qbr-pri-list"></ul>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" id="qbrHtmlBtn" class="btn-cta">Download Boardroom QBR (HTML / PDF)</button>
+        <button type="button" id="qbrCsvBtn" class="btn-secondary">Download Formula-Safe QBR CSV</button>
+        <button type="button" id="qbrCopyMdBtn" class="btn-secondary">Copy Markdown QBR</button>
+        <button type="button" id="qbrApiBtn" class="btn-secondary">Verify via Live REST API</button>
+      </div>
+      <p id="qbrStatus" class="muted" style="margin-top:10px; font-size:0.84rem;"></p>
+      <textarea id="qbrMdPreview" class="qbr-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Automate Quarterly Business Reviews Across All Workspaces</h2>
+      <p class="muted">
+        Generate public QBR scorecards via <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener"><code>POST /tools/qbr-scorecard</code></a>
+        or export real workspace QBR packs via <code>POST /workspaces/{workspace_id}/qbr-scorecard</code> (<code>JSON</code>, <code>?format=html</code>, <code>?format=csv</code>, or <code>?format=markdown</code> — <strong>72 OpenAPI 3.0.3 Endpoints</strong>).
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const QBR_SYMBOLS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+
+    const QBR_PRESETS = {
+      high_roas_clinic: { agency_name: "StrataMark Growth Partners", client_name: "BrightSmile Dental Clinic", quarter_label: "Q4 2026", currency: "USD", quarterly_budget_cap: 9000, quarterly_actual_spend: 8450, quarterly_revenue: 42250, quarterly_conversions: 165, waste_blocked_amount: 2520, campaigns_launched_paused: 6, ig_posts_approved_draft: 24, emergency_stops_triggered: 0 },
+      scaling_saas: { agency_name: "NorthStar Performance", client_name: "MetricPulse Cloud", quarter_label: "Q4 2026", currency: "GBP", quarterly_budget_cap: 15000, quarterly_actual_spend: 13800, quarterly_revenue: 44160, quarterly_conversions: 112, waste_blocked_amount: 3450, campaigns_launched_paused: 9, ig_posts_approved_draft: 30, emergency_stops_triggered: 0 },
+      overcap_recovery: { agency_name: "Guardrail Rescue Audit", client_name: "Unprotected Legacy Account", quarter_label: "Q4 2026", currency: "USD", quarterly_budget_cap: 9000, quarterly_actual_spend: 11200, quarterly_revenue: 19600, quarterly_conversions: 74, waste_blocked_amount: 0, campaigns_launched_paused: 0, ig_posts_approved_draft: 0, emergency_stops_triggered: 2 }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(val) {
+      let s = String(val === null || val === undefined ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function evaluateQbrScorecard(cfg) {
+      const curRaw = String(cfg.currency || "USD").toUpperCase();
+      const cur = QBR_SYMBOLS[curRaw] ? curRaw : "USD";
+      const sym = QBR_SYMBOLS[cur];
+      const agency = String(cfg.agency_name || "StrataMark Growth Partners").trim().slice(0, 100) || "StrataMark Growth Partners";
+      const client = String(cfg.client_name || "Client Workspace").trim().slice(0, 100) || "Client Workspace";
+      const quarter = String(cfg.quarter_label || "Q4 2026").trim().slice(0, 30) || "Q4 2026";
+      const cap = Math.max(100, Math.round((Number(cfg.quarterly_budget_cap) || 9000) * 100) / 100);
+      const spend = Math.max(0, Math.round((Number(cfg.quarterly_actual_spend) >= 0 ? Number(cfg.quarterly_actual_spend) : 8450) * 100) / 100);
+      const rev = Math.max(0, Math.round((Number(cfg.quarterly_revenue) >= 0 ? Number(cfg.quarterly_revenue) : 42250) * 100) / 100);
+      const convs = Math.max(0, parseInt(cfg.quarterly_conversions, 10) || 0);
+      const waste = Math.max(0, Math.round((Number(cfg.waste_blocked_amount) >= 0 ? Number(cfg.waste_blocked_amount) : 0) * 100) / 100);
+      const paused = Math.max(0, parseInt(cfg.campaigns_launched_paused, 10) || 0);
+      const draft = Math.max(0, parseInt(cfg.ig_posts_approved_draft, 10) || 0);
+      const estops = Math.max(0, parseInt(cfg.emergency_stops_triggered, 10) || 0);
+
+      const adherence = Math.round((spend / cap) * 1000) / 10;
+      const underCap = spend <= cap;
+      const roas = spend > 0 ? Math.round((rev / spend) * 100) / 100 : 0;
+      const cpa = convs > 0 ? Math.round((spend / convs) * 100) / 100 : 0;
+      const totalVal = Math.round((rev + waste) * 100) / 100;
+
+      let grade = "B";
+      let statusLabel = "CAP-COMPLIANT — OPTIMIZE CONVERSION EFFICIENCY";
+      if (!underCap) {
+        grade = "C";
+        statusLabel = "OVER-CAP RECOVERY REQUIRED";
+      } else if (roas >= 4.0 && waste > 0) {
+        grade = "A+";
+        statusLabel = "GUARDRAIL-PROTECTED HIGH-ROAS QUARTER";
+      } else if (roas >= 2.5) {
+        grade = "A";
+        statusLabel = "ON-TARGET UNDER HARD CAPS";
+      }
+
+      const priorities = [];
+      if (!underCap) {
+        priorities.push("Lock hard daily cap at " + sym + ((cap / 3) / 30.4).toFixed(2) + "/day and enable Critical Anomaly Auto-Freeze to eliminate quarterly overdelivery.");
+      } else {
+        priorities.push("Maintain 100% hard cap adherence (" + adherence.toFixed(1) + "% of " + sym + Math.round(cap).toLocaleString("en-US") + ") and reinvest " + sym + Math.round(waste).toLocaleString("en-US") + " in blocked waste.");
+      }
+      if (roas < 3.5) {
+        priorities.push("Run Quality Score & Landing Page H1 message-match audit to lift QS toward 8+/10 and lower CPC under the same budget cap.");
+      } else {
+        priorities.push("Scale exact-match winners gradually (+15% cap test launched strictly PAUSED for sign-off) building on " + roas.toFixed(2) + "x blended ROAS.");
+      }
+      priorities.push("Preserve approval governance (" + paused + " PAUSED Ads launches · " + draft + " DRAFT IG approvals · " + estops + " emergency stops).");
+
+      return {
+        agency_name: agency,
+        client_name: client,
+        quarter_label: quarter,
+        currency: cur,
+        symbol: sym,
+        qbr_grade: grade,
+        status_label: statusLabel,
+        quarterly_budget_cap: cap,
+        quarterly_actual_spend: spend,
+        cap_adherence_pct: adherence,
+        under_cap_compliant: underCap,
+        quarterly_revenue: rev,
+        quarterly_conversions: convs,
+        blended_roas: roas,
+        blended_cpa: cpa,
+        waste_blocked_amount: waste,
+        total_protected_value: totalVal,
+        campaigns_launched_paused: paused,
+        ig_posts_approved_draft: draft,
+        emergency_stops_triggered: estops,
+        next_quarter_priorities: priorities
+      };
+    }
+
+    function buildQbrMarkdown(rep) {
+      const lines = [
+        "# " + rep.agency_name + " — " + rep.quarter_label + " Executive QBR Scorecard for " + rep.client_name,
+        "- **Quarterly Grade:** `" + rep.qbr_grade + "` (" + rep.status_label + ")",
+        "- **Spend vs. Hard Cap:** **" + rep.symbol + rep.quarterly_actual_spend.toFixed(0) + " / " + rep.symbol + rep.quarterly_budget_cap.toFixed(0) + "** (`" + rep.cap_adherence_pct.toFixed(1) + "%`)",
+        "- **Attributed Revenue & ROAS:** **" + rep.symbol + rep.quarterly_revenue.toFixed(0) + "** (`" + rep.blended_roas.toFixed(2) + "x ROAS` · `" + rep.symbol + rep.blended_cpa.toFixed(2) + "` CPA)",
+        "- **Waste Blocked:** **" + rep.symbol + rep.waste_blocked_amount.toFixed(0) + "** | **Total Protected Value:** **" + rep.symbol + rep.total_protected_value.toFixed(0) + "** (" + rep.currency + ")",
+        "",
+        "## Next-Quarter Priorities"
+      ];
+      rep.next_quarter_priorities.forEach((p) => lines.push("- [ ] " + p));
+      return lines.join("\n");
+    }
+
+    function buildQbrCsv(rep) {
+      const headers = ["Quarter", "Agency", "Client", "Currency", "Grade", "Quarterly Cap", "Actual Spend", "Cap Adherence %", "Under Cap", "Revenue", "ROAS", "Conversions", "CPA", "Waste Blocked"];
+      const row = [
+        rep.quarter_label, rep.agency_name, rep.client_name, rep.currency, rep.qbr_grade,
+        rep.quarterly_budget_cap.toFixed(2), rep.quarterly_actual_spend.toFixed(2), rep.cap_adherence_pct.toFixed(1),
+        rep.under_cap_compliant ? "YES" : "NO", rep.quarterly_revenue.toFixed(2), rep.blended_roas.toFixed(2),
+        String(rep.quarterly_conversions), rep.blended_cpa.toFixed(2), rep.waste_blocked_amount.toFixed(2)
+      ];
+      return headers.map(safeCsvCell).join(",") + "\n" + row.map(safeCsvCell).join(",") + "\n";
+    }
+
+    function buildQbrPrintHtml(rep) {
+      const pList = rep.next_quarter_priorities.map((p) => "<li>✓ " + escapeHtml(p) + "</li>").join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>" + escapeHtml(rep.quarter_label) + " QBR - " + escapeHtml(rep.client_name) + "</title></head>" +
+        "<body style='font-family:sans-serif; padding:28px; color:#0f172a;'>" +
+        "<div style='font-size:12px; text-transform:uppercase; color:#059669; font-weight:700;'>" + escapeHtml(rep.agency_name) + " · " + escapeHtml(rep.quarter_label) + " Executive QBR</div>" +
+        "<h1>" + escapeHtml(rep.client_name) + " — Grade " + escapeHtml(rep.qbr_grade) + "</h1>" +
+        "<p><strong>Spend vs. Cap:</strong> " + escapeHtml(rep.symbol) + rep.quarterly_actual_spend.toFixed(0) + " / " + escapeHtml(rep.symbol) + rep.quarterly_budget_cap.toFixed(0) +
+        " · <strong>ROAS:</strong> " + rep.blended_roas.toFixed(2) + "x · <strong>Waste Blocked:</strong> " + escapeHtml(rep.symbol) + rep.waste_blocked_amount.toFixed(0) + "</p>" +
+        "<h2>Next-Quarter Priorities</h2><ul>" + pList + "</ul></body></html>";
+    }
+
+    function readQbrInputs() {
+      return {
+        agency_name: document.getElementById("qbrAgency").value,
+        client_name: document.getElementById("qbrClient").value,
+        quarter_label: document.getElementById("qbrQuarter").value,
+        currency: document.getElementById("qbrCurrency").value,
+        quarterly_budget_cap: Number(document.getElementById("qbrCap").value),
+        quarterly_actual_spend: Number(document.getElementById("qbrSpend").value),
+        quarterly_revenue: Number(document.getElementById("qbrRevenue").value),
+        quarterly_conversions: Number(document.getElementById("qbrConvs").value),
+        waste_blocked_amount: Number(document.getElementById("qbrWaste").value),
+        campaigns_launched_paused: Number(document.getElementById("qbrPaused").value),
+        ig_posts_approved_draft: Number(document.getElementById("qbrDraft").value),
+        emergency_stops_triggered: Number(document.getElementById("qbrEstop").value)
+      };
+    }
+
+    function renderQbrPage() {
+      const rep = evaluateQbrScorecard(readQbrInputs());
+      const banner = document.getElementById("qbrBanner");
+      banner.className = "qbr-banner" + (rep.under_cap_compliant ? "" : " qbr-over");
+      document.getElementById("qbrStatusHeadline").textContent = rep.status_label;
+      document.getElementById("qbrGradeBadge").textContent = "Grade: " + rep.qbr_grade;
+      document.getElementById("qbrOutSpend").textContent = rep.symbol + Math.round(rep.quarterly_actual_spend).toLocaleString("en-US") + " / " + rep.symbol + Math.round(rep.quarterly_budget_cap).toLocaleString("en-US");
+      document.getElementById("qbrOutRoas").textContent = rep.blended_roas.toFixed(2) + "x";
+      document.getElementById("qbrOutCpa").textContent = rep.symbol + rep.blended_cpa.toFixed(2);
+      document.getElementById("qbrOutValue").textContent = rep.symbol + Math.round(rep.total_protected_value).toLocaleString("en-US");
+      document.getElementById("qbrPrioritiesList").innerHTML = rep.next_quarter_priorities.map((p) => "<li>✓ " + escapeHtml(p) + "</li>").join("");
+      document.getElementById("qbrMdPreview").value = buildQbrMarkdown(rep);
+      return rep;
+    }
+
+    function applyQbrPreset(key) {
+      const p = QBR_PRESETS[key];
+      if (!p) return;
+      document.getElementById("qbrAgency").value = p.agency_name;
+      document.getElementById("qbrClient").value = p.client_name;
+      document.getElementById("qbrQuarter").value = p.quarter_label;
+      document.getElementById("qbrCurrency").value = p.currency;
+      document.getElementById("qbrCap").value = p.quarterly_budget_cap;
+      document.getElementById("qbrSpend").value = p.quarterly_actual_spend;
+      document.getElementById("qbrRevenue").value = p.quarterly_revenue;
+      document.getElementById("qbrConvs").value = p.quarterly_conversions;
+      document.getElementById("qbrWaste").value = p.waste_blocked_amount;
+      document.getElementById("qbrPaused").value = p.campaigns_launched_paused;
+      document.getElementById("qbrDraft").value = p.ig_posts_approved_draft;
+      document.getElementById("qbrEstop").value = p.emergency_stops_triggered;
+      document.querySelectorAll(".qbr-preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.qbrPreset === key));
+      renderQbrPage();
+    }
+
+    function initQbrPage() {
+      ["qbrAgency", "qbrClient", "qbrQuarter", "qbrCurrency", "qbrCap", "qbrSpend", "qbrRevenue", "qbrConvs", "qbrWaste", "qbrPaused", "qbrDraft", "qbrEstop"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", renderQbrPage);
+        if (el) el.addEventListener("change", renderQbrPage);
+      });
+      document.querySelectorAll(".qbr-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyQbrPreset(btn.dataset.qbrPreset));
+      });
+      document.getElementById("qbrHtmlBtn").addEventListener("click", () => {
+        const rep = renderQbrPage();
+        const blob = new Blob([buildQbrPrintHtml(rep)], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "stratamark-qbr-executive-scorecard.html";
+        a.click();
+        document.getElementById("qbrStatus").textContent = "Downloaded white-label Boardroom QBR Scorecard HTML.";
+      });
+      document.getElementById("qbrCsvBtn").addEventListener("click", () => {
+        const rep = renderQbrPage();
+        const blob = new Blob([buildQbrCsv(rep)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "stratamark-qbr-scorecard.csv";
+        a.click();
+        document.getElementById("qbrStatus").textContent = "Downloaded formula-safe QBR Scorecard CSV.";
+      });
+      document.getElementById("qbrCopyMdBtn").addEventListener("click", async () => {
+        const rep = renderQbrPage();
+        try { await navigator.clipboard.writeText(buildQbrMarkdown(rep)); } catch (_) {}
+        document.getElementById("qbrStatus").textContent = "Copied Markdown QBR Scorecard to clipboard.";
+      });
+      document.getElementById("qbrApiBtn").addEventListener("click", async () => {
+        const inp = readQbrInputs();
+        const statusEl = document.getElementById("qbrStatus");
+        statusEl.textContent = "Verifying against live Render REST API...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/qbr-scorecard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(inp)
+          });
+          const data = await res.json();
+          if (res.ok && data.qbr_scorecard) {
+            statusEl.textContent = "Live API v" + data.version + " verified: Grade " + data.qbr_scorecard.qbr_grade + " (" + data.qbr_scorecard.financials.blended_roas.toFixed(2) + "x ROAS).";
+          } else {
+            statusEl.textContent = "API returned status " + res.status + " — local browser QBR calculation remains 100% active.";
+          }
+        } catch (_) {
+          statusEl.textContent = "Live API is waking from free-tier sleep — local client-side QBR calculation remains 100% instant.";
+        }
+      });
+      renderQbrPage();
+    }
+
+    initQbrPage();
+  </script>
+</body>
+</html>

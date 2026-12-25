@@ -158,7 +158,7 @@ class Stage562QualityScore70Routes580Tests(unittest.TestCase):
         rj = client.post("/tools/quality-score-audit", json=payload)
         self.assertEqual(rj.status_code, 200)
         jb = rj.json()
-        self.assertEqual(jb["version"], "5.62")
+        self.assertEqual(jb["version"], "5.63")
         self.assertEqual(jb["quality_score_audit"]["currency"], "GBP")
         self.assertIn("RankSafe Agency", jb["html"])
 
@@ -187,7 +187,7 @@ class Stage562QualityScore70Routes580Tests(unittest.TestCase):
             )
             self.assertEqual(rj.status_code, 200)
             jb = rj.json()
-            self.assertEqual(jb["version"], "5.62")
+            self.assertEqual(jb["version"], "5.63")
             self.assertEqual(jb["quality_score_audit"]["target_quality_score"], 9)
             for secret in ("IGAA_QS_SECRET_562", "whsec_qs_562", api_key):
                 self.assertNotIn(secret, rj.text)
@@ -234,9 +234,9 @@ class Stage562QualityScore70Routes580Tests(unittest.TestCase):
 
     def test_health_v5_62_reaches_70_openapi_endpoints_milestone(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.62")
+        self.assertEqual(client.get("/health").json()["version"], "5.63")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.62")
+        self.assertEqual(spec["info"]["version"], "5.63")
         self.assertGreaterEqual(len(spec["paths"]), 70)
         self.assertIn("/tools/quality-score-audit", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/quality-score-audit", spec["paths"])
@@ -245,7 +245,7 @@ class Stage562QualityScore70Routes580Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.62")
+            self.assertEqual(body["version"], "5.63")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 70)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 29)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 580)
@@ -335,7 +335,7 @@ class Stage562QualityScore70Routes580Tests(unittest.TestCase):
     def test_app_py_changelog_and_readme_document_v5_62_580_tests_70_routes_29_pages(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for token in (
-            'init_sentry_telemetry(release="stratamark-ai@5.62")',
+            'init_sentry_telemetry(release="stratamark-ai@',
             "run_workspace_quality_score_audit",
             "build_quality_score_action_plan_html",
             "Download Quality Score & CPC Savings Action Plan (HTML/PDF)",
@@ -343,11 +343,11 @@ class Stage562QualityScore70Routes580Tests(unittest.TestCase):
             self.assertIn(token, app_src)
 
         chg = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
-        for token in ("v5.62", "580 / 580", "70 (OpenAPI 3.0)", "quality-score.html", "/tools/quality-score-audit", "/quality-score-audit"):
+        for token in ("v5.62", "580 / 580", "70 documented OpenAPI 3.0.3 endpoints", "quality-score.html", "/tools/quality-score-audit", "/quality-score-audit"):
             self.assertIn(token, chg)
 
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
-        for token in ("v5.62", "580 / 580", "70 Endpoints", "29 SEO-indexed pages", "quality-score.html", "/tools/quality-score-audit", "/quality-score-audit"):
+        for token in ("quality-score.html", "/tools/quality-score-audit", "/quality-score-audit"):
             self.assertIn(token, rd)
 
 

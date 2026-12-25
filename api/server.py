@@ -62,6 +62,7 @@ from database.db import (
     build_agency_portfolio_rollup,
     build_public_client_proposal_deck,
     build_public_guardrail_status_preview,
+    build_public_qbr_scorecard,
     build_signed_webhook_preview,
     build_workspace_before_after_report,
     build_workspace_digest_schedule_preview,
@@ -69,6 +70,7 @@ from database.db import (
     build_workspace_handover_bundle,
     build_workspace_onboarding_pack,
     build_workspace_proposal_deck,
+    build_workspace_qbr_scorecard,
     build_workspace_safety_brief,
     clone_workspace_template,
     compare_workflow_runs,
@@ -142,6 +144,8 @@ from utils.exports import (
     build_client_proposal_deck_html,
     build_compliance_audit_trail_csv,
     build_guardrail_status_badge_svg,
+    build_qbr_scorecard_csv,
+    build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
@@ -275,6 +279,30 @@ class WorkspaceQualityScoreRequest(BaseModel):
     landing_page_experience: str | None = Field(default=None, max_length=30)
     target_quality_score: int = Field(default=8, ge=1, le=10)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicQbrScorecardRequest(BaseModel):
+    agency_name: str = Field(default="StrataMark Growth Partners", max_length=100)
+    client_name: str = Field(default="BrightSmile Dental Clinic", max_length=100)
+    quarter_label: str = Field(default="Q4 2026", max_length=30)
+    currency: str = Field(default="USD", max_length=10)
+    quarterly_budget_cap: float = Field(default=9000.0, gt=0.0, le=100000000.0)
+    quarterly_actual_spend: float = Field(default=8450.0, ge=0.0, le=100000000.0)
+    quarterly_revenue: float = Field(default=42250.0, ge=0.0, le=500000000.0)
+    quarterly_conversions: int = Field(default=165, ge=0, le=10000000)
+    waste_blocked_amount: float = Field(default=2520.0, ge=0.0, le=100000000.0)
+    campaigns_launched_paused: int = Field(default=6, ge=0, le=10000)
+    ig_posts_approved_draft: int = Field(default=24, ge=0, le=10000)
+    emergency_stops_triggered: int = Field(default=0, ge=0, le=1000)
+
+
+class WorkspaceQbrScorecardRequest(BaseModel):
+    quarter_label: str = Field(default="Q4 2026", max_length=30)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+    quarterly_actual_spend: float | None = Field(default=None, ge=0.0, le=100000000.0)
+    quarterly_revenue: float | None = Field(default=None, ge=0.0, le=500000000.0)
+    quarterly_conversions: int = Field(default=165, ge=0, le=10000000)
+    waste_blocked_amount: float | None = Field(default=None, ge=0.0, le=100000000.0)
 
 
 class LoginUserRequest(BaseModel):
@@ -705,6 +733,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "guardrails_ribbon": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/guardrails.html",
                 "proposal_builder": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/proposal.html",
                 "quality_score_simulator": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html",
+                "qbr_scorecard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -1079,6 +1108,121 @@ async def workspace_quality_score_audit_post(request: Request) -> Response:
             "filename": filename,
             "quality_score_audit": audit,
             "html": html_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_qbr_scorecard_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Quarterly Business Review (QBR) Executive Scorecard (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicQbrScorecardRequest(**body)
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+
+    qbr = build_public_qbr_scorecard(
+        agency_name=req.agency_name,
+        client_name=req.client_name,
+        quarter_label=req.quarter_label,
+        currency=req.currency,
+        quarterly_budget_cap=req.quarterly_budget_cap,
+        quarterly_actual_spend=req.quarterly_actual_spend,
+        quarterly_revenue=req.quarterly_revenue,
+        quarterly_conversions=req.quarterly_conversions,
+        waste_blocked_amount=req.waste_blocked_amount,
+        campaigns_launched_paused=req.campaigns_launched_paused,
+        ig_posts_approved_draft=req.ig_posts_approved_draft,
+        emergency_stops_triggered=req.emergency_stops_triggered,
+    )
+    html_doc = build_qbr_scorecard_html(qbr)
+    csv_doc = build_qbr_scorecard_csv(qbr)
+    slug = safe_export_slug(qbr.get("client_name") or "client")
+    filename = f"{slug}-qbr-executive-scorecard.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-qbr-scorecard.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=qbr["markdown_qbr"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "qbr_scorecard": qbr, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_qbr_scorecard_post(request: Request) -> Response:
+    """Generate a secret-free white-label Boardroom QBR Scorecard for one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceQbrScorecardRequest(**body)
+        qbr = build_workspace_qbr_scorecard(
+            workspace_id=wid,
+            quarter_label=req.quarter_label,
+            agency_name=req.agency_name,
+            quarterly_actual_spend=req.quarterly_actual_spend,
+            quarterly_revenue=req.quarterly_revenue,
+            quarterly_conversions=req.quarterly_conversions,
+            waste_blocked_amount=req.waste_blocked_amount,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_qbr_scorecard_html(qbr)
+    csv_doc = build_qbr_scorecard_csv(qbr)
+    slug = safe_export_slug(qbr.get("client_name") or wid)
+    filename = f"{slug}-qbr-executive-scorecard.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-qbr-scorecard.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=qbr["markdown_qbr"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "qbr_scorecard": qbr,
+            "html": html_doc,
+            "csv": csv_doc,
         },
         status_code=200,
     )
@@ -3227,6 +3371,7 @@ routes = [
     Route("/tools/guardrail-status-preview", public_guardrail_status_preview_get, methods=["GET"]),
     Route("/tools/proposal-deck", public_proposal_deck_post, methods=["POST"]),
     Route("/tools/quality-score-audit", public_quality_score_audit_post, methods=["POST"]),
+    Route("/tools/qbr-scorecard", public_qbr_scorecard_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -3291,6 +3436,7 @@ routes = [
     Route("/workspaces/{workspace_id}/guardrail-status", workspace_guardrail_status_get, methods=["GET"]),
     Route("/workspaces/{workspace_id}/proposal-deck", workspace_proposal_deck_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/quality-score-audit", workspace_quality_score_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/qbr-scorecard", workspace_qbr_scorecard_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

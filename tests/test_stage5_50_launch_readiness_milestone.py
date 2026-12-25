@@ -105,7 +105,7 @@ class Stage550LaunchReadinessMilestoneTests(unittest.TestCase):
             body = res.json()
             self.assertEqual(body["launch_status"], "READY")
             self.assertEqual(body["readiness_score"], 100)
-            self.assertEqual(body["version"], "5.62")
+            self.assertEqual(body["version"], "5.63")
             self.assertGreaterEqual(body["openapi_endpoints_count"], 43)
             self.assertIn("storage", body)
             self.assertIn("telemetry", body)
@@ -124,9 +124,9 @@ class Stage550LaunchReadinessMilestoneTests(unittest.TestCase):
 
     def test_health_v5_50_and_openapi_documents_43_paths_including_readiness(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.62")
+        self.assertEqual(client.get("/health").json()["version"], "5.63")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.62")
+        self.assertEqual(spec["info"]["version"], "5.63")
         self.assertGreaterEqual(len(spec["paths"]), 43)
         self.assertIn("/readiness/launch-checklist", spec["paths"])
 

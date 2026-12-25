@@ -159,7 +159,7 @@ class Stage558FiveHundredTestsMilestoneAndGuidedDemoTests(unittest.TestCase):
             self.assertEqual(res.headers.get("access-control-allow-origin"), "https://rajatdudeja64-cpu.github.io")
             self.assertNotIn("secret-558", res.text)
             body = res.json()
-            self.assertEqual(body["version"], "5.62")
+            self.assertEqual(body["version"], "5.63")
             self.assertEqual(body["step_count"], 4)
             self.assertEqual(body["currency"], "EUR")
 
@@ -174,7 +174,7 @@ class Stage558FiveHundredTestsMilestoneAndGuidedDemoTests(unittest.TestCase):
             )
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.62")
+            self.assertEqual(jb["version"], "5.63")
             self.assertIn("Apex Media", jb["html"])
             self.assertIn("Alex Morgan", jb["safety_brief"]["markdown"])
             self.assertNotIn(raw_key, r_json.text)
@@ -221,9 +221,9 @@ class Stage558FiveHundredTestsMilestoneAndGuidedDemoTests(unittest.TestCase):
 
     def test_health_v5_58_reaches_62_openapi_endpoints(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.62")
+        self.assertEqual(client.get("/health").json()["version"], "5.63")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.62")
+        self.assertEqual(spec["info"]["version"], "5.63")
         self.assertGreaterEqual(len(spec["paths"]), 62)
         self.assertIn("/tools/guided-demo", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/safety-brief", spec["paths"])
@@ -232,7 +232,7 @@ class Stage558FiveHundredTestsMilestoneAndGuidedDemoTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.62")
+            self.assertEqual(body["version"], "5.63")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 62)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 25)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 500)
@@ -242,7 +242,7 @@ class Stage558FiveHundredTestsMilestoneAndGuidedDemoTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/readiness/launch-checklist").json()
-            self.assertEqual(body["version"], "5.62")
+            self.assertEqual(body["version"], "5.63")
             self.assertGreaterEqual(body["counts"]["automated_ci_tests_count"], 500)
             self.assertGreaterEqual(body["counts"]["seo_pages_count"], 25)
 

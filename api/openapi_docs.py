@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.62"
+API_VERSION = "5.63"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (70 OpenAPI routes, 29 SEO pages, 580 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (72 OpenAPI routes, 30 SEO pages, 600 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -132,6 +132,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Quality Score (1-10) & CPC Savings Simulator (extra clicks at same hard cap; JSON, ?format=html, or ?format=markdown)",
                     "responses": {"200": {"description": "Deterministic Quality Score CPC savings report JSON, printable text/html, or text/markdown"}},
+                }
+            },
+            "/tools/qbr-scorecard": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Client Quarterly Business Review (QBR) Executive Scorecard builder (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Boardroom QBR scorecard JSON, printable text/html, formula-safe text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -614,6 +621,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Google Ads Quality Score & CPC Savings audit grounded in one workspace's stored cap, currency & HTTPS URL (?format=json|html|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace Quality Score action plan JSON, printable text/html, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/qbr-scorecard": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Generate a secret-free white-label Boardroom QBR Executive Scorecard grounded in one workspace's real caps, runs & hygiene seal (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace QBR scorecard JSON, printable text/html, formula-safe text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

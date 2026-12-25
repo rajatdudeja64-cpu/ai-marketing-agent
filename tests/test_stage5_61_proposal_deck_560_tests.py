@@ -162,7 +162,7 @@ class Stage561ProposalDeck560Tests(unittest.TestCase):
         rj = client.post("/tools/proposal-deck", json=payload)
         self.assertEqual(rj.status_code, 200)
         jb = rj.json()
-        self.assertEqual(jb["version"], "5.62")
+        self.assertEqual(jb["version"], "5.63")
         self.assertEqual(jb["proposal_deck"]["currency"], "GBP")
         self.assertIn("ScaleSafe Agency", jb["html"])
 
@@ -191,7 +191,7 @@ class Stage561ProposalDeck560Tests(unittest.TestCase):
             )
             self.assertEqual(rj.status_code, 200)
             jb = rj.json()
-            self.assertEqual(jb["version"], "5.62")
+            self.assertEqual(jb["version"], "5.63")
             self.assertEqual(jb["proposal_deck"]["agency_name"], "Summit Growth")
             for secret in ("IGAA_PROP_SECRET_561", "whsec_prop_561", api_key):
                 self.assertNotIn(secret, rj.text)
@@ -238,9 +238,9 @@ class Stage561ProposalDeck560Tests(unittest.TestCase):
 
     def test_health_v5_61_reaches_68_openapi_endpoints(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.62")
+        self.assertEqual(client.get("/health").json()["version"], "5.63")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.62")
+        self.assertEqual(spec["info"]["version"], "5.63")
         self.assertGreaterEqual(len(spec["paths"]), 68)
         self.assertIn("/tools/proposal-deck", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/proposal-deck", spec["paths"])
@@ -249,7 +249,7 @@ class Stage561ProposalDeck560Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.62")
+            self.assertEqual(body["version"], "5.63")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 68)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 28)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 560)
