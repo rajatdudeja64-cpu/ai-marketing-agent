@@ -449,89 +449,91 @@ with st.sidebar:
                     )
                 if not global_link and not india_link:
                     st.caption(f"DM `@stratamark.ai` with workspace ID `{active_workspace_id}` to activate {tier_key}.")
-        receipts = list_billing_events(workspace_id=active_workspace_id, limit=5, db_path=_db_path)
-        if receipts:
-            st.write("**Recent Receipts**")
-            st.dataframe(receipts, width="stretch")
-        _stmt_settings = get_workspace_settings(active_workspace_id, db_path=_db_path)
-        _stmt_usage = {
-            **ws_usage,
-            "currency": _stmt_settings.get("currency", "USD"),
-            "business_name": _stmt_settings.get("business_name") or ws_usage.get("workspace_name") or active_workspace_id,
-            "max_monthly_budget": float(_stmt_settings.get("max_monthly_budget") or 25000.0),
-            "max_daily_budget": float(_stmt_settings.get("max_daily_budget") or 1000.0),
-        }
-        _stmt_slug = safe_export_slug(_stmt_usage["business_name"])
-        _stmt_html = build_workspace_billing_statement_html(_stmt_usage, receipts, agency_name="StrataMark AI")
-        _stmt_csv = build_billing_ledger_csv(_stmt_usage["business_name"], receipts)
-        st.download_button(
-            "Download Subscription Statement (HTML/PDF)",
-            data=_stmt_html.encode("utf-8"),
-            file_name=f"{_stmt_slug}-billing-statement.html",
-            mime="text/html",
-            key=f"dl_billing_stmt_html_{active_workspace_id}",
-            width="stretch",
-        )
-        st.download_button(
-            "Download Billing Ledger CSV",
-            data=_stmt_csv.encode("utf-8"),
-            file_name=f"{_stmt_slug}-billing-ledger.csv",
-            mime="text/csv",
-            key=f"dl_billing_stmt_csv_{active_workspace_id}",
-            width="stretch",
-        )
+        if st.checkbox("Load Receipts & Billing Statements", value=False, key=f"load_bill_{active_workspace_id}"):
+            receipts = list_billing_events(workspace_id=active_workspace_id, limit=5, db_path=_db_path)
+            if receipts:
+                st.write("**Recent Receipts**")
+                st.dataframe(receipts, width="stretch")
+            _stmt_settings = get_workspace_settings(active_workspace_id, db_path=_db_path)
+            _stmt_usage = {
+                **ws_usage,
+                "currency": _stmt_settings.get("currency", "USD"),
+                "business_name": _stmt_settings.get("business_name") or ws_usage.get("workspace_name") or active_workspace_id,
+                "max_monthly_budget": float(_stmt_settings.get("max_monthly_budget") or 25000.0),
+                "max_daily_budget": float(_stmt_settings.get("max_daily_budget") or 1000.0),
+            }
+            _stmt_slug = safe_export_slug(_stmt_usage["business_name"])
+            _stmt_html = build_workspace_billing_statement_html(_stmt_usage, receipts, agency_name="StrataMark AI")
+            _stmt_csv = build_billing_ledger_csv(_stmt_usage["business_name"], receipts)
+            st.download_button(
+                "Download Subscription Statement (HTML/PDF)",
+                data=_stmt_html.encode("utf-8"),
+                file_name=f"{_stmt_slug}-billing-statement.html",
+                mime="text/html",
+                key=f"dl_billing_stmt_html_{active_workspace_id}",
+                width="stretch",
+            )
+            st.download_button(
+                "Download Billing Ledger CSV",
+                data=_stmt_csv.encode("utf-8"),
+                file_name=f"{_stmt_slug}-billing-ledger.csv",
+                mime="text/csv",
+                key=f"dl_billing_stmt_csv_{active_workspace_id}",
+                width="stretch",
+            )
 
     if can_manage_team:
         with st.expander("Team Members & Roles (Owner / Editor / Viewer)", expanded=False):
             st.caption("OWNER: full control · EDITOR: draft & export · VIEWER: read-only review.")
-            members = list_workspace_members(active_workspace_id, db_path=_db_path)
-            if members:
-                for m in members:
-                    st.write(f"- **{m['full_name']}** (`{m['email']}`) — `{m['role']}`")
-            else:
-                st.caption("No invited members in this workspace yet.")
-            inv_name = st.text_input("Member Name", placeholder="Jordan Lee", key="inv_mem_name")
-            inv_email = st.text_input("Member Email", placeholder="jordan@agency.com", key="inv_mem_email")
-            inv_pass = st.text_input("Temp Password (8+ chars)", type="password", key="inv_mem_pass")
-            inv_role = st.selectbox("Member Role", ["EDITOR", "VIEWER", "OWNER"], key="inv_mem_role")
-            if st.button("Add Team Member", key="invite_member_btn"):
-                try:
-                    added_m = invite_workspace_member(
-                        workspace_id=active_workspace_id,
-                        email=inv_email,
-                        full_name=inv_name,
-                        password=inv_pass,
-                        role=inv_role,
-                        db_path=_db_path,
-                    )
-                    log_activity(
-                        "WORKSPACE_MEMBER_INVITED",
-                        {"workspace_id": active_workspace_id, "email": added_m["email"], "role": added_m["role"]},
-                        status="COMPLETED",
-                    )
-                    st.success(f"Added {added_m['full_name']} as {added_m['role']}.")
-                    st.rerun()
-                except ValueError as err:
-                    st.error(str(err))
-            if members:
-                member_emails = [m["email"] for m in members]
-                sel_email = st.selectbox("Manage Member", member_emails, key="mgr_mem_email")
-                new_m_role = st.selectbox("Change Role To", list(WORKSPACE_ROLES), key="mgr_mem_role")
-                mc1, mc2 = st.columns(2)
-                if mc1.button("Update Role", key="update_member_role_btn"):
+            if st.checkbox("Load Team Members & Role Controls", value=False, key=f"load_team_{active_workspace_id}"):
+                members = list_workspace_members(active_workspace_id, db_path=_db_path)
+                if members:
+                    for m in members:
+                        st.write(f"- **{m['full_name']}** (`{m['email']}`) — `{m['role']}`")
+                else:
+                    st.caption("No invited members in this workspace yet.")
+                inv_name = st.text_input("Member Name", placeholder="Jordan Lee", key="inv_mem_name")
+                inv_email = st.text_input("Member Email", placeholder="jordan@agency.com", key="inv_mem_email")
+                inv_pass = st.text_input("Temp Password (8+ chars)", type="password", key="inv_mem_pass")
+                inv_role = st.selectbox("Member Role", ["EDITOR", "VIEWER", "OWNER"], key="inv_mem_role")
+                if st.button("Add Team Member", key="invite_member_btn"):
                     try:
-                        upd = update_workspace_member_role(active_workspace_id, sel_email, new_m_role, db_path=_db_path)
-                        st.success(f"Updated {upd['email']} to {upd['role']}.")
+                        added_m = invite_workspace_member(
+                            workspace_id=active_workspace_id,
+                            email=inv_email,
+                            full_name=inv_name,
+                            password=inv_pass,
+                            role=inv_role,
+                            db_path=_db_path,
+                        )
+                        log_activity(
+                            "WORKSPACE_MEMBER_INVITED",
+                            {"workspace_id": active_workspace_id, "email": added_m["email"], "role": added_m["role"]},
+                            status="COMPLETED",
+                        )
+                        st.success(f"Added {added_m['full_name']} as {added_m['role']}.")
                         st.rerun()
                     except ValueError as err:
                         st.error(str(err))
-                if mc2.button("Remove", key="remove_member_btn"):
-                    try:
-                        remove_workspace_member(active_workspace_id, sel_email, db_path=_db_path)
-                        st.info(f"Removed {sel_email} from workspace.")
-                        st.rerun()
-                    except ValueError as err:
-                        st.error(str(err))
+                if members:
+                    member_emails = [m["email"] for m in members]
+                    sel_email = st.selectbox("Manage Member", member_emails, key="mgr_mem_email")
+                    new_m_role = st.selectbox("Change Role To", list(WORKSPACE_ROLES), key="mgr_mem_role")
+                    mc1, mc2 = st.columns(2)
+                    if mc1.button("Update Role", key="update_member_role_btn"):
+                        try:
+                            upd = update_workspace_member_role(active_workspace_id, sel_email, new_m_role, db_path=_db_path)
+                            st.success(f"Updated {upd['email']} to {upd['role']}.")
+                            st.rerun()
+                        except ValueError as err:
+                            st.error(str(err))
+                    if mc2.button("Remove", key="remove_member_btn"):
+                        try:
+                            remove_workspace_member(active_workspace_id, sel_email, db_path=_db_path)
+                            st.info(f"Removed {sel_email} from workspace.")
+                            st.rerun()
+                        except ValueError as err:
+                            st.error(str(err))
     if is_admin_session:
         storage_info = get_storage_status(_db_path)
         if storage_info["persistent"]:
@@ -585,51 +587,53 @@ with st.sidebar:
                         st.rerun()
                     except ValueError as err:
                         st.error(str(err))
+        _bp_slug = safe_export_slug(ws_usage.get("workspace_name") or active_workspace_id)
         with st.expander("Guardrail Blueprint (Export / Import JSON)", expanded=False):
             st.caption("Export or stamp hard caps, negatives, alerts & templates — strictly ZERO tokens, keys, or emails.")
-            _bp_payload = export_workspace_guardrail_blueprint(active_workspace_id, db_path=_db_path)
-            _bp_slug = safe_export_slug(_bp_payload.get("source_workspace_name") or active_workspace_id)
-            st.download_button(
-                "Download Secret-Free Blueprint JSON",
-                data=json.dumps(_bp_payload, indent=2).encode("utf-8"),
-                file_name=f"{_bp_slug}-guardrail-blueprint.json",
-                mime="application/json",
-                key=f"dl_blueprint_json_{active_workspace_id}",
-                width="stretch",
-            )
-            _handover_bundle = build_workspace_handover_bundle(active_workspace_id, db_path=_db_path)
-            st.download_button(
-                "Download Client Handover Bundle JSON",
-                data=json.dumps(_handover_bundle, indent=2).encode("utf-8"),
-                file_name=f"{_bp_slug}-client-handover-bundle.json",
-                mime="application/json",
-                key=f"dl_handover_bundle_{active_workspace_id}",
-                width="stretch",
-            )
-            _g_score = compute_workspace_guardrail_score(active_workspace_id, db_path=_db_path)
-            st.caption(
-                f"Guardrail Hygiene Score: **{_g_score['score']}/100 ({_g_score['grade']})** · "
-                f"Seal: `{_g_score['certificate_id']}`"
-            )
-            _cert_html = build_workspace_compliance_certificate_html(_g_score, agency_name="StrataMark AI")
-            st.download_button(
-                "Download Guardrail Compliance Certificate (HTML/PDF)",
-                data=_cert_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-guardrail-compliance-certificate.html",
-                mime="text/html",
-                key=f"dl_compliance_cert_{active_workspace_id}",
-                width="stretch",
-            )
-            _onb_pack = build_workspace_onboarding_pack(active_workspace_id, db_path=_db_path)
-            _onb_html = build_workspace_onboarding_pack_html(_onb_pack, agency_name="StrataMark AI")
-            st.download_button(
-                "Download Client Onboarding Kickoff Pack (HTML/PDF)",
-                data=_onb_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-client-onboarding-pack.html",
-                mime="text/html",
-                key=f"dl_onboarding_pack_{active_workspace_id}",
-                width="stretch",
-            )
+            if st.checkbox("Prepare Blueprint, Certificate & Onboarding Downloads", value=False, key=f"load_bp_dl_{active_workspace_id}"):
+                _bp_payload = export_workspace_guardrail_blueprint(active_workspace_id, db_path=_db_path)
+                _bp_slug = safe_export_slug(_bp_payload.get("source_workspace_name") or active_workspace_id)
+                st.download_button(
+                    "Download Secret-Free Blueprint JSON",
+                    data=json.dumps(_bp_payload, indent=2).encode("utf-8"),
+                    file_name=f"{_bp_slug}-guardrail-blueprint.json",
+                    mime="application/json",
+                    key=f"dl_blueprint_json_{active_workspace_id}",
+                    width="stretch",
+                )
+                _handover_bundle = build_workspace_handover_bundle(active_workspace_id, db_path=_db_path)
+                st.download_button(
+                    "Download Client Handover Bundle JSON",
+                    data=json.dumps(_handover_bundle, indent=2).encode("utf-8"),
+                    file_name=f"{_bp_slug}-client-handover-bundle.json",
+                    mime="application/json",
+                    key=f"dl_handover_bundle_{active_workspace_id}",
+                    width="stretch",
+                )
+                _g_score = compute_workspace_guardrail_score(active_workspace_id, db_path=_db_path)
+                st.caption(
+                    f"Guardrail Hygiene Score: **{_g_score['score']}/100 ({_g_score['grade']})** · "
+                    f"Seal: `{_g_score['certificate_id']}`"
+                )
+                _cert_html = build_workspace_compliance_certificate_html(_g_score, agency_name="StrataMark AI")
+                st.download_button(
+                    "Download Guardrail Compliance Certificate (HTML/PDF)",
+                    data=_cert_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-guardrail-compliance-certificate.html",
+                    mime="text/html",
+                    key=f"dl_compliance_cert_{active_workspace_id}",
+                    width="stretch",
+                )
+                _onb_pack = build_workspace_onboarding_pack(active_workspace_id, db_path=_db_path)
+                _onb_html = build_workspace_onboarding_pack_html(_onb_pack, agency_name="StrataMark AI")
+                st.download_button(
+                    "Download Client Onboarding Kickoff Pack (HTML/PDF)",
+                    data=_onb_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-client-onboarding-pack.html",
+                    mime="text/html",
+                    key=f"dl_onboarding_pack_{active_workspace_id}",
+                    width="stretch",
+                )
             bp_new_name = st.text_input("Import into New Client Name", placeholder="Harbor MedSpa", key="bp_import_name")
             bp_raw_json = st.text_area("Paste Blueprint JSON", height=110, key="bp_import_json")
             bp_apply_brand = st.checkbox("Apply blueprint brand defaults", value=True, key="bp_import_brand")
@@ -653,119 +657,120 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
-            _port_risk = _port_rollup.get("risk_breakdown") or {}
-            st.caption(
-                f"Workspaces: **{_port_rollup['workspace_count']}** · "
-                f"Avg Hygiene: **{_port_rollup['avg_guardrail_score']}/100 ({_port_rollup['portfolio_grade']})** · "
-                f"Healthy: {_port_risk.get('healthy', 0)} · Watch: {_port_risk.get('watch', 0)} · Critical: {_port_risk.get('critical', 0)}"
-            )
-            _port_html = build_agency_portfolio_rollup_html(_port_rollup, agency_name="StrataMark AI")
-            _port_csv = build_agency_portfolio_rollup_csv(_port_rollup)
-            st.download_button(
-                "Download Agency Portfolio Pacing Report (HTML/PDF)",
-                data=_port_html.encode("utf-8"),
-                file_name="stratamark-agency-portfolio-report.html",
-                mime="text/html",
-                key="dl_agency_portfolio_html",
-                width="stretch",
-            )
-            st.download_button(
-                "Download Agency Portfolio Pacing CSV",
-                data=_port_csv.encode("utf-8"),
-                file_name="stratamark-agency-portfolio-pacing.csv",
-                mime="text/csv",
-                key="dl_agency_portfolio_csv",
-                width="stretch",
-            )
-            _ba_rep = build_workspace_before_after_report(active_workspace_id, db_path=_db_path)
-            _ba_html = build_before_after_impact_html(_ba_rep, agency_name="StrataMark AI")
-            st.download_button(
-                "Download Before vs. After Impact Report (HTML/PDF)",
-                data=_ba_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-before-after-impact-report.html",
-                mime="text/html",
-                key=f"dl_before_after_html_{active_workspace_id}",
-                width="stretch",
-            )
-            _sb_data = build_workspace_safety_brief(active_workspace_id, db_path=_db_path)
-            _sb_html = build_workspace_safety_brief_html(_sb_data, agency_name="StrataMark AI")
-            st.download_button(
-                "Download 1-Page Client Safety & Trust Brief (HTML/PDF)",
-                data=_sb_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-client-safety-brief.html",
-                mime="text/html",
-                key=f"dl_safety_brief_html_{active_workspace_id}",
-                width="stretch",
-            )
-            _anom_audit = run_workspace_anomaly_audit(active_workspace_id, db_path=_db_path)
-            _anom_html = build_workspace_anomaly_audit_html(_anom_audit, agency_name="StrataMark AI")
-            st.download_button(
-                "Download Spend Anomaly & Freeze Drill Report (HTML/PDF)",
-                data=_anom_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-anomaly-freeze-report.html",
-                mime="text/html",
-                key=f"dl_anomaly_audit_html_{active_workspace_id}",
-                width="stretch",
-            )
-            _gr_status = build_workspace_guardrail_status(active_workspace_id, db_path=_db_path)
-            _gr_html = build_workspace_guardrail_status_html(_gr_status, agency_name="StrataMark AI")
-            _gr_svg = build_guardrail_status_badge_svg(_gr_status)
-            st.download_button(
-                "Download Live Guardrail Status Card (HTML/PDF)",
-                data=_gr_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-guardrail-status-card.html",
-                mime="text/html",
-                key=f"dl_guardrail_status_html_{active_workspace_id}",
-                width="stretch",
-            )
-            st.download_button(
-                "Download Live Guardrail Shield Badge (SVG)",
-                data=_gr_svg.encode("utf-8"),
-                file_name=f"{_bp_slug}-guardrail-badge.svg",
-                mime="image/svg+xml",
-                key=f"dl_guardrail_badge_svg_{active_workspace_id}",
-                width="stretch",
-            )
-            _prop_deck = build_workspace_proposal_deck(active_workspace_id, agency_name="StrataMark AI", db_path=_db_path)
-            _prop_html = build_client_proposal_deck_html(_prop_deck)
-            st.download_button(
-                "Download 10-Second Client Proposal Deck (HTML/PDF)",
-                data=_prop_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-google-ads-proposal-deck.html",
-                mime="text/html",
-                key=f"dl_proposal_deck_html_{active_workspace_id}",
-                width="stretch",
-            )
-            _qs_audit = run_workspace_quality_score_audit(active_workspace_id, db_path=_db_path)
-            _qs_html = build_quality_score_action_plan_html(_qs_audit, agency_name="StrataMark AI")
-            st.download_button(
-                "Download Quality Score & CPC Savings Action Plan (HTML/PDF)",
-                data=_qs_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-quality-score-action-plan.html",
-                mime="text/html",
-                key=f"dl_quality_score_html_{active_workspace_id}",
-                width="stretch",
-            )
-            _qbr_doc = build_workspace_qbr_scorecard(active_workspace_id, agency_name="StrataMark AI", db_path=_db_path)
-            _qbr_html = build_qbr_scorecard_html(_qbr_doc)
-            _qbr_csv = build_qbr_scorecard_csv(_qbr_doc)
-            st.download_button(
-                "Download Quarterly QBR Executive Scorecard (HTML/PDF)",
-                data=_qbr_html.encode("utf-8"),
-                file_name=f"{_bp_slug}-qbr-executive-scorecard.html",
-                mime="text/html",
-                key=f"dl_qbr_scorecard_html_{active_workspace_id}",
-                width="stretch",
-            )
-            st.download_button(
-                "Download Quarterly QBR Ledger CSV",
-                data=_qbr_csv.encode("utf-8"),
-                file_name=f"{_bp_slug}-qbr-scorecard.csv",
-                mime="text/csv",
-                key=f"dl_qbr_scorecard_csv_{active_workspace_id}",
-                width="stretch",
-            )
+            if st.checkbox("Prepare Agency & Client White-Label Reports (11 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+                _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
+                _port_risk = _port_rollup.get("risk_breakdown") or {}
+                st.caption(
+                    f"Workspaces: **{_port_rollup['workspace_count']}** · "
+                    f"Avg Hygiene: **{_port_rollup['avg_guardrail_score']}/100 ({_port_rollup['portfolio_grade']})** · "
+                    f"Healthy: {_port_risk.get('healthy', 0)} · Watch: {_port_risk.get('watch', 0)} · Critical: {_port_risk.get('critical', 0)}"
+                )
+                _port_html = build_agency_portfolio_rollup_html(_port_rollup, agency_name="StrataMark AI")
+                _port_csv = build_agency_portfolio_rollup_csv(_port_rollup)
+                st.download_button(
+                    "Download Agency Portfolio Pacing Report (HTML/PDF)",
+                    data=_port_html.encode("utf-8"),
+                    file_name="stratamark-agency-portfolio-report.html",
+                    mime="text/html",
+                    key="dl_agency_portfolio_html",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Agency Portfolio Pacing CSV",
+                    data=_port_csv.encode("utf-8"),
+                    file_name="stratamark-agency-portfolio-pacing.csv",
+                    mime="text/csv",
+                    key="dl_agency_portfolio_csv",
+                    width="stretch",
+                )
+                _ba_rep = build_workspace_before_after_report(active_workspace_id, db_path=_db_path)
+                _ba_html = build_before_after_impact_html(_ba_rep, agency_name="StrataMark AI")
+                st.download_button(
+                    "Download Before vs. After Impact Report (HTML/PDF)",
+                    data=_ba_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-before-after-impact-report.html",
+                    mime="text/html",
+                    key=f"dl_before_after_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                _sb_data = build_workspace_safety_brief(active_workspace_id, db_path=_db_path)
+                _sb_html = build_workspace_safety_brief_html(_sb_data, agency_name="StrataMark AI")
+                st.download_button(
+                    "Download 1-Page Client Safety & Trust Brief (HTML/PDF)",
+                    data=_sb_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-client-safety-brief.html",
+                    mime="text/html",
+                    key=f"dl_safety_brief_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                _anom_audit = run_workspace_anomaly_audit(active_workspace_id, db_path=_db_path)
+                _anom_html = build_workspace_anomaly_audit_html(_anom_audit, agency_name="StrataMark AI")
+                st.download_button(
+                    "Download Spend Anomaly & Freeze Drill Report (HTML/PDF)",
+                    data=_anom_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-anomaly-freeze-report.html",
+                    mime="text/html",
+                    key=f"dl_anomaly_audit_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                _gr_status = build_workspace_guardrail_status(active_workspace_id, db_path=_db_path)
+                _gr_html = build_workspace_guardrail_status_html(_gr_status, agency_name="StrataMark AI")
+                _gr_svg = build_guardrail_status_badge_svg(_gr_status)
+                st.download_button(
+                    "Download Live Guardrail Status Card (HTML/PDF)",
+                    data=_gr_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-guardrail-status-card.html",
+                    mime="text/html",
+                    key=f"dl_guardrail_status_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Live Guardrail Shield Badge (SVG)",
+                    data=_gr_svg.encode("utf-8"),
+                    file_name=f"{_bp_slug}-guardrail-badge.svg",
+                    mime="image/svg+xml",
+                    key=f"dl_guardrail_badge_svg_{active_workspace_id}",
+                    width="stretch",
+                )
+                _prop_deck = build_workspace_proposal_deck(active_workspace_id, agency_name="StrataMark AI", db_path=_db_path)
+                _prop_html = build_client_proposal_deck_html(_prop_deck)
+                st.download_button(
+                    "Download 10-Second Client Proposal Deck (HTML/PDF)",
+                    data=_prop_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-google-ads-proposal-deck.html",
+                    mime="text/html",
+                    key=f"dl_proposal_deck_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                _qs_audit = run_workspace_quality_score_audit(active_workspace_id, db_path=_db_path)
+                _qs_html = build_quality_score_action_plan_html(_qs_audit, agency_name="StrataMark AI")
+                st.download_button(
+                    "Download Quality Score & CPC Savings Action Plan (HTML/PDF)",
+                    data=_qs_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-quality-score-action-plan.html",
+                    mime="text/html",
+                    key=f"dl_quality_score_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                _qbr_doc = build_workspace_qbr_scorecard(active_workspace_id, agency_name="StrataMark AI", db_path=_db_path)
+                _qbr_html = build_qbr_scorecard_html(_qbr_doc)
+                _qbr_csv = build_qbr_scorecard_csv(_qbr_doc)
+                st.download_button(
+                    "Download Quarterly QBR Executive Scorecard (HTML/PDF)",
+                    data=_qbr_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-qbr-executive-scorecard.html",
+                    mime="text/html",
+                    key=f"dl_qbr_scorecard_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Quarterly QBR Ledger CSV",
+                    data=_qbr_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-qbr-scorecard.csv",
+                    mime="text/csv",
+                    key=f"dl_qbr_scorecard_csv_{active_workspace_id}",
+                    width="stretch",
+                )
         with st.expander("Manage Client Plan Tier", expanded=False):
             tier_list = list(PLAN_RUN_LIMITS)
             cur_tier = ws_usage.get("plan_tier", "FREE")
@@ -1053,17 +1058,18 @@ try:
 except ValueError:
     pass
 
-try:
-    ws_summary = get_workspace_executive_summary(active_workspace_id, db_path=_db_path)
-    with st.expander("Workspace Executive Summary & Guardrail Status", expanded=False):
-        es1, es2, es3, es4, es5 = st.columns(5)
-        es1.metric("Plan & Quota", f"{ws_summary['plan_tier']}", f"{ws_summary['usage']['runs_this_month']}/{ws_summary['usage']['monthly_run_limit']} runs")
-        es2.metric("Onboarding", f"{ws_summary['onboarding']['percent_complete']}%", f"{ws_summary['onboarding']['completed_count']}/{ws_summary['onboarding']['total_steps']} steps")
-        es3.metric("Encrypted Channels", f"{ws_summary['channels']['connected_count']} / 2")
-        es4.metric("Hard Monthly Cap", f"{ws_summary['currency']} {ws_summary['hard_caps']['max_monthly_budget']:,.0f}")
-        es5.metric("Latest Health Score", f"{ws_summary['latest_health_score']}/100" if ws_summary["latest_health_score"] is not None else "Pending")
-except ValueError:
-    pass
+with st.expander("Workspace Executive Summary & Guardrail Status", expanded=False):
+    if st.checkbox("Load Executive Summary Metrics", value=False, key=f"load_exec_sum_{active_workspace_id}"):
+        try:
+            ws_summary = get_workspace_executive_summary(active_workspace_id, db_path=_db_path)
+            es1, es2, es3, es4, es5 = st.columns(5)
+            es1.metric("Plan & Quota", f"{ws_summary['plan_tier']}", f"{ws_summary['usage']['runs_this_month']}/{ws_summary['usage']['monthly_run_limit']} runs")
+            es2.metric("Onboarding", f"{ws_summary['onboarding']['percent_complete']}%", f"{ws_summary['onboarding']['completed_count']}/{ws_summary['onboarding']['total_steps']} steps")
+            es3.metric("Encrypted Channels", f"{ws_summary['channels']['connected_count']} / 2")
+            es4.metric("Hard Monthly Cap", f"{ws_summary['currency']} {ws_summary['hard_caps']['max_monthly_budget']:,.0f}")
+            es5.metric("Latest Health Score", f"{ws_summary['latest_health_score']}/100" if ws_summary["latest_health_score"] is not None else "Pending")
+        except ValueError:
+            pass
 
 strategy_config = current_strategy_config()
 share = strategy_config["google_ads_share"]
@@ -2398,713 +2404,723 @@ with st.expander("Controlled Optimization Actions (Human-Approved Only)"):
                         st.error(f"Google Ads API Error: {e}")
 
 with st.expander(f"Content Calendar & Approval Queue ({_storage_short})"):
-    db_path = get_default_db_path()
-    if is_admin_session and st.button("+ Load Recommended 7-Day Schedule (DRAFT)", key="seed_calm_schedule_btn"):
-        added = seed_calm_instagram_schedule(
-            business_name=name.strip() or "StrataMark AI",
-            workspace_id=active_workspace_id,
-            db_path=db_path,
-        )
-        if added:
-            st.success(f"Added {len(added)} calm 48h-spaced Instagram drafts (Dec 8 – Dec 12) as DRAFT.")
+    if st.checkbox("Load Content Calendar & Approval Queue", value=False, key=f"load_cal_{active_workspace_id}"):
+        db_path = get_default_db_path()
+        if is_admin_session and st.button("+ Load Recommended 7-Day Schedule (DRAFT)", key="seed_calm_schedule_btn"):
+            added = seed_calm_instagram_schedule(
+                business_name=name.strip() or "StrataMark AI",
+                workspace_id=active_workspace_id,
+                db_path=db_path,
+            )
+            if added:
+                st.success(f"Added {len(added)} calm 48h-spaced Instagram drafts (Dec 8 – Dec 12) as DRAFT.")
+            else:
+                st.info("Your recommended 7-day Instagram schedule is already loaded in this workspace.")
+        cal_items = list_content_calendar(limit=20, workspace_id=active_workspace_id, db_path=db_path)
+        if cal_items:
+            st.dataframe(cal_items, width="stretch")
+            draft_ids = [item["ID"] for item in cal_items if item["Status"] == "DRAFT"]
+            if draft_ids:
+                c_sel, c_btn1, c_btn2 = st.columns([2, 1, 1])
+                chosen_cal_id = c_sel.selectbox("Review Draft ID", draft_ids, key="cal_review_id")
+                if c_btn1.button("Mark Approved", key="cal_approve_btn"):
+                    update_calendar_item_status(chosen_cal_id, "APPROVED", db_path=db_path)
+                    log_activity("CONTENT_CALENDAR_APPROVED", {"calendar_id": chosen_cal_id}, status="APPROVED")
+                    st.success(f"Draft #{chosen_cal_id} marked APPROVED (ready for manual publish in Tab 5).")
+                if c_btn2.button("Skip Draft", key="cal_skip_btn"):
+                    update_calendar_item_status(chosen_cal_id, "SKIPPED", db_path=db_path)
+                    st.info(f"Draft #{chosen_cal_id} marked SKIPPED.")
         else:
-            st.info("Your recommended 7-day Instagram schedule is already loaded in this workspace.")
-    cal_items = list_content_calendar(limit=20, workspace_id=active_workspace_id, db_path=db_path)
-    if cal_items:
-        st.dataframe(cal_items, width="stretch")
-        draft_ids = [item["ID"] for item in cal_items if item["Status"] == "DRAFT"]
-        if draft_ids:
-            c_sel, c_btn1, c_btn2 = st.columns([2, 1, 1])
-            chosen_cal_id = c_sel.selectbox("Review Draft ID", draft_ids, key="cal_review_id")
-            if c_btn1.button("Mark Approved", key="cal_approve_btn"):
-                update_calendar_item_status(chosen_cal_id, "APPROVED", db_path=db_path)
-                log_activity("CONTENT_CALENDAR_APPROVED", {"calendar_id": chosen_cal_id}, status="APPROVED")
-                st.success(f"Draft #{chosen_cal_id} marked APPROVED (ready for manual publish in Tab 5).")
-            if c_btn2.button("Skip Draft", key="cal_skip_btn"):
-                update_calendar_item_status(chosen_cal_id, "SKIPPED", db_path=db_path)
-                st.info(f"Draft #{chosen_cal_id} marked SKIPPED.")
-    else:
-        st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3, or load the recommended schedule above.")
+            st.caption("No scheduled drafts yet. Run a workflow and click 'Save Drafts to 7-Day Content Calendar' in Tab 3, or load the recommended schedule above.")
 
 with st.expander(f"Reusable Workspace Negative Keyword Library ({_storage_short})"):
-    st.caption(
-        "Save reusable Google Ads negative keyword blocklists strictly scoped to this workspace. "
-        "Export a formula-safe Google Ads Editor CSV anytime so wasted search clicks stay blocked across every launch."
-    )
-    neg_db = get_default_db_path()
-    neg_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
-    pk_col1, pk_col2 = st.columns([2, 1])
-    chosen_pack = pk_col1.selectbox(
-        "1-Click Starter Blocklist Pack",
-        list(NEGATIVE_KEYWORD_PACKS.keys()),
-        key="neg_lib_pack_sel",
-    )
-    if pk_col2.button("+ Load Starter Pack", key="neg_lib_pack_btn"):
-        res_pack = add_workspace_negative_keywords(
-            workspace_id=active_workspace_id,
-            keywords=NEGATIVE_KEYWORD_PACKS[chosen_pack],
-            match_type="PHRASE",
-            category=chosen_pack,
-            db_path=neg_db,
+    if st.checkbox("Load Workspace Negative Keyword Library", value=False, key=f"load_neg_lib_{active_workspace_id}"):
+        st.caption(
+            "Save reusable Google Ads negative keyword blocklists strictly scoped to this workspace. "
+            "Export a formula-safe Google Ads Editor CSV anytime so wasted search clicks stay blocked across every launch."
         )
-        st.success(f"Added {res_pack['added_count']} blocking terms ({res_pack['skipped_duplicates']} duplicates skipped).")
-
-    nl_col1, nl_col2, nl_col3 = st.columns([3, 1, 1])
-    custom_neg_raw = nl_col1.text_area(
-        "Add Custom Negative Keywords (one per line or comma-separated)",
-        placeholder="free\njobs\nsalary\ncompetitor name",
-        height=88,
-        key="neg_lib_custom_raw",
-    )
-    custom_neg_match = nl_col2.selectbox("Match Type", ["PHRASE", "EXACT", "BROAD"], key="neg_lib_match")
-    custom_neg_cat = nl_col3.text_input("Category", value="Custom Blocklist", key="neg_lib_cat")
-    if st.button("Save to Workspace Negative Library", type="primary", key="neg_lib_save_btn"):
-        try:
-            res_add = add_workspace_negative_keywords(
+        neg_db = get_default_db_path()
+        neg_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+        pk_col1, pk_col2 = st.columns([2, 1])
+        chosen_pack = pk_col1.selectbox(
+            "1-Click Starter Blocklist Pack",
+            list(NEGATIVE_KEYWORD_PACKS.keys()),
+            key="neg_lib_pack_sel",
+        )
+        if pk_col2.button("+ Load Starter Pack", key="neg_lib_pack_btn"):
+            res_pack = add_workspace_negative_keywords(
                 workspace_id=active_workspace_id,
-                keywords=custom_neg_raw,
-                match_type=custom_neg_match,
-                category=custom_neg_cat,
+                keywords=NEGATIVE_KEYWORD_PACKS[chosen_pack],
+                match_type="PHRASE",
+                category=chosen_pack,
                 db_path=neg_db,
             )
-            st.success(f"Saved {res_add['added_count']} negative keyword(s). Workspace library now has {res_add['total_count']} terms.")
-        except ValueError as err:
-            st.warning(str(err))
+            st.success(f"Added {res_pack['added_count']} blocking terms ({res_pack['skipped_duplicates']} duplicates skipped).")
 
-    saved_negs = list_workspace_negative_keywords(active_workspace_id, db_path=neg_db)
-    if saved_negs:
-        st.dataframe(saved_negs, width="stretch")
-        nl_act1, nl_act2, nl_act3 = st.columns([2, 1, 2])
-        rm_choices = {f"#{it['id']} · {it['keyword']} ({it['match_type']})": it["id"] for it in saved_negs}
-        rm_lbl = nl_act1.selectbox("Remove Saved Term", list(rm_choices.keys()), key="neg_lib_rm_sel")
-        if nl_act2.button("Delete Term", key="neg_lib_rm_btn"):
-            if delete_workspace_negative_keyword(active_workspace_id, rm_choices[rm_lbl], db_path=neg_db):
-                st.success("Removed term from workspace negative library.")
-        nl_act3.download_button(
-            "Download Google Ads Editor Negative Library CSV",
-            data=build_workspace_negative_library_csv(f"{neg_ws_label} - Negative Library", saved_negs),
-            file_name=f"{safe_export_slug(neg_ws_label)}-negative-library.csv",
-            mime="text/csv",
-            key="dl_ws_neg_lib_csv",
+        nl_col1, nl_col2, nl_col3 = st.columns([3, 1, 1])
+        custom_neg_raw = nl_col1.text_area(
+            "Add Custom Negative Keywords (one per line or comma-separated)",
+            placeholder="free\njobs\nsalary\ncompetitor name",
+            height=88,
+            key="neg_lib_custom_raw",
         )
-    else:
-        st.caption("No saved negative keywords in this workspace yet. Load a 1-click starter pack or paste custom terms above.")
+        custom_neg_match = nl_col2.selectbox("Match Type", ["PHRASE", "EXACT", "BROAD"], key="neg_lib_match")
+        custom_neg_cat = nl_col3.text_input("Category", value="Custom Blocklist", key="neg_lib_cat")
+        if st.button("Save to Workspace Negative Library", type="primary", key="neg_lib_save_btn"):
+            try:
+                res_add = add_workspace_negative_keywords(
+                    workspace_id=active_workspace_id,
+                    keywords=custom_neg_raw,
+                    match_type=custom_neg_match,
+                    category=custom_neg_cat,
+                    db_path=neg_db,
+                )
+                st.success(f"Saved {res_add['added_count']} negative keyword(s). Workspace library now has {res_add['total_count']} terms.")
+            except ValueError as err:
+                st.warning(str(err))
+
+        saved_negs = list_workspace_negative_keywords(active_workspace_id, db_path=neg_db)
+        if saved_negs:
+            st.dataframe(saved_negs, width="stretch")
+            nl_act1, nl_act2, nl_act3 = st.columns([2, 1, 2])
+            rm_choices = {f"#{it['id']} · {it['keyword']} ({it['match_type']})": it["id"] for it in saved_negs}
+            rm_lbl = nl_act1.selectbox("Remove Saved Term", list(rm_choices.keys()), key="neg_lib_rm_sel")
+            if nl_act2.button("Delete Term", key="neg_lib_rm_btn"):
+                if delete_workspace_negative_keyword(active_workspace_id, rm_choices[rm_lbl], db_path=neg_db):
+                    st.success("Removed term from workspace negative library.")
+            nl_act3.download_button(
+                "Download Google Ads Editor Negative Library CSV",
+                data=build_workspace_negative_library_csv(f"{neg_ws_label} - Negative Library", saved_negs),
+                file_name=f"{safe_export_slug(neg_ws_label)}-negative-library.csv",
+                mime="text/csv",
+                key="dl_ws_neg_lib_csv",
+            )
+        else:
+            st.caption("No saved negative keywords in this workspace yet. Load a 1-click starter pack or paste custom terms above.")
 
 with st.expander(f"Workspace Spend-Threshold & KPI Alert Rules ({_storage_short})"):
-    st.caption(
-        "Configure hard warning & critical budget alert thresholds, minimum CTR / Health Score floors, and "
-        "Emergency Stop triggers strictly scoped to this workspace."
-    )
-    alert_db = get_default_db_path()
-    try:
-        cur_rules = get_workspace_alert_rules(active_workspace_id, db_path=alert_db)
-        ar1, ar2, ar3 = st.columns(3)
-        warn_in = ar1.number_input(
-            "Spend Warning (% of Hard Cap)",
-            min_value=10.0,
-            max_value=95.0,
-            value=float(cur_rules["budget_warn_pct"]),
-            step=5.0,
-            key="alert_warn_pct_in",
+    if st.checkbox("Load Spend-Threshold & KPI Alert Rules", value=False, key=f"load_alert_rules_{active_workspace_id}"):
+        st.caption(
+            "Configure hard warning & critical budget alert thresholds, minimum CTR / Health Score floors, and "
+            "Emergency Stop triggers strictly scoped to this workspace."
         )
-        crit_in = ar2.number_input(
-            "Spend Critical (% of Hard Cap)",
-            min_value=15.0,
-            max_value=100.0,
-            value=float(cur_rules["budget_critical_pct"]),
-            step=5.0,
-            key="alert_crit_pct_in",
-        )
-        ctr_in = ar3.number_input(
-            "Min Google Ads CTR (%)",
-            min_value=0.0,
-            max_value=50.0,
-            value=float(cur_rules["min_ctr_pct"]),
-            step=0.25,
-            key="alert_min_ctr_in",
-        )
-        ar4, ar5, ar6 = st.columns(3)
-        hlth_in = ar4.number_input(
-            "Min Health Score (0-100)",
-            min_value=0,
-            max_value=100,
-            value=int(cur_rules["min_health_score"]),
-            step=5,
-            key="alert_min_health_in",
-        )
-        cpa_in = ar5.number_input(
-            f"Max CPA Ceiling ({cur_rules['currency']}, 0 = off)",
-            min_value=0.0,
-            value=float(cur_rules["max_cpa"]),
-            step=5.0,
-            key="alert_max_cpa_in",
-        )
-        freeze_in = ar6.checkbox(
-            "Recommend Emergency Stop on CRITICAL",
-            value=bool(cur_rules["auto_freeze_on_critical"]),
-            key="alert_freeze_in",
-        )
-        if st.button("Save Workspace Alert Rules", type="primary", key="save_alert_rules_btn"):
-            try:
-                saved_r = update_workspace_alert_rules(
+        alert_db = get_default_db_path()
+        try:
+            cur_rules = get_workspace_alert_rules(active_workspace_id, db_path=alert_db)
+            ar1, ar2, ar3 = st.columns(3)
+            warn_in = ar1.number_input(
+                "Spend Warning (% of Hard Cap)",
+                min_value=10.0,
+                max_value=95.0,
+                value=float(cur_rules["budget_warn_pct"]),
+                step=5.0,
+                key="alert_warn_pct_in",
+            )
+            crit_in = ar2.number_input(
+                "Spend Critical (% of Hard Cap)",
+                min_value=15.0,
+                max_value=100.0,
+                value=float(cur_rules["budget_critical_pct"]),
+                step=5.0,
+                key="alert_crit_pct_in",
+            )
+            ctr_in = ar3.number_input(
+                "Min Google Ads CTR (%)",
+                min_value=0.0,
+                max_value=50.0,
+                value=float(cur_rules["min_ctr_pct"]),
+                step=0.25,
+                key="alert_min_ctr_in",
+            )
+            ar4, ar5, ar6 = st.columns(3)
+            hlth_in = ar4.number_input(
+                "Min Health Score (0-100)",
+                min_value=0,
+                max_value=100,
+                value=int(cur_rules["min_health_score"]),
+                step=5,
+                key="alert_min_health_in",
+            )
+            cpa_in = ar5.number_input(
+                f"Max CPA Ceiling ({cur_rules['currency']}, 0 = off)",
+                min_value=0.0,
+                value=float(cur_rules["max_cpa"]),
+                step=5.0,
+                key="alert_max_cpa_in",
+            )
+            freeze_in = ar6.checkbox(
+                "Recommend Emergency Stop on CRITICAL",
+                value=bool(cur_rules["auto_freeze_on_critical"]),
+                key="alert_freeze_in",
+            )
+            if st.button("Save Workspace Alert Rules", type="primary", key="save_alert_rules_btn"):
+                try:
+                    saved_r = update_workspace_alert_rules(
+                        workspace_id=active_workspace_id,
+                        budget_warn_pct=warn_in,
+                        budget_critical_pct=crit_in,
+                        min_ctr_pct=ctr_in,
+                        min_health_score=int(hlth_in),
+                        max_cpa=cpa_in,
+                        auto_freeze_on_critical=freeze_in,
+                        db_path=alert_db,
+                    )
+                    st.success(
+                        f"Saved alert rules: Warn at {saved_r['budget_warn_pct']:.0f}%, Critical at {saved_r['budget_critical_pct']:.0f}%, Min CTR {saved_r['min_ctr_pct']:.2f}%."
+                    )
+                except ValueError as err:
+                    st.error(str(err))
+
+            st.divider()
+            st.write("**Run Instant Guardrail Alert Check**")
+            ev1, ev2, ev3 = st.columns(3)
+            test_spend = ev1.number_input(
+                f"Current Month Spend ({cur_rules['currency']})",
+                min_value=0.0,
+                value=round(float(cur_rules["max_monthly_budget"]) * 0.80, 2),
+                step=100.0,
+                key="alert_eval_spend_in",
+            )
+            test_ctr = ev2.number_input("Current CTR (%)", min_value=0.0, max_value=100.0, value=1.8, step=0.1, key="alert_eval_ctr_in")
+            test_health = ev3.number_input("Current Health Score", min_value=0, max_value=100, value=78, step=1, key="alert_eval_health_in")
+            if st.button("Evaluate Alert Rules Now", key="run_alert_eval_btn"):
+                ev_res = evaluate_workspace_alert_rules(
                     workspace_id=active_workspace_id,
-                    budget_warn_pct=warn_in,
-                    budget_critical_pct=crit_in,
-                    min_ctr_pct=ctr_in,
-                    min_health_score=int(hlth_in),
-                    max_cpa=cpa_in,
-                    auto_freeze_on_critical=freeze_in,
+                    current_spend=test_spend,
+                    ctr_percent=test_ctr,
+                    health_score=int(test_health),
                     db_path=alert_db,
                 )
-                st.success(
-                    f"Saved alert rules: Warn at {saved_r['budget_warn_pct']:.0f}%, Critical at {saved_r['budget_critical_pct']:.0f}%, Min CTR {saved_r['min_ctr_pct']:.2f}%."
-                )
-            except ValueError as err:
-                st.error(str(err))
-
-        st.divider()
-        st.write("**Run Instant Guardrail Alert Check**")
-        ev1, ev2, ev3 = st.columns(3)
-        test_spend = ev1.number_input(
-            f"Current Month Spend ({cur_rules['currency']})",
-            min_value=0.0,
-            value=round(float(cur_rules["max_monthly_budget"]) * 0.80, 2),
-            step=100.0,
-            key="alert_eval_spend_in",
-        )
-        test_ctr = ev2.number_input("Current CTR (%)", min_value=0.0, max_value=100.0, value=1.8, step=0.1, key="alert_eval_ctr_in")
-        test_health = ev3.number_input("Current Health Score", min_value=0, max_value=100, value=78, step=1, key="alert_eval_health_in")
-        if st.button("Evaluate Alert Rules Now", key="run_alert_eval_btn"):
-            ev_res = evaluate_workspace_alert_rules(
-                workspace_id=active_workspace_id,
-                current_spend=test_spend,
-                ctr_percent=test_ctr,
-                health_score=int(test_health),
-                db_path=alert_db,
-            )
-            if ev_res["overall_status"] == "CRITICAL":
-                st.error(
-                    f"CRITICAL ({ev_res['spend_utilization_pct']}% cap used) — Emergency Stop Recommended: {ev_res['recommend_emergency_stop']}"
-                )
-            elif ev_res["overall_status"] == "WARNING":
-                st.warning(f"WARNING ({ev_res['spend_utilization_pct']}% cap used) — {ev_res['triggered_count']} alert(s) triggered.")
-            else:
-                st.success(f"ALL CLEAR ({ev_res['spend_utilization_pct']}% cap used) — 0 guardrail alerts triggered.")
-            if ev_res["alerts"]:
-                st.dataframe(ev_res["alerts"], width="stretch")
-    except Exception as exc:
-        st.caption(f"Alert rules unavailable: {exc}")
+                if ev_res["overall_status"] == "CRITICAL":
+                    st.error(
+                        f"CRITICAL ({ev_res['spend_utilization_pct']}% cap used) — Emergency Stop Recommended: {ev_res['recommend_emergency_stop']}"
+                    )
+                elif ev_res["overall_status"] == "WARNING":
+                    st.warning(f"WARNING ({ev_res['spend_utilization_pct']}% cap used) — {ev_res['triggered_count']} alert(s) triggered.")
+                else:
+                    st.success(f"ALL CLEAR ({ev_res['spend_utilization_pct']}% cap used) — 0 guardrail alerts triggered.")
+                if ev_res["alerts"]:
+                    st.dataframe(ev_res["alerts"], width="stretch")
+        except Exception as exc:
+            st.caption(f"Alert rules unavailable: {exc}")
 
 with st.expander(f"Outbound Alert Webhooks Studio ({_storage_short})"):
-    st.caption(
-        "Route workspace guardrail alerts (CRITICAL spend breaches, campaign sign-offs, cap changes) to Slack, Discord, "
-        "Zapier, or any HTTPS endpoint with SSRF protection and Fernet-encrypted HMAC-SHA256 signing."
-    )
-    wh_db = get_default_db_path()
-    try:
-        cur_wh = get_workspace_webhook_config(active_workspace_id, db_path=wh_db)
-        wc1, wc2 = st.columns([3, 1])
-        wh_url_in = wc1.text_input(
-            "HTTPS Webhook Endpoint URL",
-            value=cur_wh["endpoint_url"],
-            placeholder="https://hooks.slack.com/services/T000/B000/XXXX",
-            key="wh_url_in",
+    if st.checkbox("Load Outbound Alert Webhooks Studio", value=False, key=f"load_webhooks_{active_workspace_id}"):
+        st.caption(
+            "Route workspace guardrail alerts (CRITICAL spend breaches, campaign sign-offs, cap changes) to Slack, Discord, "
+            "Zapier, or any HTTPS endpoint with SSRF protection and Fernet-encrypted HMAC-SHA256 signing."
         )
-        wh_chan_idx = (
-            list(SUPPORTED_WEBHOOK_CHANNELS).index(cur_wh["channel_type"])
-            if cur_wh["channel_type"] in SUPPORTED_WEBHOOK_CHANNELS
-            else 0
+        wh_db = get_default_db_path()
+        try:
+            cur_wh = get_workspace_webhook_config(active_workspace_id, db_path=wh_db)
+            wc1, wc2 = st.columns([3, 1])
+            wh_url_in = wc1.text_input(
+                "HTTPS Webhook Endpoint URL",
+                value=cur_wh["endpoint_url"],
+                placeholder="https://hooks.slack.com/services/T000/B000/XXXX",
+                key="wh_url_in",
+            )
+            wh_chan_idx = (
+                list(SUPPORTED_WEBHOOK_CHANNELS).index(cur_wh["channel_type"])
+                if cur_wh["channel_type"] in SUPPORTED_WEBHOOK_CHANNELS
+                else 0
+            )
+            wh_chan_in = wc2.selectbox(
+                "Channel Format",
+                list(SUPPORTED_WEBHOOK_CHANNELS),
+                index=wh_chan_idx,
+                key="wh_chan_in",
+            )
+            wh_events_in = st.multiselect(
+                "Subscribed Guardrail Events",
+                list(SUPPORTED_WEBHOOK_EVENTS),
+                default=[e for e in cur_wh["events"] if e in SUPPORTED_WEBHOOK_EVENTS] or ["ALERT_CRITICAL_TRIGGERED"],
+                key="wh_events_in",
+            )
+            wc3, wc4 = st.columns([2, 1])
+            wh_secret_in = wc3.text_input(
+                "HMAC Signing Secret (leave blank to keep/auto-generate)",
+                value="",
+                type="password",
+                placeholder=cur_wh["signing_secret_masked"] or "Auto-generated whsec_... on save",
+                key="wh_secret_in",
+            )
+            wh_enabled_in = wc4.checkbox("Webhook Enabled", value=bool(cur_wh["enabled"]) if cur_wh["configured"] else True, key="wh_enabled_in")
+            wb1, wb2, wb3 = st.columns(3)
+            if wb1.button("Save Outbound Webhook", type="primary", key="save_ws_webhook_btn"):
+                try:
+                    saved_wh = update_workspace_webhook_config(
+                        workspace_id=active_workspace_id,
+                        endpoint_url=wh_url_in,
+                        channel_type=wh_chan_in,
+                        events=wh_events_in,
+                        signing_secret=wh_secret_in or None,
+                        enabled=wh_enabled_in,
+                        db_path=wh_db,
+                    )
+                    st.success(
+                        f"Saved {saved_wh['channel_type']} webhook ({len(saved_wh['events'])} events · Secret {saved_wh['signing_secret_masked']})."
+                    )
+                except ValueError as err:
+                    st.error(str(err))
+            if wb2.button("Preview Signed HMAC Test Payload", key="test_ws_webhook_btn"):
+                try:
+                    preview_wh = build_signed_webhook_preview(
+                        workspace_id=active_workspace_id,
+                        event_type=wh_events_in[0] if wh_events_in else "ALERT_CRITICAL_TRIGGERED",
+                        db_path=wh_db,
+                    )
+                    st.success(
+                        f"Dry-run HMAC-SHA256 preview signed for {preview_wh['channel_type']} ({preview_wh['event_type']})."
+                    )
+                    st.json(
+                        {
+                            "endpoint_url": preview_wh["endpoint_url"],
+                            "headers": preview_wh["headers"],
+                            "payload": preview_wh["payload"],
+                        }
+                    )
+                except ValueError as err:
+                    st.warning(str(err))
+            if wb3.button("Remove Webhook", key="del_ws_webhook_btn"):
+                if delete_workspace_webhook_config(active_workspace_id, db_path=wh_db):
+                    st.info("Removed outbound alert webhook from this workspace.")
+                else:
+                    st.caption("No outbound webhook was configured for this workspace.")
+            if cur_wh["configured"]:
+                st.caption(
+                    f"Active target: `{cur_wh['channel_type']}` · Signing Secret: `{cur_wh['signing_secret_masked']}` · "
+                    f"Header: `{cur_wh['signature_header']}` (`{cur_wh['signature_algorithm']}`)"
+                )
+            wh_deliveries = list_workspace_webhook_deliveries(active_workspace_id, limit=25, db_path=wh_db)
+            if wh_deliveries:
+                wh_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+                st.caption(f"Recorded Webhook Delivery & Signed Preview Receipts: {len(wh_deliveries)}")
+                if st.checkbox("Show Webhook Delivery Audit Table", value=False, key="show_wh_deliveries_tbl"):
+                    st.dataframe(wh_deliveries, width="stretch")
+                st.download_button(
+                    "Download Webhook Delivery Audit CSV",
+                    data=build_webhook_deliveries_csv(wh_ws_label, wh_deliveries),
+                    file_name=f"{safe_export_slug(wh_ws_label)}-webhook-deliveries.csv",
+                    mime="text/csv",
+                    key="dl_ws_webhook_deliveries_csv",
+                )
+        except Exception as exc:
+            st.caption(f"Outbound webhooks unavailable: {exc}")
+
+with st.expander(f"Workspace Scoped API Keys Studio ({_storage_short})"):
+    if st.checkbox("Load Scoped Workspace API Keys Studio", value=False, key=f"load_api_keys_{active_workspace_id}"):
+        st.caption(
+            "Issue client-isolated API tokens (`READ_ONLY`, `READ_WRITE`, or `ADMIN`). Only the SHA-256 hash is stored; "
+            "raw keys display once on creation and can be revoked instantly."
         )
-        wh_chan_in = wc2.selectbox(
-            "Channel Format",
-            list(SUPPORTED_WEBHOOK_CHANNELS),
-            index=wh_chan_idx,
-            key="wh_chan_in",
+        ak_db = get_default_db_path()
+        try:
+            ak1, ak2 = st.columns([2, 1])
+            ak_label = ak1.text_input("Key Label", placeholder="Client Reporting Script / Zapier", key="ws_ak_label_in")
+            ak_scope = ak2.selectbox("Scope", list(SUPPORTED_API_KEY_SCOPES), index=0, key="ws_ak_scope_in")
+            if st.button("Issue Scoped Workspace API Key", type="primary", key="ws_ak_create_btn"):
+                try:
+                    minted_ak = create_workspace_api_key(
+                        workspace_id=active_workspace_id,
+                        label=ak_label,
+                        scope=ak_scope,
+                        db_path=ak_db,
+                    )
+                    st.success(f"Issued `{minted_ak['scope']}` API key '{minted_ak['label']}'. Copy it now — it will never be shown again:")
+                    st.code(minted_ak["api_key"], language="text")
+                except ValueError as err:
+                    st.error(str(err))
+
+            active_aks = list_workspace_api_keys(active_workspace_id, include_revoked=False, db_path=ak_db)
+            st.caption(f"Active Scoped API Keys in Workspace: {len(active_aks)}")
+            if active_aks:
+                if st.checkbox("Show Issued API Keys Table", value=False, key="show_ws_apikeys_tbl"):
+                    st.dataframe(active_aks, width="stretch")
+                rk1, rk2 = st.columns([3, 1])
+                rk_map = {f"#{k['id']} · {k['label']} ({k['scope']} · {k['masked_key']})": k["id"] for k in active_aks}
+                rk_pick = rk1.selectbox("Revoke Active Key", list(rk_map.keys()), key="ws_ak_revoke_sel")
+                if rk2.button("Revoke Key", key="ws_ak_revoke_btn"):
+                    if revoke_workspace_api_key(active_workspace_id, rk_map[rk_pick], db_path=ak_db):
+                        st.warning("Revoked API key immediately.")
+        except Exception as exc:
+            st.caption(f"Scoped API keys unavailable: {exc}")
+
+with st.expander(f"Human Campaign Sign-Off & Approval Ledger ({_storage_short})"):
+    if st.checkbox("Load Human Campaign Sign-Off Ledger", value=False, key=f"load_signoffs_{active_workspace_id}"):
+        st.caption(
+            "Record immutable human sign-off receipts (OWNER/EDITOR only) before toggling PAUSED Google Ads campaigns "
+            "or DRAFT Instagram schedules live. Included automatically in your workspace Compliance Audit Trail."
         )
-        wh_events_in = st.multiselect(
-            "Subscribed Guardrail Events",
-            list(SUPPORTED_WEBHOOK_EVENTS),
-            default=[e for e in cur_wh["events"] if e in SUPPORTED_WEBHOOK_EVENTS] or ["ALERT_CRITICAL_TRIGGERED"],
-            key="wh_events_in",
-        )
-        wc3, wc4 = st.columns([2, 1])
-        wh_secret_in = wc3.text_input(
-            "HMAC Signing Secret (leave blank to keep/auto-generate)",
-            value="",
-            type="password",
-            placeholder=cur_wh["signing_secret_masked"] or "Auto-generated whsec_... on save",
-            key="wh_secret_in",
-        )
-        wh_enabled_in = wc4.checkbox("Webhook Enabled", value=bool(cur_wh["enabled"]) if cur_wh["configured"] else True, key="wh_enabled_in")
-        wb1, wb2, wb3 = st.columns(3)
-        if wb1.button("Save Outbound Webhook", type="primary", key="save_ws_webhook_btn"):
+        so_db = get_default_db_path()
+        so_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+        so_c1, so_c2, so_c3 = st.columns([2, 1, 1])
+        so_camp = so_c1.text_input("Campaign / Schedule Name", value=f"{so_ws_label} - High-Intent Search", key="so_camp_in")
+        so_chan = so_c2.selectbox("Channel", ["Google Ads", "Instagram", "Cross-Channel"], key="so_chan_in")
+        so_pf = so_c3.number_input("Pre-Flight Score", min_value=0, max_value=100, value=95, step=1, key="so_pf_in")
+        so_c4, so_c5, so_c6 = st.columns([2, 1, 2])
+        so_appr = so_c4.text_input("Approver Full Name", value="Workspace Owner", key="so_appr_in")
+        so_role = so_c5.selectbox("Approver Role", ["OWNER", "EDITOR"], key="so_role_in")
+        so_notes = so_c6.text_input("Sign-Off Notes", placeholder="Verified daily cap & negative keywords", key="so_notes_in")
+        if st.button("Record Human Launch Sign-Off", type="primary", key="so_record_btn"):
             try:
-                saved_wh = update_workspace_webhook_config(
+                rec = record_campaign_signoff(
                     workspace_id=active_workspace_id,
-                    endpoint_url=wh_url_in,
-                    channel_type=wh_chan_in,
-                    events=wh_events_in,
-                    signing_secret=wh_secret_in or None,
-                    enabled=wh_enabled_in,
-                    db_path=wh_db,
+                    campaign_name=so_camp,
+                    approver_name=so_appr,
+                    channel=so_chan,
+                    approver_role=so_role,
+                    preflight_score=int(so_pf),
+                    notes=so_notes,
+                    db_path=so_db,
                 )
                 st.success(
-                    f"Saved {saved_wh['channel_type']} webhook ({len(saved_wh['events'])} events · Secret {saved_wh['signing_secret_masked']})."
+                    f"Recorded Sign-Off #{rec['id']} for '{rec['campaign_name']}' ({rec['launch_status']} default · approved by {rec['approver_name']})."
                 )
-            except ValueError as err:
+            except (ValueError, PermissionError) as err:
                 st.error(str(err))
-        if wb2.button("Preview Signed HMAC Test Payload", key="test_ws_webhook_btn"):
+
+        saved_so = list_campaign_signoffs(active_workspace_id, limit=25, db_path=so_db)
+        if saved_so:
+            st.dataframe(saved_so, width="stretch")
+            st.download_button(
+                "Download Campaign Sign-Off Ledger CSV",
+                data=build_campaign_signoffs_csv(so_ws_label, saved_so),
+                file_name=f"{safe_export_slug(so_ws_label)}-campaign-signoffs.csv",
+                mime="text/csv",
+                key="dl_ws_signoffs_csv",
+            )
+        else:
+            st.caption("No human launch sign-offs recorded yet for this workspace.")
+
+with st.expander(f"Saved Campaign Strategy Templates ({_storage_short})"):
+    if st.checkbox("Load Saved Campaign Strategy Templates", value=False, key=f"load_templates_{active_workspace_id}"):
+        st.caption(
+            "Save reusable vertical strategy presets (channel split %, positioning, offer, default negative pack) strictly "
+            "scoped to this workspace so recurring launches take 5 seconds."
+        )
+        tpl_db = get_default_db_path()
+        tc1, tc2, tc3 = st.columns([2, 1, 1])
+        tpl_name = tc1.text_input("Template Name", placeholder="Local Dental High-Intent Launch", key="tpl_name_in")
+        tpl_vert = tc2.selectbox("Vertical", ["Local Services", "B2B SaaS", "E-Commerce", "Agency", "General"], key="tpl_vert_in")
+        tpl_share = tc3.slider("Google Ads Share (%)", min_value=10, max_value=90, value=65, step=5, key="tpl_share_in")
+        tc4, tc5 = st.columns(2)
+        tpl_pos = tc4.text_input("Positioning Angle", placeholder="Zero-wait local specialist with transparent pricing", key="tpl_pos_in")
+        tpl_offer = tc5.text_input("Core Offer / Hook", placeholder="Free 15-min consultation + transparent quote", key="tpl_offer_in")
+        tpl_pack = st.selectbox("Default Negative Keyword Pack", list(NEGATIVE_KEYWORD_PACKS.keys()), key="tpl_pack_in")
+        if st.button("Save Strategy Template", type="primary", key="tpl_save_btn"):
             try:
-                preview_wh = build_signed_webhook_preview(
+                saved_tpl = save_workspace_strategy_template(
                     workspace_id=active_workspace_id,
-                    event_type=wh_events_in[0] if wh_events_in else "ALERT_CRITICAL_TRIGGERED",
-                    db_path=wh_db,
+                    name=tpl_name,
+                    vertical=tpl_vert,
+                    google_ads_share=int(tpl_share),
+                    positioning=tpl_pos,
+                    offer=tpl_offer,
+                    default_negative_pack=tpl_pack,
+                    db_path=tpl_db,
                 )
                 st.success(
-                    f"Dry-run HMAC-SHA256 preview signed for {preview_wh['channel_type']} ({preview_wh['event_type']})."
-                )
-                st.json(
-                    {
-                        "endpoint_url": preview_wh["endpoint_url"],
-                        "headers": preview_wh["headers"],
-                        "payload": preview_wh["payload"],
-                    }
+                    f"Saved template '{saved_tpl['name']}' ({saved_tpl['google_ads_share']}% Ads / {saved_tpl['instagram_share']}% IG)."
                 )
             except ValueError as err:
                 st.warning(str(err))
-        if wb3.button("Remove Webhook", key="del_ws_webhook_btn"):
-            if delete_workspace_webhook_config(active_workspace_id, db_path=wh_db):
-                st.info("Removed outbound alert webhook from this workspace.")
-            else:
-                st.caption("No outbound webhook was configured for this workspace.")
-        if cur_wh["configured"]:
-            st.caption(
-                f"Active target: `{cur_wh['channel_type']}` · Signing Secret: `{cur_wh['signing_secret_masked']}` · "
-                f"Header: `{cur_wh['signature_header']}` (`{cur_wh['signature_algorithm']}`)"
-            )
-        wh_deliveries = list_workspace_webhook_deliveries(active_workspace_id, limit=25, db_path=wh_db)
-        if wh_deliveries:
-            wh_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
-            st.caption(f"Recorded Webhook Delivery & Signed Preview Receipts: {len(wh_deliveries)}")
-            if st.checkbox("Show Webhook Delivery Audit Table", value=False, key="show_wh_deliveries_tbl"):
-                st.dataframe(wh_deliveries, width="stretch")
-            st.download_button(
-                "Download Webhook Delivery Audit CSV",
-                data=build_webhook_deliveries_csv(wh_ws_label, wh_deliveries),
-                file_name=f"{safe_export_slug(wh_ws_label)}-webhook-deliveries.csv",
-                mime="text/csv",
-                key="dl_ws_webhook_deliveries_csv",
-            )
-    except Exception as exc:
-        st.caption(f"Outbound webhooks unavailable: {exc}")
 
-with st.expander(f"Workspace Scoped API Keys Studio ({_storage_short})"):
-    st.caption(
-        "Issue client-isolated API tokens (`READ_ONLY`, `READ_WRITE`, or `ADMIN`). Only the SHA-256 hash is stored; "
-        "raw keys display once on creation and can be revoked instantly."
-    )
-    ak_db = get_default_db_path()
-    try:
-        ak1, ak2 = st.columns([2, 1])
-        ak_label = ak1.text_input("Key Label", placeholder="Client Reporting Script / Zapier", key="ws_ak_label_in")
-        ak_scope = ak2.selectbox("Scope", list(SUPPORTED_API_KEY_SCOPES), index=0, key="ws_ak_scope_in")
-        if st.button("Issue Scoped Workspace API Key", type="primary", key="ws_ak_create_btn"):
-            try:
-                minted_ak = create_workspace_api_key(
-                    workspace_id=active_workspace_id,
-                    label=ak_label,
-                    scope=ak_scope,
-                    db_path=ak_db,
-                )
-                st.success(f"Issued `{minted_ak['scope']}` API key '{minted_ak['label']}'. Copy it now — it will never be shown again:")
-                st.code(minted_ak["api_key"], language="text")
-            except ValueError as err:
-                st.error(str(err))
-
-        active_aks = list_workspace_api_keys(active_workspace_id, include_revoked=False, db_path=ak_db)
-        st.caption(f"Active Scoped API Keys in Workspace: {len(active_aks)}")
-        if active_aks:
-            if st.checkbox("Show Issued API Keys Table", value=False, key="show_ws_apikeys_tbl"):
-                st.dataframe(active_aks, width="stretch")
-            rk1, rk2 = st.columns([3, 1])
-            rk_map = {f"#{k['id']} · {k['label']} ({k['scope']} · {k['masked_key']})": k["id"] for k in active_aks}
-            rk_pick = rk1.selectbox("Revoke Active Key", list(rk_map.keys()), key="ws_ak_revoke_sel")
-            if rk2.button("Revoke Key", key="ws_ak_revoke_btn"):
-                if revoke_workspace_api_key(active_workspace_id, rk_map[rk_pick], db_path=ak_db):
-                    st.warning("Revoked API key immediately.")
-    except Exception as exc:
-        st.caption(f"Scoped API keys unavailable: {exc}")
-
-with st.expander(f"Human Campaign Sign-Off & Approval Ledger ({_storage_short})"):
-    st.caption(
-        "Record immutable human sign-off receipts (OWNER/EDITOR only) before toggling PAUSED Google Ads campaigns "
-        "or DRAFT Instagram schedules live. Included automatically in your workspace Compliance Audit Trail."
-    )
-    so_db = get_default_db_path()
-    so_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
-    so_c1, so_c2, so_c3 = st.columns([2, 1, 1])
-    so_camp = so_c1.text_input("Campaign / Schedule Name", value=f"{so_ws_label} - High-Intent Search", key="so_camp_in")
-    so_chan = so_c2.selectbox("Channel", ["Google Ads", "Instagram", "Cross-Channel"], key="so_chan_in")
-    so_pf = so_c3.number_input("Pre-Flight Score", min_value=0, max_value=100, value=95, step=1, key="so_pf_in")
-    so_c4, so_c5, so_c6 = st.columns([2, 1, 2])
-    so_appr = so_c4.text_input("Approver Full Name", value="Workspace Owner", key="so_appr_in")
-    so_role = so_c5.selectbox("Approver Role", ["OWNER", "EDITOR"], key="so_role_in")
-    so_notes = so_c6.text_input("Sign-Off Notes", placeholder="Verified daily cap & negative keywords", key="so_notes_in")
-    if st.button("Record Human Launch Sign-Off", type="primary", key="so_record_btn"):
-        try:
-            rec = record_campaign_signoff(
-                workspace_id=active_workspace_id,
-                campaign_name=so_camp,
-                approver_name=so_appr,
-                channel=so_chan,
-                approver_role=so_role,
-                preflight_score=int(so_pf),
-                notes=so_notes,
-                db_path=so_db,
-            )
-            st.success(
-                f"Recorded Sign-Off #{rec['id']} for '{rec['campaign_name']}' ({rec['launch_status']} default · approved by {rec['approver_name']})."
-            )
-        except (ValueError, PermissionError) as err:
-            st.error(str(err))
-
-    saved_so = list_campaign_signoffs(active_workspace_id, limit=25, db_path=so_db)
-    if saved_so:
-        st.dataframe(saved_so, width="stretch")
-        st.download_button(
-            "Download Campaign Sign-Off Ledger CSV",
-            data=build_campaign_signoffs_csv(so_ws_label, saved_so),
-            file_name=f"{safe_export_slug(so_ws_label)}-campaign-signoffs.csv",
-            mime="text/csv",
-            key="dl_ws_signoffs_csv",
-        )
-    else:
-        st.caption("No human launch sign-offs recorded yet for this workspace.")
-
-with st.expander(f"Saved Campaign Strategy Templates ({_storage_short})"):
-    st.caption(
-        "Save reusable vertical strategy presets (channel split %, positioning, offer, default negative pack) strictly "
-        "scoped to this workspace so recurring launches take 5 seconds."
-    )
-    tpl_db = get_default_db_path()
-    tc1, tc2, tc3 = st.columns([2, 1, 1])
-    tpl_name = tc1.text_input("Template Name", placeholder="Local Dental High-Intent Launch", key="tpl_name_in")
-    tpl_vert = tc2.selectbox("Vertical", ["Local Services", "B2B SaaS", "E-Commerce", "Agency", "General"], key="tpl_vert_in")
-    tpl_share = tc3.slider("Google Ads Share (%)", min_value=10, max_value=90, value=65, step=5, key="tpl_share_in")
-    tc4, tc5 = st.columns(2)
-    tpl_pos = tc4.text_input("Positioning Angle", placeholder="Zero-wait local specialist with transparent pricing", key="tpl_pos_in")
-    tpl_offer = tc5.text_input("Core Offer / Hook", placeholder="Free 15-min consultation + transparent quote", key="tpl_offer_in")
-    tpl_pack = st.selectbox("Default Negative Keyword Pack", list(NEGATIVE_KEYWORD_PACKS.keys()), key="tpl_pack_in")
-    if st.button("Save Strategy Template", type="primary", key="tpl_save_btn"):
-        try:
-            saved_tpl = save_workspace_strategy_template(
-                workspace_id=active_workspace_id,
-                name=tpl_name,
-                vertical=tpl_vert,
-                google_ads_share=int(tpl_share),
-                positioning=tpl_pos,
-                offer=tpl_offer,
-                default_negative_pack=tpl_pack,
-                db_path=tpl_db,
-            )
-            st.success(
-                f"Saved template '{saved_tpl['name']}' ({saved_tpl['google_ads_share']}% Ads / {saved_tpl['instagram_share']}% IG)."
-            )
-        except ValueError as err:
-            st.warning(str(err))
-
-    saved_tpls = list_workspace_strategy_templates(active_workspace_id, db_path=tpl_db)
-    if saved_tpls:
-        st.dataframe(saved_tpls, width="stretch")
-        td1, td2 = st.columns([3, 1])
-        td_map = {f"#{t['id']} · {t['name']} ({t['vertical']})": t["id"] for t in saved_tpls}
-        td_pick = td1.selectbox("Remove Strategy Template", list(td_map.keys()), key="tpl_del_sel")
-        if td2.button("Delete Template", key="tpl_del_btn"):
-            if delete_workspace_strategy_template(active_workspace_id, td_map[td_pick], db_path=tpl_db):
-                st.success("Deleted strategy template from workspace.")
-    else:
-        st.caption("No saved strategy templates in this workspace yet.")
+        saved_tpls = list_workspace_strategy_templates(active_workspace_id, db_path=tpl_db)
+        if saved_tpls:
+            st.dataframe(saved_tpls, width="stretch")
+            td1, td2 = st.columns([3, 1])
+            td_map = {f"#{t['id']} · {t['name']} ({t['vertical']})": t["id"] for t in saved_tpls}
+            td_pick = td1.selectbox("Remove Strategy Template", list(td_map.keys()), key="tpl_del_sel")
+            if td2.button("Delete Template", key="tpl_del_btn"):
+                if delete_workspace_strategy_template(active_workspace_id, td_map[td_pick], db_path=tpl_db):
+                    st.success("Deleted strategy template from workspace.")
+        else:
+            st.caption("No saved strategy templates in this workspace yet.")
 
 with st.expander(f"Weekly Executive Digest Scheduler ({_storage_short})"):
-    st.caption(
-        "Configure recurring Monday/weekly guardrail & KPI executive digest preferences per client workspace "
-        "and preview the exact boardroom HTML packet on demand."
-    )
-    ds_db = get_default_db_path()
-    try:
-        cur_ds = get_workspace_digest_schedule(active_workspace_id, db_path=ds_db)
-        dc1, dc2, dc3 = st.columns([1, 1, 1])
-        ds_enabled = dc1.checkbox("Enable Weekly Digest", value=bool(cur_ds["enabled"]), key="ds_enabled_in")
-        ds_day_idx = (
-            list(SUPPORTED_DIGEST_DAYS).index(cur_ds["day_of_week"])
-            if cur_ds["day_of_week"] in SUPPORTED_DIGEST_DAYS
-            else 0
+    if st.checkbox("Load Weekly Executive Digest Scheduler", value=False, key=f"load_digest_sched_{active_workspace_id}"):
+        st.caption(
+            "Configure recurring Monday/weekly guardrail & KPI executive digest preferences per client workspace "
+            "and preview the exact boardroom HTML packet on demand."
         )
-        ds_day = dc2.selectbox("Delivery Day", list(SUPPORTED_DIGEST_DAYS), index=ds_day_idx, key="ds_day_in")
-        ds_hour = dc3.number_input("Send Hour (UTC 0–23)", min_value=0, max_value=23, value=int(cur_ds["send_hour_utc"]), step=1, key="ds_hour_in")
-        ds_recips = st.text_input(
-            "Recipient Emails (comma-separated, up to 10)",
-            value=", ".join(cur_ds["recipients"]),
-            placeholder="founder@company.com, cmo@client.com",
-            key="ds_recips_in",
-        )
-        di1, di2, di3, di4 = st.columns(4)
-        ds_leaks = di1.checkbox("Spend Leaks", value=bool(cur_ds["include_spend_leaks"]), key="ds_leaks_in")
-        ds_caps = di2.checkbox("Cap History", value=bool(cur_ds["include_cap_history"]), key="ds_caps_in")
-        ds_so = di3.checkbox("Sign-Offs", value=bool(cur_ds["include_signoffs"]), key="ds_so_in")
-        ds_wh = di4.checkbox("Webhook Audit", value=bool(cur_ds["include_webhook_status"]), key="ds_wh_in")
-        db1, db2 = st.columns(2)
-        if db1.button("Save Weekly Digest Schedule", type="primary", key="save_ws_digest_sched_btn"):
-            try:
-                saved_ds = update_workspace_digest_schedule(
+        ds_db = get_default_db_path()
+        try:
+            cur_ds = get_workspace_digest_schedule(active_workspace_id, db_path=ds_db)
+            dc1, dc2, dc3 = st.columns([1, 1, 1])
+            ds_enabled = dc1.checkbox("Enable Weekly Digest", value=bool(cur_ds["enabled"]), key="ds_enabled_in")
+            ds_day_idx = (
+                list(SUPPORTED_DIGEST_DAYS).index(cur_ds["day_of_week"])
+                if cur_ds["day_of_week"] in SUPPORTED_DIGEST_DAYS
+                else 0
+            )
+            ds_day = dc2.selectbox("Delivery Day", list(SUPPORTED_DIGEST_DAYS), index=ds_day_idx, key="ds_day_in")
+            ds_hour = dc3.number_input("Send Hour (UTC 0–23)", min_value=0, max_value=23, value=int(cur_ds["send_hour_utc"]), step=1, key="ds_hour_in")
+            ds_recips = st.text_input(
+                "Recipient Emails (comma-separated, up to 10)",
+                value=", ".join(cur_ds["recipients"]),
+                placeholder="founder@company.com, cmo@client.com",
+                key="ds_recips_in",
+            )
+            di1, di2, di3, di4 = st.columns(4)
+            ds_leaks = di1.checkbox("Spend Leaks", value=bool(cur_ds["include_spend_leaks"]), key="ds_leaks_in")
+            ds_caps = di2.checkbox("Cap History", value=bool(cur_ds["include_cap_history"]), key="ds_caps_in")
+            ds_so = di3.checkbox("Sign-Offs", value=bool(cur_ds["include_signoffs"]), key="ds_so_in")
+            ds_wh = di4.checkbox("Webhook Audit", value=bool(cur_ds["include_webhook_status"]), key="ds_wh_in")
+            db1, db2 = st.columns(2)
+            if db1.button("Save Weekly Digest Schedule", type="primary", key="save_ws_digest_sched_btn"):
+                try:
+                    saved_ds = update_workspace_digest_schedule(
+                        workspace_id=active_workspace_id,
+                        enabled=ds_enabled,
+                        day_of_week=ds_day,
+                        send_hour_utc=int(ds_hour),
+                        recipients=ds_recips,
+                        include_spend_leaks=ds_leaks,
+                        include_cap_history=ds_caps,
+                        include_signoffs=ds_so,
+                        include_webhook_status=ds_wh,
+                        db_path=ds_db,
+                    )
+                    st.success(
+                        f"Saved schedule: {saved_ds['day_of_week']} at {saved_ds['send_hour_utc']:02d}:00 UTC "
+                        f"({len(saved_ds['recipients'])} recipient(s) · Next run: {saved_ds['next_scheduled_run_utc'][:16]}Z)."
+                    )
+                except ValueError as err:
+                    st.error(str(err))
+            if db2.button("Preview Scheduled Digest Packet", key="preview_ws_digest_sched_btn"):
+                prev_ds = build_workspace_digest_schedule_preview(
                     workspace_id=active_workspace_id,
-                    enabled=ds_enabled,
-                    day_of_week=ds_day,
-                    send_hour_utc=int(ds_hour),
-                    recipients=ds_recips,
-                    include_spend_leaks=ds_leaks,
-                    include_cap_history=ds_caps,
-                    include_signoffs=ds_so,
-                    include_webhook_status=ds_wh,
+                    agency_name=st.session_state.get("biz_name", "StrataMark AI"),
                     db_path=ds_db,
                 )
                 st.success(
-                    f"Saved schedule: {saved_ds['day_of_week']} at {saved_ds['send_hour_utc']:02d}:00 UTC "
-                    f"({len(saved_ds['recipients'])} recipient(s) · Next run: {saved_ds['next_scheduled_run_utc'][:16]}Z)."
+                    f"Prepared dry-run digest packet ({len(prev_ds['sections_included'])} guardrail sections · "
+                    f"Next run {prev_ds['next_scheduled_run_utc'][:16]}Z)."
                 )
-            except ValueError as err:
-                st.error(str(err))
-        if db2.button("Preview Scheduled Digest Packet", key="preview_ws_digest_sched_btn"):
-            prev_ds = build_workspace_digest_schedule_preview(
-                workspace_id=active_workspace_id,
-                agency_name=st.session_state.get("biz_name", "StrataMark AI"),
-                db_path=ds_db,
+                st.download_button(
+                    "Download Scheduled Weekly Digest HTML",
+                    data=prev_ds["html"],
+                    file_name=prev_ds["filename"],
+                    mime="text/html",
+                    key="dl_ws_sched_digest_html",
+                )
+            st.caption(
+                f"Next scheduled UTC window: `{cur_ds['next_scheduled_run_utc'][:16]}Z` · "
+                f"Status: `{'ENABLED' if cur_ds['enabled'] else 'PAUSED'}`"
             )
-            st.success(
-                f"Prepared dry-run digest packet ({len(prev_ds['sections_included'])} guardrail sections · "
-                f"Next run {prev_ds['next_scheduled_run_utc'][:16]}Z)."
-            )
-            st.download_button(
-                "Download Scheduled Weekly Digest HTML",
-                data=prev_ds["html"],
-                file_name=prev_ds["filename"],
-                mime="text/html",
-                key="dl_ws_sched_digest_html",
-            )
-        st.caption(
-            f"Next scheduled UTC window: `{cur_ds['next_scheduled_run_utc'][:16]}Z` · "
-            f"Status: `{'ENABLED' if cur_ds['enabled'] else 'PAUSED'}`"
-        )
-    except Exception as exc:
-        st.caption(f"Weekly digest scheduler unavailable: {exc}")
+        except Exception as exc:
+            st.caption(f"Weekly digest scheduler unavailable: {exc}")
 
 with st.expander(f"Saved History, KPI Trends & Strategy Comparison ({_storage_short})"):
-    db_path = get_default_db_path()
-    saved_runs = list_workflow_runs(limit=15, workspace_id=active_workspace_id, db_path=db_path)
-    saved_snaps = list_performance_snapshots(limit=15, workspace_id=active_workspace_id, db_path=db_path)
-    trend_points = get_kpi_trend_series(workspace_id=active_workspace_id, limit=20, db_path=db_path)
-    digest_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
-    digest_cal = list_content_calendar(limit=50, workspace_id=active_workspace_id, db_path=db_path)
-    digest_events = list_activity_events(limit=10, workspace_id=active_workspace_id, db_path=db_path)
-    digest_leads_count = len(list_leads(limit=200, db_path=db_path)) if is_admin_session else 0
-    weekly_digest_html = build_weekly_executive_digest_html(
-        workspace_name=digest_ws_label,
-        agency_name=st.session_state.get("biz_name", "StrataMark AI"),
-        currency=st.session_state.get("biz_currency", "USD"),
-        kpi_snapshot=saved_snaps[0] if saved_snaps else None,
-        spend_leak_report=st.session_state.get("spend_leak_audit"),
-        pacing_report=st.session_state.get("pacing_report"),
-        ig_health_report=st.session_state.get("ig_health_report"),
-        runs_count=len(saved_runs),
-        drafts_count=len(digest_cal),
-        leads_count=digest_leads_count,
-        activity_events=digest_events,
-    )
-    st.download_button(
-        "Download Weekly Client Executive Digest (HTML / Save as PDF)",
-        data=weekly_digest_html,
-        file_name=f"{safe_export_slug(digest_ws_label)}-weekly-executive-digest.html",
-        mime="text/html",
-        key="dl_weekly_exec_digest_html",
-    )
+    if st.checkbox("Load Saved History, KPI Trends & Weekly Executive Digest", value=False, key=f"load_saved_hist_{active_workspace_id}"):
+        db_path = get_default_db_path()
+        saved_runs = list_workflow_runs(limit=15, workspace_id=active_workspace_id, db_path=db_path)
+        saved_snaps = list_performance_snapshots(limit=15, workspace_id=active_workspace_id, db_path=db_path)
+        trend_points = get_kpi_trend_series(workspace_id=active_workspace_id, limit=20, db_path=db_path)
+        digest_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+        digest_cal = list_content_calendar(limit=50, workspace_id=active_workspace_id, db_path=db_path)
+        digest_events = list_activity_events(limit=10, workspace_id=active_workspace_id, db_path=db_path)
+        digest_leads_count = len(list_leads(limit=200, db_path=db_path)) if is_admin_session else 0
+        weekly_digest_html = build_weekly_executive_digest_html(
+            workspace_name=digest_ws_label,
+            agency_name=st.session_state.get("biz_name", "StrataMark AI"),
+            currency=st.session_state.get("biz_currency", "USD"),
+            kpi_snapshot=saved_snaps[0] if saved_snaps else None,
+            spend_leak_report=st.session_state.get("spend_leak_audit"),
+            pacing_report=st.session_state.get("pacing_report"),
+            ig_health_report=st.session_state.get("ig_health_report"),
+            runs_count=len(saved_runs),
+            drafts_count=len(digest_cal),
+            leads_count=digest_leads_count,
+            activity_events=digest_events,
+        )
+        st.download_button(
+            "Download Weekly Client Executive Digest (HTML / Save as PDF)",
+            data=weekly_digest_html,
+            file_name=f"{safe_export_slug(digest_ws_label)}-weekly-executive-digest.html",
+            mime="text/html",
+            key="dl_weekly_exec_digest_html",
+        )
 
-    st.write("**KPI Trend Charts (Historical Performance)**")
-    if len(trend_points) >= 2:
-        tc1, tc2 = st.columns(2)
-        with tc1:
-            st.caption("Marketing Health Score & Google Ads CTR (%)")
-            st.line_chart(
-                trend_points,
-                x="Snapshot",
-                y=["Health Score", "Google Ads CTR (%)"],
-            )
-        with tc2:
-            st.caption("Instagram Followers & Avg Engagement")
-            st.line_chart(
-                trend_points,
-                x="Snapshot",
-                y=["Instagram Followers", "IG Avg Engagement"],
-            )
-    else:
-        st.caption("Save 2 or more Performance Audits above to unlock interactive KPI trend charts.")
+        st.write("**KPI Trend Charts (Historical Performance)**")
+        if len(trend_points) >= 2:
+            tc1, tc2 = st.columns(2)
+            with tc1:
+                st.caption("Marketing Health Score & Google Ads CTR (%)")
+                st.line_chart(
+                    trend_points,
+                    x="Snapshot",
+                    y=["Health Score", "Google Ads CTR (%)"],
+                )
+            with tc2:
+                st.caption("Instagram Followers & Avg Engagement")
+                st.line_chart(
+                    trend_points,
+                    x="Snapshot",
+                    y=["Instagram Followers", "IG Avg Engagement"],
+                )
+        else:
+            st.caption("Save 2 or more Performance Audits above to unlock interactive KPI trend charts.")
 
-    st.write("**Recent Workflow Runs**")
-    if saved_runs:
-        st.dataframe(saved_runs, width="stretch")
-        if len(saved_runs) >= 2:
-            st.write("**Side-by-Side Strategy Comparison**")
-            run_labels = {
-                r["Run ID"]: f"Run #{r['Run ID']} · {r['Strategy']} ({r['Total Budget']})"
-                for r in saved_runs
-            }
-            run_ids = list(run_labels)
-            sc1, sc2 = st.columns(2)
-            run_a_id = sc1.selectbox(
-                "Baseline Run (A)",
-                run_ids,
-                index=min(1, len(run_ids) - 1),
-                format_func=lambda rid: run_labels[rid],
-                key="compare_run_a",
-            )
-            run_b_id = sc2.selectbox(
-                "Candidate Run (B)",
-                run_ids,
-                index=0,
-                format_func=lambda rid: run_labels[rid],
-                key="compare_run_b",
-            )
-            if run_a_id != run_b_id:
-                try:
-                    diff = compare_workflow_runs(run_a_id, run_b_id, workspace_id=active_workspace_id, db_path=db_path)
-                    ra, rb = diff["run_a"], diff["run_b"]
-                    ccur = rb["currency"]
-                    dm1, dm2, dm3 = st.columns(3)
-                    dm1.metric("Monthly Budget", f"{ccur} {rb['monthly_budget']:,.0f}", f"{diff['monthly_budget_delta']:+,.0f}")
-                    dm2.metric("Google Ads Budget", f"{ccur} {rb['google_ads_budget']:,.0f}", f"{diff['google_ads_budget_delta']:+,.0f}")
-                    dm3.metric("Instagram Budget", f"{ccur} {rb['instagram_budget']:,.0f}", f"{diff['instagram_budget_delta']:+,.0f}")
-                    st.write(f"- **Baseline (Run #{ra['id']}):** {ra['strategy_name']} — {ra['offer']}")
-                    st.write(f"- **Candidate (Run #{rb['id']}):** {rb['strategy_name']} — {rb['offer']}")
-                    if diff["added_keywords"]:
-                        st.write("**Added Keywords in Run B:** " + ", ".join(diff["added_keywords"][:12]))
-                    if diff["removed_keywords"]:
-                        st.write("**Removed Keywords vs Run A:** " + ", ".join(diff["removed_keywords"][:12]))
-                except ValueError as err:
-                    st.warning(str(err))
-            else:
-                st.caption("Select two different runs above to view budget and keyword differences.")
-    else:
-        st.caption("No workflow runs saved yet. Run the multi-agent workflow above to save your first plan.")
+        st.write("**Recent Workflow Runs**")
+        if saved_runs:
+            st.dataframe(saved_runs, width="stretch")
+            if len(saved_runs) >= 2:
+                st.write("**Side-by-Side Strategy Comparison**")
+                run_labels = {
+                    r["Run ID"]: f"Run #{r['Run ID']} · {r['Strategy']} ({r['Total Budget']})"
+                    for r in saved_runs
+                }
+                run_ids = list(run_labels)
+                sc1, sc2 = st.columns(2)
+                run_a_id = sc1.selectbox(
+                    "Baseline Run (A)",
+                    run_ids,
+                    index=min(1, len(run_ids) - 1),
+                    format_func=lambda rid: run_labels[rid],
+                    key="compare_run_a",
+                )
+                run_b_id = sc2.selectbox(
+                    "Candidate Run (B)",
+                    run_ids,
+                    index=0,
+                    format_func=lambda rid: run_labels[rid],
+                    key="compare_run_b",
+                )
+                if run_a_id != run_b_id:
+                    try:
+                        diff = compare_workflow_runs(run_a_id, run_b_id, workspace_id=active_workspace_id, db_path=db_path)
+                        ra, rb = diff["run_a"], diff["run_b"]
+                        ccur = rb["currency"]
+                        dm1, dm2, dm3 = st.columns(3)
+                        dm1.metric("Monthly Budget", f"{ccur} {rb['monthly_budget']:,.0f}", f"{diff['monthly_budget_delta']:+,.0f}")
+                        dm2.metric("Google Ads Budget", f"{ccur} {rb['google_ads_budget']:,.0f}", f"{diff['google_ads_budget_delta']:+,.0f}")
+                        dm3.metric("Instagram Budget", f"{ccur} {rb['instagram_budget']:,.0f}", f"{diff['instagram_budget_delta']:+,.0f}")
+                        st.write(f"- **Baseline (Run #{ra['id']}):** {ra['strategy_name']} — {ra['offer']}")
+                        st.write(f"- **Candidate (Run #{rb['id']}):** {rb['strategy_name']} — {rb['offer']}")
+                        if diff["added_keywords"]:
+                            st.write("**Added Keywords in Run B:** " + ", ".join(diff["added_keywords"][:12]))
+                        if diff["removed_keywords"]:
+                            st.write("**Removed Keywords vs Run A:** " + ", ".join(diff["removed_keywords"][:12]))
+                    except ValueError as err:
+                        st.warning(str(err))
+                else:
+                    st.caption("Select two different runs above to view budget and keyword differences.")
+        else:
+            st.caption("No workflow runs saved yet. Run the multi-agent workflow above to save your first plan.")
 
-    st.write("**Saved Performance Snapshots**")
-    if saved_snaps:
-        st.dataframe(saved_snaps, width="stretch")
-    else:
-        st.caption("No performance snapshots saved yet. Run a Performance Audit above to start tracking trends.")
+        st.write("**Saved Performance Snapshots**")
+        if saved_snaps:
+            st.dataframe(saved_snaps, width="stretch")
+        else:
+            st.caption("No performance snapshots saved yet. Run a Performance Audit above to start tracking trends.")
 
 with st.expander("Recent Activity Audit Log & Compliance Trail"):
-    audit_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
-    try:
-        _compliance_trail = get_workspace_compliance_audit_trail(
-            active_workspace_id,
-            limit=50,
-            db_path=get_default_db_path(),
-        )
-        _ct_cols = st.columns(4)
-        _ct_cols[0].metric(
-            "Compliance Grade",
-            f"{_compliance_trail['compliance_grade']} ({_compliance_trail['compliance_score']}/100)",
-        )
-        _ct_cols[1].metric(
-            "Hard Caps",
-            "ENFORCED" if _compliance_trail["guardrail_posture"]["within_monthly_cap"] else "REVIEW",
-        )
-        _ct_cols[2].metric(
-            "Encrypted Channels",
-            f"{_compliance_trail['vault_status']['connected_channels']} / 2",
-        )
-        _ct_cols[3].metric(
-            "Workspace Team",
-            f"{_compliance_trail['access_control']['total_members']} members",
-        )
-        _ct_dl1, _ct_dl2 = st.columns(2)
-        _ct_dl1.download_button(
-            "Download Compliance Audit Trail (JSON)",
-            data=json.dumps(_compliance_trail, indent=2, ensure_ascii=False),
-            file_name=f"{safe_export_slug(audit_ws_label)}-compliance-audit-trail.json",
-            mime="application/json",
-            key="dl_ws_compliance_trail_json",
-        )
-        _ct_dl2.download_button(
-            "Download Compliance Audit Trail (CSV)",
-            data=build_compliance_audit_trail_csv(_compliance_trail),
-            file_name=f"{safe_export_slug(audit_ws_label)}-compliance-audit-trail.csv",
-            mime="text/csv",
-            key="dl_ws_compliance_trail_csv",
-        )
-        _cap_hist = list_workspace_cap_history(active_workspace_id, limit=25, db_path=get_default_db_path())
-        if _cap_hist:
-            st.write("**Immutable Hard Spend-Cap Change Ledger**")
-            st.dataframe(_cap_hist, width="stretch")
-            st.download_button(
-                "Download Spend-Cap Change History CSV",
-                data=build_cap_history_csv(audit_ws_label, _cap_hist),
-                file_name=f"{safe_export_slug(audit_ws_label)}-cap-history.csv",
+    if st.checkbox("Load Compliance Audit Trail & Activity Log", value=False, key=f"load_audit_trail_{active_workspace_id}"):
+        audit_ws_label = _ws_map.get(active_workspace_id, {}).get("name", active_workspace_id)
+        try:
+            _compliance_trail = get_workspace_compliance_audit_trail(
+                active_workspace_id,
+                limit=50,
+                db_path=get_default_db_path(),
+            )
+            _ct_cols = st.columns(4)
+            _ct_cols[0].metric(
+                "Compliance Grade",
+                f"{_compliance_trail['compliance_grade']} ({_compliance_trail['compliance_score']}/100)",
+            )
+            _ct_cols[1].metric(
+                "Hard Caps",
+                "ENFORCED" if _compliance_trail["guardrail_posture"]["within_monthly_cap"] else "REVIEW",
+            )
+            _ct_cols[2].metric(
+                "Encrypted Channels",
+                f"{_compliance_trail['vault_status']['connected_channels']} / 2",
+            )
+            _ct_cols[3].metric(
+                "Workspace Team",
+                f"{_compliance_trail['access_control']['total_members']} members",
+            )
+            _ct_dl1, _ct_dl2 = st.columns(2)
+            _ct_dl1.download_button(
+                "Download Compliance Audit Trail (JSON)",
+                data=json.dumps(_compliance_trail, indent=2, ensure_ascii=False),
+                file_name=f"{safe_export_slug(audit_ws_label)}-compliance-audit-trail.json",
+                mime="application/json",
+                key="dl_ws_compliance_trail_json",
+            )
+            _ct_dl2.download_button(
+                "Download Compliance Audit Trail (CSV)",
+                data=build_compliance_audit_trail_csv(_compliance_trail),
+                file_name=f"{safe_export_slug(audit_ws_label)}-compliance-audit-trail.csv",
                 mime="text/csv",
-                key="dl_ws_cap_history_csv",
+                key="dl_ws_compliance_trail_csv",
             )
-        st.divider()
-    except Exception:
-        pass
-    ws_events = list_activity_events(limit=50, workspace_id=active_workspace_id, db_path=get_default_db_path())
-    if not is_admin_session:
-        st.caption("Showing isolated guardrail and activity logs for your workspace only.")
-        if ws_events:
-            ws_audit_csv = build_audit_log_csv(ws_events, workspace_name=audit_ws_label)
-            st.download_button(
-                "Download Workspace Audit Log CSV",
-                data=ws_audit_csv,
-                file_name=f"{safe_export_slug(audit_ws_label)}-audit-log.csv",
-                mime="text/csv",
-                key="dl_ws_audit_csv_customer",
-            )
-            st.dataframe(
-                [
-                    {
-                        "Timestamp": ev["timestamp"],
-                        "Action": ev["action"],
-                        "Status": ev["status"],
-                        "Details": json.dumps(ev["details"], ensure_ascii=False)[:180],
-                    }
-                    for ev in ws_events[:20]
-                ],
-                width="stretch",
-            )
+            _cap_hist = list_workspace_cap_history(active_workspace_id, limit=25, db_path=get_default_db_path())
+            if _cap_hist:
+                st.write("**Immutable Hard Spend-Cap Change Ledger**")
+                st.dataframe(_cap_hist, width="stretch")
+                st.download_button(
+                    "Download Spend-Cap Change History CSV",
+                    data=build_cap_history_csv(audit_ws_label, _cap_hist),
+                    file_name=f"{safe_export_slug(audit_ws_label)}-cap-history.csv",
+                    mime="text/csv",
+                    key="dl_ws_cap_history_csv",
+                )
+            st.divider()
+        except Exception:
+            pass
+        ws_events = list_activity_events(limit=50, workspace_id=active_workspace_id, db_path=get_default_db_path())
+        if not is_admin_session:
+            st.caption("Showing isolated guardrail and activity logs for your workspace only.")
+            if ws_events:
+                ws_audit_csv = build_audit_log_csv(ws_events, workspace_name=audit_ws_label)
+                st.download_button(
+                    "Download Workspace Audit Log CSV",
+                    data=ws_audit_csv,
+                    file_name=f"{safe_export_slug(audit_ws_label)}-audit-log.csv",
+                    mime="text/csv",
+                    key="dl_ws_audit_csv_customer",
+                )
+                st.dataframe(
+                    [
+                        {
+                            "Timestamp": ev["timestamp"],
+                            "Action": ev["action"],
+                            "Status": ev["status"],
+                            "Details": json.dumps(ev["details"], ensure_ascii=False)[:180],
+                        }
+                        for ev in ws_events[:20]
+                    ],
+                    width="stretch",
+                )
+            else:
+                st.caption("No workspace activity events logged yet. Run a workflow or spend-leak audit above to generate your first compliance log.")
         else:
-            st.caption("No workspace activity events logged yet. Run a workflow or spend-leak audit above to generate your first compliance log.")
-    else:
-        all_db_events = list_activity_events(limit=100, workspace_id=None, db_path=get_default_db_path())
-        export_source = ws_events if ws_events else all_db_events
-        if export_source:
-            export_label = audit_ws_label if ws_events else "all-workspaces"
-            admin_audit_csv = build_audit_log_csv(export_source, workspace_name=export_label)
-            st.download_button(
-                "Download Audit Log CSV (Compliance Export)",
-                data=admin_audit_csv,
-                file_name=f"{safe_export_slug(export_label)}-audit-log.csv",
-                mime="text/csv",
-                key="dl_ws_audit_csv_admin",
-            )
-        log_path = Path("activity_log.jsonl")
-        if log_path.exists():
-            raw_lines = [line for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()][-10:]
-            entries = []
-            for line in reversed(raw_lines):
-                try:
-                    entries.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
-            if entries:
-                st.json(entries)
+            all_db_events = list_activity_events(limit=100, workspace_id=None, db_path=get_default_db_path())
+            export_source = ws_events if ws_events else all_db_events
+            if export_source:
+                export_label = audit_ws_label if ws_events else "all-workspaces"
+                admin_audit_csv = build_audit_log_csv(export_source, workspace_name=export_label)
+                st.download_button(
+                    "Download Audit Log CSV (Compliance Export)",
+                    data=admin_audit_csv,
+                    file_name=f"{safe_export_slug(export_label)}-audit-log.csv",
+                    mime="text/csv",
+                    key="dl_ws_audit_csv_admin",
+                )
+            log_path = Path("activity_log.jsonl")
+            if log_path.exists():
+                raw_lines = [line for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()][-10:]
+                entries = []
+                for line in reversed(raw_lines):
+                    try:
+                        entries.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+                if entries:
+                    st.json(entries)
 
 if is_admin_session:
     with st.expander(f"Agency Multi-Client Portfolio Overview ({_storage_short})"):
@@ -3112,44 +3128,46 @@ if is_admin_session:
             "Admin-only secret-safe command view across every client workspace: quota utilization, hard spend caps, "
             "encrypted channel counts, human sign-offs, and latest Health Scores."
         )
-        try:
-            _port = get_agency_portfolio_overview(db_path=get_default_db_path())
-            pm1, pm2, pm3, pm4 = st.columns(4)
-            pm1.metric("Total Workspaces", f"{_port['total_workspaces']}")
-            pm2.metric("Connected Channels", f"{_port['connected_channels_total']}")
-            pm3.metric("Human Sign-Offs", f"{_port['total_campaign_signoffs']}")
-            pm4.metric(
-                "Avg Health Score",
-                f"{_port['avg_health_score']} / 100" if _port["avg_health_score"] is not None else "N/A",
-            )
-            if _port["workspaces"]:
-                if st.checkbox("Show Full Multi-Client Portfolio Table", value=False, key="show_agency_portfolio_tbl"):
-                    st.dataframe(_port["workspaces"], width="stretch")
-                st.download_button(
-                    "Download Agency Portfolio Overview CSV",
-                    data=build_agency_portfolio_csv(_port),
-                    file_name="stratamark-agency-portfolio-overview.csv",
-                    mime="text/csv",
-                    key="dl_agency_portfolio_csv",
+        if st.checkbox("Load Multi-Client Portfolio Metrics", value=False, key="load_agency_portfolio_overview"):
+            try:
+                _port = get_agency_portfolio_overview(db_path=get_default_db_path())
+                pm1, pm2, pm3, pm4 = st.columns(4)
+                pm1.metric("Total Workspaces", f"{_port['total_workspaces']}")
+                pm2.metric("Connected Channels", f"{_port['connected_channels_total']}")
+                pm3.metric("Human Sign-Offs", f"{_port['total_campaign_signoffs']}")
+                pm4.metric(
+                    "Avg Health Score",
+                    f"{_port['avg_health_score']} / 100" if _port["avg_health_score"] is not None else "N/A",
                 )
-        except Exception as exc:
-            st.caption(f"Portfolio overview unavailable: {exc}")
+                if _port["workspaces"]:
+                    if st.checkbox("Show Full Multi-Client Portfolio Table", value=False, key="show_agency_portfolio_tbl"):
+                        st.dataframe(_port["workspaces"], width="stretch")
+                    st.download_button(
+                        "Download Agency Portfolio Overview CSV",
+                        data=build_agency_portfolio_csv(_port),
+                        file_name="stratamark-agency-portfolio-overview.csv",
+                        mime="text/csv",
+                        key="dl_agency_portfolio_csv",
+                    )
+            except Exception as exc:
+                st.caption(f"Portfolio overview unavailable: {exc}")
 
     with st.expander(f"Early-Bird Website Leads & Waitlist ({_storage_short})"):
         st.caption(
             "Admin-only view of optional early-bird signups submitted via your public website tools "
             "(stored persistently in Neon PostgreSQL / SQLite)."
         )
-        captured_leads = list_leads(limit=200, db_path=get_default_db_path())
-        st.metric("Captured Early-Bird Leads", str(len(captured_leads)))
-        if captured_leads:
-            st.download_button(
-                "Download Website Leads CSV",
-                data=build_leads_csv(captured_leads),
-                file_name="stratamark-early-access-leads.csv",
-                mime="text/csv",
-                key="dl_admin_leads_csv",
-            )
-            st.dataframe(captured_leads, width="stretch")
-        else:
-            st.caption("No early-bird signups yet — leads submitted via your public website appear here automatically.")
+        if st.checkbox("Load Captured Website Leads", value=False, key="load_admin_leads_chk"):
+            captured_leads = list_leads(limit=200, db_path=get_default_db_path())
+            st.metric("Captured Early-Bird Leads", str(len(captured_leads)))
+            if captured_leads:
+                st.download_button(
+                    "Download Website Leads CSV",
+                    data=build_leads_csv(captured_leads),
+                    file_name="stratamark-early-access-leads.csv",
+                    mime="text/csv",
+                    key="dl_admin_leads_csv",
+                )
+                st.dataframe(captured_leads, width="stretch")
+            else:
+                st.caption("No early-bird signups yet — leads submitted via your public website appear here automatically.")

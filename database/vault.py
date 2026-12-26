@@ -14,7 +14,7 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from database.backend import connect_db
+from database.backend import connect_db, is_pg_schema_ready, mark_pg_schema_ready
 from database.db import DEFAULT_WORKSPACE_ID, init_db
 
 _VAULT_PREFIX = "fernet:"
@@ -86,6 +86,8 @@ def mask_secret(plaintext: str) -> str:
 def init_vault_db(db_path: Path | str | None = None) -> None:
     """Create or non-destructively upgrade the encrypted integrations table (SQLite & PostgreSQL)."""
     init_db(db_path)
+    if is_pg_schema_ready("vault", db_path):
+        return
     with connect_db(db_path) as conn:
         conn.execute(
             """
@@ -105,6 +107,7 @@ def init_vault_db(db_path: Path | str | None = None) -> None:
         # Stage 5.15 non-destructive upgrade for existing SQLite & Cloud PostgreSQL databases
         conn.ensure_column("workspace_integrations", "google_ads_token_enc", "TEXT NOT NULL DEFAULT ''")
         conn.ensure_column("workspace_integrations", "google_ads_token_masked", "TEXT NOT NULL DEFAULT ''")
+        mark_pg_schema_ready("vault", db_path, conn.raw_conn)
 
 
 def save_workspace_integrations(

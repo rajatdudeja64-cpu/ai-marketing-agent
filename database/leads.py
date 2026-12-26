@@ -12,7 +12,7 @@ import io
 from pathlib import Path
 import re
 
-from database.backend import connect_db
+from database.backend import connect_db, is_pg_schema_ready, mark_pg_schema_ready
 from safety.guardrails import log_activity
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -40,6 +40,8 @@ def validate_lead_email(email: str) -> str:
 
 def init_leads_db(db_path: Path | str | None = None) -> None:
     """Create the early_access_leads table if it does not already exist."""
+    if is_pg_schema_ready("leads", db_path):
+        return
     with connect_db(db_path) as db:
         id_col = "SERIAL PRIMARY KEY" if db.is_postgres else "INTEGER PRIMARY KEY AUTOINCREMENT"
         db.execute(
@@ -57,6 +59,7 @@ def init_leads_db(db_path: Path | str | None = None) -> None:
             )
             """
         )
+        mark_pg_schema_ready("leads", db_path, db.raw_conn)
 
 
 def capture_lead(

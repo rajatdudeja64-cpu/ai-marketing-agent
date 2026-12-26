@@ -16,7 +16,7 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from database.auth import get_user_by_email
-from database.backend import DBIntegrityError, connect_db
+from database.backend import DBIntegrityError, connect_db, is_pg_schema_ready, mark_pg_schema_ready
 from database.db import DEFAULT_WORKSPACE_ID, PLAN_RUN_LIMITS, init_db, update_workspace_plan
 from safety.guardrails import log_activity
 
@@ -96,6 +96,8 @@ def _read_config_value(key: str) -> str:
 def init_billing_db(db_path: Path | str | None = None) -> None:
     """Create the idempotent billing_events ledger table (SQLite & PostgreSQL)."""
     init_db(db_path)
+    if is_pg_schema_ready("billing", db_path):
+        return
     with connect_db(db_path) as conn:
         pk = "BIGSERIAL PRIMARY KEY" if conn.is_postgres else "INTEGER PRIMARY KEY AUTOINCREMENT"
         conn.execute(
@@ -113,6 +115,7 @@ def init_billing_db(db_path: Path | str | None = None) -> None:
             )
             """
         )
+        mark_pg_schema_ready("billing", db_path, conn.raw_conn)
 
 
 def compute_webhook_signature(raw_body: bytes, secret: str) -> str:

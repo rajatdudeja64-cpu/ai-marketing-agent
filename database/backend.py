@@ -8,12 +8,90 @@ keeping $0 local SQLite as the automatic default for local runs and unit tests.
 from contextlib import contextmanager
 import os
 from pathlib import Path
+from queue import Empty, Full, LifoQueue
 import sqlite3
+import threading
+import time
 from typing import Any
 from urllib.parse import urlparse
 
 DB_FILE = Path("marketing_agent.db")
 _PG_PREFIXES = ("postgres://", "postgresql://")
+_PG_POOL_LOCK = threading.Lock()
+_PG_POOLS: dict[str, LifoQueue] = {}
+_PG_POOL_MAXSIZE = 4
+_PG_POOL_MAX_IDLE_SECONDS = 60.0
+_PG_POOL_PING_AFTER_SECONDS = 10.0
+_PG_SCHEMA_READY: set[tuple[str, str]] = set()
+
+
+def _is_poolable_pg_conn(raw: Any) -> bool:
+    mod_root = type(raw).__module__.split(".", 1)[0]
+    return mod_root in ("psycopg", "psycopg2", "pg8000")
+
+
+def is_pg_schema_ready(namespace: str, db_path: Path | str | None = None) -> bool:
+    """Return True if a real PostgreSQL target already ran DDL init for `namespace`."""
+    backend, target = resolve_backend(db_path)
+    return backend == "postgres" and (namespace, target) in _PG_SCHEMA_READY
+
+
+def mark_pg_schema_ready(namespace: str, db_path: Path | str | None, raw_conn: Any) -> None:
+    """Cache DDL completion only for real pooled PostgreSQL drivers (never unit-test mocks)."""
+    backend, target = resolve_backend(db_path)
+    if backend == "postgres" and _is_poolable_pg_conn(raw_conn):
+        _PG_SCHEMA_READY.add((namespace, target))
+
+
+def _get_pg_pool(dsn: str) -> LifoQueue:
+    with _PG_POOL_LOCK:
+        pool = _PG_POOLS.get(dsn)
+        if pool is None:
+            pool = LifoQueue(maxsize=_PG_POOL_MAXSIZE)
+            _PG_POOLS[dsn] = pool
+        return pool
+
+
+def _acquire_pg_connection(dsn: str):
+    pool = _get_pg_pool(dsn)
+    now = time.monotonic()
+    while True:
+        try:
+            raw, ts = pool.get_nowait()
+        except Empty:
+            break
+        if (now - ts) > _PG_POOL_MAX_IDLE_SECONDS or getattr(raw, "closed", False):
+            try:
+                raw.close()
+            except Exception:
+                pass
+            continue
+        if (now - ts) > _PG_POOL_PING_AFTER_SECONDS:
+            try:
+                cur = raw.cursor()
+                cur.execute("SELECT 1")
+                raw.commit()
+            except Exception:
+                try:
+                    raw.close()
+                except Exception:
+                    pass
+                continue
+        return raw
+    return _open_postgres_connection(dsn)
+
+
+def _release_pg_connection(dsn: str, raw: Any, healthy: bool) -> None:
+    if healthy and _is_poolable_pg_conn(raw) and not getattr(raw, "closed", False):
+        try:
+            _get_pg_pool(dsn).put_nowait((raw, time.monotonic()))
+            return
+        except Full:
+            pass
+    try:
+        raw.close()
+    except Exception:
+        pass
 
 
 class DBIntegrityError(Exception):
@@ -233,14 +311,16 @@ class DBSession:
 
 @contextmanager
 def connect_db(db_path: Path | str | None = None):
-    """Open a transactional SQLite or PostgreSQL DBSession and close it cleanly."""
+    """Open a transactional SQLite or pooled PostgreSQL DBSession cleanly."""
     backend, target = resolve_backend(db_path)
     if backend == "postgres":
-        raw = _open_postgres_connection(target)
+        raw = _acquire_pg_connection(target)
         session = DBSession(raw, "postgres")
+        healthy = False
         try:
             yield session
             raw.commit()
+            healthy = True
         except Exception:
             try:
                 raw.rollback()
@@ -248,10 +328,7 @@ def connect_db(db_path: Path | str | None = None):
                 pass
             raise
         finally:
-            try:
-                raw.close()
-            except Exception:
-                pass
+            _release_pg_connection(target, raw, healthy=healthy)
     else:
         path = Path(target)
         path.parent.mkdir(parents=True, exist_ok=True)

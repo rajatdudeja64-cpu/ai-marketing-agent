@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import secrets
 
-from database.backend import DBIntegrityError
+from database.backend import DBIntegrityError, is_pg_schema_ready, mark_pg_schema_ready
 from database.db import _connect, ensure_workspace, init_db, slugify_workspace_id
 
 PBKDF2_ITERATIONS = 200_000
@@ -58,6 +58,8 @@ def can_role_perform(role: str | None, permission: str) -> bool:
 def init_auth_db(db_path: Path | str | None = None) -> None:
     """Ensure the users table exists alongside the workspace tables (SQLite & PostgreSQL)."""
     init_db(db_path)
+    if is_pg_schema_ready("auth", db_path):
+        return
     with _connect(db_path) as conn:
         pk = "BIGSERIAL PRIMARY KEY" if conn.is_postgres else "INTEGER PRIMARY KEY AUTOINCREMENT"
         conn.execute(
@@ -73,6 +75,7 @@ def init_auth_db(db_path: Path | str | None = None) -> None:
             )
             """
         )
+        mark_pg_schema_ready("auth", db_path, conn.raw_conn)
 
 
 def hash_password(password: str, salt_hex: str | None = None) -> str:
