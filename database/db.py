@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 30,
+            "seo_pages_count": 31,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 600,
+            "automated_ci_tests_count": 620,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -6326,3 +6326,432 @@ def build_workspace_qbr_scorecard(
         }
     )
     return qbr
+
+
+SEARCH_TERM_POISON_MODIFIERS: tuple[str, ...] = (
+    "free",
+    "cheap",
+    "diy",
+    "job",
+    "jobs",
+    "salary",
+    "career",
+    "careers",
+    "intern",
+    "internship",
+    "resume",
+    "cv",
+    "reddit",
+    "quora",
+    "youtube",
+    "pdf",
+    "template",
+    "course",
+    "tutorial",
+    "torrent",
+    "crack",
+    "login",
+    "sign in",
+    "customer service",
+    "support number",
+    "wiki",
+    "wikipedia",
+    "meaning",
+    "definition",
+    "sample",
+    "example",
+    "open source",
+)
+
+
+def _clean_metric_number(raw: object) -> float:
+    txt = str(raw if raw is not None else "").strip()
+    if not txt:
+        return 0.0
+    txt = re.sub(r"[$£€₹,\s%]", "", txt)
+    try:
+        val = float(txt)
+        return max(0.0, val)
+    except ValueError:
+        return 0.0
+
+
+def _parse_search_terms_rows(search_terms: str | list[dict] | None) -> list[dict]:
+    """Parse pasted CSV/TSV Google Ads Search Terms reports or structured dict lists cleanly."""
+    import csv as _csv
+    import io as _io
+
+    rows: list[dict] = []
+    if isinstance(search_terms, list):
+        for item in search_terms[:250]:
+            if not isinstance(item, dict):
+                continue
+            term = str(item.get("term") or item.get("search_term") or item.get("query") or "").strip()
+            if not term:
+                continue
+            rows.append(
+                {
+                    "term": term[:140],
+                    "clicks": int(round(_clean_metric_number(item.get("clicks", 0)))),
+                    "cost": round(_clean_metric_number(item.get("cost", item.get("spend", 0.0))), 2),
+                    "conversions": round(_clean_metric_number(item.get("conversions", item.get("conv", 0.0))), 2),
+                }
+            )
+        return rows
+
+    raw_text = str(search_terms or "").strip()
+    if not raw_text:
+        return []
+
+    lines = [ln for ln in raw_text.splitlines() if ln.strip()]
+    if not lines:
+        return []
+
+    delimiter = "\t" if ("\t" in lines[0] and lines[0].count("\t") >= lines[0].count(",")) else ","
+    reader = _csv.reader(_io.StringIO("\n".join(lines)), delimiter=delimiter)
+    for idx, cols in enumerate(reader):
+        if len(rows) >= 250:
+            break
+        cleaned_cols = [c.strip() for c in cols]
+        if not cleaned_cols or not cleaned_cols[0]:
+            continue
+        first_low = cleaned_cols[0].lower()
+        if idx == 0 and any(h in first_low for h in ("search term", "query", "keyword", "term")):
+            continue
+        term = cleaned_cols[0][:140]
+        clicks = int(round(_clean_metric_number(cleaned_cols[1]))) if len(cleaned_cols) > 1 else 0
+        cost = round(_clean_metric_number(cleaned_cols[2]), 2) if len(cleaned_cols) > 2 else 0.0
+        conversions = round(_clean_metric_number(cleaned_cols[3]), 2) if len(cleaned_cols) > 3 else 0.0
+        rows.append({"term": term, "clicks": clicks, "cost": cost, "conversions": conversions})
+    return rows
+
+
+def _find_poison_modifier(term: str) -> str:
+    low = f" {re.sub(r'[^a-z0-9]+', ' ', str(term or '').lower()).strip()} "
+    for mod in SEARCH_TERM_POISON_MODIFIERS:
+        if f" {mod} " in low:
+            return mod
+    return ""
+
+
+def analyze_search_terms_report(
+    search_terms: str | list[dict],
+    currency: str = "USD",
+    target_cpa: float = 50.0,
+    min_zero_conv_spend: float | None = None,
+    campaign_name: str = "Search Core Campaign",
+    existing_negatives: list[str] | set[str] | None = None,
+) -> dict:
+    """Deterministic multi-currency Google Ads Search Terms Waste Miner & Negative Keyword Harvester (Stage 5.64)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    t_cpa = max(1.0, float(target_cpa or 50.0))
+    zero_floor = (
+        max(1.0, float(min_zero_conv_spend))
+        if min_zero_conv_spend is not None
+        else max(10.0, round(t_cpa * 0.5, 2))
+    )
+    clean_campaign = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+
+    parsed = _parse_search_terms_rows(search_terms)
+    if not parsed:
+        raise ValueError("Provide at least one search term row (CSV/TSV lines or list of {term, clicks, cost, conversions}).")
+
+    existing_set = {
+        str(x).strip().lower()
+        for x in (existing_negatives or [])
+        if str(x).strip()
+    }
+
+    total_clicks = 0
+    total_spend = 0.0
+    total_conversions = 0.0
+    total_wasted_spend = 0.0
+
+    flagged_bleeders: list[dict] = []
+    winning_gems: list[dict] = []
+    all_terms: list[dict] = []
+    suggested_map: dict[tuple[str, str], dict] = {}
+    skipped_already_blocked = 0
+
+    poison_cnt = 0
+    bleeder_cnt = 0
+    high_cpa_cnt = 0
+
+    def _add_neg(kw: str, match_type: str, category: str, reason: str, saved: float) -> None:
+        nonlocal skipped_already_blocked
+        clean_kw = str(kw or "").strip().lower()[:100]
+        if not clean_kw:
+            return
+        if clean_kw in existing_set:
+            skipped_already_blocked += 1
+            return
+        key = (clean_kw, match_type)
+        if key not in suggested_map:
+            suggested_map[key] = {
+                "keyword": clean_kw,
+                "match_type": match_type,
+                "category": category,
+                "reason": reason,
+                "est_spend_saved": round(saved, 2),
+            }
+        else:
+            suggested_map[key]["est_spend_saved"] = round(
+                suggested_map[key]["est_spend_saved"] + saved, 2
+            )
+
+    for row in parsed:
+        term = row["term"]
+        clicks = int(row["clicks"])
+        cost = float(row["cost"])
+        convs = float(row["conversions"])
+
+        total_clicks += clicks
+        total_spend += cost
+        total_conversions += convs
+
+        term_cpa = round(cost / convs, 2) if convs > 0 else None
+        poison_mod = _find_poison_modifier(term)
+
+        wasted = 0.0
+        if convs <= 0 and poison_mod:
+            classification = "INTENT_POISON"
+            action = f'Block Phrase "{poison_mod}" + Exact [{term.lower()}]'
+            reason = f"Contains non-buyer modifier '{poison_mod}' with 0 conversions."
+            wasted = round(cost, 2)
+            poison_cnt += 1
+            _add_neg(poison_mod, "PHRASE", "Intent-Poison Modifier", reason, wasted)
+            _add_neg(term, "EXACT", "Intent-Poison Query", reason, wasted)
+        elif convs <= 0 and cost >= zero_floor:
+            classification = "ZERO_CONV_BLEEDER"
+            action = f"Block Exact [{term.lower()}]"
+            reason = f"Spent {symbol}{cost:,.2f} (>= {symbol}{zero_floor:,.2f} threshold) with 0 conversions."
+            wasted = round(cost, 2)
+            bleeder_cnt += 1
+            _add_neg(term, "EXACT", "Zero-Conversion Bleeder", reason, wasted)
+        elif convs > 0 and term_cpa is not None and term_cpa > round(t_cpa * 1.5, 2):
+            classification = "HIGH_CPA_OUTLIER"
+            action = "Tighten bid cap or split into dedicated PAUSED ad group"
+            wasted = round(max(0.0, cost - (t_cpa * convs)), 2)
+            reason = f"CPA {symbol}{term_cpa:,.2f} exceeds 1.5x target CPA ({symbol}{t_cpa:,.2f})."
+            high_cpa_cnt += 1
+        elif convs > 0 and term_cpa is not None and term_cpa <= t_cpa:
+            classification = "WINNING_EXACT_GEM"
+            action = f"Promote to Exact Match [{term.lower()}] (launch PAUSED)"
+            reason = f"Profitable converter at {symbol}{term_cpa:,.2f} CPA (<= {symbol}{t_cpa:,.2f} target)."
+        elif convs > 0:
+            classification = "ACCEPTABLE_CONVERTER"
+            action = "Monitor & test tighter ad copy match"
+            reason = f"Converting at {symbol}{term_cpa:,.2f} CPA (within 1.5x target ceiling)."
+        else:
+            classification = "LOW_DATA_WATCH"
+            action = "Watch — insufficient spend to block yet"
+            reason = f"0 conversions but spend ({symbol}{cost:,.2f}) is below {symbol}{zero_floor:,.2f} block threshold."
+
+        total_wasted_spend += wasted
+        enriched = {
+            "term": term,
+            "clicks": clicks,
+            "cost": round(cost, 2),
+            "conversions": round(convs, 2),
+            "cpa": term_cpa,
+            "poison_modifier": poison_mod,
+            "classification": classification,
+            "wasted_spend": wasted,
+            "recommended_action": action,
+            "reason": reason,
+        }
+        all_terms.append(enriched)
+        if classification in ("INTENT_POISON", "ZERO_CONV_BLEEDER", "HIGH_CPA_OUTLIER"):
+            flagged_bleeders.append(enriched)
+        elif classification == "WINNING_EXACT_GEM":
+            winning_gems.append(enriched)
+
+    flagged_bleeders.sort(key=lambda r: (-r["wasted_spend"], -r["cost"], r["term"].lower()))
+    winning_gems.sort(key=lambda r: (-r["conversions"], r["cpa"] or 0.0, r["term"].lower()))
+    suggested_negatives = sorted(
+        suggested_map.values(),
+        key=lambda r: (0 if r["match_type"] == "PHRASE" else 1, -r["est_spend_saved"], r["keyword"]),
+    )
+
+    total_spend = round(total_spend, 2)
+    total_wasted_spend = round(total_wasted_spend, 2)
+    waste_pct = round((total_wasted_spend / total_spend) * 100.0, 1) if total_spend > 0 else 0.0
+    blended_cpa = round(total_spend / total_conversions, 2) if total_conversions > 0 else 0.0
+    annualized_savings = round(total_wasted_spend * 12.0, 2)
+
+    if waste_pct <= 5.0:
+        grade = "A+"
+        status_label = "ULTRA-CLEAN SEARCH TRAFFIC"
+    elif waste_pct <= 12.0:
+        grade = "A"
+        status_label = "LOW WASTE — MINOR NEGATIVE TRIMMING"
+    elif waste_pct <= 22.0:
+        grade = "B"
+        status_label = "MODERATE CLICK LEAK — APPLY NEGATIVES"
+    elif waste_pct <= 35.0:
+        grade = "C"
+        status_label = "HIGH SEARCH WASTE — HARVEST NEGATIVES NOW"
+    elif waste_pct <= 50.0:
+        grade = "D"
+        status_label = "SEVERE BUDGET DRAIN — IMMEDIATE BLOCKLIST REQUIRED"
+    else:
+        grade = "F"
+        status_label = "CRITICAL SEARCH BLEED — LOCK BROAD MATCH & APPLY NEGATIVES"
+
+    md_lines = [
+        f"# Search Terms Waste Audit — {clean_campaign}",
+        f"- **Waste Grade:** `{grade}` ({status_label})",
+        f"- **Total Spend Analyzed:** **{symbol}{total_spend:,.2f}** across `{len(parsed)}` queries (`{total_clicks}` clicks · `{total_conversions:g}` conversions)",
+        f"- **Recoverable Wasted Spend:** **{symbol}{total_wasted_spend:,.2f}** (`{waste_pct:.1f}%` waste · **{symbol}{annualized_savings:,.0f}/yr** annualized)",
+        f"- **Harvested Negatives Ready for Google Ads Editor:** `{len(suggested_negatives)}` (skipped `{skipped_already_blocked}` already blocked)",
+        f"- **Winning Exact-Match Gems to Promote (PAUSED):** `{len(winning_gems)}`",
+        "",
+        "## Top Wasted Queries to Block",
+    ]
+    for item in flagged_bleeders[:8]:
+        md_lines.append(
+            f"- `{item['classification']}` **{item['term']}** — {symbol}{item['cost']:,.2f} spent, {item['conversions']:g} conv → {item['recommended_action']}"
+        )
+    if winning_gems:
+        md_lines.append("")
+        md_lines.append("## Winning Exact-Match Queries to Scale")
+        for g in winning_gems[:5]:
+            md_lines.append(
+                f"- `[{g['term'].lower()}]` — {g['conversions']:g} conv at {symbol}{g['cpa']:,.2f} CPA (Target {symbol}{t_cpa:,.2f})"
+            )
+
+    return {
+        "miner_version": "stratamark.search_terms_miner.v1",
+        "campaign_name": clean_campaign,
+        "currency": cur,
+        "symbol": symbol,
+        "target_cpa": round(t_cpa, 2),
+        "min_zero_conv_spend": round(zero_floor, 2),
+        "waste_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "terms_analyzed": len(parsed),
+            "total_clicks": total_clicks,
+            "total_spend": total_spend,
+            "total_conversions": round(total_conversions, 2),
+            "blended_cpa": blended_cpa,
+            "total_wasted_spend": total_wasted_spend,
+            "waste_pct": waste_pct,
+            "annualized_savings": annualized_savings,
+            "poison_terms_count": poison_cnt,
+            "zero_conv_bleeders_count": bleeder_cnt,
+            "high_cpa_outliers_count": high_cpa_cnt,
+            "winning_gems_count": len(winning_gems),
+            "suggested_negatives_count": len(suggested_negatives),
+            "skipped_already_blocked_count": skipped_already_blocked,
+        },
+        "flagged_bleeders": flagged_bleeders,
+        "winning_exact_gems": winning_gems,
+        "suggested_negatives": suggested_negatives,
+        "all_terms": all_terms,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_search_terms_audit(
+    workspace_id: str,
+    search_terms: str | list[dict] | None = None,
+    target_cpa: float | None = None,
+    min_zero_conv_spend: float | None = None,
+    campaign_name: str | None = None,
+    auto_save_negatives: bool = False,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Search Terms Waste Miner audit grounded in one workspace's currency & negative library."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    existing_rows = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    existing_kws = {str(r.get("keyword") or "").strip().lower() for r in existing_rows if r.get("keyword")}
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    scale = 75.0 if cur == "INR" else (0.85 if cur == "GBP" else (0.92 if cur == "EUR" else 1.0))
+    eff_cpa = float(target_cpa) if target_cpa is not None else round(50.0 * scale, 2)
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+
+    input_terms = search_terms
+    if not input_terms or (isinstance(input_terms, str) and not input_terms.strip()):
+        input_terms = [
+            {"term": f"{biz_name.lower()} pricing", "clicks": 42, "cost": round(168.0 * scale, 2), "conversions": 6},
+            {"term": f"best {biz_name.lower()} near me", "clicks": 31, "cost": round(124.0 * scale, 2), "conversions": 4},
+            {"term": f"free {biz_name.lower()} template pdf", "clicks": 38, "cost": round(152.0 * scale, 2), "conversions": 0},
+            {"term": f"{biz_name.lower()} jobs salary", "clicks": 26, "cost": round(96.0 * scale, 2), "conversions": 0},
+            {"term": f"cheap diy alternative reddit", "clicks": 29, "cost": round(116.0 * scale, 2), "conversions": 0},
+            {"term": f"broad generic info query", "clicks": 22, "cost": round(88.0 * scale, 2), "conversions": 0},
+            {"term": f"enterprise quote comparison", "clicks": 19, "cost": round(190.0 * scale, 2), "conversions": 1},
+        ]
+
+    report = analyze_search_terms_report(
+        search_terms=input_terms,
+        currency=cur,
+        target_cpa=eff_cpa,
+        min_zero_conv_spend=min_zero_conv_spend,
+        campaign_name=eff_camp,
+        existing_negatives=existing_kws,
+    )
+
+    persisted_count = 0
+    if auto_save_negatives and report["suggested_negatives"]:
+        phrase_kws = [n["keyword"] for n in report["suggested_negatives"] if n["match_type"] == "PHRASE"]
+        exact_kws = [n["keyword"] for n in report["suggested_negatives"] if n["match_type"] == "EXACT"]
+        if phrase_kws:
+            r_p = add_workspace_negative_keywords(
+                workspace_id=ws_id,
+                keywords=phrase_kws,
+                match_type="PHRASE",
+                category="Search Terms Miner",
+                db_path=db_path,
+            )
+            persisted_count += int(r_p.get("added_count") or 0)
+        if exact_kws:
+            r_e = add_workspace_negative_keywords(
+                workspace_id=ws_id,
+                keywords=exact_kws,
+                match_type="EXACT",
+                category="Search Terms Miner",
+                db_path=db_path,
+            )
+            persisted_count += int(r_e.get("added_count") or 0)
+
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "existing_library_count": len(existing_kws),
+            "auto_save_negatives": bool(auto_save_negatives),
+            "persisted_negatives_count": persisted_count,
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report

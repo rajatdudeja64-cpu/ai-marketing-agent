@@ -2203,3 +2203,157 @@ def build_qbr_scorecard_html(qbr: dict) -> str:
   </div>
 </body>
 </html>"""
+
+
+def build_search_terms_negatives_csv(report: dict) -> str:
+    """Build a formula-injection-safe Google Ads Editor Negative Keywords CSV from a Search Terms Miner report."""
+    rep = report or {}
+    camp = str(rep.get("campaign_name") or "Search Core Campaign")
+    sym = str(rep.get("symbol") or "$")
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Campaign",
+            "Ad Group",
+            "Keyword",
+            "Criterion Type",
+            "Status",
+            "Category",
+            "Est Spend Saved",
+            "Reason",
+        ]
+    )
+    for item in (rep.get("suggested_negatives") or []):
+        mtype = str(item.get("match_type") or "EXACT").upper()
+        crit = "Campaign Negative Phrase" if mtype == "PHRASE" else "Campaign Negative Exact"
+        writer.writerow(
+            [
+                _safe_csv_cell(camp),
+                "",
+                _safe_csv_cell(item.get("keyword", "")),
+                crit,
+                "Paused",
+                _safe_csv_cell(item.get("category", "Search Terms Miner")),
+                f"{sym}{float(item.get('est_spend_saved') or 0.0):.2f}",
+                _safe_csv_cell(item.get("reason", "")),
+            ]
+        )
+    return buf.getvalue()
+
+
+def build_search_terms_audit_html(report: dict, agency_name: str = "StrataMark AI") -> str:
+    """Build an XSS-safe white-label printable Google Ads Search Terms Waste Audit Report (HTML/PDF)."""
+    rep = report or {}
+    s = rep.get("summary") or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    safe_camp = html.escape(str(rep.get("campaign_name") or "Search Core Campaign"))
+    safe_grade = html.escape(str(rep.get("waste_grade") or "B"))
+    safe_status = html.escape(str(rep.get("status_label") or "SEARCH TERMS AUDIT"))
+    cur = html.escape(str(rep.get("currency") or "USD"))
+    sym = html.escape(str(rep.get("symbol") or "$"))
+    cert_id = html.escape(str(rep.get("certificate_id") or "SMK-STM"))
+    generated = html.escape(str(rep.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    grade_col = "#6ee7b7" if safe_grade in ("A+", "A") else ("#fcd34d" if safe_grade == "B" else "#fda4af")
+
+    bleeder_rows = ""
+    for item in (rep.get("flagged_bleeders") or [])[:40]:
+        bleeder_rows += (
+            f"<tr>"
+            f"<td><code>{html.escape(str(item.get('term', '')))}</code></td>"
+            f"<td>{html.escape(str(item.get('classification', '')))}</td>"
+            f"<td>{int(item.get('clicks') or 0)}</td>"
+            f"<td>{sym}{float(item.get('cost') or 0.0):,.2f}</td>"
+            f"<td>{float(item.get('conversions') or 0.0):g}</td>"
+            f"<td style='color:#fda4af;font-weight:700;'>{sym}{float(item.get('wasted_spend') or 0.0):,.2f}</td>"
+            f"<td>{html.escape(str(item.get('recommended_action', '')))}</td>"
+            f"</tr>"
+        )
+    if not bleeder_rows:
+        bleeder_rows = "<tr><td colspan='7' style='color:#6ee7b7;'>Zero high-waste search terms flagged in this report.</td></tr>"
+
+    gem_rows = ""
+    for g in (rep.get("winning_exact_gems") or [])[:25]:
+        cpa_txt = f"{sym}{float(g.get('cpa') or 0.0):,.2f}" if g.get("cpa") is not None else "—"
+        gem_rows += (
+            f"<tr>"
+            f"<td><code>[{html.escape(str(g.get('term', '')).lower())}]</code></td>"
+            f"<td>{int(g.get('clicks') or 0)}</td>"
+            f"<td>{sym}{float(g.get('cost') or 0.0):,.2f}</td>"
+            f"<td style='color:#6ee7b7;font-weight:700;'>{float(g.get('conversions') or 0.0):g}</td>"
+            f"<td>{cpa_txt}</td>"
+            f"<td>{html.escape(str(g.get('recommended_action', '')))}</td>"
+            f"</tr>"
+        )
+    if not gem_rows:
+        gem_rows = "<tr><td colspan='6' style='color:#94a3b8;'>No sub-target CPA exact-match winners detected yet.</td></tr>"
+
+    neg_pills = " ".join(
+        f"<span class='pill'>{html.escape(str(n.get('match_type', 'EXACT')))}: {html.escape(str(n.get('keyword', '')))}</span>"
+        for n in (rep.get("suggested_negatives") or [])[:40]
+    ) or "<span class='muted'>No new negatives required.</span>"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Terms Waste Audit — {safe_camp} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:980px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:30px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    h2 {{ font-size:1.05rem; margin:20px 0 8px; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.12rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:6px; }}
+    th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; background:#091120; }}
+    .pill {{ display:inline-block; background:#091120; border:1px solid #233654; border-radius:999px; padding:4px 10px; margin:3px; font-size:0.76rem; color:#fcd34d; }}
+    .foot {{ margin-top:22px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi, th, .pill {{ background:#f8fafc; color:#0f172a; }} h1, h2, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Google Ads Search Terms Waste Audit</div>
+        <h1>{safe_camp}</h1>
+        <div class="muted">{safe_status} · Currency: {cur} · Target CPA: {sym}{float(rep.get('target_cpa') or 50.0):,.2f} · Seal: <code>{cert_id}</code> · {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.55rem; font-weight:800; color:{grade_col};">Waste Grade: {safe_grade}</div>
+        <div class="muted">{float(s.get('waste_pct') or 0.0):.1f}% Recoverable Click Waste</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Spend Analyzed</span><strong>{sym}{float(s.get('total_spend') or 0.0):,.2f} ({int(s.get('terms_analyzed') or 0)} terms)</strong></div>
+      <div class="kpi"><span>Wasted Spend Found</span><strong style="color:#fda4af;">{sym}{float(s.get('total_wasted_spend') or 0.0):,.2f} ({float(s.get('waste_pct') or 0.0):.1f}%)</strong></div>
+      <div class="kpi"><span>Annualized Savings</span><strong>{sym}{float(s.get('annualized_savings') or 0.0):,.0f}/yr</strong></div>
+      <div class="kpi"><span>Harvested Negatives</span><strong>{int(s.get('suggested_negatives_count') or 0)} Ready · {int(s.get('winning_gems_count') or 0)} Winners</strong></div>
+    </div>
+
+    <h2>Flagged High-Waste &amp; Intent-Poison Search Terms</h2>
+    <table><thead><tr><th>Search Term</th><th>Flag</th><th>Clicks</th><th>Spend</th><th>Conv</th><th>Wasted</th><th>Recommended Action</th></tr></thead><tbody>{bleeder_rows}</tbody></table>
+
+    <h2>Winning Exact-Match Gems to Scale (Launch PAUSED)</h2>
+    <table><thead><tr><th>Exact Keyword</th><th>Clicks</th><th>Spend</th><th>Conv</th><th>CPA</th><th>Recommended Action</th></tr></thead><tbody>{gem_rows}</tbody></table>
+
+    <h2>Harvested Negative Keywords (Google Ads Editor Ready)</h2>
+    <div style="margin-top:8px;">{neg_pills}</div>
+
+    <div class="foot">
+      <span>Prepared by {safe_agency} · StrataMark AI Guardrails (PAUSED Launch Default)</span>
+      <span>Secret-Free Audit Report · Zero OAuth tokens, API keys, or internal secrets included</span>
+    </div>
+  </div>
+</body>
+</html>"""

@@ -96,6 +96,7 @@ from database.db import (
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
     run_workspace_quality_score_audit,
+    run_workspace_search_terms_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
     seed_calm_instagram_schedule,
@@ -136,6 +137,8 @@ from utils.exports import (
     build_qbr_scorecard_csv,
     build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
+    build_search_terms_audit_html,
+    build_search_terms_negatives_csv,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
@@ -149,7 +152,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.63")
+init_sentry_telemetry(release="stratamark-ai@5.64")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -657,7 +660,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (11 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (13 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -769,6 +772,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-qbr-scorecard.csv",
                     mime="text/csv",
                     key=f"dl_qbr_scorecard_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _stm_doc = run_workspace_search_terms_audit(active_workspace_id, db_path=_db_path)
+                _stm_html = build_search_terms_audit_html(_stm_doc, agency_name="StrataMark AI")
+                _stm_csv = build_search_terms_negatives_csv(_stm_doc)
+                st.download_button(
+                    "Download Search Terms Waste Audit (HTML/PDF)",
+                    data=_stm_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-search-terms-waste-audit.html",
+                    mime="text/html",
+                    key=f"dl_search_terms_audit_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Harvested Negatives (Google Ads Editor CSV)",
+                    data=_stm_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-harvested-negatives.csv",
+                    mime="text/csv",
+                    key=f"dl_search_terms_negatives_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
@@ -1037,6 +1059,11 @@ try:
         )
     )
     _rb_conn = int((_live_ribbon.get("channels") or {}).get("connected_count") or 0)
+    if is_admin_session and _rb_conn == 0:
+        _adm_live = int(bool(customer_id.strip())) + int(bool(ig_token_available))
+        _rb_vault_label = f"{_adm_live}/2 Connected (Admin Secrets)" if _adm_live > 0 else "0/2 Encrypted (Fernet AES-128)"
+    else:
+        _rb_vault_label = f"{_rb_conn}/2 Encrypted (Fernet AES-128)"
     st.markdown(
         f"""
         <div style="border:1px solid {_rb_border}; background:{_rb_bg}; border-radius:12px; padding:12px 16px; margin-bottom:12px;">
@@ -1049,7 +1076,7 @@ try:
             <span><strong>Google Ads:</strong> PAUSED by Default</span>
             <span><strong>Instagram:</strong> DRAFT (Human Approval)</span>
             <span><strong>Emergency Stop:</strong> {'ENGAGED' if _rb_estop else 'ARMED & READY'}</span>
-            <span><strong>Vault:</strong> {_rb_conn}/2 Encrypted (Fernet AES-128)</span>
+            <span><strong>Channels:</strong> {html_lib.escape(_rb_vault_label)}</span>
           </div>
         </div>
         """,

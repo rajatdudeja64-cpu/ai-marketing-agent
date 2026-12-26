@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Search Terms Waste Miner &amp; Negative Keyword Harvester (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Paste your Google Ads Search Terms Report CSV/TSV to instantly uncover zero-conversion bleeders, intent-poison queries, high-CPA outliers, and winning exact-match gems — then export a formula-safe Google Ads Editor Negative Keywords CSV and printable HTML/PDF audit with zero login." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html" />
+  <meta property="og:title" content="Google Ads Search Terms Waste Miner &amp; Negative Keyword Harvester — StrataMark AI" />
+  <meta property="og:description" content="Stop burning 20–40% of Google Ads spend on junk search terms. Mine zero-conversion bleeders, intent-poison queries, and winning exact keywords across USD, GBP, EUR, and INR in 5 seconds." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Search Terms Waste Miner & Negative Keyword Harvester",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html",
+        "description": "Free zero-login Google Ads Search Terms Report analyzer that flags zero-conversion bleeders, intent-poison modifiers, high-CPA outliers, and winning exact-match keywords with formula-safe Google Ads Editor CSV export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I audit a Google Ads Search Terms Report for wasted spend?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Export or copy your Search term, Clicks, Cost, and Conversions columns from Google Ads, paste them into the Search Terms Waste Miner, and set your Target CPA. It automatically flags non-buyer intent-poison modifiers (free, jobs, salary, diy, reddit, pdf), zero-conversion bleeders above your spend threshold, and profitable exact-match gems to promote."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the exported Google Ads Editor negative keywords CSV safe to import directly?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every exported CSV neutralizes spreadsheet formula injection prefixes (=, +, -, @), deduplicates phrase and exact negatives, and defaults Status to Paused so humans always review before activating changes."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .stm-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:12px; margin-top:12px; }
+    .stm-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .stm-field input, .stm-field select, .stm-area { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.88rem; box-sizing:border-box; }
+    .stm-area { min-height:175px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; line-height:1.45; margin-top:6px; }
+    .stm-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .stm-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .stm-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .stm-banner.stm-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .stm-banner.stm-high { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .stm-table-wrap { overflow-x:auto; margin-top:10px; }
+    .stm-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    .stm-table th, .stm-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .stm-table th { color:#94a3b8; background:#091120; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; }
+    .stm-badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; }
+    .stm-badge-poison { background:rgba(244,63,94,0.18); color:#fda4af; border:1px solid rgba(244,63,94,0.45); }
+    .stm-badge-bleed { background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.45); }
+    .stm-badge-cpa { background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
+    .stm-badge-win { background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(16,185,129,0.45); }
+    .stm-neg-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .stm-neg-pill { background:#091120; border:1px solid #233654; color:#fcd34d; border-radius:999px; padding:4px 10px; font-size:0.77rem; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stm-md { width:100%; min-height:140px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="search-terms.html" class="active">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="proposal.html">Proposal Deck</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="negatives.html">Negative Packs</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">31st Free Page · Zero Login · Instant Google Ads Search Terms Waste Miner</span>
+      <h1>Google Ads Search Terms Waste Miner &amp; Negative Keyword Harvester</h1>
+      <p class="hero-sub">
+        Paste your Google Ads Search Terms CSV/TSV to instantly catch <strong>intent-poison queries</strong>, <strong>zero-conversion bleeders</strong>,
+        and <strong>winning exact-match gems</strong> — then export a formula-safe <strong>Google Ads Editor Negative CSV</strong> &amp; printable audit across
+        <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Search terms audit presets">
+        <button type="button" class="stm-preset-btn active" data-stm-preset="local_clinic">Preset: Local Dental Clinic (USD)</button>
+        <button type="button" class="stm-preset-btn" data-stm-preset="b2b_saas">Preset: B2B SaaS Demo (GBP)</button>
+        <button type="button" class="stm-preset-btn" data-stm-preset="d2c_ecom">Preset: D2C E-Commerce (INR)</button>
+      </div>
+
+      <div class="stm-grid">
+        <div class="stm-field">
+          <label for="stmCampaign">Campaign Name</label>
+          <input id="stmCampaign" type="text" value="BrightSmile Dental — Local Search Core" maxlength="120" />
+        </div>
+        <div class="stm-field">
+          <label for="stmAgency">Agency / Prepared By</label>
+          <input id="stmAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="stm-field">
+          <label for="stmCurrency">Currency</label>
+          <select id="stmCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="stm-field">
+          <label for="stmTargetCpa">Target CPA</label>
+          <input id="stmTargetCpa" type="number" min="1" step="5" value="45" />
+        </div>
+        <div class="stm-field">
+          <label for="stmZeroFloor">Zero-Conv Bleeder Threshold</label>
+          <input id="stmZeroFloor" type="number" min="1" step="5" value="25" />
+        </div>
+      </div>
+
+      <div class="stm-field" style="margin-top:14px;">
+        <label for="stmInput">Paste Search Terms Report (`Search term, Clicks, Cost, Conversions` — CSV or Tab-Separated)</label>
+        <textarea id="stmInput" class="stm-area" spellcheck="false"></textarea>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="stmRunBtn" class="btn-primary">Mine Search Waste Now</button>
+        <button type="button" id="stmDownloadCsvBtn" class="btn-outline">Download Google Ads Editor Negatives CSV</button>
+        <button type="button" id="stmDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="stmCopyNegsBtn" class="btn-outline">Copy Negative Keywords</button>
+        <button type="button" id="stmCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="stmApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="stmStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="stmResultsCard">
+      <div id="stmBanner" class="stm-banner">
+        <div>
+          <strong id="stmBannerTitle" style="font-size:1.05rem;">Waste Grade: C — HIGH SEARCH WASTE</strong>
+          <div id="stmBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Every harvested negative exports formula-safe with PAUSED launch governance.</div>
+        </div>
+        <span id="stmGradeBadge" style="font-size:1.45rem; font-weight:800; color:#fda4af;">Grade C</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Spend Analyzed</span><strong id="stmKpiSpend">$0</strong></div>
+        <div class="roi-stat"><span>Wasted Spend Found</span><strong id="stmKpiWaste" style="color:#fda4af;">$0 (0%)</strong></div>
+        <div class="roi-stat"><span>Annualized Savings</span><strong id="stmKpiAnnual" class="roi-emerald">$0/yr</strong></div>
+        <div class="roi-stat"><span>Negatives · Exact Winners</span><strong id="stmKpiCounts" class="roi-cyan">0 · 0</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Flagged High-Waste &amp; Intent-Poison Search Terms</h2>
+      <div class="stm-table-wrap">
+        <table class="stm-table">
+          <thead>
+            <tr>
+              <th>Search Term</th>
+              <th>Flag</th>
+              <th>Clicks</th>
+              <th>Spend</th>
+              <th>Conv</th>
+              <th>Wasted</th>
+              <th>Recommended Guardrail Action</th>
+            </tr>
+          </thead>
+          <tbody id="stmBleedersBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:20px;">Winning Exact-Match Gems to Promote (Launch PAUSED)</h2>
+      <div class="stm-table-wrap">
+        <table class="stm-table">
+          <thead>
+            <tr>
+              <th>Exact Keyword</th>
+              <th>Clicks</th>
+              <th>Spend</th>
+              <th>Conv</th>
+              <th>CPA</th>
+              <th>Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody id="stmGemsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:20px;">Harvested Negative Keywords (Deduplicated &amp; Editor Ready)</h2>
+      <div id="stmNegPills" class="stm-neg-pills"></div>
+
+      <h2 style="font-size:1.05rem; margin-top:20px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="stmMarkdownOut" class="stm-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Automate Weekly Search-Term Hygiene Across Every Client Workspace</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every harvested negative deduplicates automatically
+        against your workspace's saved blocklist and every campaign launches strictly <strong>PAUSED</strong> behind hard daily &amp; monthly spend caps.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="demo.html" class="btn-outline">Try 60-Second Interactive Safety Demo</a>
+        <a href="negatives.html" class="btn-outline">Browse 120+ Industry Negative Packs</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 74 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STM_POISON_MODIFIERS = [
+      "free", "cheap", "diy", "job", "jobs", "salary", "career", "careers",
+      "intern", "internship", "resume", "cv", "reddit", "quora", "youtube",
+      "pdf", "template", "course", "tutorial", "torrent", "crack", "login",
+      "sign in", "customer service", "support number", "wiki", "wikipedia",
+      "meaning", "definition", "sample", "example", "open source"
+    ];
+
+    const STM_PRESETS = {
+      local_clinic: {
+        campaign: "BrightSmile Dental — Local Search Core",
+        currency: "USD",
+        targetCpa: 45,
+        zeroFloor: 25,
+        csv: [
+          "Search term,Clicks,Cost,Conversions",
+          "emergency dentist near me,48,192.00,6",
+          "dental implants consultation cost,34,136.00,4",
+          "free dental checkup clinic,39,156.00,0",
+          "dental hygienist jobs salary,29,110.20,0",
+          "diy teeth whitening baking soda reddit,26,91.00,0",
+          "cheap dentures payment plan info,21,79.80,0",
+          "cosmetic veneer dentist review,18,162.00,1",
+          "dental clinic open saturday,14,49.00,2",
+          "teeth cleaning pdf guide,11,33.00,0"
+        ].join("\n")
+      },
+      b2b_saas: {
+        campaign: "CloudLedger UK — B2B Demo Search",
+        currency: "GBP",
+        targetCpa: 75,
+        zeroFloor: 40,
+        csv: [
+          "Search term,Clicks,Cost,Conversions",
+          "b2b invoice automation software uk,52,260.00,5",
+          "automated bookkeeping demo,38,190.00,3",
+          "free invoice template pdf download,44,198.00,0",
+          "accounting software jobs london salary,31,148.80,0",
+          "open source billing github reddit,27,121.50,0",
+          "cloudledger login customer service,19,76.00,0",
+          "enterprise erp comparison chart,22,264.00,1",
+          "small business vat software pricing,29,145.00,3"
+        ].join("\n")
+      },
+      d2c_ecom: {
+        campaign: "PureRoast India — Specialty Coffee Search",
+        currency: "INR",
+        targetCpa: 650,
+        zeroFloor: 400,
+        csv: [
+          "Search term,Clicks,Cost,Conversions",
+          "arabica whole bean coffee online india,110,4950,11",
+          "single origin espresso beans buy,84,3780,8",
+          "free coffee samples home delivery,92,3680,0",
+          "barista jobs delhi salary,64,2560,0",
+          "diy cold brew recipe youtube,58,2030,0",
+          "cheap instant coffee wholesale,47,1880,0",
+          "coffee machine repair tutorial,33,1155,0",
+          "luxury coffee gift hamper review,41,3280,2"
+        ].join("\n")
+      }
+    };
+
+    const STM_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const STM_FORMULA_RE = /^[=+\-@\t\r]/;
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = STM_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function cleanMetric(raw) {
+      const cleaned = String(raw == null ? "" : raw).replace(/[$£€₹,\s%"]/g, "").trim();
+      const n = Number(cleaned);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function findPoisonModifier(term) {
+      const norm = " " + String(term || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+      for (let i = 0; i < STM_POISON_MODIFIERS.length; i++) {
+        if (norm.indexOf(" " + STM_POISON_MODIFIERS[i] + " ") !== -1) {
+          return STM_POISON_MODIFIERS[i];
+        }
+      }
+      return "";
+    }
+
+    function parseSearchTermsCsv(rawText) {
+      const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) return [];
+      const delim = (lines[0].indexOf("\t") !== -1 && lines[0].split("\t").length >= lines[0].split(",").length) ? "\t" : ",";
+      const rows = [];
+      for (let i = 0; i < lines.length && rows.length < 250; i++) {
+        const cols = lines[i].split(delim).map(function (c) { return c.replace(/^"|"$/g, "").trim(); });
+        if (!cols.length || !cols[0]) continue;
+        const firstLow = cols[0].toLowerCase();
+        if (i === 0 && (firstLow.indexOf("search term") !== -1 || firstLow.indexOf("query") !== -1 || firstLow === "keyword" || firstLow === "term")) {
+          continue;
+        }
+        rows.push({
+          term: cols[0].slice(0, 140),
+          clicks: Math.round(cleanMetric(cols[1])),
+          cost: Math.round(cleanMetric(cols[2]) * 100) / 100,
+          conversions: Math.round(cleanMetric(cols[3]) * 100) / 100
+        });
+      }
+      return rows;
+    }
+
+    function mineSearchTerms(cfg) {
+      const cur = STM_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = STM_SYMS[cur];
+      const targetCpa = Math.max(1, Number(cfg.targetCpa) || 50);
+      const zeroFloor = Math.max(1, Number(cfg.zeroFloor) || Math.max(10, Math.round(targetCpa * 0.5)));
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+      const parsed = parseSearchTermsCsv(cfg.rawCsv || "");
+
+      let totalClicks = 0, totalSpend = 0, totalConv = 0, totalWaste = 0;
+      const bleeders = [];
+      const gems = [];
+      const negMap = {};
+
+      function addNeg(kw, matchType, category, reason, saved) {
+        const k = String(kw || "").trim().toLowerCase().slice(0, 100);
+        if (!k) return;
+        const key = matchType + "::" + k;
+        if (!negMap[key]) {
+          negMap[key] = { keyword: k, match_type: matchType, category: category, reason: reason, est_spend_saved: Math.round(saved * 100) / 100 };
+        } else {
+          negMap[key].est_spend_saved = Math.round((negMap[key].est_spend_saved + saved) * 100) / 100;
+        }
+      }
+
+      parsed.forEach(function (r) {
+        totalClicks += r.clicks;
+        totalSpend += r.cost;
+        totalConv += r.conversions;
+        const cpa = r.conversions > 0 ? Math.round((r.cost / r.conversions) * 100) / 100 : null;
+        const poison = findPoisonModifier(r.term);
+        let cls = "LOW_DATA_WATCH";
+        let wasted = 0;
+        let action = "Watch — below block spend floor";
+        let reason = "Not enough spend to block yet.";
+
+        if (r.conversions <= 0 && poison) {
+          cls = "INTENT_POISON";
+          wasted = r.cost;
+          action = 'Block Phrase "' + poison + '" + Exact [' + r.term.toLowerCase() + "]";
+          reason = "Non-buyer modifier '" + poison + "' with 0 conversions.";
+          addNeg(poison, "PHRASE", "Intent-Poison Modifier", reason, wasted);
+          addNeg(r.term, "EXACT", "Intent-Poison Query", reason, wasted);
+        } else if (r.conversions <= 0 && r.cost >= zeroFloor) {
+          cls = "ZERO_CONV_BLEEDER";
+          wasted = r.cost;
+          action = "Block Exact [" + r.term.toLowerCase() + "]";
+          reason = "Spent " + sym + r.cost.toFixed(2) + " with 0 conversions.";
+          addNeg(r.term, "EXACT", "Zero-Conversion Bleeder", reason, wasted);
+        } else if (r.conversions > 0 && cpa !== null && cpa > targetCpa * 1.5) {
+          cls = "HIGH_CPA_OUTLIER";
+          wasted = Math.round(Math.max(0, r.cost - targetCpa * r.conversions) * 100) / 100;
+          action = "Tighten bid cap / isolate into PAUSED ad group";
+          reason = "CPA " + sym + cpa.toFixed(2) + " exceeds 1.5x target CPA.";
+        } else if (r.conversions > 0 && cpa !== null && cpa <= targetCpa) {
+          cls = "WINNING_EXACT_GEM";
+          action = "Promote to Exact [" + r.term.toLowerCase() + "] (launch PAUSED)";
+          reason = "Profitable converter at " + sym + cpa.toFixed(2) + " CPA.";
+        }
+
+        totalWaste += wasted;
+        const enriched = {
+          term: r.term, clicks: r.clicks, cost: r.cost, conversions: r.conversions,
+          cpa: cpa, poison: poison, classification: cls, wasted_spend: wasted,
+          recommended_action: action, reason: reason
+        };
+        if (cls === "INTENT_POISON" || cls === "ZERO_CONV_BLEEDER" || cls === "HIGH_CPA_OUTLIER") {
+          bleeders.push(enriched);
+        } else if (cls === "WINNING_EXACT_GEM") {
+          gems.push(enriched);
+        }
+      });
+
+      bleeders.sort(function (a, b) { return (b.wasted_spend - a.wasted_spend) || (b.cost - a.cost); });
+      gems.sort(function (a, b) { return (b.conversions - a.conversions) || ((a.cpa || 0) - (b.cpa || 0)); });
+      const suggestedNegatives = Object.keys(negMap).map(function (k) { return negMap[k]; }).sort(function (a, b) {
+        if (a.match_type !== b.match_type) return a.match_type === "PHRASE" ? -1 : 1;
+        return b.est_spend_saved - a.est_spend_saved;
+      });
+
+      totalSpend = Math.round(totalSpend * 100) / 100;
+      totalWaste = Math.round(totalWaste * 100) / 100;
+      const wastePct = totalSpend > 0 ? Math.round((totalWaste / totalSpend) * 1000) / 10 : 0;
+      const annualSavings = Math.round(totalWaste * 12);
+      let grade = "A+", status = "ULTRA-CLEAN SEARCH TRAFFIC";
+      if (wastePct > 50) { grade = "F"; status = "CRITICAL SEARCH BLEED — LOCK BROAD MATCH & APPLY NEGATIVES"; }
+      else if (wastePct > 35) { grade = "D"; status = "SEVERE BUDGET DRAIN — IMMEDIATE BLOCKLIST REQUIRED"; }
+      else if (wastePct > 22) { grade = "C"; status = "HIGH SEARCH WASTE — HARVEST NEGATIVES NOW"; }
+      else if (wastePct > 12) { grade = "B"; status = "MODERATE CLICK LEAK — APPLY NEGATIVES"; }
+      else if (wastePct > 5) { grade = "A"; status = "LOW WASTE — MINOR NEGATIVE TRIMMING"; }
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+        target_cpa: targetCpa, min_zero_conv_spend: zeroFloor,
+        waste_grade: grade, status_label: status,
+        summary: {
+          terms_analyzed: parsed.length, total_clicks: totalClicks, total_spend: totalSpend,
+          total_conversions: Math.round(totalConv * 100) / 100, total_wasted_spend: totalWaste,
+          waste_pct: wastePct, annualized_savings: annualSavings,
+          suggested_negatives_count: suggestedNegatives.length, winning_gems_count: gems.length
+        },
+        flagged_bleeders: bleeders,
+        winning_exact_gems: gems,
+        suggested_negatives: suggestedNegatives
+      };
+    }
+
+    function buildNegativesEditorCsv(rep) {
+      const lines = [
+        ["Campaign", "Ad Group", "Keyword", "Criterion Type", "Status", "Category", "Est Spend Saved", "Reason"].map(safeCsvCell).join(",")
+      ];
+      (rep.suggested_negatives || []).forEach(function (n) {
+        const crit = n.match_type === "PHRASE" ? "Campaign Negative Phrase" : "Campaign Negative Exact";
+        lines.push([
+          rep.campaign_name, "", n.keyword, crit, "Paused", n.category,
+          rep.symbol + Number(n.est_spend_saved || 0).toFixed(2), n.reason
+        ].map(safeCsvCell).join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildSearchTermsMarkdown(rep) {
+      const s = rep.summary;
+      const out = [
+        "# Search Terms Waste Audit — " + rep.campaign_name,
+        "- **Waste Grade:** `" + rep.waste_grade + "` (" + rep.status_label + ")",
+        "- **Spend Analyzed:** **" + rep.symbol + s.total_spend.toLocaleString() + "** across `" + s.terms_analyzed + "` queries (`" + s.total_clicks + "` clicks · `" + s.total_conversions + "` conv)",
+        "- **Wasted Spend Found:** **" + rep.symbol + s.total_wasted_spend.toLocaleString() + "** (`" + s.waste_pct + "%` waste · **" + rep.symbol + s.annualized_savings.toLocaleString() + "/yr** annualized)",
+        "- **Harvested Negatives Ready (PAUSED Safe):** `" + s.suggested_negatives_count + "` · **Winning Exact Gems:** `" + s.winning_gems_count + "`",
+        "",
+        "## Top Wasted Queries to Block"
+      ];
+      (rep.flagged_bleeders || []).slice(0, 8).forEach(function (b) {
+        out.push("- `" + b.classification + "` **" + b.term + "** — " + rep.symbol + b.cost.toFixed(2) + " spent, " + b.conversions + " conv -> " + b.recommended_action);
+      });
+      if ((rep.winning_exact_gems || []).length) {
+        out.push("", "## Winning Exact-Match Gems to Scale (Launch PAUSED)");
+        rep.winning_exact_gems.slice(0, 5).forEach(function (g) {
+          out.push("- `[" + g.term.toLowerCase() + "]` — " + g.conversions + " conv at " + rep.symbol + Number(g.cpa || 0).toFixed(2) + " CPA");
+        });
+      }
+      return out.join("\n");
+    }
+
+    function buildSearchTermsPrintHtml(rep) {
+      const s = rep.summary;
+      const bRows = (rep.flagged_bleeders || []).map(function (b) {
+        return "<tr><td><code>" + escHtml(b.term) + "</code></td><td>" + escHtml(b.classification) + "</td><td>" + b.clicks + "</td><td>" + escHtml(rep.symbol) + b.cost.toFixed(2) + "</td><td>" + b.conversions + "</td><td><strong>" + escHtml(rep.symbol) + b.wasted_spend.toFixed(2) + "</strong></td><td>" + escHtml(b.recommended_action) + "</td></tr>";
+      }).join("") || "<tr><td colspan='7'>Zero wasted search terms flagged.</td></tr>";
+      const gRows = (rep.winning_exact_gems || []).map(function (g) {
+        return "<tr><td><code>[" + escHtml(g.term.toLowerCase()) + "]</code></td><td>" + g.clicks + "</td><td>" + escHtml(rep.symbol) + g.cost.toFixed(2) + "</td><td><strong>" + g.conversions + "</strong></td><td>" + escHtml(rep.symbol) + Number(g.cpa || 0).toFixed(2) + "</td><td>" + escHtml(g.recommended_action) + "</td></tr>";
+      }).join("") || "<tr><td colspan='6'>No exact winners detected yet.</td></tr>";
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>Search Terms Waste Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:960px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 18px;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} th{color:#94a3b8;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Search Terms Waste Audit (Grade " + escHtml(rep.waste_grade) + ")</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Spend: " + escHtml(rep.symbol) + s.total_spend.toFixed(2) + " · Waste: " + escHtml(rep.symbol) + s.total_wasted_spend.toFixed(2) + " (" + s.waste_pct + "%) · Annualized Savings: " + escHtml(rep.symbol) + s.annualized_savings.toLocaleString() + "/yr</p>" +
+        "<h2>Flagged Wasted Queries</h2><table><thead><tr><th>Term</th><th>Flag</th><th>Clicks</th><th>Spend</th><th>Conv</th><th>Wasted</th><th>Action</th></tr></thead><tbody>" + bRows + "</tbody></table>" +
+        "<h2>Winning Exact-Match Gems</h2><table><thead><tr><th>Exact Keyword</th><th>Clicks</th><th>Spend</th><th>Conv</th><th>CPA</th><th>Action</th></tr></thead><tbody>" + gRows + "</tbody></table>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free Audit · All Campaigns Launch PAUSED</p></div></body></html>";
+    }
+
+    let lastReport = null;
+
+    function renderAll() {
+      const rep = mineSearchTerms({
+        campaign: document.getElementById("stmCampaign").value,
+        agency: document.getElementById("stmAgency").value,
+        currency: document.getElementById("stmCurrency").value,
+        targetCpa: document.getElementById("stmTargetCpa").value,
+        zeroFloor: document.getElementById("stmZeroFloor").value,
+        rawCsv: document.getElementById("stmInput").value
+      });
+      lastReport = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("stmBanner");
+      banner.className = "stm-banner" + (s.waste_pct > 22 ? " stm-high" : (s.waste_pct > 12 ? " stm-warn" : ""));
+      document.getElementById("stmBannerTitle").textContent = "Waste Grade: " + rep.waste_grade + " — " + rep.status_label;
+      document.getElementById("stmBannerSub").textContent = "Analyzed " + s.terms_analyzed + " search terms (" + s.total_clicks + " clicks · " + s.total_conversions + " conversions) at " + rep.symbol + rep.target_cpa + " Target CPA.";
+      const gradeEl = document.getElementById("stmGradeBadge");
+      gradeEl.textContent = "Grade " + rep.waste_grade;
+      gradeEl.style.color = s.waste_pct <= 12 ? "#6ee7b7" : (s.waste_pct <= 22 ? "#fcd34d" : "#fda4af");
+
+      document.getElementById("stmKpiSpend").textContent = rep.symbol + s.total_spend.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("stmKpiWaste").textContent = rep.symbol + s.total_wasted_spend.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " (" + s.waste_pct + "%)";
+      document.getElementById("stmKpiAnnual").textContent = rep.symbol + s.annualized_savings.toLocaleString() + "/yr";
+      document.getElementById("stmKpiCounts").textContent = s.suggested_negatives_count + " Negs · " + s.winning_gems_count + " Gems";
+
+      document.getElementById("stmBleedersBody").innerHTML = (rep.flagged_bleeders || []).map(function (b) {
+        const cls = b.classification === "INTENT_POISON" ? "stm-badge-poison" : (b.classification === "ZERO_CONV_BLEEDER" ? "stm-badge-bleed" : "stm-badge-cpa");
+        return "<tr><td><code>" + escHtml(b.term) + "</code></td><td><span class='stm-badge " + cls + "'>" + escHtml(b.classification) + "</span></td><td>" + b.clicks + "</td><td>" + escHtml(rep.symbol) + b.cost.toFixed(2) + "</td><td>" + b.conversions + "</td><td style='color:#fda4af;font-weight:700;'>" + escHtml(rep.symbol) + b.wasted_spend.toFixed(2) + "</td><td>" + escHtml(b.recommended_action) + "</td></tr>";
+      }).join("") || "<tr><td colspan='7' style='color:#6ee7b7;'>Zero high-waste queries flagged!</td></tr>";
+
+      document.getElementById("stmGemsBody").innerHTML = (rep.winning_exact_gems || []).map(function (g) {
+        return "<tr><td><code>[" + escHtml(g.term.toLowerCase()) + "]</code></td><td>" + g.clicks + "</td><td>" + escHtml(rep.symbol) + g.cost.toFixed(2) + "</td><td style='color:#6ee7b7;font-weight:700;'>" + g.conversions + "</td><td>" + escHtml(rep.symbol) + Number(g.cpa || 0).toFixed(2) + "</td><td><span class='stm-badge stm-badge-win'>" + escHtml(g.recommended_action) + "</span></td></tr>";
+      }).join("") || "<tr><td colspan='6' class='muted'>No profitable exact-match gems found yet.</td></tr>";
+
+      document.getElementById("stmNegPills").innerHTML = (rep.suggested_negatives || []).map(function (n) {
+        const fmt = n.match_type === "PHRASE" ? '"' + n.keyword + '"' : "[" + n.keyword + "]";
+        return "<span class='stm-neg-pill'>" + escHtml(n.match_type) + ": " + escHtml(fmt) + "</span>";
+      }).join("") || "<span class='muted'>No negative keywords needed.</span>";
+
+      document.getElementById("stmMarkdownOut").value = buildSearchTermsMarkdown(rep);
+    }
+
+    function applyPreset(key) {
+      const p = STM_PRESETS[key] || STM_PRESETS.local_clinic;
+      document.getElementById("stmCampaign").value = p.campaign;
+      document.getElementById("stmCurrency").value = p.currency;
+      document.getElementById("stmTargetCpa").value = p.targetCpa;
+      document.getElementById("stmZeroFloor").value = p.zeroFloor;
+      document.getElementById("stmInput").value = p.csv;
+      document.querySelectorAll(".stm-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-stm-preset") === key);
+      });
+      renderAll();
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".stm-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-stm-preset")); });
+      });
+      ["stmCampaign", "stmAgency", "stmCurrency", "stmTargetCpa", "stmZeroFloor", "stmInput"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderAll);
+      });
+      document.getElementById("stmRunBtn").addEventListener("click", renderAll);
+      document.getElementById("stmDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastReport) renderAll();
+        triggerDownload("stratamark-harvested-negatives.csv", buildNegativesEditorCsv(lastReport), "text/csv;charset=utf-8");
+        document.getElementById("stmStatusMsg").textContent = "Downloaded formula-safe Google Ads Editor Negative Keywords CSV (Status: Paused).";
+      });
+      document.getElementById("stmDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastReport) renderAll();
+        triggerDownload("stratamark-search-terms-waste-audit.html", buildSearchTermsPrintHtml(lastReport), "text/html;charset=utf-8");
+        document.getElementById("stmStatusMsg").textContent = "Downloaded printable HTML/PDF Search Terms Waste Audit.";
+      });
+      document.getElementById("stmCopyNegsBtn").addEventListener("click", function () {
+        if (!lastReport) renderAll();
+        const txt = (lastReport.suggested_negatives || []).map(function (n) {
+          return n.match_type === "PHRASE" ? '"' + n.keyword + '"' : "[" + n.keyword + "]";
+        }).join("\n");
+        if (navigator.clipboard) navigator.clipboard.writeText(txt);
+        document.getElementById("stmStatusMsg").textContent = "Copied " + (lastReport.suggested_negatives || []).length + " deduplicated negative keywords to clipboard.";
+      });
+      document.getElementById("stmCopyMdBtn").addEventListener("click", function () {
+        const md = document.getElementById("stmMarkdownOut").value;
+        if (navigator.clipboard) navigator.clipboard.writeText(md);
+        document.getElementById("stmStatusMsg").textContent = "Copied Markdown audit summary to clipboard.";
+      });
+      document.getElementById("stmApiVerifyBtn").addEventListener("click", async function () {
+        const statusEl = document.getElementById("stmStatusMsg");
+        statusEl.textContent = "Verifying against live StrataMark AI REST API (POST /tools/search-terms-miner)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/search-terms-miner", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              search_terms: document.getElementById("stmInput").value,
+              currency: document.getElementById("stmCurrency").value,
+              target_cpa: Number(document.getElementById("stmTargetCpa").value) || 45,
+              min_zero_conv_spend: Number(document.getElementById("stmZeroFloor").value) || 25,
+              campaign_name: document.getElementById("stmCampaign").value,
+              agency_name: document.getElementById("stmAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.search_terms_audit) {
+            const a = data.search_terms_audit;
+            statusEl.textContent = "Live API Verified (v" + data.version + "): Grade " + a.waste_grade + " · " + a.symbol + a.summary.total_wasted_spend + " waste (" + a.summary.waste_pct + "%) · " + a.summary.suggested_negatives_count + " negatives harvested.";
+          } else {
+            statusEl.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          statusEl.textContent = "Live API waking up or unreachable — client-side miner above stays 100% instant offline.";
+        }
+      });
+      applyPreset("local_clinic");
+    }
+  </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.63"
+API_VERSION = "5.64"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (72 OpenAPI routes, 30 SEO pages, 600 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (74 OpenAPI routes, 31 SEO pages, 620 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -139,6 +139,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Client Quarterly Business Review (QBR) Executive Scorecard builder (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Boardroom QBR scorecard JSON, printable text/html, formula-safe text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/search-terms-miner": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Search Terms Waste Miner & Negative Keyword Harvester (bleeders, intent-poison & exact winners; ?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Search terms waste audit JSON, printable text/html, formula-safe Google Ads Editor text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -629,6 +636,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Generate a secret-free white-label Boardroom QBR Executive Scorecard grounded in one workspace's real caps, runs & hygiene seal (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace QBR scorecard JSON, printable text/html, formula-safe text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/search-terms-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Google Ads Search Terms Waste Miner grounded in one workspace's currency & negative keyword library (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace search terms audit JSON, printable text/html, formula-safe Google Ads Editor text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

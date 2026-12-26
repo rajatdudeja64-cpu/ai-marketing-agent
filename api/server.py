@@ -59,6 +59,7 @@ from database.db import (
     SUPPORTED_WEBHOOK_CHANNELS,
     SUPPORTED_WEBHOOK_EVENTS,
     add_workspace_negative_keywords,
+    analyze_search_terms_report,
     build_agency_portfolio_rollup,
     build_public_client_proposal_deck,
     build_public_guardrail_status_preview,
@@ -117,6 +118,7 @@ from database.db import (
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
     run_workspace_quality_score_audit,
+    run_workspace_search_terms_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_digest_schedule,
@@ -147,6 +149,8 @@ from utils.exports import (
     build_qbr_scorecard_csv,
     build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
+    build_search_terms_audit_html,
+    build_search_terms_negatives_csv,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
@@ -303,6 +307,34 @@ class WorkspaceQbrScorecardRequest(BaseModel):
     quarterly_revenue: float | None = Field(default=None, ge=0.0, le=500000000.0)
     quarterly_conversions: int = Field(default=165, ge=0, le=10000000)
     waste_blocked_amount: float | None = Field(default=None, ge=0.0, le=100000000.0)
+
+
+class PublicSearchTermsMinerRequest(BaseModel):
+    search_terms: str | list[dict] = Field(
+        default=(
+            "Search term,Clicks,Cost,Conversions\n"
+            "emergency dentist near me,45,180,6\n"
+            "free dental checkup clinic,36,144,0\n"
+            "dental assistant jobs salary,28,98,0\n"
+            "diy teeth whitening reddit,24,84,0\n"
+            "dental implants cost consultation,32,128,4\n"
+            "broad cheap dentistry info,20,76,0"
+        )
+    )
+    currency: str = Field(default="USD", max_length=10)
+    target_cpa: float = Field(default=50.0, gt=0.0, le=1000000.0)
+    min_zero_conv_spend: float | None = Field(default=None, gt=0.0, le=1000000.0)
+    campaign_name: str = Field(default="Search Core Campaign", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceSearchTermsAuditRequest(BaseModel):
+    search_terms: str | list[dict] | None = None
+    target_cpa: float | None = Field(default=None, gt=0.0, le=1000000.0)
+    min_zero_conv_spend: float | None = Field(default=None, gt=0.0, le=1000000.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+    auto_save_negatives: bool = Field(default=False)
 
 
 class LoginUserRequest(BaseModel):
@@ -734,6 +766,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "proposal_builder": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/proposal.html",
                 "quality_score_simulator": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/quality-score.html",
                 "qbr_scorecard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html",
+                "search_terms_miner": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -1221,6 +1254,125 @@ async def workspace_qbr_scorecard_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "qbr_scorecard": qbr,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_search_terms_miner_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Search Terms Waste Miner (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicSearchTermsMinerRequest(**body)
+        report = analyze_search_terms_report(
+            search_terms=req.search_terms,
+            currency=req.currency,
+            target_cpa=req.target_cpa,
+            min_zero_conv_spend=req.min_zero_conv_spend,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_search_terms_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_search_terms_negatives_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "search-terms")
+    filename = f"{slug}-search-terms-waste-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-negative-keywords.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "search_terms_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_search_terms_audit_post(request: Request) -> Response:
+    """Run a secret-free Google Ads Search Terms Waste Miner for one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceSearchTermsAuditRequest(**body)
+        report = run_workspace_search_terms_audit(
+            workspace_id=wid,
+            search_terms=req.search_terms,
+            target_cpa=req.target_cpa,
+            min_zero_conv_spend=req.min_zero_conv_spend,
+            campaign_name=req.campaign_name,
+            auto_save_negatives=req.auto_save_negatives,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_search_terms_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_search_terms_negatives_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-search-terms-waste-audit.html"
+    log_activity(
+        "WORKSPACE_SEARCH_TERMS_AUDIT",
+        {
+            "workspace_id": wid,
+            "terms_analyzed": report["summary"]["terms_analyzed"],
+            "waste_pct": report["summary"]["waste_pct"],
+            "persisted_negatives_count": report["persisted_negatives_count"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-negative-keywords.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "search_terms_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -3372,6 +3524,7 @@ routes = [
     Route("/tools/proposal-deck", public_proposal_deck_post, methods=["POST"]),
     Route("/tools/quality-score-audit", public_quality_score_audit_post, methods=["POST"]),
     Route("/tools/qbr-scorecard", public_qbr_scorecard_post, methods=["POST"]),
+    Route("/tools/search-terms-miner", public_search_terms_miner_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -3437,6 +3590,7 @@ routes = [
     Route("/workspaces/{workspace_id}/proposal-deck", workspace_proposal_deck_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/quality-score-audit", workspace_quality_score_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/qbr-scorecard", workspace_qbr_scorecard_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/search-terms-audit", workspace_search_terms_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
