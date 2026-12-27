@@ -95,6 +95,7 @@ from database.db import (
     record_campaign_signoff,
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
+    run_workspace_assets_audit,
     run_workspace_bid_strategy_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
@@ -120,6 +121,8 @@ from database.vault import (
 from integrations.instagram import fetch_instagram_overview, is_instagram_configured
 from safety.guardrails import get_default_db_path, log_activity, validate_landing_url
 from utils.exports import (
+    build_ad_assets_audit_html,
+    build_ad_assets_editor_csv,
     build_agency_portfolio_csv,
     build_agency_portfolio_rollup_csv,
     build_agency_portfolio_rollup_html,
@@ -158,7 +161,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.66")
+init_sentry_telemetry(release="stratamark-ai@5.67")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -666,7 +669,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (17 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (19 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -835,6 +838,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-bid-strategy-blueprint.csv",
                     mime="text/csv",
                     key=f"dl_bid_strategy_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _ast_doc = run_workspace_assets_audit(active_workspace_id, db_path=_db_path)
+                _ast_html = build_ad_assets_audit_html(_ast_doc, agency_name="StrataMark AI")
+                _ast_csv = build_ad_assets_editor_csv(_ast_doc)
+                st.download_button(
+                    "Download Ad Extensions & Asset Coverage Audit (HTML/PDF)",
+                    data=_ast_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-ad-assets-audit.html",
+                    mime="text/html",
+                    key=f"dl_ad_assets_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Google Ads Editor Ad Assets CSV (PAUSED)",
+                    data=_ast_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-ad-assets-editor.csv",
+                    mime="text/csv",
+                    key=f"dl_ad_assets_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

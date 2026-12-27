@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Ad Extensions &amp; Asset Coverage Grader (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Audit your Google Ads Sitelinks, Callouts, Structured Snippets, Call, Image, Business Logo, and Lead Form / Price Assets across 7 SERP pillars. Catch 25-character disapprovals, model CTR lift &amp; extra monthly clicks at the same hard cap, and export a PAUSED Google Ads Editor CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-assets.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-assets.html" />
+  <meta property="og:title" content="Google Ads Ad Extensions &amp; Asset Coverage Grader — StrataMark AI" />
+  <meta property="og:description" content="Win +10% to +22% higher Search CTR without raising your monthly spend cap. Score all 7 Google Ads asset pillars, spot >25-char disapprovals, and download a PAUSED Editor CSV." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Ad Extensions & Asset Coverage Grader",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-assets.html",
+        "description": "Free zero-login Google Ads Search Asset Coverage Grader scoring 7 SERP pillars (Sitelinks, Callouts, Structured Snippets, Call, Image, Business Logo, Lead/Price), catching 25-char and duplicate disapprovals, and exporting PAUSED Google Ads Editor CSV and printable HTML/PDF audits.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many Sitelinks, Callouts, and Structured Snippets should a Google Search campaign have?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every core Search campaign should carry at least 4 unique Sitelinks (25 characters max each with distinct landing URLs), 4 punchy Callouts (25 characters max each), and at least 3 Structured Snippet values under an approved header such as Services, Types, or Brands."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do Google Ads Extensions and Assets improve CTR and Ad Rank without increasing my budget?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Google Ads factors expected impact of ad assets directly into Ad Rank. Complete Sitelinks, Callouts, Image Assets, and Verified Business Logos expand mobile SERP real estate, lifting CTR and generating more clicks inside the exact same monthly hard cap."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ast-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-top:12px; }
+    .ast-text-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-top:14px; }
+    .ast-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ast-field input, .ast-field select, .ast-field textarea { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .ast-field textarea { min-height:110px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; line-height:1.45; }
+    .ast-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .ast-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .ast-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ast-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ast-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ast-banner.ast-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ast-banner.ast-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ast-table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-top:10px; }
+    .ast-table th, .ast-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ast-table th { color:#94a3b8; background:#091120; }
+    .ast-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .ast-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .ast-list li.warn { border-color:#f59e0b; color:#fde68a; }
+    .ast-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="ad-assets.html" class="active">Ad Assets Grader</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">34th Free Page · 80 OpenAPI Endpoints Milestone · Zero Login</span>
+      <h1>Google Ads Ad Extensions &amp; Asset Coverage Grader</h1>
+      <p class="hero-sub">
+        Own more Google Search SERP real estate and win <strong>+10% to +22% higher CTR</strong> without increasing your monthly hard cap.
+        Audit all <strong>7 Search Asset Pillars</strong>, catch <strong>&gt;25-character &amp; duplicate disapprovals</strong>, and download a strictly <strong>PAUSED</strong> Google Ads Editor CSV across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Ad asset grader presets">
+        <button type="button" class="ast-preset-btn active" data-ast-preset="local_clinic">Preset: Local Dental Clinic (Gaps + Violation · USD)</button>
+        <button type="button" class="ast-preset-btn" data-ast-preset="b2b_saas">Preset: B2B SaaS Search (Strong Base · GBP)</button>
+        <button type="button" class="ast-preset-btn" data-ast-preset="d2c_ecom">Preset: D2C E-Commerce (Full 7/7 A+ · INR)</button>
+      </div>
+
+      <div class="ast-grid">
+        <div class="ast-field">
+          <label for="astCampaign">Campaign Name</label>
+          <input id="astCampaign" type="text" value="BrightSmile Dental — Search Core" maxlength="120" />
+        </div>
+        <div class="ast-field">
+          <label for="astAgency">Agency / Prepared By</label>
+          <input id="astAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ast-field">
+          <label for="astCurrency">Currency</label>
+          <select id="astCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ast-field">
+          <label for="astSnippetHeader">Structured Snippet Header</label>
+          <select id="astSnippetHeader">
+            <option value="Services" selected>Services</option>
+            <option value="Types">Types</option>
+            <option value="Brands">Brands</option>
+            <option value="Courses">Courses</option>
+            <option value="Models">Models</option>
+            <option value="Destinations">Destinations</option>
+            <option value="Styles">Styles</option>
+            <option value="Amenities">Amenities</option>
+          </select>
+        </div>
+        <div class="ast-field">
+          <label for="astSpend">Monthly Ad Spend</label>
+          <input id="astSpend" type="number" min="100" step="100" value="3000" />
+        </div>
+        <div class="ast-field">
+          <label for="astCpc">Average CPC</label>
+          <input id="astCpc" type="number" min="0.1" step="0.25" value="4.00" />
+        </div>
+      </div>
+
+      <div class="ast-text-grid">
+        <div class="ast-field">
+          <label for="astSitelinks">Sitelinks (1 per line · 4+ ideal · &le;25 chars)</label>
+          <textarea id="astSitelinks" placeholder="Emergency Appointments&#10;Transparent Pricing"></textarea>
+        </div>
+        <div class="ast-field">
+          <label for="astCallouts">Callouts (1 per line · 4+ ideal · &le;25 chars)</label>
+          <textarea id="astCallouts" placeholder="Same-Day Booking&#10;Zero Hidden Fees"></textarea>
+        </div>
+        <div class="ast-field">
+          <label for="astSnippets">Structured Snippet Values (1 per line · 3+ ideal · &le;25 chars)</label>
+          <textarea id="astSnippets" placeholder="Emergency Dental&#10;Teeth Whitening&#10;Dental Implants"></textarea>
+        </div>
+      </div>
+
+      <div class="ast-checks">
+        <label><input type="checkbox" id="astCall" /> Call / Phone Asset (Business-Hours Scheduled)</label>
+        <label><input type="checkbox" id="astImage" /> Search Image Assets (1:1 &amp; 1.91:1 Uploaded)</label>
+        <label><input type="checkbox" id="astLogo" /> Verified Business Name &amp; 1:1 Logo Active</label>
+        <label><input type="checkbox" id="astPriceLead" /> Price Asset / Lead Form / Promotion Asset</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="astRunBtn" class="btn-primary">Grade Ad Asset Coverage</button>
+        <button type="button" id="astDownloadCsvBtn" class="btn-outline">Download PAUSED Editor CSV</button>
+        <button type="button" id="astDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="astCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="astApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="astStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="astBanner" class="ast-banner">
+        <div>
+          <strong id="astBannerTitle" style="font-size:1.05rem;">Coverage Grade: B</strong>
+          <div id="astBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Evaluated across all 7 Google Search Asset pillars &amp; 25-char policy limits.</div>
+        </div>
+        <span id="astGradeBadge" style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">Grade B</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Modeled CTR Lift</span><strong id="astKpiCtr" class="roi-emerald">+0.0%</strong></div>
+        <div class="roi-stat"><span>Extra Clicks (Same Cap)</span><strong id="astKpiClicks" class="roi-cyan">+0/mo</strong></div>
+        <div class="roi-stat"><span>Pillars Passing</span><strong id="astKpiPillars">0 / 7</strong></div>
+        <div class="roi-stat"><span>Char / Dup Violations</span><strong id="astKpiViol">0</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">7-Pillar Search Asset Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="ast-table">
+          <thead><tr><th>Asset Pillar</th><th>Valid Count</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody id="astPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">25-Character &amp; Duplicate Violation Checks</h2>
+      <ul id="astViolationsList" class="ast-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Priority PAUSED-Safe Asset Fixes</h2>
+      <ul id="astFixesList" class="ast-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="astMarkdownOut" class="ast-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Launch Complete Search Assets Strictly PAUSED</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every Google Ads campaign and asset export starts
+        <strong>PAUSED</strong> behind hard monthly/daily caps, Always-Visible Live Guardrail Ribbon, and 1-Click Emergency Stop.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="bidding.html" class="btn-outline">Audit Bid Strategy Readiness</a>
+        <a href="conflicts.html" class="btn-outline">Check Negative Conflicts</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 80 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AST_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const AST_HEADERS = ["Services", "Types", "Brands", "Courses", "Models", "Destinations", "Styles", "Amenities"];
+    const AST_FORMULA_RE = /^[=+\-@\t\r]/;
+
+    const AST_PRESETS = {
+      local_clinic: {
+        campaign: "BrightSmile Dental — Local Search",
+        currency: "USD",
+        snippetHeader: "Services",
+        spend: 3000,
+        cpc: 4.0,
+        sitelinks: "Emergency Dental Visits\nTransparent Fee Guide\nBook Your Comprehensive New Patient Checkup Today",
+        callouts: "Same-Day Emergency Slots\nZero Hidden Billing\nSame-Day Emergency Slots",
+        snippets: "Emergency Care\nTeeth Whitening",
+        hasCall: true,
+        hasImage: false,
+        hasLogo: false,
+        hasPriceLead: false
+      },
+      b2b_saas: {
+        campaign: "CloudLedger UK — B2B Demo Search",
+        currency: "GBP",
+        snippetHeader: "Types",
+        spend: 4500,
+        cpc: 5.2,
+        sitelinks: "Live 60-Sec Demo\nTransparent Pricing\nSecurity & Compliance\nCustomer Case Studies",
+        callouts: "SOC2 Ready Guardrails\nNo Setup Retainer\n14-Day Free Sandbox\nDedicated Onboarding",
+        snippets: "Automated Bookkeeping\nVAT Filing\nMulti-Entity Sync",
+        hasCall: false,
+        hasImage: true,
+        hasLogo: true,
+        hasPriceLead: false
+      },
+      d2c_ecom: {
+        campaign: "PureRoast India — Specialty Coffee Search",
+        currency: "INR",
+        snippetHeader: "Brands",
+        spend: 180000,
+        cpc: 38.0,
+        sitelinks: "Single-Origin Roasts\nStarter Tasting Pack\nFreshness Guarantee\nMonthly Coffee Club",
+        callouts: "Roasted Within 24h\nFree Express Shipping\n100% Arabica Beans\nEasy 1-Click Cancel",
+        snippets: "Chikmagalur Estate\nCoorg Peaberry\nNilgiris Light Roast",
+        hasCall: true,
+        hasImage: true,
+        hasLogo: true,
+        hasPriceLead: true
+      }
+    };
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = AST_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function splitAssetLines(raw) {
+      if (Array.isArray(raw)) return raw.map(function (x) { return String(x || "").trim(); }).filter(Boolean).slice(0, 30);
+      return String(raw || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30);
+    }
+
+    function evaluateAdAssets(cfg) {
+      const cur = AST_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = AST_SYMS[cur];
+      const spend = Math.max(100, Number(cfg.spend) || 3000);
+      const cpc = Math.max(0.05, Number(cfg.cpc) || 4.0);
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+      const hdr = AST_HEADERS.indexOf(cfg.snippetHeader) >= 0 ? cfg.snippetHeader : "Services";
+
+      const slList = splitAssetLines(cfg.sitelinks);
+      const coList = splitAssetLines(cfg.callouts);
+      const snList = splitAssetLines(cfg.snippets);
+
+      const violations = [];
+      const validSitelinks = [];
+      const seenSl = new Set();
+      slList.forEach(function (item) {
+        const low = item.toLowerCase();
+        if (seenSl.has(low)) {
+          violations.push({ asset_type: "Sitelink", text: item, issue: "Duplicate sitelink headline." });
+          return;
+        }
+        seenSl.add(low);
+        if (item.length > 25) {
+          violations.push({ asset_type: "Sitelink", text: item, issue: "Exceeds 25-char Google Ads limit (" + item.length + " chars)." });
+        } else {
+          validSitelinks.push(item);
+        }
+      });
+
+      const validCallouts = [];
+      const seenCo = new Set();
+      coList.forEach(function (item) {
+        const low = item.toLowerCase();
+        if (seenCo.has(low)) {
+          violations.push({ asset_type: "Callout", text: item, issue: "Duplicate callout text." });
+          return;
+        }
+        seenCo.add(low);
+        if (item.length > 25) {
+          violations.push({ asset_type: "Callout", text: item, issue: "Exceeds 25-char Google Ads limit (" + item.length + " chars)." });
+        } else {
+          validCallouts.push(item);
+        }
+      });
+
+      const validSnippets = [];
+      const seenSn = new Set();
+      snList.forEach(function (item) {
+        const low = item.toLowerCase();
+        if (seenSn.has(low)) return;
+        seenSn.add(low);
+        if (item.length > 25) {
+          violations.push({ asset_type: "Structured Snippet", text: item, issue: "Exceeds 25-char limit (" + item.length + " chars)." });
+        } else {
+          validSnippets.push(item);
+        }
+      });
+
+      const hasCall = Boolean(cfg.hasCall);
+      const hasImage = Boolean(cfg.hasImage);
+      const hasLogo = Boolean(cfg.hasLogo);
+      const hasPriceLead = Boolean(cfg.hasPriceLead);
+
+      const slPts = Math.min(25, Math.round((Math.min(validSitelinks.length, 4) / 4) * 25));
+      const coPts = Math.min(20, Math.round((Math.min(validCallouts.length, 4) / 4) * 20));
+      const snPts = Math.min(15, Math.round((Math.min(validSnippets.length, 3) / 3) * 15));
+      const callPts = hasCall ? 10 : 0;
+      const imgPts = hasImage ? 10 : 0;
+      const logoPts = hasLogo ? 10 : 0;
+      const leadPts = hasPriceLead ? 10 : 0;
+
+      const rawScore = slPts + coPts + snPts + callPts + imgPts + logoPts + leadPts;
+      const penalty = Math.min(15, violations.length * 4);
+      const score = Math.max(0, Math.min(100, rawScore - penalty));
+
+      let grade = "D", statusLabel = "CRITICAL ASSET GAP — MISSING CORE EXTENSIONS";
+      if (score >= 90) { grade = "A+"; statusLabel = "FULL SERP REAL-ESTATE COVERAGE"; }
+      else if (score >= 78) { grade = "A"; statusLabel = "STRONG ASSET COVERAGE — MINOR POLISH"; }
+      else if (score >= 62) { grade = "B"; statusLabel = "GOOD BASE — ADD MISSING HIGH-CTR ASSETS"; }
+      else if (score >= 45) { grade = "C"; statusLabel = "UNDER-EQUIPPED SEARCH ADS — LEAVING CTR ON TABLE"; }
+
+      const missingPts = Math.max(0, 100 - score);
+      const estCtrLift = Math.round(Math.min(22.0, missingPts * 0.22) * 10) / 10;
+      const baseClicks = Math.round(spend / cpc);
+      const extraClicks = Math.round(baseClicks * Math.min(0.14, missingPts * 0.0014));
+
+      const pillars = [
+        { pillar: "Sitelinks (4+ <=25 chars)", score: slPts, max_score: 25, valid_count: validSitelinks.length, status: validSitelinks.length >= 4 ? "PASS" : "GAP" },
+        { pillar: "Callouts (4+ <=25 chars)", score: coPts, max_score: 20, valid_count: validCallouts.length, status: validCallouts.length >= 4 ? "PASS" : "GAP" },
+        { pillar: "Structured Snippets (" + hdr + ", 3+)", score: snPts, max_score: 15, valid_count: validSnippets.length, status: validSnippets.length >= 3 ? "PASS" : "GAP" },
+        { pillar: "Call / Phone Asset", score: callPts, max_score: 10, valid_count: hasCall ? 1 : 0, status: hasCall ? "PASS" : "GAP" },
+        { pillar: "Search Image Assets (1:1 & 1.91:1)", score: imgPts, max_score: 10, valid_count: hasImage ? 1 : 0, status: hasImage ? "PASS" : "GAP" },
+        { pillar: "Verified Business Name & Logo", score: logoPts, max_score: 10, valid_count: hasLogo ? 1 : 0, status: hasLogo ? "PASS" : "GAP" },
+        { pillar: "Lead Form / Price / Promo Asset", score: leadPts, max_score: 10, valid_count: hasPriceLead ? 1 : 0, status: hasPriceLead ? "PASS" : "GAP" }
+      ];
+
+      const fixes = [];
+      if (validSitelinks.length < 4) fixes.push("Add " + (4 - validSitelinks.length) + " more unique Sitelinks (<=25 chars each, distinct deep URLs) launched PAUSED for review.");
+      if (validCallouts.length < 4) fixes.push("Add " + (4 - validCallouts.length) + " more punchy Callouts (<=25 chars each, e.g., 'Hard Spend Caps', 'Zero Setup Fees').");
+      if (validSnippets.length < 3) fixes.push("Add at least 3 Structured Snippet values under '" + hdr + "' (<=25 chars each).");
+      if (!hasImage) fixes.push("Upload crisp 1:1 square & 1.91:1 landscape Search Image Assets (mobile CTR lifts +8% to +15%).");
+      if (!hasLogo) fixes.push("Complete Advertiser Verification & attach Business Name + 1:1 Logo for instant SERP trust.");
+      if (!hasCall) fixes.push("Attach a Call Asset scheduled strictly during business hours so zero missed calls burn CPC.");
+      if (!hasPriceLead) fixes.push("Add a Price Asset (transparent tiers) or Lead Form Asset to pre-qualify buyers before they click.");
+      if (violations.length) fixes.push("Fix " + violations.length + " character-limit / duplicate asset violation(s) so Google Ads does not disapprove extensions.");
+      if (!fixes.length) fixes.push("All 7 Search Asset pillars verified! Keep monthly A/B refresh launches strictly PAUSED before activation.");
+
+      return {
+        campaign_name: campaign,
+        agency_name: agency,
+        currency: cur,
+        symbol: sym,
+        snippet_header: hdr,
+        coverage_score: score,
+        coverage_grade: grade,
+        status_label: statusLabel,
+        summary: {
+          valid_sitelinks_count: validSitelinks.length,
+          valid_callouts_count: validCallouts.length,
+          valid_snippets_count: validSnippets.length,
+          violations_count: violations.length,
+          pillars_passed: pillars.filter(function (p) { return p.status === "PASS"; }).length,
+          pillars_total: pillars.length,
+          est_ctr_lift_pct: estCtrLift,
+          extra_monthly_clicks_same_cap: extraClicks,
+          monthly_ad_spend: spend,
+          avg_cpc: cpc
+        },
+        pillars: pillars,
+        valid_sitelinks: validSitelinks,
+        valid_callouts: validCallouts,
+        valid_snippets: validSnippets,
+        violations: violations,
+        recommended_fixes: fixes
+      };
+    }
+
+    function buildAdAssetsCsv(rep) {
+      const rows = [["Campaign", "Asset Type", "Header / Slot", "Asset Text", "Char Length", "Status"].map(safeCsvCell).join(",")];
+      rep.valid_sitelinks.forEach(function (sl, i) {
+        rows.push([rep.campaign_name, "Sitelink", "Sitelink #" + (i + 1), sl, String(sl.length), "Paused"].map(safeCsvCell).join(","));
+      });
+      rep.valid_callouts.forEach(function (co, i) {
+        rows.push([rep.campaign_name, "Callout", "Callout #" + (i + 1), co, String(co.length), "Paused"].map(safeCsvCell).join(","));
+      });
+      rep.valid_snippets.forEach(function (sn) {
+        rows.push([rep.campaign_name, "Structured Snippet", rep.snippet_header, sn, String(sn.length), "Paused"].map(safeCsvCell).join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function buildAdAssetsMarkdown(rep) {
+      const s = rep.summary;
+      const lines = [
+        "# Google Ads Ad Assets & Extensions Coverage Audit — " + rep.campaign_name,
+        "- **Asset Coverage Grade:** `" + rep.coverage_grade + "` (`" + rep.coverage_score + "/100` · " + rep.status_label + ")",
+        "- **Modeled CTR Lift:** **`+" + s.est_ctr_lift_pct.toFixed(1) + "%`** (`+" + s.extra_monthly_clicks_same_cap + "` extra monthly clicks at the same **" + rep.symbol + s.monthly_ad_spend.toLocaleString() + "/mo** hard cap)",
+        "- **Valid Assets:** `" + s.valid_sitelinks_count + "` Sitelinks · `" + s.valid_callouts_count + "` Callouts · `" + s.valid_snippets_count + "` Snippets (`" + rep.snippet_header + "`) · `" + s.violations_count + "` Violations",
+        "",
+        "## Priority PAUSED-Safe Fixes"
+      ];
+      rep.recommended_fixes.forEach(function (fx) { lines.push("- [ ] " + fx); });
+      return lines.join("\n");
+    }
+
+    function buildAdAssetsPrintHtml(rep) {
+      const s = rep.summary;
+      const pRows = rep.pillars.map(function (p) {
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + escHtml(p.status) + "</strong></td></tr>";
+      }).join("");
+      const vLi = (rep.violations.length
+        ? rep.violations.map(function (v) { return "<li>[" + escHtml(v.asset_type) + "] " + escHtml(v.text) + " — " + escHtml(v.issue) + "</li>"; })
+        : ["<li>Zero Google Ads 25-char or duplicate asset violations!</li>"]).join("");
+      const fLi = rep.recommended_fixes.map(function (fx) { return "<li>" + escHtml(fx) + "</li>"; }).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>Ad Assets Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:920px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Ad Assets Audit (Grade " + escHtml(rep.coverage_grade) + ", " + rep.coverage_score + "/100)</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Modeled CTR Lift: <strong>+" + s.est_ctr_lift_pct.toFixed(1) + "%</strong> · Extra Clicks (Same Cap): <strong>+" + s.extra_monthly_clicks_same_cap + "/mo</strong></p>" +
+        "<h2>7-Pillar Breakdown</h2><table><thead><tr><th>Pillar</th><th>Score</th><th>Status</th></tr></thead><tbody>" + pRows + "</tbody></table>" +
+        "<h2>Character-Limit &amp; Duplicate Checks</h2><ul>" + vLi + "</ul><h2>Priority PAUSED-Safe Fixes</h2><ul>" + fLi + "</ul>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free Ad Assets Audit</p></div></body></html>";
+    }
+
+    let lastAstRep = null;
+
+    function renderAst() {
+      const rep = evaluateAdAssets({
+        campaign: document.getElementById("astCampaign").value,
+        agency: document.getElementById("astAgency").value,
+        currency: document.getElementById("astCurrency").value,
+        snippetHeader: document.getElementById("astSnippetHeader").value,
+        spend: document.getElementById("astSpend").value,
+        cpc: document.getElementById("astCpc").value,
+        sitelinks: document.getElementById("astSitelinks").value,
+        callouts: document.getElementById("astCallouts").value,
+        snippets: document.getElementById("astSnippets").value,
+        hasCall: document.getElementById("astCall").checked,
+        hasImage: document.getElementById("astImage").checked,
+        hasLogo: document.getElementById("astLogo").checked,
+        hasPriceLead: document.getElementById("astPriceLead").checked
+      });
+      lastAstRep = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("astBanner");
+      banner.className = "ast-banner" + (rep.coverage_grade === "D" ? " ast-crit" : ((rep.coverage_grade === "B" || rep.coverage_grade === "C") ? " ast-warn" : ""));
+      document.getElementById("astBannerTitle").textContent = "Coverage Grade: " + rep.coverage_grade + " (" + rep.coverage_score + "/100) — " + rep.status_label;
+      document.getElementById("astBannerSub").textContent = s.valid_sitelinks_count + " valid Sitelinks · " + s.valid_callouts_count + " Callouts · " + s.valid_snippets_count + " Snippets (" + rep.snippet_header + ") · " + s.violations_count + " violations";
+      const badge = document.getElementById("astGradeBadge");
+      badge.textContent = "Grade " + rep.coverage_grade;
+      badge.style.color = (rep.coverage_grade === "A+" || rep.coverage_grade === "A") ? "#6ee7b7" : ((rep.coverage_grade === "B" || rep.coverage_grade === "C") ? "#fcd34d" : "#fda4af");
+
+      document.getElementById("astKpiCtr").textContent = "+" + s.est_ctr_lift_pct.toFixed(1) + "%";
+      document.getElementById("astKpiClicks").textContent = "+" + s.extra_monthly_clicks_same_cap + "/mo";
+      document.getElementById("astKpiPillars").textContent = s.pillars_passed + " / " + s.pillars_total;
+      const vEl = document.getElementById("astKpiViol");
+      vEl.textContent = String(s.violations_count);
+      vEl.style.color = s.violations_count === 0 ? "#6ee7b7" : "#fda4af";
+
+      document.getElementById("astPillarsBody").innerHTML = rep.pillars.map(function (p) {
+        const col = p.status === "PASS" ? "#6ee7b7" : "#fda4af";
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.valid_count + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + col + ";font-weight:700;'>" + escHtml(p.status) + "</td></tr>";
+      }).join("");
+
+      document.getElementById("astViolationsList").innerHTML = rep.violations.length
+        ? rep.violations.map(function (v) { return "<li class='warn'>⚠ [" + escHtml(v.asset_type) + "] <code>" + escHtml(v.text) + "</code> — " + escHtml(v.issue) + "</li>"; }).join("")
+        : "<li>✓ Zero Google Ads 25-character or duplicate asset violations detected!</li>";
+
+      document.getElementById("astFixesList").innerHTML = rep.recommended_fixes.map(function (fx) { return "<li>✓ " + escHtml(fx) + "</li>"; }).join("");
+      document.getElementById("astMarkdownOut").value = buildAdAssetsMarkdown(rep);
+    }
+
+    function applyAstPreset(key) {
+      const p = AST_PRESETS[key] || AST_PRESETS.local_clinic;
+      document.getElementById("astCampaign").value = p.campaign;
+      document.getElementById("astCurrency").value = p.currency;
+      document.getElementById("astSnippetHeader").value = p.snippetHeader;
+      document.getElementById("astSpend").value = p.spend;
+      document.getElementById("astCpc").value = p.cpc;
+      document.getElementById("astSitelinks").value = p.sitelinks;
+      document.getElementById("astCallouts").value = p.callouts;
+      document.getElementById("astSnippets").value = p.snippets;
+      document.getElementById("astCall").checked = p.hasCall;
+      document.getElementById("astImage").checked = p.hasImage;
+      document.getElementById("astLogo").checked = p.hasLogo;
+      document.getElementById("astPriceLead").checked = p.hasPriceLead;
+      document.querySelectorAll(".ast-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-ast-preset") === key);
+      });
+      renderAst();
+    }
+
+    function dlFile(name, data, mime) {
+      const blob = new Blob([data], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".ast-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyAstPreset(btn.getAttribute("data-ast-preset")); });
+      });
+      ["astCampaign", "astAgency", "astCurrency", "astSnippetHeader", "astSpend", "astCpc", "astSitelinks", "astCallouts", "astSnippets", "astCall", "astImage", "astLogo", "astPriceLead"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderAst);
+        document.getElementById(id).addEventListener("change", renderAst);
+      });
+      document.getElementById("astRunBtn").addEventListener("click", renderAst);
+      document.getElementById("astDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastAstRep) renderAst();
+        dlFile("stratamark-ad-assets-paused.csv", buildAdAssetsCsv(lastAstRep), "text/csv;charset=utf-8");
+        document.getElementById("astStatusMsg").textContent = "Downloaded formula-safe Google Ads Editor Assets CSV (Status: Paused).";
+      });
+      document.getElementById("astDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastAstRep) renderAst();
+        dlFile("stratamark-ad-assets-audit.html", buildAdAssetsPrintHtml(lastAstRep), "text/html;charset=utf-8");
+        document.getElementById("astStatusMsg").textContent = "Downloaded printable HTML/PDF Ad Assets Audit.";
+      });
+      document.getElementById("astCopyMdBtn").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("astMarkdownOut").value);
+        document.getElementById("astStatusMsg").textContent = "Copied Markdown ad assets audit to clipboard.";
+      });
+      document.getElementById("astApiVerifyBtn").addEventListener("click", async function () {
+        const el = document.getElementById("astStatusMsg");
+        el.textContent = "Verifying against live StrataMark AI REST API (POST /tools/ad-assets-grader)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/ad-assets-grader", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sitelinks: document.getElementById("astSitelinks").value,
+              callouts: document.getElementById("astCallouts").value,
+              structured_snippets: document.getElementById("astSnippets").value,
+              snippet_header: document.getElementById("astSnippetHeader").value,
+              has_call_asset: document.getElementById("astCall").checked,
+              has_image_asset: document.getElementById("astImage").checked,
+              has_business_logo: document.getElementById("astLogo").checked,
+              has_price_or_lead_form: document.getElementById("astPriceLead").checked,
+              monthly_ad_spend: Number(document.getElementById("astSpend").value) || 3000,
+              avg_cpc: Number(document.getElementById("astCpc").value) || 4.0,
+              currency: document.getElementById("astCurrency").value,
+              campaign_name: document.getElementById("astCampaign").value,
+              agency_name: document.getElementById("astAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ad_assets_audit) {
+            const a = data.ad_assets_audit;
+            el.textContent = "Live API Verified (v" + data.version + "): Grade " + a.coverage_grade + " (" + a.coverage_score + "/100) · Modeled CTR Lift: +" + a.summary.est_ctr_lift_pct.toFixed(1) + "%";
+          } else {
+            el.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          el.textContent = "Live API waking up or unreachable — client-side grader above works 100% offline.";
+        }
+      });
+      applyAstPreset("local_clinic");
+    }
+  </script>
+</body>
+</html>

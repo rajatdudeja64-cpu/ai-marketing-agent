@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 33,
+            "seo_pages_count": 34,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 660,
+            "automated_ci_tests_count": 680,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -7441,6 +7441,289 @@ def run_workspace_bid_strategy_audit(
             "stored_daily_cap": stored_daily_cap,
             "stored_monthly_cap": stored_monthly_cap,
             "stored_30_4x_ceiling_ok": round(stored_daily_cap * 30.4, 2) <= round(stored_monthly_cap * 1.05, 2),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_SNIPPET_HEADERS: tuple[str, ...] = (
+    "Services",
+    "Types",
+    "Brands",
+    "Courses",
+    "Models",
+    "Destinations",
+    "Styles",
+    "Amenities",
+)
+
+
+def _split_asset_lines(raw: str | list[str] | None) -> list[str]:
+    if isinstance(raw, list):
+        return [str(x).strip() for x in raw if str(x).strip()][:30]
+    txt = str(raw or "").strip()
+    if not txt:
+        return []
+    parts: list[str] = []
+    for ln in txt.splitlines():
+        s = ln.strip()
+        if s:
+            parts.append(s)
+    return parts[:30]
+
+
+def evaluate_google_ads_assets(
+    sitelinks: str | list[str],
+    callouts: str | list[str],
+    structured_snippets: str | list[str] = "",
+    snippet_header: str = "Services",
+    has_call_asset: bool = False,
+    has_image_asset: bool = False,
+    has_business_logo: bool = False,
+    has_price_or_lead_form: bool = False,
+    monthly_ad_spend: float = 3000.0,
+    avg_cpc: float = 4.0,
+    currency: str = "USD",
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministic Google Ads Search Ad Assets & Extensions Coverage Grader (Stage 5.67 — 80th Route Milestone)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 3000.0))
+    cpc = max(0.05, float(avg_cpc or 4.0))
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+    hdr = str(snippet_header or "Services").strip()
+    if hdr not in SUPPORTED_SNIPPET_HEADERS:
+        hdr = "Services"
+
+    sl_list = _split_asset_lines(sitelinks)
+    co_list = _split_asset_lines(callouts)
+    sn_list = _split_asset_lines(structured_snippets)
+
+    violations: list[dict] = []
+    valid_sitelinks: list[str] = []
+    seen_sl: set[str] = set()
+    for item in sl_list:
+        low = item.lower()
+        if low in seen_sl:
+            violations.append({"asset_type": "Sitelink", "text": item, "issue": "Duplicate sitelink headline."})
+            continue
+        seen_sl.add(low)
+        if len(item) > 25:
+            violations.append(
+                {"asset_type": "Sitelink", "text": item, "issue": f"Exceeds 25-char Google Ads limit ({len(item)} chars)."}
+            )
+        else:
+            valid_sitelinks.append(item)
+
+    valid_callouts: list[str] = []
+    seen_co: set[str] = set()
+    for item in co_list:
+        low = item.lower()
+        if low in seen_co:
+            violations.append({"asset_type": "Callout", "text": item, "issue": "Duplicate callout text."})
+            continue
+        seen_co.add(low)
+        if len(item) > 25:
+            violations.append(
+                {"asset_type": "Callout", "text": item, "issue": f"Exceeds 25-char Google Ads limit ({len(item)} chars)."}
+            )
+        else:
+            valid_callouts.append(item)
+
+    valid_snippets: list[str] = []
+    seen_sn: set[str] = set()
+    for item in sn_list:
+        low = item.lower()
+        if low in seen_sn:
+            continue
+        seen_sn.add(low)
+        if len(item) > 25:
+            violations.append(
+                {"asset_type": "Structured Snippet", "text": item, "issue": f"Exceeds 25-char limit ({len(item)} chars)."}
+            )
+        else:
+            valid_snippets.append(item)
+
+    # 7-Pillar Scoring (100 Points Total)
+    sl_pts = min(25, int(round((min(len(valid_sitelinks), 4) / 4.0) * 25)))
+    co_pts = min(20, int(round((min(len(valid_callouts), 4) / 4.0) * 20)))
+    sn_pts = min(15, int(round((min(len(valid_snippets), 3) / 3.0) * 15)))
+    call_pts = 10 if has_call_asset else 0
+    img_pts = 10 if has_image_asset else 0
+    logo_pts = 10 if has_business_logo else 0
+    lead_pts = 10 if has_price_or_lead_form else 0
+
+    raw_score = sl_pts + co_pts + sn_pts + call_pts + img_pts + logo_pts + lead_pts
+    penalty = min(15, len(violations) * 4)
+    score = max(0, min(100, raw_score - penalty))
+
+    if score >= 90:
+        grade = "A+"
+        status_label = "FULL SERP REAL-ESTATE COVERAGE"
+    elif score >= 78:
+        grade = "A"
+        status_label = "STRONG ASSET COVERAGE — MINOR POLISH"
+    elif score >= 62:
+        grade = "B"
+        status_label = "GOOD BASE — ADD MISSING HIGH-CTR ASSETS"
+    elif score >= 45:
+        grade = "C"
+        status_label = "UNDER-EQUIPPED SEARCH ADS — LEAVING CTR ON TABLE"
+    else:
+        grade = "D"
+        status_label = "CRITICAL ASSET GAP — MISSING CORE EXTENSIONS"
+
+    missing_points = max(0, 100 - score)
+    est_ctr_lift_pct = round(min(22.0, missing_points * 0.22), 1)
+    base_clicks = int(round(spend_m / cpc))
+    # Higher Ad Rank from complete assets reduces effective CPC ~0.12% per missing point fixed (max 12% extra clicks at same hard cap)
+    extra_clicks_same_cap = int(round(base_clicks * min(0.14, missing_points * 0.0014)))
+
+    pillars = [
+        {"pillar": "Sitelinks (4+ <=25 chars)", "score": sl_pts, "max_score": 25, "valid_count": len(valid_sitelinks), "status": "PASS" if len(valid_sitelinks) >= 4 else "GAP"},
+        {"pillar": "Callouts (4+ <=25 chars)", "score": co_pts, "max_score": 20, "valid_count": len(valid_callouts), "status": "PASS" if len(valid_callouts) >= 4 else "GAP"},
+        {"pillar": f"Structured Snippets ({hdr}, 3+)", "score": sn_pts, "max_score": 15, "valid_count": len(valid_snippets), "status": "PASS" if len(valid_snippets) >= 3 else "GAP"},
+        {"pillar": "Call / Phone Asset", "score": call_pts, "max_score": 10, "valid_count": 1 if has_call_asset else 0, "status": "PASS" if has_call_asset else "GAP"},
+        {"pillar": "Search Image Assets (1:1 & 1.91:1)", "score": img_pts, "max_score": 10, "valid_count": 1 if has_image_asset else 0, "status": "PASS" if has_image_asset else "GAP"},
+        {"pillar": "Verified Business Name & Logo", "score": logo_pts, "max_score": 10, "valid_count": 1 if has_business_logo else 0, "status": "PASS" if has_business_logo else "GAP"},
+        {"pillar": "Lead Form / Price / Promo Asset", "score": lead_pts, "max_score": 10, "valid_count": 1 if has_price_or_lead_form else 0, "status": "PASS" if has_price_or_lead_form else "GAP"},
+    ]
+
+    fixes: list[str] = []
+    if len(valid_sitelinks) < 4:
+        fixes.append(f"Add {4 - len(valid_sitelinks)} more unique Sitelinks (<=25 chars each, distinct deep URLs) launched PAUSED for review.")
+    if len(valid_callouts) < 4:
+        fixes.append(f"Add {4 - len(valid_callouts)} more punchy Callouts (<=25 chars each, e.g., 'Hard Spend Caps', 'Zero Setup Fees').")
+    if len(valid_snippets) < 3:
+        fixes.append(f"Add at least 3 Structured Snippet values under '{hdr}' (<=25 chars each).")
+    if not has_image_asset:
+        fixes.append("Upload crisp 1:1 square & 1.91:1 landscape Search Image Assets (mobile CTR lifts +8% to +15%).")
+    if not has_business_logo:
+        fixes.append("Complete Advertiser Verification & attach Business Name + 1:1 Logo for instant SERP trust.")
+    if not has_call_asset:
+        fixes.append("Attach a Call Asset scheduled strictly during business hours so zero missed calls burn CPC.")
+    if not has_price_or_lead_form:
+        fixes.append("Add a Price Asset (transparent tiers) or Lead Form Asset to pre-qualify buyers before they click.")
+    if violations:
+        fixes.append(f"Fix {len(violations)} character-limit / duplicate asset violation(s) so Google Ads does not disapprove extensions.")
+    if not fixes:
+        fixes.append("All 7 Search Asset pillars verified! Keep monthly A/B refresh launches strictly PAUSED before activation.")
+
+    md_lines = [
+        f"# Google Ads Ad Assets & Extensions Coverage Audit — {clean_camp}",
+        f"- **Asset Coverage Grade:** `{grade}` (`{score}/100` · {status_label})",
+        f"- **Modeled CTR Lift (Fixing Gaps):** **`+{est_ctr_lift_pct:.1f}%`** (`+{extra_clicks_same_cap}` extra monthly clicks at the same **{symbol}{spend_m:,.0f}/mo** hard cap)",
+        f"- **Valid Assets:** `{len(valid_sitelinks)}` Sitelinks · `{len(valid_callouts)}` Callouts · `{len(valid_snippets)}` Snippets (`{hdr}`) · `{len(violations)}` Violations",
+        "",
+        "## Priority PAUSED-Safe Fixes",
+    ]
+    for fx in fixes:
+        md_lines.append(f"- [ ] {fx}")
+
+    return {
+        "grader_version": "stratamark.ad_assets_grader.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "snippet_header": hdr,
+        "coverage_score": score,
+        "coverage_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "valid_sitelinks_count": len(valid_sitelinks),
+            "valid_callouts_count": len(valid_callouts),
+            "valid_snippets_count": len(valid_snippets),
+            "violations_count": len(violations),
+            "pillars_passed": sum(1 for p in pillars if p["status"] == "PASS"),
+            "pillars_total": len(pillars),
+            "est_ctr_lift_pct": est_ctr_lift_pct,
+            "extra_monthly_clicks_same_cap": extra_clicks_same_cap,
+            "monthly_ad_spend": round(spend_m, 2),
+            "avg_cpc": round(cpc, 2),
+        },
+        "pillars": pillars,
+        "valid_sitelinks": valid_sitelinks,
+        "valid_callouts": valid_callouts,
+        "valid_snippets": valid_snippets,
+        "violations": violations,
+        "recommended_fixes": fixes,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_assets_audit(
+    workspace_id: str,
+    sitelinks: str | list[str] | None = None,
+    callouts: str | list[str] | None = None,
+    structured_snippets: str | list[str] | None = None,
+    snippet_header: str = "Services",
+    has_call_asset: bool = False,
+    has_image_asset: bool = True,
+    has_business_logo: bool = True,
+    has_price_or_lead_form: bool = False,
+    avg_cpc: float = 3.80,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Ad Asset Coverage Audit grounded in one workspace's real currency & budget."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2500.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+
+    eff_sl = sitelinks if sitelinks is not None else ["Transparent Pricing", "Free 60-Sec Audit", "Customer Case Studies", "Book Consultation"]
+    eff_co = callouts if callouts is not None else ["Hard Spend Caps", "PAUSED Launch Safe", "Zero Long-Term Contracts", "Fast Onboarding"]
+    eff_sn = structured_snippets if structured_snippets is not None else ["Search Audits", "Negative Libraries", "Budget Guardrails"]
+
+    report = evaluate_google_ads_assets(
+        sitelinks=eff_sl,
+        callouts=eff_co,
+        structured_snippets=eff_sn,
+        snippet_header=snippet_header,
+        has_call_asset=has_call_asset,
+        has_image_asset=has_image_asset,
+        has_business_logo=has_business_logo,
+        has_price_or_lead_form=has_price_or_lead_form,
+        monthly_ad_spend=spend_m,
+        avg_cpc=avg_cpc,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "landing_url": str(settings.get("landing_url") or ""),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

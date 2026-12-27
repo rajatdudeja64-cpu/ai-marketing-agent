@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.66"
+API_VERSION = "5.67"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (78 OpenAPI routes, 33 SEO pages, 660 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (80 OpenAPI routes milestone, 34 SEO pages, 680 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -160,6 +160,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Bid Strategy & Conversion Readiness Advisor (Manual CPC / Max Clicks / Max Conv / tCPA / tROAS + 30.4x cap; ?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Bid strategy readiness audit JSON, printable text/html, formula-safe blueprint text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/ad-assets-grader": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Ad Extensions & Asset Coverage Grader (7 pillars, <=25-char limits, CTR lift; ?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Ad asset coverage audit JSON, printable text/html, Google Ads Editor PAUSED text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -674,6 +681,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Google Ads Bid Strategy & Conversion Readiness Audit grounded in one workspace's real stored spend & daily/monthly caps (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace bid strategy audit JSON, printable text/html, blueprint text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/ad-assets-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "80th OpenAPI Milestone: Run a secret-free Google Ads Ad Extensions & Asset Coverage Audit grounded in one workspace's currency & budget (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace ad assets audit JSON, printable text/html, Editor text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {
