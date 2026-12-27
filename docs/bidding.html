@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Bid Strategy &amp; Smart Bidding Readiness Advisor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Find the exact safest Google Ads bid strategy (Manual CPC, Max Clicks with CPC Cap, Max Conversions, Target CPA, or Target ROAS) based on your 30-day conversion volume, verified tracking, and 30.4x daily cap across USD, GBP, EUR, and INR." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html" />
+  <meta property="og:title" content="Google Ads Bid Strategy &amp; Smart Bidding Readiness Advisor — StrataMark AI" />
+  <meta property="og:description" content="Stop burning budget in premature Target CPA or Performance Max campaigns. Audit conversion volume, safe Max CPC caps, 30.4x daily ceilings, and export a PAUSED-safe migration plan." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Bid Strategy & Smart Bidding Readiness Advisor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html",
+        "description": "Free zero-login Google Ads Bid Strategy Advisor evaluating conversion tracking, 30-day conversion thresholds, daily click velocity, and 30.4x daily caps to recommend the safest bid strategy with formula-safe CSV and printable HTML/PDF audit.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many conversions do I need before switching Google Ads to Target CPA or Target ROAS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Below 15 verified conversions per 30 days, start with Manual CPC or Maximize Clicks with a hard Max CPC limit. At 15–29 conversions, graduate to uncapped Maximize Conversions. Once you sustain 30+ conversions (or 50+ for e-commerce ROAS), Target CPA or Target ROAS has enough signal to optimize without stalling in Learning Limited."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How should I migrate to a new Google Ads bid strategy without causing a spend spike?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Lock your hard daily budget at Monthly Cap divided by 30.4, launch a 50/50 Google Ads Draft Experiment strictly PAUSED for human review, and buffer your initial Target CPA slightly above trailing 30-day CPA for the first 14 days."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .bid-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-top:12px; }
+    .bid-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .bid-field input, .bid-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.88rem; box-sizing:border-box; }
+    .bid-checks { display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .bid-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+    .bid-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .bid-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .bid-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .bid-banner.bid-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .bid-banner.bid-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .bid-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .bid-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .bid-list li.warn { border-color:#f59e0b; color:#fde68a; }
+    .bid-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="bidding.html" class="active">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">33rd Free Page · Zero Login · Google Ads Smart Bidding Readiness Advisor</span>
+      <h1>Google Ads Bid Strategy &amp; Conversion Readiness Advisor</h1>
+      <p class="hero-sub">
+        Stop burning budget in premature <strong>Target CPA</strong>, <strong>Target ROAS</strong>, or <strong>Performance Max</strong> campaigns.
+        Check your exact 30-day conversion volume, safe <strong>Max CPC limit</strong>, and <strong>30.4x daily spend ceiling</strong> across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Bid strategy presets">
+        <button type="button" class="bid-preset-btn active" data-bid-preset="cold_clinic">Preset: Cold-Start Clinic (6 conv · USD)</button>
+        <button type="button" class="bid-preset-btn" data-bid-preset="transition_saas">Preset: Transition B2B SaaS (22 conv · GBP)</button>
+        <button type="button" class="bid-preset-btn" data-bid-preset="scale_ecom">Preset: Scale E-Commerce (85 conv · INR)</button>
+      </div>
+
+      <div class="bid-grid">
+        <div class="bid-field">
+          <label for="bidCampaign">Campaign Name</label>
+          <input id="bidCampaign" type="text" value="BrightSmile Dental — Local Search" maxlength="120" />
+        </div>
+        <div class="bid-field">
+          <label for="bidAgency">Agency / Prepared By</label>
+          <input id="bidAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="bid-field">
+          <label for="bidCurrency">Currency</label>
+          <select id="bidCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="bid-field">
+          <label for="bidModel">Business Model</label>
+          <select id="bidModel">
+            <option value="local_service" selected>Local Service / Clinic</option>
+            <option value="lead_gen">B2B / Lead Generation</option>
+            <option value="saas_demo">SaaS Demo / Free Trial</option>
+            <option value="ecommerce">E-Commerce / D2C Store</option>
+          </select>
+        </div>
+        <div class="bid-field">
+          <label for="bidCurrent">Current Bid Strategy</label>
+          <select id="bidCurrent">
+            <option value="manual_cpc">Manual CPC</option>
+            <option value="maximize_clicks">Maximize Clicks (Max CPC Cap)</option>
+            <option value="maximize_conversions">Maximize Conversions</option>
+            <option value="target_cpa" selected>Target CPA (tCPA)</option>
+            <option value="maximize_conversion_value">Maximize Conversion Value</option>
+            <option value="target_roas">Target ROAS (tROAS)</option>
+            <option value="performance_max">Performance Max</option>
+          </select>
+        </div>
+        <div class="bid-field">
+          <label for="bidSpend">Monthly Ad Spend</label>
+          <input id="bidSpend" type="number" min="100" step="100" value="3000" />
+        </div>
+        <div class="bid-field">
+          <label for="bidConvs">Verified Conversions (Last 30d)</label>
+          <input id="bidConvs" type="number" min="0" step="1" value="6" />
+        </div>
+        <div class="bid-field">
+          <label for="bidCpc">Average CPC</label>
+          <input id="bidCpc" type="number" min="0.1" step="0.25" value="4.20" />
+        </div>
+        <div class="bid-field">
+          <label for="bidAov">Avg Order / Lead Value</label>
+          <input id="bidAov" type="number" min="1" step="10" value="450" />
+        </div>
+      </div>
+
+      <div class="bid-checks">
+        <label><input type="checkbox" id="bidTrackingOk" checked /> Primary Conversion Tag Verified (GA4 / Google Ads)</label>
+        <label><input type="checkbox" id="bidEnhancedOk" /> Enhanced Conversions (Hashed First-Party Signal) Enabled</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="bidRunBtn" class="btn-primary">Evaluate Bid Strategy Readiness</button>
+        <button type="button" id="bidDownloadCsvBtn" class="btn-outline">Download Safe Strategy Blueprint CSV</button>
+        <button type="button" id="bidDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="bidCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="bidApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="bidStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="bidBanner" class="bid-banner">
+        <div>
+          <strong id="bidBannerTitle" style="font-size:1.05rem;">Readiness Grade: B</strong>
+          <div id="bidBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Evaluated using real 30-day conversion thresholds &amp; 30.4x daily cap pacing.</div>
+        </div>
+        <span id="bidGradeBadge" style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">Grade B</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Recommended Bid Strategy</span><strong id="bidKpiRec" class="roi-emerald">—</strong></div>
+        <div class="roi-stat"><span>Safe Daily Cap (30.4x)</span><strong id="bidKpiDaily" class="roi-cyan">$0/day</strong></div>
+        <div class="roi-stat"><span>Safe Max CPC Ceiling</span><strong id="bidKpiMaxCpc">$0.00</strong></div>
+        <div class="roi-stat"><span>Initial Smart Target / Velocity</span><strong id="bidKpiTarget">—</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Smart Bidding Guardrail Flags</h2>
+      <ul id="bidWarningsList" class="bid-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">PAUSED-Safe Migration Playbook</h2>
+      <ul id="bidPlaybookList" class="bid-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="bidMarkdownOut" class="bid-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Enforce Safe Daily Caps &amp; PAUSED Launches Automatically</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every Google Ads campaign launches strictly
+        <strong>PAUSED</strong> behind your Always-Visible 30.4x Live Guardrail Ribbon and 1-Click Emergency Stop.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="conflicts.html" class="btn-outline">Check Negative Keyword Conflicts</a>
+        <a href="search-terms.html" class="btn-outline">Mine Search Terms Waste</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 78 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BID_LABELS = {
+      manual_cpc: "Manual CPC (Strict Bid Control)",
+      maximize_clicks: "Maximize Clicks (with Max CPC Cap)",
+      maximize_conversions: "Maximize Conversions (No tCPA Lock Yet)",
+      target_cpa: "Target CPA (tCPA Smart Bidding)",
+      maximize_conversion_value: "Maximize Conversion Value (No tROAS Lock Yet)",
+      target_roas: "Target ROAS (tROAS Smart Bidding)",
+      performance_max: "Performance Max (Full-Funnel Automation)"
+    };
+
+    const BID_PRESETS = {
+      cold_clinic: {
+        campaign: "BrightSmile Dental — Local Search",
+        currency: "USD",
+        model: "local_service",
+        current: "target_cpa",
+        spend: 3000,
+        convs: 6,
+        cpc: 4.2,
+        aov: 450,
+        trackingOk: true,
+        enhancedOk: false
+      },
+      transition_saas: {
+        campaign: "CloudLedger UK — B2B Demo Search",
+        currency: "GBP",
+        model: "saas_demo",
+        current: "maximize_conversions",
+        spend: 4200,
+        convs: 22,
+        cpc: 5.5,
+        aov: 800,
+        trackingOk: true,
+        enhancedOk: true
+      },
+      scale_ecom: {
+        campaign: "PureRoast India — D2C Coffee Search",
+        currency: "INR",
+        model: "ecommerce",
+        current: "target_roas",
+        spend: 180000,
+        convs: 85,
+        cpc: 42,
+        aov: 8500,
+        trackingOk: true,
+        enhancedOk: true
+      }
+    };
+
+    const BID_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const BID_FORMULA_RE = /^[=+\-@\t\r]/;
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = BID_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function evaluateBidStrategy(cfg) {
+      const cur = BID_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = BID_SYMS[cur];
+      const spend = Math.max(100, Number(cfg.spend) || 3000);
+      const convs = Math.max(0, Math.round(Number(cfg.convs) || 0));
+      const cpc = Math.max(0.05, Number(cfg.cpc) || 4.0);
+      const aov = Math.max(1, Number(cfg.aov) || 250);
+      const model = cfg.model || "local_service";
+      const curStrat = BID_LABELS[cfg.current] ? cfg.current : "maximize_clicks";
+      const trackingOk = Boolean(cfg.trackingOk);
+      const enhOk = Boolean(cfg.enhancedOk);
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+
+      const safeDaily = Math.round((spend / 30.4) * 100) / 100;
+      const dailyClicks = Math.round((safeDaily / cpc) * 10) / 10;
+      const trailingCpa = convs > 0 ? Math.round((spend / convs) * 100) / 100 : 0;
+      const trailingRoas = spend > 0 ? Math.round(((convs * aov) / spend) * 100) / 100 : 0;
+      const safeMaxCpc = Math.round(cpc * 1.15 * 100) / 100;
+
+      let recKey = "maximize_clicks";
+      let stage = "COLD START (< 15 CONV / 30D) — PROTECT WITH MAX CPC CAP";
+      let tcpaRec = null, troasRec = null;
+      const warnings = [];
+
+      if (!trackingOk) {
+        recKey = "manual_cpc";
+        stage = "BLOCKED — UNVERIFIED CONVERSION TRACKING";
+        warnings.push("CRITICAL: Conversion tracking is unverified. Never run Smart Bidding until primary conversion tags fire cleanly.");
+      } else if (convs < 15) {
+        recKey = "maximize_clicks";
+        stage = "COLD START (< 15 CONV / 30D) — PROTECT WITH MAX CPC CAP";
+        warnings.push("Only " + convs + " conversions/30d (below 15-conversion Smart Bidding floor). Cap clicks at " + sym + safeMaxCpc.toFixed(2) + " Max CPC.");
+      } else if (convs < 30) {
+        recKey = "maximize_conversions";
+        stage = "TRANSITION ZONE (15–29 CONV / 30D) — LEARN WITHOUT tCPA CHOKE";
+      } else if (convs < 50) {
+        if (model === "ecommerce") {
+          recKey = "maximize_conversion_value";
+          stage = "SMART BIDDING READY (30–49 CONV / 30D) — VALUE OPTIMIZATION";
+        } else {
+          recKey = "target_cpa";
+          stage = "SMART BIDDING READY (30–49 CONV / 30D) — TARGET CPA UNLOCKED";
+          tcpaRec = Math.round(trailingCpa * 1.1 * 100) / 100;
+        }
+      } else {
+        if (model === "ecommerce") {
+          recKey = "target_roas";
+          stage = "FULL SCALE READY (50+ CONV / 30D) — TARGET ROAS UNLOCKED";
+          troasRec = Math.round(Math.max(1.2, trailingRoas * 0.85) * 100) / 100;
+        } else {
+          recKey = "target_cpa";
+          stage = "FULL SCALE READY (50+ CONV / 30D) — TARGET CPA SCALING";
+          tcpaRec = Math.round(trailingCpa * 1.05 * 100) / 100;
+        }
+      }
+
+      const dailyClicksOk = dailyClicks >= 10;
+      if (!dailyClicksOk) {
+        warnings.push("Low click velocity (~" + dailyClicks + " clicks/day). Consolidate into 1–2 tight exact-match ad groups.");
+      }
+      let dailyCpaOk = true;
+      if (convs > 0 && trailingCpa > 0 && (recKey === "maximize_conversions" || recKey === "target_cpa" || recKey === "target_roas")) {
+        if (safeDaily < trailingCpa * 2) {
+          dailyCpaOk = false;
+          warnings.push("Learning-Limited Risk: Daily cap (" + sym + safeDaily.toFixed(2) + ") is below 2x trailing CPA (" + sym + (trailingCpa * 2).toFixed(2) + ").");
+        }
+      }
+      if (!enhOk) {
+        warnings.push("Enhanced Conversions is OFF — enable hashed first-party conversion signals to recover 5–15% attribution.");
+      }
+      const premature = (curStrat === "target_cpa" || curStrat === "target_roas" || curStrat === "performance_max" || curStrat === "maximize_conversions" || curStrat === "maximize_conversion_value") && (!trackingOk || convs < 15);
+      if (premature) {
+        warnings.push("PREMATURE SMART BIDDING DETECTED: Running " + BID_LABELS[curStrat] + " with " + convs + " convs / tracking=" + (trackingOk ? "OK" : "OFF") + ". Switch to " + BID_LABELS[recKey] + " via a PAUSED experiment.");
+      }
+
+      let score = 0;
+      if (trackingOk) score += 30;
+      if (enhOk) score += 10;
+      if (convs >= 50) score += 30;
+      else if (convs >= 30) score += 24;
+      else if (convs >= 15) score += 16;
+      else if (convs >= 5) score += 8;
+      if (dailyClicksOk) score += 15;
+      if (dailyCpaOk) score += 5;
+      if (curStrat === recKey) score += 10;
+      else if (!premature) score += 5;
+
+      let grade = "D";
+      if (!trackingOk || premature) grade = score >= 35 ? "D" : "F";
+      else if (score >= 90) grade = "A+";
+      else if (score >= 78) grade = "A";
+      else if (score >= 65) grade = "B";
+      else if (score >= 50) grade = "C";
+
+      const playbook = [
+        "Lock hard daily budget cap at " + sym + safeDaily.toFixed(2) + "/day (" + sym + spend.toLocaleString() + " / 30.4 ceiling).",
+        "Create a 50/50 Google Ads Draft Experiment launched strictly PAUSED to test " + BID_LABELS[recKey] + "."
+      ];
+      if (recKey === "manual_cpc" || recKey === "maximize_clicks") {
+        playbook.push("Set a strict Max CPC Bid Limit of " + sym + safeMaxCpc.toFixed(2) + " until reaching 15+ clean conversions.");
+      } else if (tcpaRec !== null) {
+        playbook.push("Set initial Target CPA at " + sym + tcpaRec.toFixed(2) + " (buffered above " + sym + trailingCpa.toFixed(2) + " trailing CPA) for 14 days.");
+      } else if (troasRec !== null) {
+        playbook.push("Set initial Target ROAS at " + troasRec.toFixed(2) + "x (" + Math.round(troasRec * 100) + "%) to scale smoothly without stalling impressions.");
+      } else {
+        playbook.push("Run uncapped Maximize Conversions / Value for 14–21 days until hitting 30+ monthly conversions.");
+      }
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+        business_model: model, readiness_score: score, readiness_grade: grade, stage_label: stage,
+        current_strategy: curStrat, current_strategy_label: BID_LABELS[curStrat],
+        recommended_strategy: recKey, recommended_strategy_label: BID_LABELS[recKey],
+        premature_automation_detected: premature,
+        metrics: {
+          monthly_ad_spend: spend, safe_daily_cap_30_4x: safeDaily, monthly_conversions: convs,
+          avg_cpc: cpc, safe_max_cpc_cap: safeMaxCpc, est_daily_clicks: dailyClicks,
+          trailing_cpa: trailingCpa, trailing_roas: trailingRoas,
+          recommended_initial_tcpa: tcpaRec, recommended_initial_troas: troasRec
+        },
+        warnings: warnings,
+        migration_playbook: playbook
+      };
+    }
+
+    function buildBidBlueprintCsv(rep) {
+      const m = rep.metrics;
+      const head = ["Campaign", "Status", "Currency", "Business Model", "Current Bid Strategy", "Recommended Bid Strategy", "Safe Daily Budget (30.4x Cap)", "Safe Max CPC Limit", "Recommended Initial tCPA", "Recommended Initial tROAS", "30d Conversions", "Readiness Grade", "Readiness Score"].map(safeCsvCell).join(",");
+      const row = [
+        rep.campaign_name, "Paused", rep.currency, rep.business_model, rep.current_strategy_label,
+        rep.recommended_strategy_label, m.safe_daily_cap_30_4x.toFixed(2), m.safe_max_cpc_cap.toFixed(2),
+        m.recommended_initial_tcpa !== null ? m.recommended_initial_tcpa.toFixed(2) : "",
+        m.recommended_initial_troas !== null ? m.recommended_initial_troas.toFixed(2) + "x" : "",
+        String(m.monthly_conversions), rep.readiness_grade, String(rep.readiness_score)
+      ].map(safeCsvCell).join(",");
+      return head + "\n" + row + "\n";
+    }
+
+    function buildBidMarkdown(rep) {
+      const m = rep.metrics;
+      const lines = [
+        "# Google Ads Bid Strategy & Conversion Readiness Audit — " + rep.campaign_name,
+        "- **Readiness Grade:** `" + rep.readiness_grade + "` (`" + rep.readiness_score + "/100` · " + rep.stage_label + ")",
+        "- **Current -> Recommended:** `" + rep.current_strategy_label + "` -> **" + rep.recommended_strategy_label + "**",
+        "- **Safe 30.4x Daily Cap:** **" + rep.symbol + m.safe_daily_cap_30_4x.toFixed(2) + "/day** · **Safe Max CPC:** **" + rep.symbol + m.safe_max_cpc_cap.toFixed(2) + "**",
+        "",
+        "## PAUSED-Safe Migration Playbook"
+      ];
+      rep.migration_playbook.forEach(function (s) { lines.push("- [ ] " + s); });
+      return lines.join("\n");
+    }
+
+    function buildBidPrintHtml(rep) {
+      const m = rep.metrics;
+      const wLi = (rep.warnings.length ? rep.warnings : ["Zero Smart Bidding risk flags!"]).map(function (w) { return "<li>" + escHtml(w) + "</li>"; }).join("");
+      const pLi = rep.migration_playbook.map(function (p) { return "<li>" + escHtml(p) + "</li>"; }).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>Bid Strategy Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:920px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Bid Strategy Audit (Grade " + escHtml(rep.readiness_grade) + ", " + rep.readiness_score + "/100)</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Recommended: <strong>" + escHtml(rep.recommended_strategy_label) + "</strong> · Safe Daily Cap: " + escHtml(rep.symbol) + m.safe_daily_cap_30_4x.toFixed(2) + "/day · Max CPC Cap: " + escHtml(rep.symbol) + m.safe_max_cpc_cap.toFixed(2) + "</p>" +
+        "<h2>Guardrail Flags</h2><ul>" + wLi + "</ul><h2>PAUSED-Safe Migration Playbook</h2><ul>" + pLi + "</ul>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free Bid Strategy Audit</p></div></body></html>";
+    }
+
+    let lastBidRep = null;
+
+    function renderBid() {
+      const rep = evaluateBidStrategy({
+        campaign: document.getElementById("bidCampaign").value,
+        agency: document.getElementById("bidAgency").value,
+        currency: document.getElementById("bidCurrency").value,
+        model: document.getElementById("bidModel").value,
+        current: document.getElementById("bidCurrent").value,
+        spend: document.getElementById("bidSpend").value,
+        convs: document.getElementById("bidConvs").value,
+        cpc: document.getElementById("bidCpc").value,
+        aov: document.getElementById("bidAov").value,
+        trackingOk: document.getElementById("bidTrackingOk").checked,
+        enhancedOk: document.getElementById("bidEnhancedOk").checked
+      });
+      lastBidRep = rep;
+      const m = rep.metrics;
+
+      const banner = document.getElementById("bidBanner");
+      banner.className = "bid-banner" + (rep.readiness_grade === "D" || rep.readiness_grade === "F" ? " bid-crit" : (rep.readiness_grade === "B" || rep.readiness_grade === "C" ? " bid-warn" : ""));
+      document.getElementById("bidBannerTitle").textContent = "Readiness Grade: " + rep.readiness_grade + " (" + rep.readiness_score + "/100) — " + rep.stage_label;
+      document.getElementById("bidBannerSub").textContent = "Current: " + rep.current_strategy_label + " -> Recommended: " + rep.recommended_strategy_label;
+      const badge = document.getElementById("bidGradeBadge");
+      badge.textContent = "Grade " + rep.readiness_grade;
+      badge.style.color = (rep.readiness_grade === "A+" || rep.readiness_grade === "A") ? "#6ee7b7" : ((rep.readiness_grade === "B" || rep.readiness_grade === "C") ? "#fcd34d" : "#fda4af");
+
+      document.getElementById("bidKpiRec").textContent = rep.recommended_strategy_label;
+      document.getElementById("bidKpiDaily").textContent = rep.symbol + m.safe_daily_cap_30_4x.toFixed(2) + "/day";
+      document.getElementById("bidKpiMaxCpc").textContent = rep.symbol + m.safe_max_cpc_cap.toFixed(2);
+      document.getElementById("bidKpiTarget").textContent = m.recommended_initial_tcpa !== null
+        ? ("tCPA " + rep.symbol + m.recommended_initial_tcpa.toFixed(2))
+        : (m.recommended_initial_troas !== null ? ("tROAS " + m.recommended_initial_troas.toFixed(2) + "x") : (m.est_daily_clicks + " clicks/day"));
+
+      document.getElementById("bidWarningsList").innerHTML = (rep.warnings.length
+        ? rep.warnings.map(function (w) { return "<li class='warn'>⚠ " + escHtml(w) + "</li>"; }).join("")
+        : "<li>✓ Zero Smart Bidding risk flags — your tracking, volume, and daily cap are aligned!</li>");
+      document.getElementById("bidPlaybookList").innerHTML = rep.migration_playbook.map(function (p) { return "<li>✓ " + escHtml(p) + "</li>"; }).join("");
+      document.getElementById("bidMarkdownOut").value = buildBidMarkdown(rep);
+    }
+
+    function applyBidPreset(key) {
+      const p = BID_PRESETS[key] || BID_PRESETS.cold_clinic;
+      document.getElementById("bidCampaign").value = p.campaign;
+      document.getElementById("bidCurrency").value = p.currency;
+      document.getElementById("bidModel").value = p.model;
+      document.getElementById("bidCurrent").value = p.current;
+      document.getElementById("bidSpend").value = p.spend;
+      document.getElementById("bidConvs").value = p.convs;
+      document.getElementById("bidCpc").value = p.cpc;
+      document.getElementById("bidAov").value = p.aov;
+      document.getElementById("bidTrackingOk").checked = p.trackingOk;
+      document.getElementById("bidEnhancedOk").checked = p.enhancedOk;
+      document.querySelectorAll(".bid-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-bid-preset") === key);
+      });
+      renderBid();
+    }
+
+    function dlFile(name, data, mime) {
+      const blob = new Blob([data], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".bid-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyBidPreset(btn.getAttribute("data-bid-preset")); });
+      });
+      ["bidCampaign", "bidAgency", "bidCurrency", "bidModel", "bidCurrent", "bidSpend", "bidConvs", "bidCpc", "bidAov", "bidTrackingOk", "bidEnhancedOk"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderBid);
+        document.getElementById(id).addEventListener("change", renderBid);
+      });
+      document.getElementById("bidRunBtn").addEventListener("click", renderBid);
+      document.getElementById("bidDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastBidRep) renderBid();
+        dlFile("stratamark-bid-strategy-blueprint.csv", buildBidBlueprintCsv(lastBidRep), "text/csv;charset=utf-8");
+        document.getElementById("bidStatusMsg").textContent = "Downloaded formula-safe Bid Strategy Blueprint CSV (Status: Paused).";
+      });
+      document.getElementById("bidDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastBidRep) renderBid();
+        dlFile("stratamark-bid-strategy-audit.html", buildBidPrintHtml(lastBidRep), "text/html;charset=utf-8");
+        document.getElementById("bidStatusMsg").textContent = "Downloaded printable HTML/PDF Bid Strategy Audit.";
+      });
+      document.getElementById("bidCopyMdBtn").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("bidMarkdownOut").value);
+        document.getElementById("bidStatusMsg").textContent = "Copied Markdown bid strategy audit to clipboard.";
+      });
+      document.getElementById("bidApiVerifyBtn").addEventListener("click", async function () {
+        const el = document.getElementById("bidStatusMsg");
+        el.textContent = "Verifying against live StrataMark AI REST API (POST /tools/bid-strategy-advisor)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/bid-strategy-advisor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              monthly_ad_spend: Number(document.getElementById("bidSpend").value) || 3000,
+              monthly_conversions: Number(document.getElementById("bidConvs").value) || 0,
+              avg_cpc: Number(document.getElementById("bidCpc").value) || 4,
+              avg_order_value: Number(document.getElementById("bidAov").value) || 250,
+              business_model: document.getElementById("bidModel").value,
+              current_strategy: document.getElementById("bidCurrent").value,
+              conversion_tracking_verified: document.getElementById("bidTrackingOk").checked,
+              has_enhanced_conversions: document.getElementById("bidEnhancedOk").checked,
+              currency: document.getElementById("bidCurrency").value,
+              campaign_name: document.getElementById("bidCampaign").value,
+              agency_name: document.getElementById("bidAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.bid_strategy_audit) {
+            const a = data.bid_strategy_audit;
+            el.textContent = "Live API Verified (v" + data.version + "): Grade " + a.readiness_grade + " (" + a.readiness_score + "/100) · Recommended: " + a.recommended_strategy_label;
+          } else {
+            el.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          el.textContent = "Live API waking up or unreachable — client-side advisor above works 100% offline.";
+        }
+      });
+      applyBidPreset("cold_clinic");
+    }
+  </script>
+</body>
+</html>

@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 32,
+            "seo_pages_count": 33,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 640,
+            "automated_ci_tests_count": 660,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -7107,6 +7107,340 @@ def run_workspace_negative_conflict_audit(
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "saved_library_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_BID_STRATEGIES: tuple[str, ...] = (
+    "manual_cpc",
+    "maximize_clicks",
+    "maximize_conversions",
+    "target_cpa",
+    "maximize_conversion_value",
+    "target_roas",
+    "performance_max",
+)
+
+SUPPORTED_BID_BUSINESS_MODELS: tuple[str, ...] = (
+    "local_service",
+    "lead_gen",
+    "saas_demo",
+    "ecommerce",
+)
+
+_BID_STRATEGY_LABELS = {
+    "manual_cpc": "Manual CPC (Strict Bid Control)",
+    "maximize_clicks": "Maximize Clicks (with Max CPC Cap)",
+    "maximize_conversions": "Maximize Conversions (No tCPA Lock Yet)",
+    "target_cpa": "Target CPA (tCPA Smart Bidding)",
+    "maximize_conversion_value": "Maximize Conversion Value (No tROAS Lock Yet)",
+    "target_roas": "Target ROAS (tROAS Smart Bidding)",
+    "performance_max": "Performance Max (Full-Funnel Automation)",
+}
+
+
+def evaluate_google_ads_bid_strategy(
+    monthly_ad_spend: float = 3000.0,
+    monthly_conversions: int = 12,
+    avg_cpc: float = 4.0,
+    avg_order_value: float = 250.0,
+    business_model: str = "local_service",
+    current_strategy: str = "target_cpa",
+    conversion_tracking_verified: bool = True,
+    has_enhanced_conversions: bool = False,
+    currency: str = "USD",
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministic Google Ads Bid Strategy & Smart Bidding Conversion Readiness Advisor (Stage 5.66)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 3000.0))
+    convs_30d = max(0, int(monthly_conversions or 0))
+    cpc = max(0.05, float(avg_cpc or 4.0))
+    aov = max(1.0, float(avg_order_value or 250.0))
+
+    model = str(business_model or "local_service").strip().lower()
+    if model not in SUPPORTED_BID_BUSINESS_MODELS:
+        model = "local_service"
+
+    cur_strat = str(current_strategy or "maximize_clicks").strip().lower()
+    if cur_strat not in SUPPORTED_BID_STRATEGIES:
+        cur_strat = "maximize_clicks"
+
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+    tracking_ok = bool(conversion_tracking_verified)
+    enh_ok = bool(has_enhanced_conversions)
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    est_monthly_clicks = int(round(spend_m / cpc))
+    est_daily_clicks = round(safe_daily_cap / cpc, 1)
+    trailing_cpa = round(spend_m / convs_30d, 2) if convs_30d > 0 else 0.0
+    trailing_rev = round(convs_30d * aov, 2)
+    trailing_roas = round(trailing_rev / spend_m, 2) if spend_m > 0 else 0.0
+    safe_max_cpc_cap = round(cpc * 1.15, 2)
+
+    # Smart Bidding Volume & Guardrail Decision Matrix
+    warnings: list[str] = []
+    if not tracking_ok:
+        rec_key = "manual_cpc"
+        stage_label = "BLOCKED — UNVERIFIED CONVERSION TRACKING"
+        target_cpa_rec = None
+        target_roas_rec = None
+        convs_needed_smart = max(0, 30 - convs_30d)
+        warnings.append(
+            "CRITICAL: Primary conversion tracking is unverified. Never run Maximize Conversions, tCPA, tROAS, or Performance Max without verified conversion tags."
+        )
+    elif convs_30d < 15:
+        rec_key = "maximize_clicks"
+        stage_label = "COLD START (< 15 CONV / 30D) — PROTECT WITH MAX CPC CAP"
+        target_cpa_rec = None
+        target_roas_rec = None
+        convs_needed_smart = 15 - convs_30d
+        warnings.append(
+            f"Only {convs_30d} conversions in 30 days (below the 15-conversion Smart Bidding floor). Lock Maximize Clicks with a strict {symbol}{safe_max_cpc_cap:,.2f} Max CPC Cap until you hit 15+ conversions."
+        )
+    elif convs_30d < 30:
+        rec_key = "maximize_conversions"
+        stage_label = "TRANSITION ZONE (15–29 CONV / 30D) — LEARN WITHOUT tCPA CHOKE"
+        target_cpa_rec = None
+        target_roas_rec = None
+        convs_needed_smart = 30 - convs_30d
+    elif convs_30d < 50:
+        if model == "ecommerce":
+            rec_key = "maximize_conversion_value"
+            stage_label = "SMART BIDDING READY (30–49 CONV / 30D) — VALUE OPTIMIZATION"
+            target_cpa_rec = None
+            target_roas_rec = None
+        else:
+            rec_key = "target_cpa"
+            stage_label = "SMART BIDDING READY (30–49 CONV / 30D) — TARGET CPA UNLOCKED"
+            target_cpa_rec = round(trailing_cpa * 1.10, 2)
+            target_roas_rec = None
+        convs_needed_smart = 0
+    else:
+        if model == "ecommerce":
+            rec_key = "target_roas"
+            stage_label = "FULL SCALE READY (50+ CONV / 30D) — TARGET ROAS UNLOCKED"
+            target_cpa_rec = None
+            target_roas_rec = round(max(1.2, trailing_roas * 0.85), 2)
+        else:
+            rec_key = "target_cpa"
+            stage_label = "FULL SCALE READY (50+ CONV / 30D) — TARGET CPA SCALING"
+            target_cpa_rec = round(trailing_cpa * 1.05, 2)
+            target_roas_rec = None
+        convs_needed_smart = 0
+
+    # Daily velocity & Smart Bidding learning-budget guardrail checks
+    daily_clicks_ok = est_daily_clicks >= 10.0
+    if not daily_clicks_ok:
+        warnings.append(
+            f"Daily click velocity is only ~{est_daily_clicks:.1f} clicks/day ({symbol}{safe_daily_cap:,.2f}/day at {symbol}{cpc:,.2f} CPC). Consolidate into 1–2 tight exact-match ad groups so budget is not fragmented."
+        )
+
+    daily_cpa_ok = True
+    if convs_30d > 0 and trailing_cpa > 0 and rec_key in ("maximize_conversions", "target_cpa", "target_roas"):
+        if safe_daily_cap < round(trailing_cpa * 2.0, 2):
+            daily_cpa_ok = False
+            warnings.append(
+                f"Learning-Limited Risk: Safe daily cap ({symbol}{safe_daily_cap:,.2f}/day) is below 2x trailing CPA ({symbol}{trailing_cpa * 2.0:,.2f}). Avoid setting an aggressive Target CPA ceiling."
+            )
+
+    if not enh_ok:
+        warnings.append(
+            "Enhanced Conversions (first-party SHA-256 hashed email/phone matching) is OFF — turning it on typically recovers 5–15% more attributed conversion signal for Smart Bidding."
+        )
+
+    premature_automation = cur_strat in ("target_cpa", "target_roas", "performance_max", "maximize_conversions", "maximize_conversion_value") and (
+        not tracking_ok or convs_30d < 15
+    )
+    if premature_automation:
+        warnings.append(
+            f"PREMATURE SMART BIDDING DETECTED: Currently running {_BID_STRATEGY_LABELS[cur_strat]} with {convs_30d} conversions / tracking={'OK' if tracking_ok else 'UNVERIFIED'}. Switch to {_BID_STRATEGY_LABELS[rec_key]} in a PAUSED experiment immediately."
+        )
+
+    # Readiness Score (0-100)
+    score = 0
+    if tracking_ok:
+        score += 30
+    if enh_ok:
+        score += 10
+    if convs_30d >= 50:
+        score += 30
+    elif convs_30d >= 30:
+        score += 24
+    elif convs_30d >= 15:
+        score += 16
+    elif convs_30d >= 5:
+        score += 8
+    if daily_clicks_ok:
+        score += 15
+    if daily_cpa_ok:
+        score += 5
+    if cur_strat == rec_key:
+        score += 10
+    elif not premature_automation:
+        score += 5
+    score = max(0, min(100, score))
+
+    if not tracking_ok or premature_automation:
+        grade = "D" if score >= 35 else "F"
+    elif score >= 90:
+        grade = "A+"
+    elif score >= 78:
+        grade = "A"
+    elif score >= 65:
+        grade = "B"
+    elif score >= 50:
+        grade = "C"
+    else:
+        grade = "D"
+
+    strategy_aligned = cur_strat == rec_key
+    playbook = [
+        f"Lock hard Google Ads daily cap at {symbol}{safe_daily_cap:,.2f}/day ({symbol}{spend_m:,.0f} / 30.4 ceiling) before changing bid strategy.",
+        f"Create a 50/50 Google Ads Draft Experiment launching strictly PAUSED to test {_BID_STRATEGY_LABELS[rec_key]} vs. current {_BID_STRATEGY_LABELS[cur_strat]}.",
+    ]
+    if rec_key in ("manual_cpc", "maximize_clicks"):
+        playbook.append(
+            f"Enforce a strict Max CPC Bid Limit of {symbol}{safe_max_cpc_cap:,.2f} while attaching negative keywords to accumulate 15+ clean primary conversions."
+        )
+    elif target_cpa_rec is not None:
+        playbook.append(
+            f"Set initial Target CPA at {symbol}{target_cpa_rec:,.2f} (buffered slightly above {symbol}{trailing_cpa:,.2f} trailing CPA) for 14 days without resetting learning."
+        )
+    elif target_roas_rec is not None:
+        playbook.append(
+            f"Set initial Target ROAS at {target_roas_rec:.2f}x ({int(round(target_roas_rec * 100))}%) — buffered at 85% of {trailing_roas:.2f}x trailing ROAS to prevent impression drop."
+        )
+    else:
+        playbook.append(
+            "Run uncapped Maximize Conversions / Value for 14–21 days under your hard daily cap until reaching 30+ monthly conversions before adding a tCPA or tROAS constraint."
+        )
+    if not enh_ok:
+        playbook.append("Enable Google Ads Enhanced Conversions so first-party conversion signals remain resilient across browsers.")
+
+    md_lines = [
+        f"# Google Ads Bid Strategy & Conversion Readiness Audit — {clean_camp}",
+        f"- **Readiness Grade:** `{grade}` (`{score}/100` · {stage_label})",
+        f"- **Current Strategy:** `{_BID_STRATEGY_LABELS[cur_strat]}` → **Recommended:** **`{_BID_STRATEGY_LABELS[rec_key]}`**",
+        f"- **30-Day Signal:** `{convs_30d}` verified conversions on **{symbol}{spend_m:,.0f}/mo** (`{symbol}{safe_daily_cap:,.2f}/day` safe 30.4x cap · `{symbol}{cpc:,.2f}` avg CPC)",
+        f"- **Safe Max CPC Ceiling:** **{symbol}{safe_max_cpc_cap:,.2f}**"
+        + (f" · **Initial tCPA Target:** **{symbol}{target_cpa_rec:,.2f}**" if target_cpa_rec else "")
+        + (f" · **Initial tROAS Target:** **{target_roas_rec:.2f}x**" if target_roas_rec else ""),
+        "",
+        "## PAUSED-Safe Migration Playbook",
+    ]
+    for step in playbook:
+        md_lines.append(f"- [ ] {step}")
+
+    return {
+        "advisor_version": "stratamark.bid_strategy_advisor.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "business_model": model,
+        "readiness_score": score,
+        "readiness_grade": grade,
+        "stage_label": stage_label,
+        "current_strategy": cur_strat,
+        "current_strategy_label": _BID_STRATEGY_LABELS[cur_strat],
+        "recommended_strategy": rec_key,
+        "recommended_strategy_label": _BID_STRATEGY_LABELS[rec_key],
+        "strategy_aligned": strategy_aligned,
+        "premature_automation_detected": premature_automation,
+        "metrics": {
+            "monthly_ad_spend": round(spend_m, 2),
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "monthly_conversions": convs_30d,
+            "conversions_needed_for_next_tier": convs_needed_smart,
+            "avg_cpc": round(cpc, 2),
+            "safe_max_cpc_cap": safe_max_cpc_cap,
+            "est_monthly_clicks": est_monthly_clicks,
+            "est_daily_clicks": est_daily_clicks,
+            "trailing_cpa": trailing_cpa,
+            "trailing_roas": trailing_roas,
+            "recommended_initial_tcpa": target_cpa_rec,
+            "recommended_initial_troas": target_roas_rec,
+            "conversion_tracking_verified": tracking_ok,
+            "has_enhanced_conversions": enh_ok,
+            "daily_clicks_healthy": daily_clicks_ok,
+            "daily_cpa_budget_healthy": daily_cpa_ok,
+        },
+        "warnings": warnings,
+        "migration_playbook": playbook,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_bid_strategy_audit(
+    workspace_id: str,
+    monthly_conversions: int = 18,
+    avg_cpc: float = 3.80,
+    avg_order_value: float = 280.0,
+    business_model: str = "local_service",
+    current_strategy: str = "target_cpa",
+    conversion_tracking_verified: bool = True,
+    has_enhanced_conversions: bool = False,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Bid Strategy Readiness Audit grounded in one workspace's real stored spend & caps."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2500.0))
+    stored_daily_cap = float(settings.get("max_daily_budget") or ws["max_daily_budget"] or 100.0)
+    stored_monthly_cap = float(settings.get("max_monthly_budget") or ws["max_monthly_budget"] or 25000.0)
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+
+    report = evaluate_google_ads_bid_strategy(
+        monthly_ad_spend=spend_m,
+        monthly_conversions=monthly_conversions,
+        avg_cpc=avg_cpc,
+        avg_order_value=avg_order_value,
+        business_model=business_model,
+        current_strategy=current_strategy,
+        conversion_tracking_verified=conversion_tracking_verified,
+        has_enhanced_conversions=has_enhanced_conversions,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "stored_daily_cap": stored_daily_cap,
+            "stored_monthly_cap": stored_monthly_cap,
+            "stored_30_4x_ceiling_ok": round(stored_daily_cap * 30.4, 2) <= round(stored_monthly_cap * 1.05, 2),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

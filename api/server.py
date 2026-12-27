@@ -83,6 +83,7 @@ from database.db import (
     detect_negative_keyword_conflicts,
     ensure_workspace,
     evaluate_ad_spend_anomaly,
+    evaluate_google_ads_bid_strategy,
     evaluate_google_ads_quality_score,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
@@ -118,6 +119,7 @@ from database.db import (
     record_campaign_signoff,
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
+    run_workspace_bid_strategy_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
     run_workspace_search_terms_audit,
@@ -142,6 +144,8 @@ from utils.exports import (
     build_agency_proposal_html,
     build_audit_log_csv,
     build_before_after_impact_html,
+    build_bid_strategy_audit_html,
+    build_bid_strategy_blueprint_csv,
     build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
@@ -362,6 +366,32 @@ class PublicNegativeConflictsRequest(BaseModel):
 class WorkspaceNegativeConflictsRequest(BaseModel):
     positive_keywords: str | list[str | dict] | None = None
     negative_keywords: str | list[str | dict] | None = None
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicBidStrategyAdvisorRequest(BaseModel):
+    monthly_ad_spend: float = Field(default=3000.0, gt=0.0, le=100000000.0)
+    monthly_conversions: int = Field(default=10, ge=0, le=1000000)
+    avg_cpc: float = Field(default=4.0, gt=0.0, le=10000.0)
+    avg_order_value: float = Field(default=250.0, gt=0.0, le=10000000.0)
+    business_model: str = Field(default="local_service", max_length=40)
+    current_strategy: str = Field(default="target_cpa", max_length=40)
+    conversion_tracking_verified: bool = Field(default=True)
+    has_enhanced_conversions: bool = Field(default=False)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Search Core Campaign", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceBidStrategyAuditRequest(BaseModel):
+    monthly_conversions: int = Field(default=18, ge=0, le=1000000)
+    avg_cpc: float = Field(default=3.80, gt=0.0, le=10000.0)
+    avg_order_value: float = Field(default=280.0, gt=0.0, le=10000000.0)
+    business_model: str = Field(default="local_service", max_length=40)
+    current_strategy: str = Field(default="target_cpa", max_length=40)
+    conversion_tracking_verified: bool = Field(default=True)
+    has_enhanced_conversions: bool = Field(default=False)
     campaign_name: str | None = Field(default=None, max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
@@ -797,6 +827,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "qbr_scorecard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html",
                 "search_terms_miner": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html",
                 "negative_conflicts": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conflicts.html",
+                "bid_strategy_advisor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -1519,6 +1550,132 @@ async def workspace_negative_conflicts_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "conflict_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_bid_strategy_advisor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Bid Strategy & Conversion Readiness Advisor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicBidStrategyAdvisorRequest(**body)
+        report = evaluate_google_ads_bid_strategy(
+            monthly_ad_spend=req.monthly_ad_spend,
+            monthly_conversions=req.monthly_conversions,
+            avg_cpc=req.avg_cpc,
+            avg_order_value=req.avg_order_value,
+            business_model=req.business_model,
+            current_strategy=req.current_strategy,
+            conversion_tracking_verified=req.conversion_tracking_verified,
+            has_enhanced_conversions=req.has_enhanced_conversions,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_bid_strategy_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_bid_strategy_blueprint_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "bid-strategy")
+    filename = f"{slug}-bid-strategy-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-bid-strategy-blueprint.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "bid_strategy_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_bid_strategy_audit_post(request: Request) -> Response:
+    """Run a secret-free Google Ads Bid Strategy Readiness Audit grounded in one workspace's real spend & caps (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceBidStrategyAuditRequest(**body)
+        report = run_workspace_bid_strategy_audit(
+            workspace_id=wid,
+            monthly_conversions=req.monthly_conversions,
+            avg_cpc=req.avg_cpc,
+            avg_order_value=req.avg_order_value,
+            business_model=req.business_model,
+            current_strategy=req.current_strategy,
+            conversion_tracking_verified=req.conversion_tracking_verified,
+            has_enhanced_conversions=req.has_enhanced_conversions,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_bid_strategy_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_bid_strategy_blueprint_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-bid-strategy-audit.html"
+    log_activity(
+        "WORKSPACE_BID_STRATEGY_AUDIT",
+        {
+            "workspace_id": wid,
+            "recommended_strategy": report["recommended_strategy"],
+            "readiness_score": report["readiness_score"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-bid-strategy-blueprint.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "bid_strategy_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -3672,6 +3829,7 @@ routes = [
     Route("/tools/qbr-scorecard", public_qbr_scorecard_post, methods=["POST"]),
     Route("/tools/search-terms-miner", public_search_terms_miner_post, methods=["POST"]),
     Route("/tools/negative-conflicts", public_negative_conflicts_post, methods=["POST"]),
+    Route("/tools/bid-strategy-advisor", public_bid_strategy_advisor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -3739,6 +3897,7 @@ routes = [
     Route("/workspaces/{workspace_id}/qbr-scorecard", workspace_qbr_scorecard_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/search-terms-audit", workspace_search_terms_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/negative-conflicts", workspace_negative_conflicts_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/bid-strategy-audit", workspace_bid_strategy_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

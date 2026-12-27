@@ -8,8 +8,9 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.65` · `640 / 640` Tests Passing · `76` OpenAPI Routes · `32` SEO Pages)
+### Live Production Links (`v5.66` · `660 / 660` Tests Passing · `78` OpenAPI Routes · `33` SEO Pages)
 - **Public Global Website, Above-the-Fold Before vs. After Audit & 12 Free Marketing Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+- **Free Google Ads Bid Strategy & Smart Bidding Readiness Advisor (Blueprint CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html
 - **Free Google Ads Negative Keyword Conflict Detector (Safe Editor CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conflicts.html
 - **Free Google Ads Search Terms Waste Miner & Negative Keyword Harvester (Editor CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html
 - **Free Client Quarterly Business Review (QBR) Executive Scorecard (HTML/PDF + CSV):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/qbr.html
@@ -38,7 +39,7 @@
 - **About StrataMark AI, Founder Story & Official Press Kit:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/about.html
 - **Public Engineering Changelog & Release Timeline:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3 · 76 Endpoints):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 78 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
@@ -54,7 +55,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.65`)
+## Key Platform Capabilities (`v5.66`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -73,7 +74,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.65)
+├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.66)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split
@@ -100,7 +101,7 @@
 ├── safety/guardrails.py     # Spend caps, URL validation, quota enforcement & audit logging
 ├── utils/exports.py         # Formula-safe Google Ads CSV, IG Calendar CSV, Audit CSV & Proposals
 ├── utils/telemetry.py       # Sentry AI Agent Tracing (`gen_ai.*`), Conversations & Benchmarks
-├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 32 SEO-indexed pages
+├── docs/                    # Public website (GitHub Pages), 12 Free Tools + 33 SEO-indexed pages
 ├── tests/                   # 600 automated unit, API, Node VM & Streamlit AppTest UI tests
 ├── .github/workflows/ci.yml # Automated GitHub Actions CI running all tests on every push & PR
 ├── Dockerfile & render.yaml # Production container deployment config for Render

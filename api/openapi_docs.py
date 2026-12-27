@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.65"
+API_VERSION = "5.66"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (76 OpenAPI routes, 32 SEO pages, 640 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (78 OpenAPI routes, 33 SEO pages, 660 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -153,6 +153,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Negative Keyword Conflict Detector (exact BROAD/PHRASE/EXACT blocking rules; ?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Negative keyword conflict audit JSON, printable text/html, conflict-free Google Ads Editor text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/bid-strategy-advisor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Bid Strategy & Conversion Readiness Advisor (Manual CPC / Max Clicks / Max Conv / tCPA / tROAS + 30.4x cap; ?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Bid strategy readiness audit JSON, printable text/html, formula-safe blueprint text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -659,6 +666,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Google Ads Negative Keyword Conflict Detector against one workspace's real saved negative library (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace negative conflict audit JSON, printable text/html, conflict-free text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/bid-strategy-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Google Ads Bid Strategy & Conversion Readiness Audit grounded in one workspace's real stored spend & daily/monthly caps (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace bid strategy audit JSON, printable text/html, blueprint text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

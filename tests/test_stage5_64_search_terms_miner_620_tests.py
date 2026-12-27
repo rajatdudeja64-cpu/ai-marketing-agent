@@ -215,7 +215,7 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
         r_json = client.post("/tools/search-terms-miner", json=payload)
         self.assertEqual(r_json.status_code, 200)
         jb = r_json.json()
-        self.assertEqual(jb["version"], "5.65")
+        self.assertEqual(jb["version"], "5.66")
         self.assertEqual(jb["search_terms_audit"]["summary"]["poison_terms_count"], 1)
         self.assertEqual(jb["search_terms_audit"]["summary"]["winning_gems_count"], 1)
 
@@ -246,7 +246,7 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
             r_json = client.post(f"/workspaces/{ws_id}/search-terms-audit", json={"auto_save_negatives": True})
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.65")
+            self.assertEqual(jb["version"], "5.66")
             self.assertEqual(jb["workspace_id"], ws_id)
             self.assertEqual(jb["search_terms_audit"]["currency"], "EUR")
             self.assertGreater(jb["search_terms_audit"]["persisted_negatives_count"], 0)
@@ -282,9 +282,9 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
 
     def test_16_openapi_spec_reaches_74_routes_and_v5_64(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.65")
+        self.assertEqual(client.get("/health").json()["version"], "5.66")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.65")
+        self.assertEqual(spec["info"]["version"], "5.66")
         self.assertGreaterEqual(len(spec["paths"]), 74)
         self.assertIn("/tools/search-terms-miner", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/search-terms-audit", spec["paths"])
@@ -293,7 +293,7 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.65")
+            self.assertEqual(body["version"], "5.66")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 74)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 31)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 620)
