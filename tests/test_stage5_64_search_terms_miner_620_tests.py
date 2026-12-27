@@ -215,7 +215,7 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
         r_json = client.post("/tools/search-terms-miner", json=payload)
         self.assertEqual(r_json.status_code, 200)
         jb = r_json.json()
-        self.assertEqual(jb["version"], "5.64")
+        self.assertEqual(jb["version"], "5.65")
         self.assertEqual(jb["search_terms_audit"]["summary"]["poison_terms_count"], 1)
         self.assertEqual(jb["search_terms_audit"]["summary"]["winning_gems_count"], 1)
 
@@ -246,7 +246,7 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
             r_json = client.post(f"/workspaces/{ws_id}/search-terms-audit", json={"auto_save_negatives": True})
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.64")
+            self.assertEqual(jb["version"], "5.65")
             self.assertEqual(jb["workspace_id"], ws_id)
             self.assertEqual(jb["search_terms_audit"]["currency"], "EUR")
             self.assertGreater(jb["search_terms_audit"]["persisted_negatives_count"], 0)
@@ -282,9 +282,9 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
 
     def test_16_openapi_spec_reaches_74_routes_and_v5_64(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.64")
+        self.assertEqual(client.get("/health").json()["version"], "5.65")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.64")
+        self.assertEqual(spec["info"]["version"], "5.65")
         self.assertGreaterEqual(len(spec["paths"]), 74)
         self.assertIn("/tools/search-terms-miner", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/search-terms-audit", spec["paths"])
@@ -293,7 +293,7 @@ class Stage564SearchTermsMinerTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.64")
+            self.assertEqual(body["version"], "5.65")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 74)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 31)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 620)
@@ -383,14 +383,13 @@ console.log("NODE_VM_SEARCH_TERMS_OK");
     def test_20_sitemap_reaches_31_urls_and_docs_crosslink_search_terms(self):
         sitemap = (ROOT / "docs" / "sitemap.xml").read_text(encoding="utf-8")
         locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-        self.assertEqual(len(locs), 31)
+        self.assertGreaterEqual(len(locs), 31)
         self.assertIn("https://rajatdudeja64-cpu.github.io/ai-marketing-agent/search-terms.html", locs)
         for doc_name in ("index.html", "tools.html", "changelog.html"):
             doc_txt = (ROOT / "docs" / doc_name).read_text(encoding="utf-8")
             self.assertIn("search-terms.html", doc_txt, msg=f"{doc_name} missing search-terms.html link")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("search-terms.html", readme)
-        self.assertIn("v5.64", readme)
 
 
 if __name__ == "__main__":

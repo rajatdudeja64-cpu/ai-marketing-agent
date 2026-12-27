@@ -2357,3 +2357,126 @@ def build_search_terms_audit_html(report: dict, agency_name: str = "StrataMark A
   </div>
 </body>
 </html>"""
+
+
+def build_clean_negatives_conflict_free_csv(report: dict) -> str:
+    """Build a formula-injection-safe Google Ads Editor CSV containing ONLY conflict-free negatives."""
+    rep = report or {}
+    camp = str(rep.get("campaign_name") or "Search Core Campaign")
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["Campaign", "Ad Group", "Keyword", "Criterion Type", "Status", "Conflict Check"])
+    for item in (rep.get("clean_negatives") or []):
+        mtype = str(item.get("match_type") or "PHRASE").upper()
+        if mtype == "EXACT":
+            crit = "Campaign Negative Exact"
+        elif mtype == "BROAD":
+            crit = "Campaign Negative Broad"
+        else:
+            crit = "Campaign Negative Phrase"
+        writer.writerow(
+            [
+                _safe_csv_cell(camp),
+                "",
+                _safe_csv_cell(item.get("keyword", "")),
+                crit,
+                "Paused",
+                "VERIFIED_CONFLICT_FREE",
+            ]
+        )
+    return buf.getvalue()
+
+
+def build_negative_conflicts_audit_html(report: dict, agency_name: str = "StrataMark AI") -> str:
+    """Build an XSS-safe white-label printable Google Ads Negative Keyword Conflict Report (HTML/PDF)."""
+    rep = report or {}
+    s = rep.get("summary") or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    safe_camp = html.escape(str(rep.get("campaign_name") or "Search Core Campaign"))
+    safe_grade = html.escape(str(rep.get("conflict_grade") or "A+"))
+    safe_status = html.escape(str(rep.get("status_label") or "CONFLICT AUDIT"))
+    cur = html.escape(str(rep.get("currency") or "USD"))
+    sym = html.escape(str(rep.get("symbol") or "$"))
+    cert_id = html.escape(str(rep.get("certificate_id") or "SMK-NCF"))
+    generated = html.escape(str(rep.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    grade_col = "#6ee7b7" if safe_grade == "A+" else ("#fcd34d" if safe_grade == "B" else "#fda4af")
+
+    c_rows = ""
+    for c in (rep.get("conflicts") or [])[:50]:
+        c_rows += (
+            f"<tr>"
+            f"<td><code>{html.escape(str(c.get('negative_keyword', '')))}</code> ({html.escape(str(c.get('negative_match_type', '')))})</td>"
+            f"<td><code>{html.escape(str(c.get('blocked_positive', '')))}</code> ({html.escape(str(c.get('positive_match_type', '')))})</td>"
+            f"<td style='color:#fda4af;font-weight:700;'>{html.escape(str(c.get('severity', 'HIGH')))}</td>"
+            f"<td>{html.escape(str(c.get('recommended_fix', '')))}</td>"
+            f"</tr>"
+        )
+    if not c_rows:
+        c_rows = "<tr><td colspan='4' style='color:#6ee7b7;'>Zero silent negative keyword conflicts detected — all active keywords can serve cleanly!</td></tr>"
+
+    clean_pills = " ".join(
+        f"<span class='pill'>{html.escape(str(n.get('match_type', 'PHRASE')))}: {html.escape(str(n.get('keyword', '')))}</span>"
+        for n in (rep.get("clean_negatives") or [])[:50]
+    ) or "<span class='muted'>No conflict-free negatives left after removing blockers.</span>"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Negative Keyword Conflict Audit — {safe_camp} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:980px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:30px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    h2 {{ font-size:1.05rem; margin:20px 0 8px; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.12rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:6px; }}
+    th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; background:#091120; }}
+    .pill {{ display:inline-block; background:#091120; border:1px solid #233654; border-radius:999px; padding:4px 10px; margin:3px; font-size:0.76rem; color:#6ee7b7; }}
+    .foot {{ margin-top:22px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi, th, .pill {{ background:#f8fafc; color:#0f172a; }} h1, h2, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Google Ads Negative Keyword Conflict Audit</div>
+        <h1>{safe_camp}</h1>
+        <div class="muted">{safe_status} · Currency: {cur} · Seal: <code>{cert_id}</code> · {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.55rem; font-weight:800; color:{grade_col};">Grade: {safe_grade}</div>
+        <div class="muted">{int(s.get('total_conflicts_count') or 0)} Silent Conflict(s) Found</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Active Keywords Blocked</span><strong style="color:#fda4af;">{int(s.get('blocked_positives_count') or 0)} / {int(s.get('positives_analyzed') or 0)} ({float(s.get('blocked_positives_pct') or 0.0):.1f}%)</strong></div>
+      <div class="kpi"><span>Delivery at Risk</span><strong style="color:#fcd34d;">{sym}{float(s.get('est_monthly_traffic_at_risk') or 0.0):,.2f}/mo</strong></div>
+      <div class="kpi"><span>Conflict Breakdown</span><strong>{int(s.get('broad_conflicts_count') or 0)}B · {int(s.get('phrase_conflicts_count') or 0)}P · {int(s.get('exact_conflicts_count') or 0)}E</strong></div>
+      <div class="kpi"><span>Safe Negatives Ready</span><strong>{int(s.get('clean_negatives_count') or 0)} / {int(s.get('negatives_analyzed') or 0)}</strong></div>
+    </div>
+
+    <h2>Silent Traffic Blockers (Negative vs. Active Keyword)</h2>
+    <table><thead><tr><th>Conflicting Negative</th><th>Blocked Active Keyword</th><th>Severity</th><th>Recommended Safe Fix</th></tr></thead><tbody>{c_rows}</tbody></table>
+
+    <h2>Verified Conflict-Free Negatives (Safe for Google Ads Editor)</h2>
+    <div style="margin-top:8px;">{clean_pills}</div>
+
+    <div class="foot">
+      <span>Prepared by {safe_agency} · StrataMark AI Guardrails (PAUSED Launch Default)</span>
+      <span>Secret-Free Conflict Report · Zero OAuth tokens, API keys, or internal secrets included</span>
+    </div>
+  </div>
+</body>
+</html>"""

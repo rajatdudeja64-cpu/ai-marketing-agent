@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.64"
+API_VERSION = "5.65"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -53,7 +53,7 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
             "/metrics/public-summary": {
                 "get": {
                     "tags": ["System"],
-                    "summary": "Public secret-free platform capabilities & milestone telemetry (74 OpenAPI routes, 31 SEO pages, 620 CI tests, $0/mo infra)",
+                    "summary": "Public secret-free platform capabilities & milestone telemetry (76 OpenAPI routes, 32 SEO pages, 640 CI tests, $0/mo infra)",
                     "responses": {"200": {"description": "Public platform metrics and guardrail summary JSON"}},
                 }
             },
@@ -146,6 +146,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Search Terms Waste Miner & Negative Keyword Harvester (bleeders, intent-poison & exact winners; ?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Search terms waste audit JSON, printable text/html, formula-safe Google Ads Editor text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/negative-conflicts": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Negative Keyword Conflict Detector (exact BROAD/PHRASE/EXACT blocking rules; ?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Negative keyword conflict audit JSON, printable text/html, conflict-free Google Ads Editor text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -644,6 +651,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Google Ads Search Terms Waste Miner grounded in one workspace's currency & negative keyword library (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace search terms audit JSON, printable text/html, formula-safe Google Ads Editor text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/negative-conflicts": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Google Ads Negative Keyword Conflict Detector against one workspace's real saved negative library (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace negative conflict audit JSON, printable text/html, conflict-free text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

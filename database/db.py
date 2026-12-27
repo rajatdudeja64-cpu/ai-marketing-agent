@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 31,
+            "seo_pages_count": 32,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 620,
+            "automated_ci_tests_count": 640,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -6750,6 +6750,363 @@ def run_workspace_search_terms_audit(
             "existing_library_count": len(existing_kws),
             "auto_save_negatives": bool(auto_save_negatives),
             "persisted_negatives_count": persisted_count,
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+def _tokenize_kw(text: str) -> list[str]:
+    return [tok for tok in re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()).split() if tok]
+
+
+def _parse_positive_keywords(raw_input: str | list[str | dict] | None) -> list[dict]:
+    items: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+
+    def _push(raw_term: str, explicit_match: str | None = None) -> None:
+        s = str(raw_term or "").strip()
+        if not s:
+            return
+        mtype = str(explicit_match or "").strip().upper()
+        if s.startswith("[") and s.endswith("]") and len(s) > 2:
+            mtype = mtype or "EXACT"
+            s = s[1:-1].strip()
+        elif s.startswith('"') and s.endswith('"') and len(s) > 2:
+            mtype = mtype or "PHRASE"
+            s = s[1:-1].strip()
+        else:
+            s = re.sub(r"^\+", "", s).strip()
+            mtype = mtype or "BROAD"
+        if mtype not in ("BROAD", "PHRASE", "EXACT"):
+            mtype = "BROAD"
+        clean = s[:140]
+        tokens = _tokenize_kw(clean)
+        if not tokens:
+            return
+        key = (" ".join(tokens), mtype)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({"keyword": clean, "match_type": mtype, "tokens": tokens})
+
+    if isinstance(raw_input, list):
+        for entry in raw_input[:300]:
+            if isinstance(entry, dict):
+                _push(str(entry.get("keyword") or entry.get("term") or ""), entry.get("match_type"))
+            else:
+                _push(str(entry))
+        return items
+
+    raw_text = str(raw_input or "").strip()
+    if not raw_text:
+        return []
+    for idx, line in enumerate(raw_text.splitlines()):
+        ln = line.strip()
+        if not ln:
+            continue
+        low = ln.lower()
+        if idx == 0 and any(h in low for h in ("positive keyword", "keyword,match", "active keyword")):
+            continue
+        if "," in ln and not (ln.startswith('"') and ln.endswith('"')):
+            parts = [p.strip() for p in ln.split(",", 1)]
+            if len(parts) == 2 and parts[1].upper() in ("BROAD", "PHRASE", "EXACT"):
+                _push(parts[0], parts[1])
+                continue
+        _push(ln)
+    return items[:300]
+
+
+def _parse_negative_keywords(raw_input: str | list[str | dict] | None) -> list[dict]:
+    items: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+
+    def _push(raw_term: str, explicit_match: str | None = None) -> None:
+        s = str(raw_term or "").strip()
+        if not s:
+            return
+        if s.startswith("-") and len(s) > 1 and not s.startswith("--"):
+            s = s[1:].strip()
+        mtype = str(explicit_match or "").strip().upper()
+        if s.startswith("[") and s.endswith("]") and len(s) > 2:
+            mtype = mtype or "EXACT"
+            s = s[1:-1].strip()
+        elif s.startswith('"') and s.endswith('"') and len(s) > 2:
+            mtype = mtype or "PHRASE"
+            s = s[1:-1].strip()
+        else:
+            mtype = mtype or "BROAD"
+        if mtype not in ("BROAD", "PHRASE", "EXACT"):
+            mtype = "BROAD"
+        clean = s[:140]
+        tokens = _tokenize_kw(clean)
+        if not tokens:
+            return
+        key = (" ".join(tokens), mtype)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({"keyword": clean, "match_type": mtype, "tokens": tokens})
+
+    if isinstance(raw_input, list):
+        for entry in raw_input[:300]:
+            if isinstance(entry, dict):
+                _push(str(entry.get("keyword") or entry.get("term") or ""), entry.get("match_type"))
+            else:
+                _push(str(entry))
+        return items
+
+    raw_text = str(raw_input or "").strip()
+    if not raw_text:
+        return []
+    for idx, line in enumerate(raw_text.splitlines()):
+        ln = line.strip()
+        if not ln:
+            continue
+        low = ln.lower()
+        if idx == 0 and any(h in low for h in ("negative keyword", "keyword,match", "criterion")):
+            continue
+        if "," in ln and not (ln.startswith('"') and ln.endswith('"')):
+            parts = [p.strip() for p in ln.split(",", 1)]
+            if len(parts) == 2 and parts[1].upper() in ("BROAD", "PHRASE", "EXACT"):
+                _push(parts[0], parts[1])
+                continue
+        _push(ln)
+    return items[:300]
+
+
+def _negative_blocks_positive(neg_tokens: list[str], neg_match: str, pos_tokens: list[str]) -> bool:
+    """Exact Google Ads negative keyword matching semantics (BROAD / PHRASE / EXACT)."""
+    if not neg_tokens or not pos_tokens:
+        return False
+    if neg_match == "EXACT":
+        return neg_tokens == pos_tokens
+    if neg_match == "PHRASE":
+        n_len = len(neg_tokens)
+        if n_len > len(pos_tokens):
+            return False
+        for i in range(len(pos_tokens) - n_len + 1):
+            if pos_tokens[i : i + n_len] == neg_tokens:
+                return True
+        return False
+    # BROAD negative blocks when ALL words in the negative appear in the positive in any order
+    pos_set = set(pos_tokens)
+    return all(tok in pos_set for tok in neg_tokens)
+
+
+def detect_negative_keyword_conflicts(
+    positive_keywords: str | list[str | dict],
+    negative_keywords: str | list[str | dict],
+    currency: str = "USD",
+    monthly_ad_spend: float = 3000.0,
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministic Google Ads Negative Keyword Conflict Detector (Stage 5.65)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(0.0, float(monthly_ad_spend or 0.0))
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+
+    positives = _parse_positive_keywords(positive_keywords)
+    negatives = _parse_negative_keywords(negative_keywords)
+    if not positives:
+        raise ValueError("Provide at least one active positive keyword to check for negative conflicts.")
+    if not negatives:
+        raise ValueError("Provide at least one negative keyword to check against your active keywords.")
+
+    conflicts: list[dict] = []
+    blocked_pos_indices: set[int] = set()
+    conflicting_neg_indices: set[int] = set()
+    broad_c = 0
+    phrase_c = 0
+    exact_c = 0
+
+    for n_idx, neg in enumerate(negatives):
+        for p_idx, pos in enumerate(positives):
+            if _negative_blocks_positive(neg["tokens"], neg["match_type"], pos["tokens"]):
+                blocked_pos_indices.add(p_idx)
+                conflicting_neg_indices.add(n_idx)
+                if neg["match_type"] == "BROAD":
+                    broad_c += 1
+                    rule = f'Negative BROAD "{neg["keyword"]}" blocks any keyword containing all words ({", ".join(neg["tokens"])}) in any order.'
+                    fix = f'Narrow negative from BROAD to EXACT [{neg["keyword"].lower()}] or remove if "{pos["keyword"]}" is a core buyer keyword.'
+                    sev = "CRITICAL"
+                elif neg["match_type"] == "PHRASE":
+                    phrase_c += 1
+                    rule = f'Negative PHRASE "{neg["keyword"]}" matches exact ordered phrase inside "{pos["keyword"]}".'
+                    fix = f'Switch negative to EXACT [{neg["keyword"].lower()}] or move "{pos["keyword"]}" into an isolated ad group without this negative.'
+                    sev = "HIGH"
+                else:
+                    exact_c += 1
+                    rule = f'Negative EXACT [{neg["keyword"]}] matches active keyword "{pos["keyword"]}" identically.'
+                    fix = f'Delete conflicting EXACT negative [{neg["keyword"].lower()}] immediately (or pause the active keyword if unwanted).'
+                    sev = "CRITICAL"
+                conflicts.append(
+                    {
+                        "negative_keyword": neg["keyword"],
+                        "negative_match_type": neg["match_type"],
+                        "blocked_positive": pos["keyword"],
+                        "positive_match_type": pos["match_type"],
+                        "blocking_rule": rule,
+                        "severity": sev,
+                        "recommended_fix": fix,
+                    }
+                )
+
+    blocked_pos_cnt = len(blocked_pos_indices)
+    blocked_pct = round((blocked_pos_cnt / len(positives)) * 100.0, 1)
+    est_traffic_risk = round(spend_m * (blocked_pos_cnt / len(positives)), 2)
+
+    clean_negatives = [
+        {"keyword": n["keyword"], "match_type": n["match_type"]}
+        for idx, n in enumerate(negatives)
+        if idx not in conflicting_neg_indices
+    ]
+    safe_positives = [
+        {"keyword": p["keyword"], "match_type": p["match_type"]}
+        for idx, p in enumerate(positives)
+        if idx not in blocked_pos_indices
+    ]
+
+    if blocked_pos_cnt == 0:
+        grade = "A+"
+        status_label = "ZERO SILENT BLOCKERS — NEGATIVES ARE 100% CONFLICT-FREE"
+    elif blocked_pct <= 10.0:
+        grade = "B"
+        status_label = "MINOR NEGATIVE OVERLAP — NARROW CONFLICTING TERMS"
+    elif blocked_pct <= 25.0:
+        grade = "C"
+        status_label = "MODERATE TRAFFIC LOSS — ACTIVE KEYWORDS SILENTLY BLOCKED"
+    elif blocked_pct <= 45.0:
+        grade = "D"
+        status_label = "HIGH REVENUE BLOCKAGE — FIX BROAD/PHRASE CONFLICTS NOW"
+    else:
+        grade = "F"
+        status_label = "CRITICAL CAMPAIGN SILENCING — OVER HALF OF KEYWORDS BLOCKED"
+
+    md_lines = [
+        f"# Negative Keyword Conflict Audit — {clean_camp}",
+        f"- **Conflict Grade:** `{grade}` ({status_label})",
+        f"- **Active Keywords Blocked:** **{blocked_pos_cnt} / {len(positives)}** (`{blocked_pct:.1f}%` · **{symbol}{est_traffic_risk:,.2f}/mo** campaign delivery at risk)",
+        f"- **Total Conflicts Detected:** `{len(conflicts)}` (`{broad_c}` BROAD · `{phrase_c}` PHRASE · `{exact_c}` EXACT)",
+        f"- **Conflict-Free Negatives Safe to Import:** `{len(clean_negatives)} / {len(negatives)}`",
+        "",
+        "## Silent Conflicts Found",
+    ]
+    if conflicts:
+        for c in conflicts[:12]:
+            md_lines.append(
+                f"- `{c['severity']}` Negative `{c['negative_match_type']}` **{c['negative_keyword']}** blocks active `{c['positive_match_type']}` **{c['blocked_positive']}** -> {c['recommended_fix']}"
+            )
+    else:
+        md_lines.append("- None! Every active keyword can serve cleanly alongside your negative list.")
+
+    return {
+        "detector_version": "stratamark.negative_conflicts.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "monthly_ad_spend": round(spend_m, 2),
+        "conflict_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "positives_analyzed": len(positives),
+            "negatives_analyzed": len(negatives),
+            "blocked_positives_count": blocked_pos_cnt,
+            "blocked_positives_pct": blocked_pct,
+            "total_conflicts_count": len(conflicts),
+            "broad_conflicts_count": broad_c,
+            "phrase_conflicts_count": phrase_c,
+            "exact_conflicts_count": exact_c,
+            "clean_negatives_count": len(clean_negatives),
+            "est_monthly_traffic_at_risk": est_traffic_risk,
+        },
+        "conflicts": conflicts,
+        "clean_negatives": clean_negatives,
+        "safe_positives": safe_positives,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_negative_conflict_audit(
+    workspace_id: str,
+    positive_keywords: str | list[str | dict] | None = None,
+    negative_keywords: str | list[str | dict] | None = None,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Negative Keyword Conflict Audit grounded in one workspace's real saved negative library."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    monthly_spend = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2500.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+
+    eff_pos = positive_keywords
+    if not eff_pos or (isinstance(eff_pos, str) and not eff_pos.strip()):
+        eff_pos = [
+            {"keyword": f"free {biz_name.lower()} consultation", "match_type": "PHRASE"},
+            {"keyword": f"{biz_name.lower()} pricing quote", "match_type": "EXACT"},
+            {"keyword": f"best {biz_name.lower()} near me", "match_type": "PHRASE"},
+            {"keyword": f"{biz_name.lower()} demo software", "match_type": "EXACT"},
+        ]
+
+    eff_negs = negative_keywords
+    if not eff_negs or (isinstance(eff_negs, str) and not eff_negs.strip()):
+        if saved_negs:
+            eff_negs = [
+                {"keyword": str(r.get("keyword") or ""), "match_type": str(r.get("match_type") or "PHRASE")}
+                for r in saved_negs
+                if r.get("keyword")
+            ]
+        else:
+            eff_negs = [
+                {"keyword": "free", "match_type": "BROAD"},
+                {"keyword": "jobs", "match_type": "PHRASE"},
+                {"keyword": "salary", "match_type": "PHRASE"},
+                {"keyword": "reddit", "match_type": "BROAD"},
+            ]
+
+    report = detect_negative_keyword_conflicts(
+        positive_keywords=eff_pos,
+        negative_keywords=eff_negs,
+        currency=cur,
+        monthly_ad_spend=monthly_spend,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_library_count": len(saved_negs),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

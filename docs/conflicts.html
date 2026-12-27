@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Negative Keyword Conflict Detector (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Catch silent Google Ads negative keyword conflicts before they kill your top-converting search campaigns. Verifies exact BROAD, PHRASE, and EXACT negative blocking rules across USD, GBP, EUR, and INR with conflict-free Google Ads Editor CSV &amp; printable HTML/PDF export." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conflicts.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conflicts.html" />
+  <meta property="og:title" content="Google Ads Negative Keyword Conflict Detector — StrataMark AI" />
+  <meta property="og:description" content="Stop accidentally blocking your own paying Google Ads keywords with Broad or Phrase negatives. Scan lists in 3 seconds and export a verified conflict-free Google Ads Editor CSV." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Negative Keyword Conflict Detector",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conflicts.html",
+        "description": "Free zero-login Google Ads Negative Keyword Conflict Detector checking exact BROAD, PHRASE, and EXACT negative match rules against active positive keywords with verified conflict-free Google Ads Editor CSV export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do Google Ads negative keyword match types cause silent campaign conflicts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Negative Broad match blocks any active keyword containing all words of the negative in any order, Negative Phrase match blocks any active keyword containing those exact words in order, and Negative Exact match blocks an identical keyword match. Adding a broad negative like 'free' silently blocks paying keywords like 'free consultation dentist' or 'gluten free bakery near me'."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I export only the conflict-free negative keywords for Google Ads Editor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. One click exports a formula-injection-safe Google Ads Editor CSV containing only verified non-conflicting negatives with Status set to Paused so humans always review before activating."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ncf-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:12px; margin-top:12px; }
+    .ncf-dual { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; margin-top:14px; }
+    .ncf-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ncf-field input, .ncf-field select, .ncf-area { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.88rem; box-sizing:border-box; }
+    .ncf-area { min-height:170px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem; line-height:1.45; }
+    .ncf-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ncf-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ncf-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ncf-banner.ncf-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ncf-banner.ncf-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ncf-table-wrap { overflow-x:auto; margin-top:10px; }
+    .ncf-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    .ncf-table th, .ncf-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ncf-table th { color:#94a3b8; background:#091120; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; }
+    .ncf-badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; }
+    .ncf-badge-crit { background:rgba(244,63,94,0.18); color:#fda4af; border:1px solid rgba(244,63,94,0.45); }
+    .ncf-badge-high { background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.45); }
+    .ncf-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ncf-pill { background:#091120; border:1px solid #233654; color:#6ee7b7; border-radius:999px; padding:4px 10px; font-size:0.77rem; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ncf-md { width:100%; min-height:140px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="conflicts.html" class="active">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="proposal.html">Proposal Deck</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="negatives.html">Negative Packs</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">32nd Free Page · Zero Login · Google Ads Negative Keyword Conflict Detector</span>
+      <h1>Google Ads Negative Keyword Conflict Detector</h1>
+      <p class="hero-sub">
+        Catch silent <strong>BROAD</strong>, <strong>PHRASE</strong>, and <strong>EXACT</strong> negative keyword conflicts before they secretly kill your best-performing
+        Google Ads keywords — then export a verified <strong>conflict-free Google Ads Editor CSV</strong> &amp; printable audit across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Conflict detector presets">
+        <button type="button" class="ncf-preset-btn active" data-ncf-preset="local_clinic">Preset: Local Dental Clinic (USD)</button>
+        <button type="button" class="ncf-preset-btn" data-ncf-preset="b2b_saas">Preset: B2B SaaS Free Trial (GBP)</button>
+        <button type="button" class="ncf-preset-btn" data-ncf-preset="d2c_ecom">Preset: Gluten-Free D2C Store (INR)</button>
+      </div>
+
+      <div class="ncf-grid">
+        <div class="ncf-field">
+          <label for="ncfCampaign">Campaign Name</label>
+          <input id="ncfCampaign" type="text" value="BrightSmile Dental — Local Search" maxlength="120" />
+        </div>
+        <div class="ncf-field">
+          <label for="ncfAgency">Agency / Prepared By</label>
+          <input id="ncfAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ncf-field">
+          <label for="ncfCurrency">Currency</label>
+          <select id="ncfCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ncf-field">
+          <label for="ncfSpend">Monthly Campaign Ad Spend</label>
+          <input id="ncfSpend" type="number" min="0" step="100" value="3000" />
+        </div>
+      </div>
+
+      <div class="ncf-dual">
+        <div class="ncf-field">
+          <label for="ncfPositives">Active Positive Keywords (one per line — supports `[exact]`, `"phrase"`, or broad)</label>
+          <textarea id="ncfPositives" class="ncf-area" spellcheck="false"></textarea>
+        </div>
+        <div class="ncf-field">
+          <label for="ncfNegatives">Negative Keywords (one per line — `broad`, `"phrase"`, `[exact]`, or `term,PHRASE`)</label>
+          <textarea id="ncfNegatives" class="ncf-area" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="ncfRunBtn" class="btn-primary">Scan for Silent Conflicts</button>
+        <button type="button" id="ncfDownloadCsvBtn" class="btn-outline">Download Conflict-Free Negatives CSV</button>
+        <button type="button" id="ncfDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Report</button>
+        <button type="button" id="ncfCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="ncfApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="ncfStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="ncfBanner" class="ncf-banner">
+        <div>
+          <strong id="ncfBannerTitle" style="font-size:1.05rem;">Conflict Grade: A+</strong>
+          <div id="ncfBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Exact Google Ads negative BROAD / PHRASE / EXACT match rules evaluated locally.</div>
+        </div>
+        <span id="ncfGradeBadge" style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">Grade A+</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Active Keywords Blocked</span><strong id="ncfKpiBlocked" style="color:#fda4af;">0 / 0</strong></div>
+        <div class="roi-stat"><span>Monthly Delivery at Risk</span><strong id="ncfKpiRisk" style="color:#fcd34d;">$0/mo</strong></div>
+        <div class="roi-stat"><span>Conflicts (B · P · E)</span><strong id="ncfKpiTypes" class="roi-cyan">0B · 0P · 0E</strong></div>
+        <div class="roi-stat"><span>Verified Safe Negatives</span><strong id="ncfKpiClean" class="roi-emerald">0 / 0</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Silent Negative Conflicts Blocking Your Active Keywords</h2>
+      <div class="ncf-table-wrap">
+        <table class="ncf-table">
+          <thead>
+            <tr>
+              <th>Conflicting Negative</th>
+              <th>Blocked Active Keyword</th>
+              <th>Severity</th>
+              <th>Google Ads Rule &amp; Safe Fix</th>
+            </tr>
+          </thead>
+          <tbody id="ncfConflictsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:20px;">Verified Conflict-Free Negatives (Safe to Import)</h2>
+      <div id="ncfCleanPills" class="ncf-pills"></div>
+
+      <h2 style="font-size:1.05rem; margin-top:20px;">Markdown Audit Summary (Slack / Notion / Client Email)</h2>
+      <textarea id="ncfMarkdownOut" class="ncf-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Pair Conflict-Free Negatives with Hard Spend Caps &amp; PAUSED Launches</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), check your workspace's saved Negative Keyword Library
+        against active campaigns in 1 click before any campaign goes live.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="search-terms.html" class="btn-outline">Mine Search Terms Waste First</a>
+        <a href="demo.html" class="btn-outline">Try 60-Second Safety Demo</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 76 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const NCF_PRESETS = {
+      local_clinic: {
+        campaign: "BrightSmile Dental — Local Search",
+        currency: "USD",
+        spend: 3000,
+        positives: [
+          "[emergency dentist near me]",
+          '"free dental consultation"',
+          '"dental implants cost"',
+          "[teeth whitening clinic]",
+          '"same day dentist appointment"',
+          "[pediatric dentist open saturday]"
+        ].join("\n"),
+        negatives: [
+          "free",
+          '"dental jobs"',
+          "[teeth whitening clinic]",
+          "salary",
+          "diy",
+          "reddit"
+        ].join("\n")
+      },
+      b2b_saas: {
+        campaign: "CloudLedger UK — B2B SaaS Search",
+        currency: "GBP",
+        spend: 4200,
+        positives: [
+          '"free trial bookkeeping software"',
+          "[automated invoicing software uk]",
+          '"vat software pricing"',
+          "[cloud accounting demo]",
+          '"b2b billing automation"'
+        ].join("\n"),
+        negatives: [
+          "free",
+          '"accounting jobs"',
+          '"software pricing"',
+          "salary",
+          "pdf",
+          "youtube"
+        ].join("\n")
+      },
+      d2c_ecom: {
+        campaign: "PureBite India — Gluten-Free Bakery",
+        currency: "INR",
+        spend: 180000,
+        positives: [
+          '"gluten free cookies online india"',
+          "[sugar free dark chocolate gift]",
+          '"keto almond flour bread"',
+          "[vegan protein brownies]",
+          '"healthy millet snacks buy"'
+        ].join("\n"),
+        negatives: [
+          "free",
+          "jobs",
+          "recipe",
+          "wholesale",
+          "diy"
+        ].join("\n")
+      }
+    };
+
+    const NCF_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const NCF_FORMULA_RE = /^[=+\-@\t\r]/;
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = NCF_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function tokenizeKw(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    }
+
+    function parseKeywordList(rawText, isNegative) {
+      const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      const out = [];
+      const seen = {};
+      lines.forEach(function (ln, idx) {
+        if (out.length >= 300) return;
+        const low = ln.toLowerCase();
+        if (idx === 0 && (low.indexOf("keyword,match") !== -1 || low === "negative keyword" || low === "positive keyword")) return;
+        let term = ln;
+        let mtype = "";
+        if (term.indexOf(",") !== -1 && !(term[0] === '"' && term[term.length - 1] === '"')) {
+          const parts = term.split(",");
+          const cand = (parts[1] || "").trim().toUpperCase();
+          if (cand === "BROAD" || cand === "PHRASE" || cand === "EXACT") {
+            term = parts[0].trim();
+            mtype = cand;
+          }
+        }
+        if (isNegative && term[0] === "-" && term.length > 1 && term.slice(0, 2) !== "--") {
+          term = term.slice(1).trim();
+        }
+        if (term[0] === "[" && term[term.length - 1] === "]" && term.length > 2) {
+          mtype = mtype || "EXACT";
+          term = term.slice(1, -1).trim();
+        } else if (term[0] === '"' && term[term.length - 1] === '"' && term.length > 2) {
+          mtype = mtype || "PHRASE";
+          term = term.slice(1, -1).trim();
+        } else {
+          if (!isNegative && term[0] === "+") term = term.slice(1).trim();
+          mtype = mtype || "BROAD";
+        }
+        const tokens = tokenizeKw(term);
+        if (!tokens.length) return;
+        const key = mtype + "::" + tokens.join(" ");
+        if (seen[key]) return;
+        seen[key] = true;
+        out.push({ keyword: term.slice(0, 140), match_type: mtype, tokens: tokens });
+      });
+      return out;
+    }
+
+    function negativeBlocksPositive(negTokens, negMatch, posTokens) {
+      if (!negTokens.length || !posTokens.length) return false;
+      if (negMatch === "EXACT") {
+        if (negTokens.length !== posTokens.length) return false;
+        for (let i = 0; i < negTokens.length; i++) {
+          if (negTokens[i] !== posTokens[i]) return false;
+        }
+        return true;
+      }
+      if (negMatch === "PHRASE") {
+        if (negTokens.length > posTokens.length) return false;
+        for (let i = 0; i <= posTokens.length - negTokens.length; i++) {
+          let ok = true;
+          for (let j = 0; j < negTokens.length; j++) {
+            if (posTokens[i + j] !== negTokens[j]) { ok = false; break; }
+          }
+          if (ok) return true;
+        }
+        return false;
+      }
+      const posSet = {};
+      posTokens.forEach(function (t) { posSet[t] = true; });
+      for (let i = 0; i < negTokens.length; i++) {
+        if (!posSet[negTokens[i]]) return false;
+      }
+      return true;
+    }
+
+    function detectNegativeConflicts(cfg) {
+      const cur = NCF_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = NCF_SYMS[cur];
+      const spend = Math.max(0, Number(cfg.spend) || 0);
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+      const positives = parseKeywordList(cfg.positivesRaw || "", false);
+      const negatives = parseKeywordList(cfg.negativesRaw || "", true);
+
+      const conflicts = [];
+      const blockedPos = {};
+      const conflictNeg = {};
+      let broadC = 0, phraseC = 0, exactC = 0;
+
+      negatives.forEach(function (neg, nIdx) {
+        positives.forEach(function (pos, pIdx) {
+          if (negativeBlocksPositive(neg.tokens, neg.match_type, pos.tokens)) {
+            blockedPos[pIdx] = true;
+            conflictNeg[nIdx] = true;
+            let sev = "CRITICAL", fix = "";
+            if (neg.match_type === "BROAD") {
+              broadC++;
+              fix = 'Narrow negative from BROAD to EXACT [' + neg.keyword.toLowerCase() + '] or remove if "' + pos.keyword + '" is a core buyer keyword.';
+            } else if (neg.match_type === "PHRASE") {
+              phraseC++;
+              sev = "HIGH";
+              fix = 'Switch negative to EXACT [' + neg.keyword.toLowerCase() + '] or isolate "' + pos.keyword + '" into its own ad group.';
+            } else {
+              exactC++;
+              fix = 'Delete conflicting EXACT negative [' + neg.keyword.toLowerCase() + '] immediately.';
+            }
+            conflicts.push({
+              negative_keyword: neg.keyword, negative_match_type: neg.match_type,
+              blocked_positive: pos.keyword, positive_match_type: pos.match_type,
+              severity: sev, recommended_fix: fix
+            });
+          }
+        });
+      });
+
+      const blockedCnt = Object.keys(blockedPos).length;
+      const blockedPct = positives.length ? Math.round((blockedCnt / positives.length) * 1000) / 10 : 0;
+      const risk = positives.length ? Math.round(spend * (blockedCnt / positives.length) * 100) / 100 : 0;
+      const cleanNegs = negatives.filter(function (_n, idx) { return !conflictNeg[idx]; }).map(function (n) {
+        return { keyword: n.keyword, match_type: n.match_type };
+      });
+
+      let grade = "A+", status = "ZERO SILENT BLOCKERS — NEGATIVES ARE 100% CONFLICT-FREE";
+      if (blockedPct > 45) { grade = "F"; status = "CRITICAL CAMPAIGN SILENCING — OVER HALF OF KEYWORDS BLOCKED"; }
+      else if (blockedPct > 25) { grade = "D"; status = "HIGH REVENUE BLOCKAGE — FIX BROAD/PHRASE CONFLICTS NOW"; }
+      else if (blockedPct > 10) { grade = "C"; status = "MODERATE TRAFFIC LOSS — ACTIVE KEYWORDS SILENTLY BLOCKED"; }
+      else if (blockedCnt > 0) { grade = "B"; status = "MINOR NEGATIVE OVERLAP — NARROW CONFLICTING TERMS"; }
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+        monthly_ad_spend: spend, conflict_grade: grade, status_label: status,
+        summary: {
+          positives_analyzed: positives.length, negatives_analyzed: negatives.length,
+          blocked_positives_count: blockedCnt, blocked_positives_pct: blockedPct,
+          total_conflicts_count: conflicts.length,
+          broad_conflicts_count: broadC, phrase_conflicts_count: phraseC, exact_conflicts_count: exactC,
+          clean_negatives_count: cleanNegs.length, est_monthly_traffic_at_risk: risk
+        },
+        conflicts: conflicts,
+        clean_negatives: cleanNegs
+      };
+    }
+
+    function buildConflictFreeCsv(rep) {
+      const lines = [["Campaign", "Ad Group", "Keyword", "Criterion Type", "Status", "Conflict Check"].map(safeCsvCell).join(",")];
+      (rep.clean_negatives || []).forEach(function (n) {
+        const crit = n.match_type === "EXACT" ? "Campaign Negative Exact" : (n.match_type === "BROAD" ? "Campaign Negative Broad" : "Campaign Negative Phrase");
+        lines.push([rep.campaign_name, "", n.keyword, crit, "Paused", "VERIFIED_CONFLICT_FREE"].map(safeCsvCell).join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildConflictsMarkdown(rep) {
+      const s = rep.summary;
+      const out = [
+        "# Negative Keyword Conflict Audit — " + rep.campaign_name,
+        "- **Conflict Grade:** `" + rep.conflict_grade + "` (" + rep.status_label + ")",
+        "- **Active Keywords Blocked:** **" + s.blocked_positives_count + " / " + s.positives_analyzed + "** (`" + s.blocked_positives_pct + "%` · **" + rep.symbol + s.est_monthly_traffic_at_risk.toLocaleString() + "/mo** delivery at risk)",
+        "- **Conflicts Found:** `" + s.total_conflicts_count + "` (`" + s.broad_conflicts_count + "` BROAD · `" + s.phrase_conflicts_count + "` PHRASE · `" + s.exact_conflicts_count + "` EXACT)",
+        "- **Verified Conflict-Free Negatives Ready:** `" + s.clean_negatives_count + " / " + s.negatives_analyzed + "`",
+        "",
+        "## Silent Conflicts Found"
+      ];
+      if ((rep.conflicts || []).length) {
+        rep.conflicts.slice(0, 12).forEach(function (c) {
+          out.push("- `" + c.severity + "` Negative `" + c.negative_match_type + "` **" + c.negative_keyword + "** blocks `" + c.positive_match_type + "` **" + c.blocked_positive + "** -> " + c.recommended_fix);
+        });
+      } else {
+        out.push("- None! Every active keyword can serve cleanly.");
+      }
+      return out.join("\n");
+    }
+
+    function buildConflictsPrintHtml(rep) {
+      const s = rep.summary;
+      const rows = (rep.conflicts || []).map(function (c) {
+        return "<tr><td><code>" + escHtml(c.negative_keyword) + "</code> (" + escHtml(c.negative_match_type) + ")</td><td><code>" + escHtml(c.blocked_positive) + "</code> (" + escHtml(c.positive_match_type) + ")</td><td><strong>" + escHtml(c.severity) + "</strong></td><td>" + escHtml(c.recommended_fix) + "</td></tr>";
+      }).join("") || "<tr><td colspan='4'>Zero negative keyword conflicts found.</td></tr>";
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>Negative Keyword Conflict Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:960px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 18px;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} th{color:#94a3b8;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Negative Keyword Conflict Audit (Grade " + escHtml(rep.conflict_grade) + ")</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Blocked: " + s.blocked_positives_count + "/" + s.positives_analyzed + " (" + s.blocked_positives_pct + "%) · Delivery at Risk: " + escHtml(rep.symbol) + s.est_monthly_traffic_at_risk.toLocaleString() + "/mo · Safe Negatives: " + s.clean_negatives_count + "</p>" +
+        "<table><thead><tr><th>Conflicting Negative</th><th>Blocked Positive</th><th>Severity</th><th>Safe Fix</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free Conflict Audit · PAUSED Launch Default</p></div></body></html>";
+    }
+
+    let lastConflictReport = null;
+
+    function renderConflicts() {
+      const rep = detectNegativeConflicts({
+        campaign: document.getElementById("ncfCampaign").value,
+        agency: document.getElementById("ncfAgency").value,
+        currency: document.getElementById("ncfCurrency").value,
+        spend: document.getElementById("ncfSpend").value,
+        positivesRaw: document.getElementById("ncfPositives").value,
+        negativesRaw: document.getElementById("ncfNegatives").value
+      });
+      lastConflictReport = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("ncfBanner");
+      banner.className = "ncf-banner" + (s.blocked_positives_pct > 10 ? " ncf-crit" : (s.blocked_positives_count > 0 ? " ncf-warn" : ""));
+      document.getElementById("ncfBannerTitle").textContent = "Conflict Grade: " + rep.conflict_grade + " — " + rep.status_label;
+      document.getElementById("ncfBannerSub").textContent = "Checked " + s.negatives_analyzed + " negative(s) against " + s.positives_analyzed + " active keyword(s) using exact Google Ads BROAD / PHRASE / EXACT blocking rules.";
+      const badge = document.getElementById("ncfGradeBadge");
+      badge.textContent = "Grade " + rep.conflict_grade;
+      badge.style.color = s.blocked_positives_count === 0 ? "#6ee7b7" : (s.blocked_positives_pct <= 10 ? "#fcd34d" : "#fda4af");
+
+      document.getElementById("ncfKpiBlocked").textContent = s.blocked_positives_count + " / " + s.positives_analyzed + " (" + s.blocked_positives_pct + "%)";
+      document.getElementById("ncfKpiRisk").textContent = rep.symbol + s.est_monthly_traffic_at_risk.toLocaleString() + "/mo";
+      document.getElementById("ncfKpiTypes").textContent = s.broad_conflicts_count + "B · " + s.phrase_conflicts_count + "P · " + s.exact_conflicts_count + "E";
+      document.getElementById("ncfKpiClean").textContent = s.clean_negatives_count + " / " + s.negatives_analyzed;
+
+      document.getElementById("ncfConflictsBody").innerHTML = (rep.conflicts || []).map(function (c) {
+        const cls = c.severity === "CRITICAL" ? "ncf-badge-crit" : "ncf-badge-high";
+        return "<tr><td><code>" + escHtml(c.negative_keyword) + "</code> <span class='muted'>(" + escHtml(c.negative_match_type) + ")</span></td><td><code>" + escHtml(c.blocked_positive) + "</code> <span class='muted'>(" + escHtml(c.positive_match_type) + ")</span></td><td><span class='ncf-badge " + cls + "'>" + escHtml(c.severity) + "</span></td><td>" + escHtml(c.recommended_fix) + "</td></tr>";
+      }).join("") || "<tr><td colspan='4' style='color:#6ee7b7;'>Zero silent negative keyword conflicts detected — every active keyword can serve cleanly!</td></tr>";
+
+      document.getElementById("ncfCleanPills").innerHTML = (rep.clean_negatives || []).map(function (n) {
+        const fmt = n.match_type === "EXACT" ? "[" + n.keyword + "]" : (n.match_type === "PHRASE" ? '"' + n.keyword + '"' : n.keyword);
+        return "<span class='ncf-pill'>" + escHtml(n.match_type) + ": " + escHtml(fmt) + "</span>";
+      }).join("") || "<span class='muted'>No conflict-free negatives left.</span>";
+
+      document.getElementById("ncfMarkdownOut").value = buildConflictsMarkdown(rep);
+    }
+
+    function applyNcfPreset(key) {
+      const p = NCF_PRESETS[key] || NCF_PRESETS.local_clinic;
+      document.getElementById("ncfCampaign").value = p.campaign;
+      document.getElementById("ncfCurrency").value = p.currency;
+      document.getElementById("ncfSpend").value = p.spend;
+      document.getElementById("ncfPositives").value = p.positives;
+      document.getElementById("ncfNegatives").value = p.negatives;
+      document.querySelectorAll(".ncf-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-ncf-preset") === key);
+      });
+      renderConflicts();
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".ncf-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyNcfPreset(btn.getAttribute("data-ncf-preset")); });
+      });
+      ["ncfCampaign", "ncfAgency", "ncfCurrency", "ncfSpend", "ncfPositives", "ncfNegatives"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderConflicts);
+      });
+      document.getElementById("ncfRunBtn").addEventListener("click", renderConflicts);
+      document.getElementById("ncfDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastConflictReport) renderConflicts();
+        downloadText("stratamark-conflict-free-negatives.csv", buildConflictFreeCsv(lastConflictReport), "text/csv;charset=utf-8");
+        document.getElementById("ncfStatusMsg").textContent = "Downloaded verified conflict-free Google Ads Editor CSV (Status: Paused).";
+      });
+      document.getElementById("ncfDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastConflictReport) renderConflicts();
+        downloadText("stratamark-negative-conflict-audit.html", buildConflictsPrintHtml(lastConflictReport), "text/html;charset=utf-8");
+        document.getElementById("ncfStatusMsg").textContent = "Downloaded printable HTML/PDF Negative Keyword Conflict Report.";
+      });
+      document.getElementById("ncfCopyMdBtn").addEventListener("click", function () {
+        const md = document.getElementById("ncfMarkdownOut").value;
+        if (navigator.clipboard) navigator.clipboard.writeText(md);
+        document.getElementById("ncfStatusMsg").textContent = "Copied Markdown conflict audit summary to clipboard.";
+      });
+      document.getElementById("ncfApiVerifyBtn").addEventListener("click", async function () {
+        const statusEl = document.getElementById("ncfStatusMsg");
+        statusEl.textContent = "Verifying against live StrataMark AI REST API (POST /tools/negative-conflicts)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/negative-conflicts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              positive_keywords: document.getElementById("ncfPositives").value,
+              negative_keywords: document.getElementById("ncfNegatives").value,
+              currency: document.getElementById("ncfCurrency").value,
+              monthly_ad_spend: Number(document.getElementById("ncfSpend").value) || 3000,
+              campaign_name: document.getElementById("ncfCampaign").value,
+              agency_name: document.getElementById("ncfAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.conflict_audit) {
+            const a = data.conflict_audit;
+            statusEl.textContent = "Live API Verified (v" + data.version + "): Grade " + a.conflict_grade + " · " + a.summary.total_conflicts_count + " conflict(s) · " + a.summary.clean_negatives_count + " safe negatives ready.";
+          } else {
+            statusEl.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          statusEl.textContent = "Live API waking up or unreachable — client-side detector above stays 100% instant offline.";
+        }
+      });
+      applyNcfPreset("local_clinic");
+    }
+  </script>
+</body>
+</html>

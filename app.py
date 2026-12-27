@@ -95,6 +95,7 @@ from database.db import (
     record_campaign_signoff,
     revoke_workspace_api_key,
     run_workspace_anomaly_audit,
+    run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
     run_workspace_search_terms_audit,
     save_content_calendar_drafts,
@@ -127,12 +128,14 @@ from utils.exports import (
     build_billing_ledger_csv,
     build_campaign_signoffs_csv,
     build_cap_history_csv,
+    build_clean_negatives_conflict_free_csv,
     build_client_proposal_deck_html,
     build_compliance_audit_trail_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
     build_guardrail_status_badge_svg,
     build_instagram_calendar_csv,
+    build_negative_conflicts_audit_html,
     build_negative_keywords_csv,
     build_qbr_scorecard_csv,
     build_qbr_scorecard_html,
@@ -152,7 +155,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.64")
+init_sentry_telemetry(release="stratamark-ai@5.65")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -660,7 +663,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (13 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (15 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -791,6 +794,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-harvested-negatives.csv",
                     mime="text/csv",
                     key=f"dl_search_terms_negatives_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _ncf_doc = run_workspace_negative_conflict_audit(active_workspace_id, db_path=_db_path)
+                _ncf_html = build_negative_conflicts_audit_html(_ncf_doc, agency_name="StrataMark AI")
+                _ncf_csv = build_clean_negatives_conflict_free_csv(_ncf_doc)
+                st.download_button(
+                    "Download Negative Conflict Audit (HTML/PDF)",
+                    data=_ncf_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-negative-conflict-audit.html",
+                    mime="text/html",
+                    key=f"dl_negative_conflicts_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Verified Conflict-Free Negatives CSV",
+                    data=_ncf_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-conflict-free-negatives.csv",
+                    mime="text/csv",
+                    key=f"dl_negative_conflicts_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
