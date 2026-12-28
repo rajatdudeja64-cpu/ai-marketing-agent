@@ -90,6 +90,7 @@ from database.db import (
     evaluate_google_ads_pmax_audit,
     evaluate_google_ads_quality_score,
     evaluate_google_ads_schedule_geo,
+    evaluate_google_ads_shopping_feed,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
@@ -133,6 +134,7 @@ from database.db import (
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
+    run_workspace_shopping_feed_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_digest_schedule,
@@ -179,6 +181,8 @@ from utils.exports import (
     build_schedule_geo_editor_csv,
     build_search_terms_audit_html,
     build_search_terms_negatives_csv,
+    build_shopping_feed_csv,
+    build_shopping_feed_html,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
@@ -583,6 +587,41 @@ class WorkspacePmaxAuditRequest(BaseModel):
     separate_brand_search_campaign: bool = Field(default=True)
     reported_roas: float = Field(default=4.8, gt=0.0, le=50.0)
     campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicShoppingFeedRequest(BaseModel):
+    total_skus: int = Field(default=250, ge=1, le=500000)
+    disapproved_skus: int = Field(default=35, ge=0, le=500000)
+    missing_gtin_pct: float = Field(default=28.0, ge=0.0, le=100.0)
+    unoptimized_titles_pct: float = Field(default=45.0, ge=0.0, le=100.0)
+    zero_click_zombie_skus_pct: float = Field(default=38.0, ge=0.0, le=100.0)
+    price_mismatch_warnings: int = Field(default=12, ge=0, le=10000)
+    custom_labels_configured: bool = Field(default=False)
+    shipping_tax_configured: bool = Field(default=False)
+    out_of_stock_clicks_pct: float = Field(default=14.0, ge=0.0, le=100.0)
+    negative_keywords_active: bool = Field(default=False)
+    account_negatives_count: int = Field(default=0, ge=0, le=50000)
+    feed_sync_frequency: str = Field(default="manual", max_length=24)
+    monthly_ad_spend: float = Field(default=6000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    store_name: str = Field(default="Core Merchant Feed", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceShoppingFeedAuditRequest(BaseModel):
+    total_skus: int = Field(default=250, ge=1, le=500000)
+    disapproved_skus: int = Field(default=10, ge=0, le=500000)
+    missing_gtin_pct: float = Field(default=8.0, ge=0.0, le=100.0)
+    unoptimized_titles_pct: float = Field(default=20.0, ge=0.0, le=100.0)
+    zero_click_zombie_skus_pct: float = Field(default=22.0, ge=0.0, le=100.0)
+    price_mismatch_warnings: int = Field(default=1, ge=0, le=10000)
+    custom_labels_configured: bool = Field(default=True)
+    shipping_tax_configured: bool = Field(default=True)
+    out_of_stock_clicks_pct: float = Field(default=3.0, ge=0.0, le=100.0)
+    negative_keywords_active: bool = Field(default=True)
+    feed_sync_frequency: str = Field(default="daily", max_length=24)
+    store_name: str | None = Field(default=None, max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
@@ -1023,6 +1062,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "schedule_geo_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/schedule-geo.html",
                 "conversion_health_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conversion-health.html",
                 "pmax_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pmax-audit.html",
+                "shopping_feed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -2525,6 +2565,142 @@ async def workspace_pmax_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "pmax_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_shopping_feed_auditor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Shopping Feed & Merchant Center Disapproval Auditor (89th OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicShoppingFeedRequest(**body)
+        report = evaluate_google_ads_shopping_feed(
+            total_skus=req.total_skus,
+            disapproved_skus=req.disapproved_skus,
+            missing_gtin_pct=req.missing_gtin_pct,
+            unoptimized_titles_pct=req.unoptimized_titles_pct,
+            zero_click_zombie_skus_pct=req.zero_click_zombie_skus_pct,
+            price_mismatch_warnings=req.price_mismatch_warnings,
+            custom_labels_configured=req.custom_labels_configured,
+            shipping_tax_configured=req.shipping_tax_configured,
+            out_of_stock_clicks_pct=req.out_of_stock_clicks_pct,
+            negative_keywords_active=req.negative_keywords_active,
+            account_negatives_count=req.account_negatives_count,
+            feed_sync_frequency=req.feed_sync_frequency,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            store_name=req.store_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_shopping_feed_html(report, agency_name=req.agency_name)
+    csv_doc = build_shopping_feed_csv(report)
+    slug = safe_export_slug(report.get("store_name") or "shopping-feed-audit")
+    filename = f"{slug}-shopping-feed-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-shopping-feed-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "shopping_feed_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_shopping_feed_audit_post(request: Request) -> Response:
+    """90th OpenAPI Route Milestone: secret-free Google Ads Shopping Feed & Merchant Center Disapproval Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceShoppingFeedAuditRequest(**body)
+        report = run_workspace_shopping_feed_audit(
+            workspace_id=wid,
+            total_skus=req.total_skus,
+            disapproved_skus=req.disapproved_skus,
+            missing_gtin_pct=req.missing_gtin_pct,
+            unoptimized_titles_pct=req.unoptimized_titles_pct,
+            zero_click_zombie_skus_pct=req.zero_click_zombie_skus_pct,
+            price_mismatch_warnings=req.price_mismatch_warnings,
+            custom_labels_configured=req.custom_labels_configured,
+            shipping_tax_configured=req.shipping_tax_configured,
+            out_of_stock_clicks_pct=req.out_of_stock_clicks_pct,
+            negative_keywords_active=req.negative_keywords_active,
+            feed_sync_frequency=req.feed_sync_frequency,
+            store_name=req.store_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_shopping_feed_html(report, agency_name=req.agency_name)
+    csv_doc = build_shopping_feed_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-shopping-feed-audit.html"
+    log_activity(
+        "WORKSPACE_SHOPPING_FEED_AUDIT",
+        {
+            "workspace_id": wid,
+            "feed_score": report["feed_score"],
+            "feed_grade": report["feed_grade"],
+            "suspension_risk": report["suspension_risk_level"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-shopping-feed-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "shopping_feed_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -4684,6 +4860,7 @@ routes = [
     Route("/tools/schedule-geo-auditor", public_schedule_geo_auditor_post, methods=["POST"]),
     Route("/tools/conversion-health", public_conversion_health_post, methods=["POST"]),
     Route("/tools/pmax-auditor", public_pmax_auditor_post, methods=["POST"]),
+    Route("/tools/shopping-feed-auditor", public_shopping_feed_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -4757,6 +4934,7 @@ routes = [
     Route("/workspaces/{workspace_id}/schedule-geo-audit", workspace_schedule_geo_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/conversion-health-audit", workspace_conversion_health_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/pmax-audit", workspace_pmax_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/shopping-feed-audit", workspace_shopping_feed_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Shopping Feed &amp; Merchant Center Disapproval Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Audit your Google Merchant Center &amp; Shopping Feed in 30 seconds free. Detect SKU disapproval leaks, Misrepresentation suspension risk, missing GTINs, out-of-stock paid click burn, and Zombie SKUs across USD, GBP, EUR, and INR — plus export a PAUSED-Review Guardrail CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html" />
+  <meta property="og:title" content="Google Ads Shopping Feed &amp; Merchant Center Disapproval Auditor — StrataMark AI" />
+  <meta property="og:description" content="Stop bleeding Shopping ad spend on disapproved SKUs, price mismatches, out-of-stock PDPs, and zero-click Zombie products. Audit all 6 GMC guardrails free." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Shopping Feed & Merchant Center Disapproval Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html",
+        "description": "Free zero-login Google Merchant Center and Shopping Feed guardrail auditor scoring SKU disapprovals, price/availability suspension risk, GTIN & search-matched titles, out-of-stock click bleed, Zombie SKU bloat, and Shopping negative shields with PAUSED-Review CSV and white-label HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do price and availability mismatches trigger Google Merchant Center suspensions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When your product feed price, shipping rate, or stock status differs from your live checkout page, Google Merchant Center flags items as disapproved and can suspend the entire account for Misrepresentation. Syncing real-time Content API feeds with matching JSON-LD schema prevents suspension."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do Zero-Click Zombie SKUs hurt Google Shopping and PMax performance?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When 30% to 60% of a catalog receives zero clicks over 30 days, algorithms dilute spend across unoptimized items instead of high-margin bestsellers. Tagging SKUs with custom_label_0 (Gross Margin) and custom_label_1 (Hero vs. Zombie) keeps budget focused on profitable products."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .sf-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .sf-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .sf-field input, .sf-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .sf-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .sf-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .sf-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .sf-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .sf-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .sf-banner.sf-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .sf-banner.sf-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .sf-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .sf-table th, .sf-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .sf-table th { color:#94a3b8; background:#091120; }
+    .sf-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .sf-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .sf-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="shopping-audit.html" class="active">Shopping Feed Auditor</a>
+        <a href="pmax-audit.html">PMax Auditor</a>
+        <a href="conversion-health.html">Conversion Health</a>
+        <a href="schedule-geo.html">Geo &amp; Dayparting</a>
+        <a href="ad-groups.html">STAG Grader</a>
+        <a href="ad-assets.html">Ad Assets Grader</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">39th Free Page · 90 OpenAPI Routes Milestone · 780 CI Tests · Zero Login</span>
+      <h1>Google Ads Shopping Feed &amp; Merchant Center Disapproval Auditor</h1>
+      <p class="hero-sub">
+        Catch <strong>GMC SKU disapprovals</strong>, <strong>price/availability Misrepresentation risks</strong>,
+        <strong>missing GTINs</strong>, <strong>out-of-stock paid click bleed</strong>, and <strong>Zombie SKU bloat</strong> in 30 seconds —
+        then export a strictly <strong>PAUSED-Review</strong> Feed Remediation CSV + printable white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Shopping feed presets">
+        <button type="button" class="sf-preset-btn active" data-sf-preset="disapproved_dtc">Preset: Disapproved D2C Store (High Risk · USD)</button>
+        <button type="button" class="sf-preset-btn" data-sf-preset="uk_shopify_feed">Preset: UK Shopify Feed Partial Locks (GBP)</button>
+        <button type="button" class="sf-preset-btn" data-sf-preset="locked_merchant_in">Preset: Clean Merchant Center Feed (A+ · INR)</button>
+      </div>
+
+      <div class="sf-grid">
+        <div class="sf-field">
+          <label for="sfStore">Store / Merchant Feed Name</label>
+          <input id="sfStore" type="text" value="ApexGear D2C — US Merchant Feed" maxlength="120" />
+        </div>
+        <div class="sf-field">
+          <label for="sfAgency">Agency / Prepared By</label>
+          <input id="sfAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="sf-field">
+          <label for="sfCurrency">Currency</label>
+          <select id="sfCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="sf-field">
+          <label for="sfSpend">Monthly Shopping Ad Spend</label>
+          <input id="sfSpend" type="number" min="100" step="100" value="8000" />
+        </div>
+        <div class="sf-field">
+          <label for="sfTotalSkus">Total Catalog SKUs</label>
+          <input id="sfTotalSkus" type="number" min="1" max="500000" value="420" />
+        </div>
+        <div class="sf-field">
+          <label for="sfDisapproved">Disapproved SKUs in GMC</label>
+          <input id="sfDisapproved" type="number" min="0" max="500000" value="68" />
+        </div>
+        <div class="sf-field">
+          <label for="sfPriceWarns">Price / Availability Mismatches</label>
+          <input id="sfPriceWarns" type="number" min="0" max="10000" value="18" />
+        </div>
+        <div class="sf-field">
+          <label for="sfMissingGtin">Missing GTIN / MPN (%)</label>
+          <input id="sfMissingGtin" type="number" min="0" max="100" step="0.5" value="34" />
+        </div>
+        <div class="sf-field">
+          <label for="sfUnoptTitles">Unoptimized Titles (%)</label>
+          <input id="sfUnoptTitles" type="number" min="0" max="100" step="0.5" value="52" />
+        </div>
+        <div class="sf-field">
+          <label for="sfZombie">Zero-Click Zombie SKUs (%)</label>
+          <input id="sfZombie" type="number" min="0" max="100" step="0.5" value="44" />
+        </div>
+        <div class="sf-field">
+          <label for="sfOos">Out-of-Stock Paid Clicks (%)</label>
+          <input id="sfOos" type="number" min="0" max="100" step="0.5" value="16" />
+        </div>
+        <div class="sf-field">
+          <label for="sfNegs">Account / Shared Negative Keywords</label>
+          <input id="sfNegs" type="number" min="0" max="50000" value="0" />
+        </div>
+        <div class="sf-field">
+          <label for="sfSync">Feed Sync Frequency</label>
+          <select id="sfSync">
+            <option value="manual">Manual CSV / Sheet Upload</option>
+            <option value="weekly">Weekly Scheduled Fetch</option>
+            <option value="daily">Daily Scheduled Fetch</option>
+            <option value="realtime_api">Real-Time Content API</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sf-checks">
+        <label><input id="sfShippingTax" type="checkbox" /> GMC Shipping &amp; Tax Rates Verified</label>
+        <label><input id="sfCustomLabels" type="checkbox" /> Profit Margin / Hero Custom Labels Active</label>
+        <label><input id="sfNegsActive" type="checkbox" /> Shopping Negative Keyword List Attached</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="sfRunBtn">Run 6-Pillar Shopping Feed Audit</button>
+        <button type="button" class="btn-outline" id="sfCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="sfPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="sfCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="sfApiVerifyBtn">Verify via Live 90-Route REST API</button>
+      </div>
+      <div id="sfStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="sfResultsCard">
+      <div id="sfBanner" class="sf-banner">
+        <div>
+          <strong id="sfGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (24/100) — CRITICAL GMC &amp; FEED BLEED</strong>
+          <div id="sfSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Merchant Center Guardrails Locked</div>
+        </div>
+        <div id="sfRiskPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Suspension Risk: High — GMC Suspension Risk</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Eligible vs. Disapproved SKUs</span><strong id="sfKpiSkus" class="roi-cyan">352 / 420 (16.2% off)</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="sfKpiWaste" class="roi-green">$3,840/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="sfKpiAnnual" class="roi-cyan">$46,080/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="sfKpiCap" class="roi-green">$263.16/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Merchant Center &amp; Feed Guardrail Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="sf-table">
+          <thead><tr><th>Merchant Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="sfPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Remediation Checklist</h2>
+      <ul id="sfFixesList" class="sf-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="sfMdBox" class="sf-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Need Hard Spend Caps + Automated PAUSED Campaign Launches?</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI runs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Explore our full toolkit via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="pmax-audit.html" class="btn-outline">Audit PMax Brand Cannibalization</a>
+        <a href="tools.html" class="btn-outline">Browse All Free Audit Tools</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 90 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SF_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const SF_PRESETS = {
+      disapproved_dtc: {
+        store_name: "ApexGear D2C — US Merchant Feed",
+        currency: "USD",
+        monthly_ad_spend: 8000,
+        total_skus: 420,
+        disapproved_skus: 68,
+        price_mismatch_warnings: 18,
+        missing_gtin_pct: 34,
+        unoptimized_titles_pct: 52,
+        zero_click_zombie_skus_pct: 44,
+        out_of_stock_clicks_pct: 16,
+        account_negatives_count: 0,
+        feed_sync_frequency: "manual",
+        shipping_tax_configured: false,
+        custom_labels_configured: false,
+        negative_keywords_active: false
+      },
+      uk_shopify_feed: {
+        store_name: "ThamesHome Living — UK Shopify Feed",
+        currency: "GBP",
+        monthly_ad_spend: 4500,
+        total_skus: 650,
+        disapproved_skus: 16,
+        price_mismatch_warnings: 2,
+        missing_gtin_pct: 12,
+        unoptimized_titles_pct: 28,
+        zero_click_zombie_skus_pct: 29,
+        out_of_stock_clicks_pct: 3.5,
+        account_negatives_count: 30,
+        feed_sync_frequency: "daily",
+        shipping_tax_configured: true,
+        custom_labels_configured: true,
+        negative_keywords_active: true
+      },
+      locked_merchant_in: {
+        store_name: "KalaCraft Direct — India Clean GMC",
+        currency: "INR",
+        monthly_ad_spend: 350000,
+        total_skus: 320,
+        disapproved_skus: 0,
+        price_mismatch_warnings: 0,
+        missing_gtin_pct: 2,
+        unoptimized_titles_pct: 8,
+        zero_click_zombie_skus_pct: 10,
+        out_of_stock_clicks_pct: 0.5,
+        account_negatives_count: 140,
+        feed_sync_frequency: "realtime_api",
+        shipping_tax_configured: true,
+        custom_labels_configured: true,
+        negative_keywords_active: true
+      }
+    };
+
+    function sfEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sfSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateShoppingFeed(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!SF_SYMS[cur]) cur = "USD";
+      const sym = SF_SYMS[cur];
+
+      const totalSkus = Math.max(1, Math.min(500000, Math.round(Number(cfg.total_skus || 1))));
+      const disSkus = Math.max(0, Math.min(totalSkus, Math.round(Number(cfg.disapproved_skus || 0))));
+      const eligSkus = totalSkus - disSkus;
+      const disRate = Math.round((disSkus / totalSkus) * 1000) / 10;
+
+      const gtinMiss = Math.max(0, Math.min(100, Number(cfg.missing_gtin_pct || 0)));
+      const titleUnopt = Math.max(0, Math.min(100, Number(cfg.unoptimized_titles_pct || 0)));
+      const zombiePct = Math.max(0, Math.min(100, Number(cfg.zero_click_zombie_skus_pct || 0)));
+      const priceWarns = Math.max(0, Math.min(10000, Math.round(Number(cfg.price_mismatch_warnings || 0))));
+      const oosPct = Math.max(0, Math.min(100, Number(cfg.out_of_stock_clicks_pct || 0)));
+      const negCnt = Math.max(0, Math.min(50000, Math.round(Number(cfg.account_negatives_count || 0))));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 6000));
+
+      const allowedSync = ["realtime_api", "daily", "weekly", "manual"];
+      let syncFreq = String(cfg.feed_sync_frequency || "manual").trim().toLowerCase();
+      if (allowedSync.indexOf(syncFreq) === -1) syncFreq = "manual";
+
+      const shipTax = Boolean(cfg.shipping_tax_configured);
+      const customLbl = Boolean(cfg.custom_labels_configured);
+      const negsAct = Boolean(cfg.negative_keywords_active);
+      const storeName = String(cfg.store_name || "Core Merchant Feed").trim().slice(0, 120) || "Core Merchant Feed";
+
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. GMC Disapprovals
+      let p1Score = 25, p1Status = "PASS", p1Detail = "";
+      if (disRate === 0) {
+        p1Detail = "All " + totalSkus.toLocaleString() + " SKUs active and eligible in Google Merchant Center (0% disapproval rate).";
+      } else if (disRate <= 3) {
+        p1Score = 20; p1Status = "WARN";
+        p1Detail = disSkus.toLocaleString() + "/" + totalSkus.toLocaleString() + " SKUs (" + disRate.toFixed(1) + "%) disapproved — clean up diagnostics before scaling spend.";
+        fixes.push("Resolve " + disSkus.toLocaleString() + " disapproved SKUs in GMC Diagnostics to restore 100% Shopping catalog coverage.");
+        csvRows.push({ rule_type: "GMC Disapproval Cleanup", attribute: "status_diagnostics", scope: "Feed", action: "Audit & fix " + disSkus + " disapproved SKUs" });
+        rawWaste += Math.min(0.14, (disRate / 100) * 0.45);
+      } else if (disRate <= 10) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = disSkus.toLocaleString() + "/" + totalSkus.toLocaleString() + " SKUs (" + disRate.toFixed(1) + "%) disapproved — hurting impression share & Smart Bidding volume.";
+        fixes.push("Fix " + disSkus.toLocaleString() + " disapproved Merchant Center items (" + disRate.toFixed(1) + "% of catalog) under PAUSED review before increasing Shopping caps.");
+        csvRows.push({ rule_type: "GMC Disapproval Cleanup", attribute: "status_diagnostics", scope: "Feed", action: "Remediate " + disSkus + " disapproved SKUs (" + disRate.toFixed(1) + "%)" });
+        rawWaste += Math.min(0.14, (disRate / 100) * 0.45);
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL: " + disSkus.toLocaleString() + "/" + totalSkus.toLocaleString() + " SKUs (" + disRate.toFixed(1) + "%) disapproved — severe Merchant Center eligibility bleed.";
+        fixes.push("Halt budget increases and fix " + disSkus.toLocaleString() + " disapproved SKUs (" + disRate.toFixed(1) + "%) immediately to prevent GMC account suspension.");
+        csvRows.push({ rule_type: "CRITICAL GMC Disapprovals", attribute: "status_diagnostics", scope: "Account", action: "Pause feed scaling & remediate " + disSkus + " disapproved SKUs" });
+        rawWaste += Math.min(0.14, (disRate / 100) * 0.45);
+      }
+      pillars.push({ pillar: "GMC Disapproval & Catalog Eligibility", score: p1Score, max_score: 25, status: p1Status, detail: p1Detail });
+
+      // 2. Price mismatch & suspension shield
+      let p2Score = 20, p2Status = "PASS", p2Detail = "", suspRisk = "Low";
+      if (priceWarns === 0 && shipTax) {
+        p2Detail = "Zero price/availability mismatches and verified GMC shipping & tax settings protect against Misrepresentation suspensions.";
+      } else if (priceWarns <= 3 && shipTax) {
+        p2Score = 12; p2Status = "WARN"; suspRisk = "Elevated";
+        p2Detail = priceWarns + " price/availability mismatch warning(s) detected — enable Automatic Item Updates & verify JSON-LD schema.";
+        fixes.push("Clear " + priceWarns + " price/availability mismatch warnings via structured JSON-LD Product markup & GMC Automatic Item Updates.");
+        csvRows.push({ rule_type: "Price/Schema Sync", attribute: "price / availability", scope: "Feed", action: "Sync PDP JSON-LD schema for " + priceWarns + " mismatch warnings" });
+        rawWaste += Math.min(0.10, priceWarns * 0.008);
+      } else {
+        p2Score = (priceWarns > 5 && !shipTax) ? 4 : (!shipTax ? 6 : 8);
+        p2Status = "FAIL"; suspRisk = "High — GMC Suspension Risk";
+        p2Detail = "HIGH SUSPENSION RISK: " + priceWarns + " price/availability mismatches" + (!shipTax ? " + missing GMC shipping/tax table!" : " across live PDPs!");
+        fixes.push("Configure exact Merchant Center shipping & tax rates AND fix PDP vs. feed price/availability schema before running live Shopping ads.");
+        csvRows.push({ rule_type: "Suspension Shield", attribute: "shipping / tax / price", scope: "Account", action: "Lock shipping & tax tables + fix price mismatch schema" });
+        rawWaste += (!shipTax ? 0.06 : 0) + Math.min(0.10, priceWarns * 0.008);
+      }
+      pillars.push({ pillar: "Price Mismatch & GMC Suspension Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. GTIN & Titles
+      let p3Score = 15, p3Status = "PASS", p3Detail = "";
+      if (gtinMiss <= 5 && titleUnopt <= 15) {
+        p3Detail = "Strong identifiers (" + gtinMiss.toFixed(1) + "% missing GTIN) & buyer-intent titles (" + titleUnopt.toFixed(1) + "% unoptimized).";
+      } else if (gtinMiss <= 20 && titleUnopt <= 35) {
+        p3Score = 10; p3Status = "WARN";
+        p3Detail = gtinMiss.toFixed(1) + "% SKUs missing GTIN and " + titleUnopt.toFixed(1) + "% titles missing Brand + Type + Size/Color attributes.";
+        fixes.push("Backfill manufacturer GTIN/MPN values and rewrite top-spend Shopping titles as Brand + Product Type + Core Attributes (<=150 chars).");
+        csvRows.push({ rule_type: "Title & GTIN Enrichment", attribute: "title / gtin", scope: "Supplemental Feed", action: "Apply Brand + Product Type + Attribute title rule & backfill GTINs" });
+        rawWaste += Math.min(0.12, (gtinMiss / 100) * 0.08 + (titleUnopt / 100) * 0.10);
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = gtinMiss.toFixed(1) + "% missing GTIN & " + titleUnopt.toFixed(1) + "% generic titles — matching broad low-intent queries instead of ready buyers.";
+        fixes.push("Build a Supplemental Feed fixing " + gtinMiss.toFixed(1) + "% missing GTINs and restructuring " + titleUnopt.toFixed(1) + "% generic product titles with buyer keywords.");
+        csvRows.push({ rule_type: "Title & GTIN Enrichment", attribute: "title / gtin", scope: "Supplemental Feed", action: "Enrich " + Math.round(gtinMiss) + "% missing GTINs & " + Math.round(titleUnopt) + "% weak titles" });
+        rawWaste += Math.min(0.12, (gtinMiss / 100) * 0.08 + (titleUnopt / 100) * 0.10);
+      }
+      pillars.push({ pillar: "GTIN Identifiers & Search-Matched Titles", score: p3Score, max_score: 15, status: p3Status, detail: p3Detail });
+
+      // 4. OOS & Feed Sync
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      const fastSync = (syncFreq === "realtime_api" || syncFreq === "daily");
+      if (oosPct <= 1 && fastSync) {
+        p4Detail = "Clean stock sync (" + syncFreq + ") with minimal out-of-stock click bleed (" + oosPct.toFixed(1) + "%).";
+      } else if (oosPct <= 5 && fastSync) {
+        p4Score = 10; p4Status = "WARN";
+        p4Detail = oosPct.toFixed(1) + "% of paid Shopping clicks hitting out-of-stock PDPs despite " + syncFreq + " sync — move top sellers to Content API.";
+        fixes.push("Eliminate " + oosPct.toFixed(1) + "% out-of-stock paid clicks via real-time Content API inventory sync or automated GMC exclusion rules.");
+        csvRows.push({ rule_type: "OOS Inventory Guardrail", attribute: "availability", scope: "Feed Sync", action: "Upgrade to Content API real-time availability sync" });
+        rawWaste += Math.min(0.18, (oosPct / 100) * 0.90);
+      } else {
+        p4Score = 4; p4Status = "FAIL";
+        p4Detail = oosPct.toFixed(1) + "% paid clicks landing on Out-of-Stock pages with `" + syncFreq + "` sync — 100% dead ad spend.";
+        fixes.push("Switch from `" + syncFreq + "` feed uploads to daily/Content API sync and auto-pause out-of-stock variants (stopping " + oosPct.toFixed(1) + "% dead click burn).");
+        csvRows.push({ rule_type: "OOS Inventory Guardrail", attribute: "availability", scope: "Feed Sync", action: "Replace " + syncFreq + " upload with realtime_api / daily sync" });
+        rawWaste += Math.min(0.18, (oosPct / 100) * 0.90 + (!fastSync ? 0.04 : 0));
+      }
+      pillars.push({ pillar: "Out-of-Stock Bleed & Feed Sync Cadence", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Zombie SKUs & Margin Custom Labels
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (zombiePct <= 15 && customLbl) {
+        p5Detail = "Profit-margin custom_label_0..4 active with lean zombie SKU ratio (" + zombiePct.toFixed(1) + "%).";
+      } else if (zombiePct <= 35 && customLbl) {
+        p5Score = 10; p5Status = "WARN";
+        p5Detail = "Custom labels active, but " + zombiePct.toFixed(1) + "% zero-click Zombie SKUs should be split into a low-tROAS catch-all campaign.";
+        fixes.push("Segment " + zombiePct.toFixed(1) + "% zero-click Zombie SKUs via custom_label_1 into a capped PAUSED catch-all test campaign.");
+        csvRows.push({ rule_type: "Zombie SKU Segmentation", attribute: "custom_label_1", scope: "Campaign Split", action: "Split " + Math.round(zombiePct) + "% zero-click SKUs into capped catch-all" });
+        rawWaste += Math.min(0.12, Math.max(0, (zombiePct - 15) / 100) * 0.12);
+      } else if (customLbl) {
+        p5Score = 7; p5Status = "WARN";
+        p5Detail = "High Zombie SKU bloat (" + zombiePct.toFixed(1) + "%) diluting product group signals despite custom labels.";
+        fixes.push("Isolate " + zombiePct.toFixed(1) + "% zero-click Zombie SKUs out of Hero/Bestseller product groups so high-margin SKUs keep impression share.");
+        csvRows.push({ rule_type: "Zombie SKU Isolation", attribute: "custom_label_1", scope: "Campaign Split", action: "Exclude " + Math.round(zombiePct) + "% zombie SKUs from Hero Shopping campaign" });
+        rawWaste += Math.min(0.12, Math.max(0, (zombiePct - 15) / 100) * 0.12);
+      } else {
+        p5Score = 4; p5Status = "FAIL";
+        p5Detail = "No margin/bestseller custom_label_0..4 configured and " + zombiePct.toFixed(1) + "% Zombie SKUs — low-margin items cannibalize budget.";
+        fixes.push("Tag SKUs with custom_label_0 (High/Med/Low Gross Margin) and custom_label_1 (Hero vs. Zombie) so bids track actual profit.");
+        csvRows.push({ rule_type: "Profit Margin Custom Labels", attribute: "custom_label_0 / custom_label_1", scope: "Supplemental Feed", action: "Tag Gross Margin tiers & Hero vs. Zombie SKUs" });
+        rawWaste += Math.min(0.12, 0.06 + Math.max(0, (zombiePct - 15) / 100) * 0.12);
+      }
+      pillars.push({ pillar: "Zombie SKU Hygiene & Margin Custom Labels", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Negative Keywords
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (negsAct && negCnt >= 50) {
+        p6Detail = "Active negative keyword shields (" + negCnt.toLocaleString() + " blockers) filtering non-buyer Shopping search terms.";
+      } else if (negsAct || negCnt >= 20) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial negative coverage (" + negCnt.toLocaleString() + " blockers) — expand list to 50+ non-buyer/DIY/free/parts exclusions.";
+        fixes.push("Expand Shopping negative keyword library from " + negCnt + " to 50+ blockers (free, diy, repair, manual, jobs, cheap, used).");
+        csvRows.push({ rule_type: "Shopping Negative Shield", attribute: "negative_keyword_list", scope: "Campaign", action: "Apply 50+ non-buyer Shopping negative keywords" });
+        rawWaste += 0.04;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "Zero/minimal Shopping negative keywords (" + negCnt + ") — paying for informational, repair, used & free-bie clicks.";
+        fixes.push("Attach a shared 50+ Shopping negative keyword list (free, used, manual, repair, parts, wholesale, pdf) before enabling spend.");
+        csvRows.push({ rule_type: "Shopping Negative Shield", attribute: "negative_keyword_list", scope: "Account / Campaign", action: "Attach 50+ shared Shopping negative blocker pack" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Shopping Query Negative Keyword Shield", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Google Merchant Center & Shopping Feed guardrails pass — keep PAUSED-first review on new SKU batch uploads and monitor GMC diagnostics weekly.");
+        csvRows.push({ rule_type: "Weekly GMC Health Check", attribute: "feed_diagnostics", scope: "Account", action: "Maintain 0% disapprovals & realtime_api sync" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL GMC & FEED BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "MERCHANT CENTER LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "STRONG SHOPPING FEED"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR FEED LEAKS"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "FEED & MARGIN DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HEAVY SHOPPING WASTE"; }
+
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        store_name: storeName,
+        currency: cur,
+        symbol: sym,
+        feed_score: score,
+        feed_grade: grade,
+        status_label: statusLabel,
+        suspension_risk_level: suspRisk,
+        summary: {
+          total_skus: totalSkus,
+          disapproved_skus: disSkus,
+          active_eligible_skus: eligSkus,
+          disapproval_rate_pct: disRate,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildShoppingFeedCsv(report) {
+      const lines = ["Merchant Store,Rule Type,Feed Attribute,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          sfSafeCsvCell(report.store_name),
+          sfSafeCsvCell(r.rule_type),
+          sfSafeCsvCell(r.attribute),
+          sfSafeCsvCell(r.scope),
+          sfSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildShoppingFeedMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Shopping Feed & Merchant Center Guardrail Audit — " + report.store_name,
+        "",
+        "- **Feed Health Score:** " + report.feed_score + "/100 (Grade **" + report.feed_grade + "** — " + report.status_label + ")",
+        "- **GMC Suspension Risk:** " + report.suspension_risk_level,
+        "- **Catalog Eligibility:** " + s.active_eligible_skus.toLocaleString() + " / " + s.total_skus.toLocaleString() + " active SKUs (" + s.disapproval_rate_pct.toFixed(1) + "% disapproved)",
+        "- **Estimated Reclaimable Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Merchant Center Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Remediation Checklist");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildShoppingFeedPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = sfEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + sfEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + sfEscHtml(p.status) + "</strong></td><td>" + sfEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + sfEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Shopping Feed Audit — " + sfEscHtml(report.store_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Shopping Feed &amp; Merchant Center Audit</h1><p><strong>Store:</strong> " + sfEscHtml(report.store_name) + " · <strong>Grade:</strong> " + sfEscHtml(report.feed_grade) + " (" + report.feed_score + "/100) · <strong>Suspension Risk:</strong> " + sfEscHtml(report.suspension_risk_level) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Eligible SKUs</div><strong>" + s.active_eligible_skus.toLocaleString() + " / " + s.total_skus.toLocaleString() + "</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + sfEscHtml(report.symbol) + s.estimated_monthly_waste.toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + sfEscHtml(report.symbol) + s.estimated_annual_waste.toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + sfEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        store_name: document.getElementById("sfStore").value,
+        agency_name: document.getElementById("sfAgency").value || "StrataMark AI",
+        currency: document.getElementById("sfCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("sfSpend").value || 6000),
+        total_skus: Number(document.getElementById("sfTotalSkus").value || 250),
+        disapproved_skus: Number(document.getElementById("sfDisapproved").value || 0),
+        price_mismatch_warnings: Number(document.getElementById("sfPriceWarns").value || 0),
+        missing_gtin_pct: Number(document.getElementById("sfMissingGtin").value || 0),
+        unoptimized_titles_pct: Number(document.getElementById("sfUnoptTitles").value || 0),
+        zero_click_zombie_skus_pct: Number(document.getElementById("sfZombie").value || 0),
+        out_of_stock_clicks_pct: Number(document.getElementById("sfOos").value || 0),
+        account_negatives_count: Number(document.getElementById("sfNegs").value || 0),
+        feed_sync_frequency: document.getElementById("sfSync").value,
+        shipping_tax_configured: document.getElementById("sfShippingTax").checked,
+        custom_labels_configured: document.getElementById("sfCustomLabels").checked,
+        negative_keywords_active: document.getElementById("sfNegsActive").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateShoppingFeed(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("sfBanner");
+        banner.className = "sf-banner" + (latestReport.feed_score >= 85 ? "" : (latestReport.feed_score >= 60 ? " sf-warn" : " sf-crit"));
+        document.getElementById("sfGradeText").textContent = "Grade: " + latestReport.feed_grade + " (" + latestReport.feed_score + "/100) — " + latestReport.status_label;
+        document.getElementById("sfSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Merchant Center Guardrails Locked";
+        const riskEl = document.getElementById("sfRiskPill");
+        riskEl.textContent = "Suspension Risk: " + latestReport.suspension_risk_level;
+        riskEl.style.color = latestReport.suspension_risk_level === "Low" ? "#6ee7b7" : (latestReport.suspension_risk_level === "Elevated" ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("sfKpiSkus").textContent = s.active_eligible_skus.toLocaleString() + " / " + s.total_skus.toLocaleString() + " (" + s.disapproval_rate_pct.toFixed(1) + "% off)";
+        document.getElementById("sfKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("sfKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("sfKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("sfPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + sfEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + sfEscHtml(p.status) + "</td><td>" + sfEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("sfFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + sfEscHtml(fx) + "</li>").join("");
+        document.getElementById("sfMdBox").value = buildShoppingFeedMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = SF_PRESETS[key];
+        if (!p) return;
+        document.getElementById("sfStore").value = p.store_name;
+        document.getElementById("sfCurrency").value = p.currency;
+        document.getElementById("sfSpend").value = p.monthly_ad_spend;
+        document.getElementById("sfTotalSkus").value = p.total_skus;
+        document.getElementById("sfDisapproved").value = p.disapproved_skus;
+        document.getElementById("sfPriceWarns").value = p.price_mismatch_warnings;
+        document.getElementById("sfMissingGtin").value = p.missing_gtin_pct;
+        document.getElementById("sfUnoptTitles").value = p.unoptimized_titles_pct;
+        document.getElementById("sfZombie").value = p.zero_click_zombie_skus_pct;
+        document.getElementById("sfOos").value = p.out_of_stock_clicks_pct;
+        document.getElementById("sfNegs").value = p.account_negatives_count;
+        document.getElementById("sfSync").value = p.feed_sync_frequency;
+        document.getElementById("sfShippingTax").checked = p.shipping_tax_configured;
+        document.getElementById("sfCustomLabels").checked = p.custom_labels_configured;
+        document.getElementById("sfNegsActive").checked = p.negative_keywords_active;
+        document.querySelectorAll("[data-sf-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-sf-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-sf-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-sf-preset")));
+      });
+      document.getElementById("sfRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("sfCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildShoppingFeedCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "shopping-feed-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("sfPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildShoppingFeedPrintHtml(latestReport, document.getElementById("sfAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("sfCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("sfMdBox").value);
+          document.getElementById("sfStatusMsg").textContent = "Copied Markdown Shopping Feed Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("sfStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("sfApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("sfStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/shopping-feed-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/shopping-feed-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.shopping_feed_audit) {
+            msg.textContent = "Live API v" + data.version + " verified: Grade " + data.shopping_feed_audit.feed_grade + " (" + data.shopping_feed_audit.feed_score + "/100) · Suspension Risk: " + data.shopping_feed_audit.suspension_risk_level;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("disapproved_dtc");
+    }
+  </script>
+</body>
+</html>

@@ -104,6 +104,7 @@ from database.db import (
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
+    run_workspace_shopping_feed_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
     seed_calm_instagram_schedule,
@@ -160,6 +161,8 @@ from utils.exports import (
     build_schedule_geo_editor_csv,
     build_search_terms_audit_html,
     build_search_terms_negatives_csv,
+    build_shopping_feed_csv,
+    build_shopping_feed_html,
     build_webhook_deliveries_csv,
     build_weekly_executive_digest_html,
     build_workspace_anomaly_audit_html,
@@ -173,7 +176,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.71")
+init_sentry_telemetry(release="stratamark-ai@5.72")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -681,7 +684,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (27 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (29 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -945,6 +948,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-pmax-guardrails-paused.csv",
                     mime="text/csv",
                     key=f"dl_pmax_audit_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _sf_doc = run_workspace_shopping_feed_audit(active_workspace_id, db_path=_db_path)
+                _sf_html = build_shopping_feed_html(_sf_doc, agency_name="StrataMark AI")
+                _sf_csv = build_shopping_feed_csv(_sf_doc)
+                st.download_button(
+                    "Download Shopping Feed & GMC Disapproval Audit (HTML/PDF)",
+                    data=_sf_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-shopping-feed-audit.html",
+                    mime="text/html",
+                    key=f"dl_shopping_feed_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Shopping Feed Guardrails CSV",
+                    data=_sf_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-shopping-feed-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_shopping_feed_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

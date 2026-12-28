@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 38,
+            "seo_pages_count": 39,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 760,
+            "automated_ci_tests_count": 780,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -9132,6 +9132,328 @@ def run_workspace_pmax_audit(
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_FEED_SYNC_FREQS: tuple[str, ...] = ("realtime_api", "daily", "weekly", "manual")
+
+
+def evaluate_google_ads_shopping_feed(
+    total_skus: int = 250,
+    disapproved_skus: int = 35,
+    missing_gtin_pct: float = 28.0,
+    unoptimized_titles_pct: float = 45.0,
+    zero_click_zombie_skus_pct: float = 38.0,
+    price_mismatch_warnings: int = 12,
+    custom_labels_configured: bool = False,
+    shipping_tax_configured: bool = False,
+    out_of_stock_clicks_pct: float = 14.0,
+    negative_keywords_active: bool = False,
+    account_negatives_count: int = 0,
+    feed_sync_frequency: str = "manual",
+    monthly_ad_spend: float = 6000.0,
+    currency: str = "USD",
+    store_name: str = "Core Merchant Feed",
+) -> dict:
+    """Deterministic Google Ads Shopping Feed & Merchant Center Disapproval Guardrail Auditor (Stage 5.72)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    skus_total = max(1, min(500000, int(total_skus or 1)))
+    skus_disapproved = max(0, min(skus_total, int(disapproved_skus or 0)))
+    skus_eligible = skus_total - skus_disapproved
+    disapproval_rate_pct = round((skus_disapproved / skus_total) * 100.0, 1)
+
+    gtin_miss = max(0.0, min(100.0, float(missing_gtin_pct or 0.0)))
+    title_unopt = max(0.0, min(100.0, float(unoptimized_titles_pct or 0.0)))
+    zombie_pct = max(0.0, min(100.0, float(zero_click_zombie_skus_pct or 0.0)))
+    price_warns = max(0, min(10000, int(price_mismatch_warnings or 0)))
+    oos_pct = max(0.0, min(100.0, float(out_of_stock_clicks_pct or 0.0)))
+    neg_cnt = max(0, min(50000, int(account_negatives_count or 0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 6000.0))
+
+    sync_freq = str(feed_sync_frequency or "manual").strip().lower()
+    if sync_freq not in SUPPORTED_FEED_SYNC_FREQS:
+        sync_freq = "manual"
+
+    clean_store = str(store_name or "Core Merchant Feed").strip()[:120] or "Core Merchant Feed"
+
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: GMC Disapproval & Eligibility Rate (25 pts)
+    if disapproval_rate_pct == 0.0:
+        p1_score, p1_status = 25, "PASS"
+        p1_detail = f"All {skus_total:,} SKUs active and eligible in Google Merchant Center (0% disapproval rate)."
+    elif disapproval_rate_pct <= 3.0:
+        p1_score, p1_status = 20, "WARN"
+        p1_detail = f"{skus_disapproved:,}/{skus_total:,} SKUs ({disapproval_rate_pct:.1f}%) disapproved — clean up diagnostics before scaling spend."
+        fixes.append(f"Resolve {skus_disapproved:,} disapproved SKUs in GMC Diagnostics to restore 100% Shopping catalog coverage.")
+        csv_rows.append({"rule_type": "GMC Disapproval Cleanup", "attribute": "status_diagnostics", "scope": "Feed", "action": f"Audit & fix {skus_disapproved} disapproved SKUs"})
+        raw_waste_ratio += min(0.14, (disapproval_rate_pct / 100.0) * 0.45)
+    elif disapproval_rate_pct <= 10.0:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"{skus_disapproved:,}/{skus_total:,} SKUs ({disapproval_rate_pct:.1f}%) disapproved — hurting impression share & Smart Bidding volume."
+        fixes.append(f"Fix {skus_disapproved:,} disapproved Merchant Center items ({disapproval_rate_pct:.1f}% of catalog) under PAUSED review before increasing Shopping caps.")
+        csv_rows.append({"rule_type": "GMC Disapproval Cleanup", "attribute": "status_diagnostics", "scope": "Feed", "action": f"Remediate {skus_disapproved} disapproved SKUs ({disapproval_rate_pct:.1f}%)"})
+        raw_waste_ratio += min(0.14, (disapproval_rate_pct / 100.0) * 0.45)
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL: {skus_disapproved:,}/{skus_total:,} SKUs ({disapproval_rate_pct:.1f}%) disapproved — severe Merchant Center eligibility bleed."
+        fixes.append(f"Halt budget increases and fix {skus_disapproved:,} disapproved SKUs ({disapproval_rate_pct:.1f}%) immediately to prevent GMC account suspension.")
+        csv_rows.append({"rule_type": "CRITICAL GMC Disapprovals", "attribute": "status_diagnostics", "scope": "Account", "action": f"Pause feed scaling & remediate {skus_disapproved} disapproved SKUs"})
+        raw_waste_ratio += min(0.14, (disapproval_rate_pct / 100.0) * 0.45)
+    pillars.append({"pillar": "GMC Disapproval & Catalog Eligibility", "score": p1_score, "max_score": 25, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Price/Availability Mismatch & Suspension Shield (20 pts)
+    if price_warns == 0 and shipping_tax_configured:
+        p2_score, p2_status = 20, "PASS"
+        suspension_risk = "Low"
+        p2_detail = "Zero price/availability mismatches and verified GMC shipping & tax settings protect against Misrepresentation suspensions."
+    elif price_warns <= 3 and shipping_tax_configured:
+        p2_score, p2_status = 12, "WARN"
+        suspension_risk = "Elevated"
+        p2_detail = f"{price_warns} price/availability mismatch warning(s) detected — enable Automatic Item Updates & verify JSON-LD schema."
+        fixes.append(f"Clear {price_warns} price/availability mismatch warnings via structured JSON-LD Product markup & GMC Automatic Item Updates.")
+        csv_rows.append({"rule_type": "Price/Schema Sync", "attribute": "price / availability", "scope": "Feed", "action": f"Sync PDP JSON-LD schema for {price_warns} mismatch warnings"})
+        raw_waste_ratio += min(0.10, price_warns * 0.008)
+    else:
+        p2_score = 4 if (price_warns > 5 and not shipping_tax_configured) else (6 if not shipping_tax_configured else 8)
+        p2_status = "FAIL"
+        suspension_risk = "High — GMC Suspension Risk"
+        p2_detail = (
+            f"HIGH SUSPENSION RISK: {price_warns} price/availability mismatches"
+            + (" + missing GMC shipping/tax table!" if not shipping_tax_configured else " across live PDPs!")
+        )
+        fixes.append("Configure exact Merchant Center shipping & tax rates AND fix PDP vs. feed price/availability schema before running live Shopping ads.")
+        csv_rows.append({"rule_type": "Suspension Shield", "attribute": "shipping / tax / price", "scope": "Account", "action": "Lock shipping & tax tables + fix price mismatch schema"})
+        raw_waste_ratio += (0.06 if not shipping_tax_configured else 0.0) + min(0.10, price_warns * 0.008)
+    pillars.append({"pillar": "Price Mismatch & GMC Suspension Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: GTIN / MPN & Product Title Query Matching (15 pts)
+    if gtin_miss <= 5.0 and title_unopt <= 15.0:
+        p3_score, p3_status = 15, "PASS"
+        p3_detail = f"Strong identifiers ({gtin_miss:.1f}% missing GTIN) & buyer-intent titles ({title_unopt:.1f}% unoptimized)."
+    elif gtin_miss <= 20.0 and title_unopt <= 35.0:
+        p3_score, p3_status = 10, "WARN"
+        p3_detail = f"{gtin_miss:.1f}% SKUs missing GTIN and {title_unopt:.1f}% titles missing Brand + Type + Size/Color attributes."
+        fixes.append("Backfill manufacturer GTIN/MPN values and rewrite top-spend Shopping titles as Brand + Product Type + Core Attributes (<=150 chars).")
+        csv_rows.append({"rule_type": "Title & GTIN Enrichment", "attribute": "title / gtin", "scope": "Supplemental Feed", "action": "Apply Brand + Product Type + Attribute title rule & backfill GTINs"})
+        raw_waste_ratio += min(0.12, (gtin_miss / 100.0) * 0.08 + (title_unopt / 100.0) * 0.10)
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"{gtin_miss:.1f}% missing GTIN & {title_unopt:.1f}% generic titles — matching broad low-intent queries instead of ready buyers."
+        fixes.append(f"Build a Supplemental Feed fixing {gtin_miss:.1f}% missing GTINs and restructuring {title_unopt:.1f}% generic product titles with buyer keywords.")
+        csv_rows.append({"rule_type": "Title & GTIN Enrichment", "attribute": "title / gtin", "scope": "Supplemental Feed", "action": f"Enrich {gtin_miss:.0f}% missing GTINs & {title_unopt:.0f}% weak titles"})
+        raw_waste_ratio += min(0.12, (gtin_miss / 100.0) * 0.08 + (title_unopt / 100.0) * 0.10)
+    pillars.append({"pillar": "GTIN Identifiers & Search-Matched Titles", "score": p3_score, "max_score": 15, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Out-of-Stock Click Leakage & Feed Sync Cadence (15 pts)
+    if oos_pct <= 1.0 and sync_freq in ("realtime_api", "daily"):
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Clean stock sync ({sync_freq}) with minimal out-of-stock click bleed ({oos_pct:.1f}%)."
+    elif oos_pct <= 5.0 and sync_freq in ("realtime_api", "daily"):
+        p4_score, p4_status = 10, "WARN"
+        p4_detail = f"{oos_pct:.1f}% of paid Shopping clicks hitting out-of-stock PDPs despite {sync_freq} sync — move top sellers to Content API."
+        fixes.append(f"Eliminate {oos_pct:.1f}% out-of-stock paid clicks via real-time Content API inventory sync or automated GMC exclusion rules.")
+        csv_rows.append({"rule_type": "OOS Inventory Guardrail", "attribute": "availability", "scope": "Feed Sync", "action": "Upgrade to Content API real-time availability sync"})
+        raw_waste_ratio += min(0.18, (oos_pct / 100.0) * 0.90)
+    else:
+        p4_score, p4_status = 4, "FAIL"
+        p4_detail = f"{oos_pct:.1f}% paid clicks landing on Out-of-Stock pages with `{sync_freq}` sync — 100% dead ad spend."
+        fixes.append(f"Switch from `{sync_freq}` feed uploads to daily/Content API sync and auto-pause out-of-stock variants (stopping {oos_pct:.1f}% dead click burn).")
+        csv_rows.append({"rule_type": "OOS Inventory Guardrail", "attribute": "availability", "scope": "Feed Sync", "action": f"Replace {sync_freq} upload with realtime_api / daily sync"})
+        raw_waste_ratio += min(0.18, (oos_pct / 100.0) * 0.90 + (0.04 if sync_freq in ("weekly", "manual") else 0.0))
+    pillars.append({"pillar": "Out-of-Stock Bleed & Feed Sync Cadence", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Zombie SKU Bloat & Profit-Margin Custom Labels (15 pts)
+    if zombie_pct <= 15.0 and custom_labels_configured:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Profit-margin custom_label_0..4 active with lean zombie SKU ratio ({zombie_pct:.1f}%)."
+    elif zombie_pct <= 35.0 and custom_labels_configured:
+        p5_score, p5_status = 10, "WARN"
+        p5_detail = f"Custom labels active, but {zombie_pct:.1f}% zero-click Zombie SKUs should be split into a low-tROAS catch-all campaign."
+        fixes.append(f"Segment {zombie_pct:.1f}% zero-click Zombie SKUs via custom_label_1 into a capped PAUSED catch-all test campaign.")
+        csv_rows.append({"rule_type": "Zombie SKU Segmentation", "attribute": "custom_label_1", "scope": "Campaign Split", "action": f"Split {zombie_pct:.0f}% zero-click SKUs into capped catch-all"})
+        raw_waste_ratio += min(0.12, max(0.0, (zombie_pct - 15.0) / 100.0) * 0.12)
+    elif custom_labels_configured:
+        p5_score, p5_status = 7, "WARN"
+        p5_detail = f"High Zombie SKU bloat ({zombie_pct:.1f}%) diluting product group signals despite custom labels."
+        fixes.append(f"Isolate {zombie_pct:.1f}% zero-click Zombie SKUs out of Hero/Bestseller product groups so high-margin SKUs keep impression share.")
+        csv_rows.append({"rule_type": "Zombie SKU Isolation", "attribute": "custom_label_1", "scope": "Campaign Split", "action": f"Exclude {zombie_pct:.0f}% zombie SKUs from Hero Shopping campaign"})
+        raw_waste_ratio += min(0.12, max(0.0, (zombie_pct - 15.0) / 100.0) * 0.12)
+    else:
+        p5_score, p5_status = 4, "FAIL"
+        p5_detail = f"No margin/bestseller custom_label_0..4 configured and {zombie_pct:.1f}% Zombie SKUs — low-margin items cannibalize budget."
+        fixes.append("Tag SKUs with custom_label_0 (High/Med/Low Gross Margin) and custom_label_1 (Hero vs. Zombie) so bids track actual profit.")
+        csv_rows.append({"rule_type": "Profit Margin Custom Labels", "attribute": "custom_label_0 / custom_label_1", "scope": "Supplemental Feed", "action": "Tag Gross Margin tiers & Hero vs. Zombie SKUs"})
+        raw_waste_ratio += min(0.12, 0.06 + max(0.0, (zombie_pct - 15.0) / 100.0) * 0.12)
+    pillars.append({"pillar": "Zombie SKU Hygiene & Margin Custom Labels", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Shopping Search-Query Negative Keyword Guardrail (10 pts)
+    if negative_keywords_active and neg_cnt >= 50:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Active negative keyword shields ({neg_cnt:,} blockers) filtering non-buyer Shopping search terms."
+    elif negative_keywords_active or neg_cnt >= 20:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial negative coverage ({neg_cnt:,} blockers) — expand list to 50+ non-buyer/DIY/free/parts exclusions."
+        fixes.append(f"Expand Shopping negative keyword library from {neg_cnt} to 50+ blockers (free, diy, repair, manual, jobs, cheap, used).")
+        csv_rows.append({"rule_type": "Shopping Negative Shield", "attribute": "negative_keyword_list", "scope": "Campaign", "action": "Apply 50+ non-buyer Shopping negative keywords"})
+        raw_waste_ratio += 0.04
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"Zero/minimal Shopping negative keywords ({neg_cnt}) — paying for informational, repair, used & free-bie clicks."
+        fixes.append("Attach a shared 50+ Shopping negative keyword list (free, used, manual, repair, parts, wholesale, pdf) before enabling spend.")
+        csv_rows.append({"rule_type": "Shopping Negative Shield", "attribute": "negative_keyword_list", "scope": "Account / Campaign", "action": "Attach 50+ shared Shopping negative blocker pack"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Shopping Query Negative Keyword Shield", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Google Merchant Center & Shopping Feed guardrails pass — keep PAUSED-first review on new SKU batch uploads and monitor GMC diagnostics weekly.")
+        csv_rows.append({"rule_type": "Weekly GMC Health Check", "attribute": "feed_diagnostics", "scope": "Account", "action": "Maintain 0% disapprovals & realtime_api sync"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "MERCHANT CENTER LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "STRONG SHOPPING FEED"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR FEED LEAKS"
+    elif score >= 60:
+        grade, status_label = "C", "FEED & MARGIN DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HEAVY SHOPPING WASTE"
+    else:
+        grade, status_label = "F", "CRITICAL GMC & FEED BLEED"
+
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Shopping Feed & Merchant Center Guardrail Audit — {clean_store}",
+        "",
+        f"- **Feed Health Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **GMC Suspension Risk:** {suspension_risk}",
+        f"- **Catalog Eligibility:** {skus_eligible:,} / {skus_total:,} active SKUs ({disapproval_rate_pct:.1f}% disapproved)",
+        f"- **Estimated Reclaimable Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% of {symbol}{spend_m:,.0f}/mo · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Merchant Center Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Remediation Checklist"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "store_name": clean_store,
+        "currency": cur,
+        "symbol": symbol,
+        "feed_score": score,
+        "feed_grade": grade,
+        "status_label": status_label,
+        "suspension_risk_level": suspension_risk,
+        "summary": {
+            "total_skus": skus_total,
+            "disapproved_skus": skus_disapproved,
+            "active_eligible_skus": skus_eligible,
+            "disapproval_rate_pct": disapproval_rate_pct,
+            "missing_gtin_pct": round(gtin_miss, 1),
+            "unoptimized_titles_pct": round(title_unopt, 1),
+            "zero_click_zombie_skus_pct": round(zombie_pct, 1),
+            "price_mismatch_warnings": price_warns,
+            "out_of_stock_clicks_pct": round(oos_pct, 1),
+            "feed_sync_frequency": sync_freq,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_shopping_feed_audit(
+    workspace_id: str,
+    total_skus: int = 250,
+    disapproved_skus: int = 10,
+    missing_gtin_pct: float = 8.0,
+    unoptimized_titles_pct: float = 20.0,
+    zero_click_zombie_skus_pct: float = 22.0,
+    price_mismatch_warnings: int = 1,
+    custom_labels_configured: bool = True,
+    shipping_tax_configured: bool = True,
+    out_of_stock_clicks_pct: float = 3.0,
+    negative_keywords_active: bool = True,
+    feed_sync_frequency: str = "daily",
+    store_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Shopping Feed & Merchant Center Audit grounded in one workspace's real currency, budget & negative library."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_store = str(store_name or f"{biz_name} - Merchant Feed").strip()[:120]
+
+    report = evaluate_google_ads_shopping_feed(
+        total_skus=total_skus,
+        disapproved_skus=disapproved_skus,
+        missing_gtin_pct=missing_gtin_pct,
+        unoptimized_titles_pct=unoptimized_titles_pct,
+        zero_click_zombie_skus_pct=zero_click_zombie_skus_pct,
+        price_mismatch_warnings=price_mismatch_warnings,
+        custom_labels_configured=custom_labels_configured,
+        shipping_tax_configured=shipping_tax_configured,
+        out_of_stock_clicks_pct=out_of_stock_clicks_pct,
+        negative_keywords_active=negative_keywords_active,
+        account_negatives_count=len(saved_negs),
+        feed_sync_frequency=feed_sync_frequency,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        store_name=eff_store,
     )
     report.update(
         {
