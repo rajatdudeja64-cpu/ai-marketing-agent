@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.72"
+API_VERSION = "5.73"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -202,6 +202,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Shopping Feed & Merchant Center Disapproval Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Shopping feed & GMC disapproval audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/youtube-placement-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads YouTube & Demand Gen Placement Waste & Brand-Safety Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "YouTube & Demand Gen placement audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -764,6 +771,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "90th OpenAPI Route: Run a secret-free Google Ads Shopping Feed & Merchant Center Disapproval Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace Shopping feed audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/youtube-placement-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "92nd OpenAPI Route (800 Tests / 40 Pages Milestone): Run a secret-free YouTube & Demand Gen Placement Waste Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace YouTube placement audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

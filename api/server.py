@@ -91,6 +91,7 @@ from database.db import (
     evaluate_google_ads_quality_score,
     evaluate_google_ads_schedule_geo,
     evaluate_google_ads_shopping_feed,
+    evaluate_google_ads_youtube_guard,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
@@ -135,6 +136,7 @@ from database.db import (
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
     run_workspace_shopping_feed_audit,
+    run_workspace_youtube_guard_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
     update_workspace_digest_schedule,
@@ -192,6 +194,8 @@ from utils.exports import (
     build_workspace_negative_library_csv,
     build_workspace_onboarding_pack_html,
     build_workspace_safety_brief_html,
+    build_youtube_guard_csv,
+    build_youtube_guard_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -622,6 +626,45 @@ class WorkspaceShoppingFeedAuditRequest(BaseModel):
     negative_keywords_active: bool = Field(default=True)
     feed_sync_frequency: str = Field(default="daily", max_length=24)
     store_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicYoutubeGuardRequest(BaseModel):
+    kids_channels_excluded: bool = Field(default=False)
+    kids_placement_spend_pct: float = Field(default=24.0, ge=0.0, le=80.0)
+    tv_screens_excluded: bool = Field(default=False)
+    tv_spend_pct: float = Field(default=18.0, ge=0.0, le=80.0)
+    mobile_apps_excluded: bool = Field(default=False)
+    video_partners_disabled: bool = Field(default=False)
+    inventory_type: str = Field(default="expanded", max_length=24)
+    frequency_cap_per_week: int = Field(default=0, ge=0, le=50)
+    skippable_hook_under_5s: bool = Field(default=False)
+    has_vertical_9_16_shorts: bool = Field(default=False)
+    has_landscape_16_9_video: bool = Field(default=True)
+    cta_overlay_configured: bool = Field(default=False)
+    existing_customers_excluded: bool = Field(default=False)
+    excluded_placements_count: int = Field(default=0, ge=0, le=100000)
+    monthly_ad_spend: float = Field(default=5000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="YouTube & Demand Gen Core", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceYoutubeGuardAuditRequest(BaseModel):
+    kids_channels_excluded: bool = Field(default=True)
+    kids_placement_spend_pct: float = Field(default=2.0, ge=0.0, le=80.0)
+    tv_screens_excluded: bool = Field(default=True)
+    tv_spend_pct: float = Field(default=2.0, ge=0.0, le=80.0)
+    mobile_apps_excluded: bool = Field(default=True)
+    video_partners_disabled: bool = Field(default=True)
+    inventory_type: str = Field(default="standard", max_length=24)
+    frequency_cap_per_week: int = Field(default=3, ge=0, le=50)
+    skippable_hook_under_5s: bool = Field(default=True)
+    has_vertical_9_16_shorts: bool = Field(default=True)
+    has_landscape_16_9_video: bool = Field(default=True)
+    cta_overlay_configured: bool = Field(default=True)
+    existing_customers_excluded: bool = Field(default=True)
+    campaign_name: str | None = Field(default=None, max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
@@ -1063,6 +1106,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "conversion_health_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conversion-health.html",
                 "pmax_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pmax-audit.html",
                 "shopping_feed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html",
+                "youtube_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/youtube-guard.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -2701,6 +2745,146 @@ async def workspace_shopping_feed_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "shopping_feed_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_youtube_placement_auditor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads YouTube & Demand Gen Placement Waste Auditor (91st OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicYoutubeGuardRequest(**body)
+        report = evaluate_google_ads_youtube_guard(
+            kids_channels_excluded=req.kids_channels_excluded,
+            kids_placement_spend_pct=req.kids_placement_spend_pct,
+            tv_screens_excluded=req.tv_screens_excluded,
+            tv_spend_pct=req.tv_spend_pct,
+            mobile_apps_excluded=req.mobile_apps_excluded,
+            video_partners_disabled=req.video_partners_disabled,
+            inventory_type=req.inventory_type,
+            frequency_cap_per_week=req.frequency_cap_per_week,
+            skippable_hook_under_5s=req.skippable_hook_under_5s,
+            has_vertical_9_16_shorts=req.has_vertical_9_16_shorts,
+            has_landscape_16_9_video=req.has_landscape_16_9_video,
+            cta_overlay_configured=req.cta_overlay_configured,
+            existing_customers_excluded=req.existing_customers_excluded,
+            excluded_placements_count=req.excluded_placements_count,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_youtube_guard_html(report, agency_name=req.agency_name)
+    csv_doc = build_youtube_guard_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "youtube-guard-audit")
+    filename = f"{slug}-youtube-placement-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-youtube-exclusions-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "youtube_guard_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_youtube_placement_audit_post(request: Request) -> Response:
+    """92nd OpenAPI Route (800 Tests & 40 SEO Pages Double Milestone): secret-free YouTube & Demand Gen Placement Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceYoutubeGuardAuditRequest(**body)
+        report = run_workspace_youtube_guard_audit(
+            workspace_id=wid,
+            kids_channels_excluded=req.kids_channels_excluded,
+            kids_placement_spend_pct=req.kids_placement_spend_pct,
+            tv_screens_excluded=req.tv_screens_excluded,
+            tv_spend_pct=req.tv_spend_pct,
+            mobile_apps_excluded=req.mobile_apps_excluded,
+            video_partners_disabled=req.video_partners_disabled,
+            inventory_type=req.inventory_type,
+            frequency_cap_per_week=req.frequency_cap_per_week,
+            skippable_hook_under_5s=req.skippable_hook_under_5s,
+            has_vertical_9_16_shorts=req.has_vertical_9_16_shorts,
+            has_landscape_16_9_video=req.has_landscape_16_9_video,
+            cta_overlay_configured=req.cta_overlay_configured,
+            existing_customers_excluded=req.existing_customers_excluded,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_youtube_guard_html(report, agency_name=req.agency_name)
+    csv_doc = build_youtube_guard_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-youtube-placement-audit.html"
+    log_activity(
+        "WORKSPACE_YOUTUBE_GUARD_AUDIT",
+        {
+            "workspace_id": wid,
+            "youtube_score": report["youtube_score"],
+            "youtube_grade": report["youtube_grade"],
+            "brand_safety_tier": report["brand_safety_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-youtube-exclusions-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "youtube_guard_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -4861,6 +5045,7 @@ routes = [
     Route("/tools/conversion-health", public_conversion_health_post, methods=["POST"]),
     Route("/tools/pmax-auditor", public_pmax_auditor_post, methods=["POST"]),
     Route("/tools/shopping-feed-auditor", public_shopping_feed_auditor_post, methods=["POST"]),
+    Route("/tools/youtube-placement-auditor", public_youtube_placement_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -4935,6 +5120,7 @@ routes = [
     Route("/workspaces/{workspace_id}/conversion-health-audit", workspace_conversion_health_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/pmax-audit", workspace_pmax_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/shopping-feed-audit", workspace_shopping_feed_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/youtube-placement-audit", workspace_youtube_placement_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

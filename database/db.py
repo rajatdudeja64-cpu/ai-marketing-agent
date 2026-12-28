@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 39,
+            "seo_pages_count": 40,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 780,
+            "automated_ci_tests_count": 800,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -9454,6 +9454,310 @@ def run_workspace_shopping_feed_audit(
         monthly_ad_spend=spend_m,
         currency=cur,
         store_name=eff_store,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_YT_INVENTORY_TYPES: tuple[str, ...] = ("limited", "standard", "expanded")
+
+
+def evaluate_google_ads_youtube_guard(
+    kids_channels_excluded: bool = False,
+    kids_placement_spend_pct: float = 24.0,
+    tv_screens_excluded: bool = False,
+    tv_spend_pct: float = 18.0,
+    mobile_apps_excluded: bool = False,
+    video_partners_disabled: bool = False,
+    inventory_type: str = "expanded",
+    frequency_cap_per_week: int = 0,
+    skippable_hook_under_5s: bool = False,
+    has_vertical_9_16_shorts: bool = False,
+    has_landscape_16_9_video: bool = True,
+    cta_overlay_configured: bool = False,
+    existing_customers_excluded: bool = False,
+    excluded_placements_count: int = 0,
+    monthly_ad_spend: float = 5000.0,
+    currency: str = "USD",
+    campaign_name: str = "YouTube & Demand Gen Core",
+) -> dict:
+    """Deterministic Google Ads YouTube & Demand Gen Placement Waste & Brand-Safety Guardrail Auditor (Stage 5.73)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    kids_pct = max(0.0, min(80.0, float(kids_placement_spend_pct or 0.0)))
+    tv_pct = max(0.0, min(80.0, float(tv_spend_pct or 0.0)))
+    freq_cap = max(0, min(50, int(frequency_cap_per_week or 0)))
+    excl_cnt = max(0, min(100000, int(excluded_placements_count or 0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 5000.0))
+
+    inv_mode = str(inventory_type or "expanded").strip().lower()
+    if inv_mode not in SUPPORTED_YT_INVENTORY_TYPES:
+        inv_mode = "expanded"
+
+    clean_camp = str(campaign_name or "YouTube & Demand Gen Core").strip()[:120] or "YouTube & Demand Gen Core"
+
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Kids Channels & Nursery-Rhyme Placement Shield (25 pts)
+    if kids_channels_excluded and kids_pct <= 1.0:
+        p1_score, p1_status = 25, "PASS"
+        p1_detail = f"Kids/Made-for-Kids channels excluded with negligible leak ({kids_pct:.1f}%)."
+    elif kids_channels_excluded or kids_pct <= 5.0:
+        p1_score, p1_status = 15, "WARN"
+        p1_detail = f"Partial kids-channel protection ({kids_pct:.1f}% spend bleed) — audit 'Where Ads Showed' weekly for nursery-rhyme channels."
+        fixes.append(f"Apply a full Made-for-Kids & nursery-rhyme channel exclusion list to stop {kids_pct:.1f}% toddler tap burn.")
+        csv_rows.append({"rule_type": "Kids Channel Exclusion", "target": "Made-for-Kids & Nursery Rhyme Channels", "scope": "Account Exclusion List", "action": "Add 200+ top kids channels to account placement exclusions"})
+        raw_waste_ratio += min(0.22, (kids_pct / 100.0) * 0.90 + (0.04 if not kids_channels_excluded else 0.0))
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL: Kids channels NOT excluded ({kids_pct:.1f}% of YouTube budget burned on children's tablet clicks)."
+        fixes.append(f"Exclude Made-for-Kids, cartoon & toy-unboxing channels immediately — stopping {kids_pct:.1f}% wasted toddler taps before increasing caps.")
+        csv_rows.append({"rule_type": "CRITICAL Kids Exclusion", "target": "All Kids / Nursery / Toy Channels", "scope": "Account Exclusion List", "action": f"Block kids channels leaking {kids_pct:.1f}% of spend"})
+        raw_waste_ratio += min(0.22, (kids_pct / 100.0) * 0.90 + 0.04)
+    pillars.append({"pillar": "Kids Channel & Nursery-Rhyme Placement Shield", "score": p1_score, "max_score": 25, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Connected TV Screen & Mobile App Inventory Lock (20 pts)
+    if tv_screens_excluded and mobile_apps_excluded and tv_pct <= 2.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Non-clickable TV screens and accidental-tap mobile gaming apps excluded for direct-response ROI."
+    elif (tv_screens_excluded or mobile_apps_excluded) and tv_pct <= 10.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial device/app lock (TV spend: {tv_pct:.1f}%, Mobile Apps excluded: {mobile_apps_excluded}) — tighten both for clickable conversions."
+        fixes.append("Set TV Screens bid adjustment to -100% AND exclude all 140+ Mobile App categories (especially Gaming) in Content Suitability.")
+        csv_rows.append({"rule_type": "TV & Mobile App Lock", "target": "TV Screens (-100%) + Mobile App Categories", "scope": "Campaign / Account", "action": "Exclude TV screens & all mobile app categories"})
+        raw_waste_ratio += min(0.18, (tv_pct / 100.0) * 0.65 + (0.05 if not mobile_apps_excluded else 0.0))
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"UNPROTECTED: {tv_pct:.1f}% spend flowing to non-clickable TV screens" + (" + Mobile Apps unexcluded!" if not mobile_apps_excluded else "!")
+        fixes.append(f"Disable TV Screen targeting ({tv_pct:.1f}% non-clickable spend) and block all Mobile App placements under PAUSED review.")
+        csv_rows.append({"rule_type": "TV & Mobile App Lock", "target": "TV Screens & Mobile Gaming Apps", "scope": "Campaign / Account", "action": f"Cut {tv_pct:.1f}% TV spend & exclude mobile apps"})
+        raw_waste_ratio += min(0.18, (tv_pct / 100.0) * 0.65 + (0.05 if not mobile_apps_excluded else 0.0))
+    pillars.append({"pillar": "TV Screen & Mobile App Inventory Lock", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Google Video Partners (GVP) & Brand-Safety Inventory Mode (15 pts)
+    if video_partners_disabled and inv_mode in ("limited", "standard"):
+        p3_score, p3_status = 15, "PASS"
+        p3_detail = f"Google Video Partners disabled and Content Suitability locked to `{inv_mode}` inventory."
+    elif video_partners_disabled or inv_mode in ("limited", "standard"):
+        p3_score, p3_status = 9, "WARN"
+        p3_detail = f"Partial network shield (GVP disabled: {video_partners_disabled}, Inventory: `{inv_mode}`) — turn off GVP and avoid Expanded inventory."
+        fixes.append("Uncheck 'Video partners on the Google Display Network' and keep Inventory Type on Standard or Limited.")
+        csv_rows.append({"rule_type": "Network & Brand Safety", "target": "Google Video Partners + Content Suitability", "scope": "Campaign", "action": "Disable Video Partners & lock Standard/Limited inventory"})
+        raw_waste_ratio += 0.04
+    else:
+        p3_score, p3_status = 3, "FAIL"
+        p3_detail = "Google Video Partners ENABLED on `expanded` inventory — serving muted outstream video on low-viewability third-party blogs."
+        fixes.append("Turn OFF Google Video Partners (GVP) and switch Brand Suitability from Expanded to Standard/Limited immediately.")
+        csv_rows.append({"rule_type": "Network & Brand Safety", "target": "Video Partners & Expanded Inventory", "scope": "Campaign", "action": "Disable GVP & switch Expanded -> Standard/Limited"})
+        raw_waste_ratio += 0.10
+    pillars.append({"pillar": "Google Video Partners & Brand-Safety Mode", "score": p3_score, "max_score": 15, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Frequency Cap & 5-Second Hook Guardrail (15 pts)
+    if 1 <= freq_cap <= 4 and skippable_hook_under_5s:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Healthy impression cap ({freq_cap}/week) with a sharp <5-second skippable hook preventing ad fatigue."
+    elif (1 <= freq_cap <= 7) or skippable_hook_under_5s:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Frequency cap is {freq_cap}/week ({'uncapped' if freq_cap == 0 else 'moderate'}) and <5s hook is {'ready' if skippable_hook_under_5s else 'missing'}."
+        fixes.append("Lock campaign impression frequency cap to 2–4 per user/week and lead every skippable video with a pattern-interrupt hook inside 5 seconds.")
+        csv_rows.append({"rule_type": "Frequency Cap & Hook", "target": "Campaign Frequency Cap", "scope": "Campaign", "action": "Set cap to 3 impressions/user/week & tighten 5s hook"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"{'UNCAPPED impressions (0/wk)' if freq_cap == 0 else f'Excessive cap ({freq_cap}/wk)'} and weak >5s intro — hammering the same users into banner blindness."
+        fixes.append("Set an immediate weekly frequency cap of 2–4 impressions/user and re-cut video intros so the pain point & offer land in seconds 0–5.")
+        csv_rows.append({"rule_type": "Frequency Cap & Hook", "target": "Uncapped Impressions", "scope": "Campaign", "action": "Enforce 3/week impression cap & 5-second hook"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Frequency Cap & 5-Second Hook Fatigue Shield", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Vertical 9:16 Shorts + Landscape 16:9 + CTA Overlay (15 pts)
+    if has_vertical_9_16_shorts and has_landscape_16_9_video and cta_overlay_configured:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Native 9:16 Shorts + 16:9 Landscape videos both uploaded with clickable CTA overlay active."
+    elif (has_vertical_9_16_shorts or has_landscape_16_9_video) and cta_overlay_configured:
+        p5_score, p5_status = 10, "WARN"
+        missing_fmt = "9:16 vertical Shorts" if not has_vertical_9_16_shorts else "16:9 landscape video"
+        p5_detail = f"CTA overlay active, but missing dedicated {missing_fmt} creative — cropped playback hurts CTR."
+        fixes.append(f"Upload native {missing_fmt} video assets so Shorts and In-Stream placements render full-screen without letterboxing.")
+        csv_rows.append({"rule_type": "Creative Aspect Coverage", "target": f"Missing {missing_fmt}", "scope": "Ad Group", "action": f"Upload native {missing_fmt} creative"})
+        raw_waste_ratio += 0.03
+    elif has_vertical_9_16_shorts or has_landscape_16_9_video:
+        p5_score, p5_status = 6, "WARN"
+        p5_detail = "Single aspect ratio uploaded and missing clickable Call-To-Action overlay — leaving direct-response clicks on the table."
+        fixes.append("Add both 9:16 Shorts + 16:9 Landscape videos AND enable explicit Call-To-Action button overlays.")
+        csv_rows.append({"rule_type": "Creative & CTA Lock", "target": "9:16 Shorts + CTA Overlay", "scope": "Ad Group", "action": "Add 9:16 vertical video & clickable CTA overlay"})
+        raw_waste_ratio += 0.06
+    else:
+        p5_score, p5_status = 2, "FAIL"
+        p5_detail = "No dedicated 9:16 or 16:9 custom videos configured — relying on auto-generated slideshows with poor CTR."
+        fixes.append("Upload custom 16:9 In-Stream + 9:16 Shorts videos with a strong CTA button before launching.")
+        csv_rows.append({"rule_type": "Custom Video Assets", "target": "16:9 + 9:16 Video Assets", "scope": "Ad Group", "action": "Upload custom 16:9 & 9:16 videos + CTA overlay"})
+        raw_waste_ratio += 0.10
+    pillars.append({"pillar": "9:16 Shorts + 16:9 Landscape & CTA Coverage", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Existing Customer & Account Placement Exclusions (10 pts)
+    if existing_customers_excluded and excl_cnt >= 50:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Existing customers excluded and {excl_cnt:,} bad placements/topics blocked at account level."
+    elif existing_customers_excluded or excl_cnt >= 20:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial exclusion hygiene (Existing customers excluded: {existing_customers_excluded}, Blocked placements: {excl_cnt:,})."
+        fixes.append("Exclude converted Customer Match lists from prospecting campaigns and maintain 50+ blocked waste channels/placements.")
+        csv_rows.append({"rule_type": "Audience & Placement Hygiene", "target": "Customer Exclusions + Placement List", "scope": "Account", "action": "Exclude existing buyers & maintain 50+ blocked placements"})
+        raw_waste_ratio += 0.03
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"Zero customer exclusions & only {excl_cnt} placement exclusions — paying to show cold ads to existing buyers & junk channels."
+        fixes.append("Attach an Existing Customers exclusion audience AND a 50+ placement/topic exclusion list before enabling budget.")
+        csv_rows.append({"rule_type": "Audience & Placement Hygiene", "target": "Customer Match + 50+ Junk Channels", "scope": "Account", "action": "Exclude existing buyers & import 50+ placement exclusions"})
+        raw_waste_ratio += 0.07
+    pillars.append({"pillar": "Customer Exclusions & Placement Blocklist", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 YouTube & Demand Gen guardrails locked — review 'Where Ads Showed' placements weekly under PAUSED-first budget governance.")
+        csv_rows.append({"rule_type": "Weekly Placement Audit", "target": "Where Ads Showed Report", "scope": "Account", "action": "Maintain kids/TV/GVP locks & weekly placement sweep"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "YOUTUBE & DEMAND GEN LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "BRAND-SAFE VIDEO SHIELD"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR PLACEMENT LEAKS"
+    elif score >= 60:
+        grade, status_label = "C", "UNCONTAINED VIDEO WASTE"
+    elif score >= 45:
+        grade, status_label = "D", "HEAVY PLACEMENT BLEED"
+    else:
+        grade, status_label = "F", "SEVERE PLACEMENT BLEED"
+
+    brand_safety_tier = "Strict Lock" if score >= 88 else ("Moderate Shield" if score >= 65 else "Exposed — Placement Bleed")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads YouTube & Demand Gen Placement Waste Audit — {clean_camp}",
+        "",
+        f"- **Placement Guardrail Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Brand Safety Tier:** {brand_safety_tier}",
+        f"- **Estimated Reclaimable Video Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% of {symbol}{spend_m:,.0f}/mo · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar YouTube & Demand Gen Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Remediation Checklist"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "youtube_score": score,
+        "youtube_grade": grade,
+        "status_label": status_label,
+        "brand_safety_tier": brand_safety_tier,
+        "summary": {
+            "kids_placement_spend_pct": round(kids_pct, 1),
+            "tv_spend_pct": round(tv_pct, 1),
+            "inventory_type": inv_mode,
+            "frequency_cap_per_week": freq_cap,
+            "excluded_placements_count": excl_cnt,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_youtube_guard_audit(
+    workspace_id: str,
+    kids_channels_excluded: bool = True,
+    kids_placement_spend_pct: float = 2.0,
+    tv_screens_excluded: bool = True,
+    tv_spend_pct: float = 2.0,
+    mobile_apps_excluded: bool = True,
+    video_partners_disabled: bool = True,
+    inventory_type: str = "standard",
+    frequency_cap_per_week: int = 3,
+    skippable_hook_under_5s: bool = True,
+    has_vertical_9_16_shorts: bool = True,
+    has_landscape_16_9_video: bool = True,
+    cta_overlay_configured: bool = True,
+    existing_customers_excluded: bool = True,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads YouTube & Demand Gen Placement Guardrail Audit grounded in one workspace's real currency, budget & saved exclusions."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - YouTube & Demand Gen").strip()[:120]
+
+    report = evaluate_google_ads_youtube_guard(
+        kids_channels_excluded=kids_channels_excluded,
+        kids_placement_spend_pct=kids_placement_spend_pct,
+        tv_screens_excluded=tv_screens_excluded,
+        tv_spend_pct=tv_spend_pct,
+        mobile_apps_excluded=mobile_apps_excluded,
+        video_partners_disabled=video_partners_disabled,
+        inventory_type=inventory_type,
+        frequency_cap_per_week=frequency_cap_per_week,
+        skippable_hook_under_5s=skippable_hook_under_5s,
+        has_vertical_9_16_shorts=has_vertical_9_16_shorts,
+        has_landscape_16_9_video=has_landscape_16_9_video,
+        cta_overlay_configured=cta_overlay_configured,
+        existing_customers_excluded=existing_customers_excluded,
+        excluded_placements_count=len(saved_negs),
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
     )
     report.update(
         {
