@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.73"
+API_VERSION = "5.74"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -209,6 +209,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads YouTube & Demand Gen Placement Waste & Brand-Safety Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "YouTube & Demand Gen placement audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/audience-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Remarketing, Customer Match & Audience Hygiene Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Audience & Customer Match audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -779,6 +786,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "92nd OpenAPI Route (800 Tests / 40 Pages Milestone): Run a secret-free YouTube & Demand Gen Placement Waste Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace YouTube placement audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/audience-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "94th OpenAPI Route: Run a secret-free Google Ads Remarketing, Customer Match & Audience Hygiene Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace audience & remarketing audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

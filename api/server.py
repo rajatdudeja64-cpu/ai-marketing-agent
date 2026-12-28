@@ -85,6 +85,7 @@ from database.db import (
     evaluate_ad_spend_anomaly,
     evaluate_google_ads_ad_groups,
     evaluate_google_ads_assets,
+    evaluate_google_ads_audience_audit,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_conversion_health,
     evaluate_google_ads_pmax_audit,
@@ -128,6 +129,7 @@ from database.db import (
     run_workspace_ad_groups_audit,
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
+    run_workspace_audience_audit,
     run_workspace_bid_strategy_audit,
     run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
@@ -196,6 +198,8 @@ from utils.exports import (
     build_workspace_safety_brief_html,
     build_youtube_guard_csv,
     build_youtube_guard_html,
+    build_audience_audit_csv,
+    build_audience_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -668,6 +672,42 @@ class WorkspaceYoutubeGuardAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAudienceAuditRequest(BaseModel):
+    search_audience_mode: str = Field(default="targeting", max_length=24)
+    existing_customers_excluded: bool = Field(default=False)
+    converter_overlap_spend_pct: float = Field(default=18.0, ge=0.0, le=80.0)
+    customer_match_uploaded: bool = Field(default=False)
+    customer_match_list_size: int = Field(default=0, ge=0, le=5000000)
+    customer_match_days_stale: int = Field(default=120, ge=0, le=1000)
+    optimized_targeting_disabled_on_retargeting: bool = Field(default=False)
+    remarketing_window_days: int = Field(default=540, ge=1, le=540)
+    ga4_audiences_linked: bool = Field(default=False)
+    segmented_funnel_lists_count: int = Field(default=1, ge=0, le=200)
+    remarketing_freq_cap_per_day: int = Field(default=0, ge=0, le=50)
+    consent_signals_verified: bool = Field(default=False)
+    monthly_ad_spend: float = Field(default=5000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Core Search & Remarketing", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAudienceAuditRequest(BaseModel):
+    search_audience_mode: str = Field(default="observation", max_length=24)
+    existing_customers_excluded: bool = Field(default=True)
+    converter_overlap_spend_pct: float = Field(default=2.0, ge=0.0, le=80.0)
+    customer_match_uploaded: bool = Field(default=True)
+    customer_match_list_size: int = Field(default=1200, ge=0, le=5000000)
+    customer_match_days_stale: int = Field(default=14, ge=0, le=1000)
+    optimized_targeting_disabled_on_retargeting: bool = Field(default=True)
+    remarketing_window_days: int = Field(default=30, ge=1, le=540)
+    ga4_audiences_linked: bool = Field(default=True)
+    segmented_funnel_lists_count: int = Field(default=4, ge=0, le=200)
+    remarketing_freq_cap_per_day: int = Field(default=4, ge=0, le=50)
+    consent_signals_verified: bool = Field(default=True)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1107,6 +1147,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "pmax_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pmax-audit.html",
                 "shopping_feed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html",
                 "youtube_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/youtube-guard.html",
+                "audience_hygiene_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -2885,6 +2926,143 @@ async def workspace_youtube_placement_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "youtube_guard_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_audience_auditor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Remarketing, Customer Match & Audience Hygiene Auditor (93rd OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAudienceAuditRequest(**body)
+        report = evaluate_google_ads_audience_audit(
+            search_audience_mode=req.search_audience_mode,
+            existing_customers_excluded=req.existing_customers_excluded,
+            converter_overlap_spend_pct=req.converter_overlap_spend_pct,
+            customer_match_uploaded=req.customer_match_uploaded,
+            customer_match_list_size=req.customer_match_list_size,
+            customer_match_days_stale=req.customer_match_days_stale,
+            optimized_targeting_disabled_on_retargeting=req.optimized_targeting_disabled_on_retargeting,
+            remarketing_window_days=req.remarketing_window_days,
+            ga4_audiences_linked=req.ga4_audiences_linked,
+            segmented_funnel_lists_count=req.segmented_funnel_lists_count,
+            remarketing_freq_cap_per_day=req.remarketing_freq_cap_per_day,
+            consent_signals_verified=req.consent_signals_verified,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_audience_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_audience_audit_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "audience-hygiene-audit")
+    filename = f"{slug}-audience-hygiene-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-audience-guardrails-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "audience_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_audience_audit_post(request: Request) -> Response:
+    """94th OpenAPI Route: secret-free Google Ads Remarketing, Customer Match & Audience Hygiene Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAudienceAuditRequest(**body)
+        report = run_workspace_audience_audit(
+            workspace_id=wid,
+            search_audience_mode=req.search_audience_mode,
+            existing_customers_excluded=req.existing_customers_excluded,
+            converter_overlap_spend_pct=req.converter_overlap_spend_pct,
+            customer_match_uploaded=req.customer_match_uploaded,
+            customer_match_list_size=req.customer_match_list_size,
+            customer_match_days_stale=req.customer_match_days_stale,
+            optimized_targeting_disabled_on_retargeting=req.optimized_targeting_disabled_on_retargeting,
+            remarketing_window_days=req.remarketing_window_days,
+            ga4_audiences_linked=req.ga4_audiences_linked,
+            segmented_funnel_lists_count=req.segmented_funnel_lists_count,
+            remarketing_freq_cap_per_day=req.remarketing_freq_cap_per_day,
+            consent_signals_verified=req.consent_signals_verified,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_audience_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_audience_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-audience-hygiene-audit.html"
+    log_activity(
+        "WORKSPACE_AUDIENCE_AUDIT",
+        {
+            "workspace_id": wid,
+            "audience_score": report["audience_score"],
+            "audience_grade": report["audience_grade"],
+            "audience_hygiene_tier": report["audience_hygiene_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-audience-guardrails-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "audience_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -5046,6 +5224,7 @@ routes = [
     Route("/tools/pmax-auditor", public_pmax_auditor_post, methods=["POST"]),
     Route("/tools/shopping-feed-auditor", public_shopping_feed_auditor_post, methods=["POST"]),
     Route("/tools/youtube-placement-auditor", public_youtube_placement_auditor_post, methods=["POST"]),
+    Route("/tools/audience-auditor", public_audience_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -5121,6 +5300,7 @@ routes = [
     Route("/workspaces/{workspace_id}/pmax-audit", workspace_pmax_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/shopping-feed-audit", workspace_shopping_feed_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/youtube-placement-audit", workspace_youtube_placement_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/audience-audit", workspace_audience_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

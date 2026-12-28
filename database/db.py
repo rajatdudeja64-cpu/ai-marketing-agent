@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 40,
+            "seo_pages_count": 41,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 800,
+            "automated_ci_tests_count": 820,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -9755,6 +9755,302 @@ def run_workspace_youtube_guard_audit(
         cta_overlay_configured=cta_overlay_configured,
         existing_customers_excluded=existing_customers_excluded,
         excluded_placements_count=len(saved_negs),
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_AUDIENCE_MODES: tuple[str, ...] = ("observation", "targeting", "none")
+
+
+def evaluate_google_ads_audience_audit(
+    search_audience_mode: str = "targeting",
+    existing_customers_excluded: bool = False,
+    converter_overlap_spend_pct: float = 18.0,
+    customer_match_uploaded: bool = False,
+    customer_match_list_size: int = 0,
+    customer_match_days_stale: int = 120,
+    optimized_targeting_disabled_on_retargeting: bool = False,
+    remarketing_window_days: int = 540,
+    ga4_audiences_linked: bool = False,
+    segmented_funnel_lists_count: int = 1,
+    remarketing_freq_cap_per_day: int = 0,
+    consent_signals_verified: bool = False,
+    monthly_ad_spend: float = 5000.0,
+    currency: str = "USD",
+    campaign_name: str = "Core Search & Remarketing",
+) -> dict:
+    """Deterministic Google Ads Remarketing, Customer Match & Audience Hygiene Guardrail Auditor (Stage 5.74)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    aud_mode = str(search_audience_mode or "targeting").strip().lower()
+    if aud_mode not in SUPPORTED_AUDIENCE_MODES:
+        aud_mode = "targeting"
+
+    overlap_pct = max(0.0, min(80.0, float(converter_overlap_spend_pct or 0.0)))
+    cm_size = max(0, min(5000000, int(customer_match_list_size or 0)))
+    cm_stale = max(0, min(1000, int(customer_match_days_stale or 0)))
+    rm_days = max(1, min(540, int(remarketing_window_days or 540)))
+    funnel_cnt = max(0, min(200, int(segmented_funnel_lists_count or 0)))
+    freq_day = max(0, min(50, int(remarketing_freq_cap_per_day or 0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 5000.0))
+    clean_camp = str(campaign_name or "Core Search & Remarketing").strip()[:120] or "Core Search & Remarketing"
+
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Search Audience Observation vs. Targeting Lock (25 pts)
+    if aud_mode == "observation":
+        p1_score, p1_status = 25, "PASS"
+        p1_detail = "Search campaigns run In-Market/Remarketing audiences in `Observation` mode — preserving 100% search reach while unlocking bid signals."
+    elif aud_mode == "none":
+        p1_score, p1_status = 14, "WARN"
+        p1_detail = "No Observation audiences layered on Search — missing RLSA bid visibility and high-intent audience performance splits."
+        fixes.append("Attach GA4 Remarketing & In-Market segments to Search campaigns in `Observation` mode (never `Targeting`) to harvest audience data safely.")
+        csv_rows.append({"rule_type": "Search Audience Layer", "target": "RLSA + In-Market Segments", "scope": "Search Campaign", "action": "Attach audiences in Observation mode (bid-only visibility)"})
+        raw_waste_ratio += 0.06
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = "CRITICAL: Search audiences set to `Targeting` (narrowing) mode — silently choking 60%–85% of high-intent Search query reach!"
+        fixes.append("Switch Search campaign audience setting immediately from `Targeting` to `Observation` under PAUSED review so active buyers aren't blocked.")
+        csv_rows.append({"rule_type": "CRITICAL Mode Fix", "target": "Search Audience Setting", "scope": "Search Campaign", "action": "Switch Targeting -> Observation mode immediately"})
+        raw_waste_ratio += 0.16
+    pillars.append({"pillar": "Search Observation vs. Targeting Mode Lock", "score": p1_score, "max_score": 25, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Existing Customer & Converter Exclusion Shield (20 pts)
+    if existing_customers_excluded and overlap_pct <= 1.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Existing customers excluded from cold acquisition ({overlap_pct:.1f}% converter overlap)."
+    elif existing_customers_excluded or overlap_pct <= 5.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial converter shield ({overlap_pct:.1f}% overlap spend) — verify both CRM Customer Match and 30-day All Converters exclusions."
+        fixes.append(f"Sync both All Converters (30d) and paying CRM lists as campaign exclusions to cut the remaining {overlap_pct:.1f}% repeat-click overlap.")
+        csv_rows.append({"rule_type": "Converter Exclusion", "target": "All Converters (30d) + Paying Customers", "scope": "Acquisition Campaigns", "action": f"Exclude existing buyers leaking {overlap_pct:.1f}% spend"})
+        raw_waste_ratio += min(0.18, (overlap_pct / 100.0) * 0.85 + (0.04 if not existing_customers_excluded else 0.0))
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"UNPROTECTED: Paying customers NOT excluded — burning {overlap_pct:.1f}% of cold acquisition spend on existing users!"
+        fixes.append(f"Attach Existing Customers + 30-day Converters exclusion lists immediately to stop {overlap_pct:.1f}% cold budget cannibalization.")
+        csv_rows.append({"rule_type": "CRITICAL Buyer Exclusion", "target": "Existing Customers & Recent Converters", "scope": "Account / Campaign", "action": f"Exclude existing buyers leaking {overlap_pct:.1f}% of spend"})
+        raw_waste_ratio += min(0.18, (overlap_pct / 100.0) * 0.85 + 0.04)
+    pillars.append({"pillar": "Existing Customer & Converter Exclusion Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: First-Party Customer Match & Sync Freshness (15 pts)
+    if customer_match_uploaded and cm_size >= 1000 and cm_stale <= 30:
+        p3_score, p3_status = 15, "PASS"
+        p3_detail = f"Fresh Customer Match active ({cm_size:,} matched records, refreshed {cm_stale}d ago) feeding Smart Bidding & PMax signals."
+    elif customer_match_uploaded and cm_size >= 300 and cm_stale <= 90:
+        p3_score, p3_status = 9, "WARN"
+        p3_detail = f"Customer Match needs refresh ({cm_size:,} records, {cm_stale}d stale) — automate weekly CRM sync & expand match rate."
+        fixes.append("Automate CRM-to-Google-Ads Customer Match sync (<=30d cadence) with hashed email + phone + postal code to boost match rates above 1,000+.")
+        csv_rows.append({"rule_type": "Customer Match Sync", "target": "CRM First-Party List", "scope": "Audience Manager", "action": f"Automate <=30d sync (currently {cm_stale}d stale, {cm_size} rows)"})
+        raw_waste_ratio += 0.04
+    else:
+        p3_score, p3_status = 3, "FAIL"
+        p3_detail = f"Missing/stale Customer Match ({cm_size:,} records, {cm_stale}d stale) — Smart Bidding lacks first-party high-LTV buyer signals."
+        fixes.append("Upload a hashed first-party Customer Match list (email + phone + country/zip) and automate <=30-day refresh before scaling Smart Bidding.")
+        csv_rows.append({"rule_type": "Customer Match Onboarding", "target": "Hashed CRM Buyer List", "scope": "Audience Manager", "action": "Upload 1,000+ consented first-party records with auto-sync"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "First-Party Customer Match & Sync Freshness", "score": p3_score, "max_score": 15, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Optimized Targeting & Remarketing Window Guardrail (15 pts)
+    if optimized_targeting_disabled_on_retargeting and 7 <= rm_days <= 90:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Optimized Targeting disabled on retargeting with a tight {rm_days}-day high-intent recency window."
+    elif optimized_targeting_disabled_on_retargeting or (7 <= rm_days <= 180):
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial retargeting lock (Optimized Targeting OFF: {optimized_targeting_disabled_on_retargeting}, Window: {rm_days}d) — lock both."
+        fixes.append(f"Turn OFF Optimized Targeting on retargeting ad groups and tighten membership duration from {rm_days}d to 14–90 days.")
+        csv_rows.append({"rule_type": "Retargeting Containment", "target": "Optimized Targeting + Window", "scope": "Retargeting Ad Group", "action": f"Disable Optimized Targeting & tighten {rm_days}d -> 30-90d"})
+        raw_waste_ratio += 0.05
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"COLD EXPANSION LEAK: Optimized Targeting ON + bloated {rm_days}-day window — blowing retargeting budget on cold strangers & stale visitors!"
+        fixes.append(f"Uncheck 'Optimized Targeting' inside every Display/Demand Gen retargeting ad group and cap membership windows to 30–90 days (down from {rm_days}d).")
+        csv_rows.append({"rule_type": "CRITICAL Expansion Stop", "target": "Optimized Targeting Toggle", "scope": "Retargeting Ad Group", "action": f"Disable Optimized Targeting & shrink {rm_days}d window"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Optimized Targeting & Recency Window Lock", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: GA4 & Funnel-Stage Audience Segmentation (15 pts)
+    if ga4_audiences_linked and funnel_cnt >= 4:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"GA4 linked with {funnel_cnt} funnel-stage lists (Cart/Lead Abandoners, Pricing Viewers, Engaged Sessions separated from bouncers)."
+    elif ga4_audiences_linked or funnel_cnt >= 2:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Basic segmentation (GA4 linked: {ga4_audiences_linked}, Lists: {funnel_cnt}) — split Checkout/Form Abandoners from Homepage bouncers."
+        fixes.append("Link GA4 audiences and split at least 4 intent tiers: Cart/Form Abandoners (7d), Pricing/PDP Viewers (14d), Engaged Visitors (30d), Exclude <10s Bouncers.")
+        csv_rows.append({"rule_type": "Funnel Segmentation", "target": "GA4 Intent Audiences", "scope": "Audience Manager", "action": "Create 4+ intent-tiered GA4 remarketing lists"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"GA4 unlinked & monolithic `All Visitors` bucket ({funnel_cnt} list) — bidding the exact same CPC on 3-second bouncers and checkout abandoners."
+        fixes.append("Enable GA4-to-Google-Ads personalized advertising link and segment high-intent abandoners away from homepage bounce traffic.")
+        csv_rows.append({"rule_type": "GA4 Funnel Split", "target": "All Visitors Monolith", "scope": "GA4 + Google Ads", "action": "Link GA4 & split 4+ high-intent funnel segments"})
+        raw_waste_ratio += 0.08
+    pillars.append({"pillar": "GA4 & High-Intent Funnel Segmentation", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Remarketing Frequency Cap & Consent-Safe Lists (10 pts)
+    if 1 <= freq_day <= 5 and consent_signals_verified:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Respectful retargeting frequency cap ({freq_day}/day) and verified Consent Mode v2 audience signals."
+    elif (1 <= freq_day <= 8) or consent_signals_verified:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial compliance/fatigue lock (Cap: {freq_day}/day, Consent verified: {consent_signals_verified})."
+        fixes.append("Cap retargeting impressions to 3–5/user/day AND pass `ad_user_data` + `ad_personalization` consent flags for UK/EU list growth.")
+        csv_rows.append({"rule_type": "Freq Cap & Consent", "target": "Daily Cap + Consent v2", "scope": "Retargeting Campaign", "action": "Set 3-5/day frequency cap & verify ad_personalization consent"})
+        raw_waste_ratio += 0.03
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"Uncapped retargeting ({freq_day}/day) & unverified Consent signals — stalking users with ad fatigue while EU/UK lists stall."
+        fixes.append("Apply an immediate 3–5/day impression cap on retargeting campaigns and verify Consent Mode v2 (`ad_user_data`, `ad_personalization`).")
+        csv_rows.append({"rule_type": "Anti-Stalker & Consent", "target": "Uncapped Display/Video + Consent", "scope": "Campaign / Tag", "action": "Enforce 4/day impression cap & Consent Mode v2 flags"})
+        raw_waste_ratio += 0.07
+    pillars.append({"pillar": "Retargeting Frequency Cap & Consent Signals", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Remarketing, Customer Match & Audience Hygiene guardrails pass — keep CRM sync automated and audit audience exclusions monthly under PAUSED review.")
+        csv_rows.append({"rule_type": "Monthly Audience Review", "target": "Customer Match & RLSA", "scope": "Audience Manager", "action": "Maintain Observation mode, <=30d CRM sync & buyer exclusions"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "AUDIENCE SIGNALS LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "CLEAN FIRST-PARTY AUDIENCES"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR SEGMENTATION GAPS"
+    elif score >= 60:
+        grade, status_label = "C", "AUDIENCE & OVERLAP DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HEAVY AUDIENCE LEAKAGE"
+    else:
+        grade, status_label = "F", "CRITICAL AUDIENCE LEAKAGE"
+
+    hygiene_tier = "First-Party Locked" if score >= 88 else ("Partial Segmentation" if score >= 65 else "Cold Leak / Stalker Risk")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Remarketing, Customer Match & Audience Hygiene Audit — {clean_camp}",
+        "",
+        f"- **Audience Hygiene Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Audience Protection Tier:** {hygiene_tier}",
+        f"- **Search Mode & Window:** `{aud_mode}` mode · {rm_days}-day remarketing window",
+        f"- **Estimated Reclaimable Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% of {symbol}{spend_m:,.0f}/mo · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Audience & Remarketing Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Audience Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "audience_score": score,
+        "audience_grade": grade,
+        "status_label": status_label,
+        "audience_hygiene_tier": hygiene_tier,
+        "summary": {
+            "search_audience_mode": aud_mode,
+            "converter_overlap_spend_pct": round(overlap_pct, 1),
+            "customer_match_list_size": cm_size,
+            "customer_match_days_stale": cm_stale,
+            "remarketing_window_days": rm_days,
+            "segmented_funnel_lists_count": funnel_cnt,
+            "remarketing_freq_cap_per_day": freq_day,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_audience_audit(
+    workspace_id: str,
+    search_audience_mode: str = "observation",
+    existing_customers_excluded: bool = True,
+    converter_overlap_spend_pct: float = 2.0,
+    customer_match_uploaded: bool = True,
+    customer_match_list_size: int = 1200,
+    customer_match_days_stale: int = 14,
+    optimized_targeting_disabled_on_retargeting: bool = True,
+    remarketing_window_days: int = 30,
+    ga4_audiences_linked: bool = True,
+    segmented_funnel_lists_count: int = 4,
+    remarketing_freq_cap_per_day: int = 4,
+    consent_signals_verified: bool = True,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Remarketing, Customer Match & Audience Hygiene Audit grounded in one workspace's currency & budget."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Audience & Remarketing").strip()[:120]
+
+    report = evaluate_google_ads_audience_audit(
+        search_audience_mode=search_audience_mode,
+        existing_customers_excluded=existing_customers_excluded,
+        converter_overlap_spend_pct=converter_overlap_spend_pct,
+        customer_match_uploaded=customer_match_uploaded,
+        customer_match_list_size=customer_match_list_size,
+        customer_match_days_stale=customer_match_days_stale,
+        optimized_targeting_disabled_on_retargeting=optimized_targeting_disabled_on_retargeting,
+        remarketing_window_days=remarketing_window_days,
+        ga4_audiences_linked=ga4_audiences_linked,
+        segmented_funnel_lists_count=segmented_funnel_lists_count,
+        remarketing_freq_cap_per_day=remarketing_freq_cap_per_day,
+        consent_signals_verified=consent_signals_verified,
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,

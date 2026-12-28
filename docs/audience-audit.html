@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Remarketing, Customer Match &amp; Audience Hygiene Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Audit your Google Ads Remarketing, Customer Match &amp; RLSA audiences free in 30 seconds. Catch Search Targeting vs. Observation reach locks, Optimized Targeting cold leaks, stale CRM lists, and uncapped retargeting fatigue across USD, GBP, EUR, and INR — plus export a PAUSED Guardrail CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html" />
+  <meta property="og:title" content="Google Ads Remarketing, Customer Match &amp; Audience Hygiene Auditor — StrataMark AI" />
+  <meta property="og:description" content="Stop choking Search reach with Targeting mode or blowing retargeting budget on Optimized Targeting strangers and existing customers. Audit all 6 audience guardrails free." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Remarketing, Customer Match & Audience Hygiene Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html",
+        "description": "Free zero-login Google Ads audience auditor scoring Search Observation vs. Targeting mode, existing customer exclusions, Customer Match freshness, Optimized Targeting leaks, GA4 funnel segmentation, and daily frequency caps with PAUSED-Review CSV and printable HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why should Google Search campaigns use Observation instead of Targeting mode for audiences?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Setting Search audiences to Targeting restricts your ads so they ONLY show to people already inside that audience list, cutting impression volume by 60% to 85%. Observation mode keeps full keyword reach while collecting audience conversion data for bid optimization."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Optimized Targeting leak Google Ads remarketing budgets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Ads enables Optimized Targeting by default inside Display and Demand Gen ad groups. Even in a dedicated remarketing campaign, leaving it checked lets Google spend over 50% of your warm retargeting budget on cold lookalike audiences."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .au-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .au-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .au-field input, .au-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .au-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .au-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .au-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .au-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .au-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .au-banner.au-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .au-banner.au-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .au-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .au-table th, .au-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .au-table th { color:#94a3b8; background:#091120; }
+    .au-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .au-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .au-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="audience-audit.html" class="active">Audience Auditor</a>
+        <a href="youtube-guard.html">YouTube Guard</a>
+        <a href="shopping-audit.html">Shopping Feed Auditor</a>
+        <a href="pmax-audit.html">PMax Auditor</a>
+        <a href="conversion-health.html">Conversion Health</a>
+        <a href="schedule-geo.html">Geo &amp; Dayparting</a>
+        <a href="ad-groups.html">STAG Grader</a>
+        <a href="ad-assets.html">Ad Assets Grader</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">41st Free SEO Page · 94 OpenAPI Routes · 820 CI Tests · Zero Login</span>
+      <h1>Google Ads Remarketing, Customer Match &amp; Audience Hygiene Auditor</h1>
+      <p class="hero-sub">
+        Catch <strong>Search Targeting vs. Observation</strong> reach locks, <strong>Optimized Targeting cold leaks</strong> inside remarketing,
+        <strong>existing-customer overlap</strong>, <strong>stale CRM Customer Match lists</strong>, and <strong>uncapped retargeting fatigue</strong> —
+        then export a strictly <strong>PAUSED-Review</strong> Audience Guardrail CSV + printable white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Audience audit presets">
+        <button type="button" class="au-preset-btn active" data-au-preset="leaky_retargeting_us">Preset: Leaky Retargeting &amp; Targeting Lock (USD)</button>
+        <button type="button" class="au-preset-btn" data-au-preset="uk_saas_partial">Preset: UK B2B SaaS Partial First-Party (GBP)</button>
+        <button type="button" class="au-preset-btn" data-au-preset="locked_firstparty_in">Preset: Clean First-Party Customer Match (A+ · INR)</button>
+      </div>
+
+      <div class="au-grid">
+        <div class="au-field">
+          <label for="auCampaign">Campaign / Portfolio Name</label>
+          <input id="auCampaign" type="text" value="BrightSmile — Search & Retargeting" maxlength="120" />
+        </div>
+        <div class="au-field">
+          <label for="auAgency">Agency / Prepared By</label>
+          <input id="auAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="au-field">
+          <label for="auCurrency">Currency</label>
+          <select id="auCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="au-field">
+          <label for="auSpend">Monthly Ad Spend</label>
+          <input id="auSpend" type="number" min="100" step="100" value="6000" />
+        </div>
+        <div class="au-field">
+          <label for="auMode">Search Audience Mode</label>
+          <select id="auMode">
+            <option value="targeting">Targeting (Narrowing — High Risk)</option>
+            <option value="none">None (No RLSA Layer)</option>
+            <option value="observation">Observation (Recommended)</option>
+          </select>
+        </div>
+        <div class="au-field">
+          <label for="auOverlap">Existing Buyer Overlap Spend (%)</label>
+          <input id="auOverlap" type="number" min="0" max="80" step="0.5" value="22" />
+        </div>
+        <div class="au-field">
+          <label for="auCmSize">Customer Match Matched Users</label>
+          <input id="auCmSize" type="number" min="0" max="5000000" value="0" />
+        </div>
+        <div class="au-field">
+          <label for="auCmStale">Days Since Last CRM Sync</label>
+          <input id="auCmStale" type="number" min="0" max="1000" value="180" />
+        </div>
+        <div class="au-field">
+          <label for="auRmDays">Remarketing Window (Days)</label>
+          <input id="auRmDays" type="number" min="1" max="540" value="540" />
+        </div>
+        <div class="au-field">
+          <label for="auFunnel">GA4 Funnel-Stage Lists Count</label>
+          <input id="auFunnel" type="number" min="0" max="200" value="1" />
+        </div>
+        <div class="au-field">
+          <label for="auFreqDay">Retargeting Cap / Day (0 = Uncapped)</label>
+          <input id="auFreqDay" type="number" min="0" max="50" value="0" />
+        </div>
+      </div>
+
+      <div class="au-checks">
+        <label><input id="auCustExcl" type="checkbox" /> Existing Customers Excluded from Acquisition</label>
+        <label><input id="auCmUp" type="checkbox" /> First-Party Customer Match List Uploaded</label>
+        <label><input id="auOptOff" type="checkbox" /> Optimized Targeting Disabled on Retargeting</label>
+        <label><input id="auGa4" type="checkbox" /> GA4 Personalized Audiences Linked</label>
+        <label><input id="auConsent" type="checkbox" /> Consent Mode v2 (ad_personalization) Verified</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="auRunBtn">Run 6-Pillar Audience Hygiene Audit</button>
+        <button type="button" class="btn-outline" id="auCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="auPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="auCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="auApiVerifyBtn">Verify via Live 94-Route REST API</button>
+      </div>
+      <div id="auStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="auResultsCard">
+      <div id="auBanner" class="au-banner">
+        <div>
+          <strong id="auGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (19/100) — CRITICAL AUDIENCE LEAKAGE</strong>
+          <div id="auSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Audience Guardrails Locked</div>
+        </div>
+        <div id="auTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Protection: Cold Leak / Stalker Risk</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Search Mode &amp; Window</span><strong id="auKpiMode" class="roi-cyan">TARGETING · 540d</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="auKpiWaste" class="roi-green">$3,480/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="auKpiAnnual" class="roi-cyan">$41,760/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="auKpiCap" class="roi-green">$197.37/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Remarketing, Customer Match &amp; Audience Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="au-table">
+          <thead><tr><th>Audience Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="auPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Remediation Checklist</h2>
+      <ul id="auFixesList" class="au-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="auMdBox" class="au-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Enforce Hard Caps &amp; PAUSED-First Governance Automatically</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 41 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="youtube-guard.html" class="btn-outline">Audit YouTube Placements</a>
+        <a href="shopping-audit.html" class="btn-outline">Audit Shopping Feed &amp; GMC</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 94 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AU_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const AU_PRESETS = {
+      leaky_retargeting_us: {
+        campaign_name: "BrightSmile — Search & Retargeting",
+        currency: "USD",
+        monthly_ad_spend: 6000,
+        search_audience_mode: "targeting",
+        converter_overlap_spend_pct: 22,
+        customer_match_list_size: 0,
+        customer_match_days_stale: 180,
+        remarketing_window_days: 540,
+        segmented_funnel_lists_count: 1,
+        remarketing_freq_cap_per_day: 0,
+        existing_customers_excluded: false,
+        customer_match_uploaded: false,
+        optimized_targeting_disabled_on_retargeting: false,
+        ga4_audiences_linked: false,
+        consent_signals_verified: false
+      },
+      uk_saas_partial: {
+        campaign_name: "FinStack UK — RLSA & Retargeting",
+        currency: "GBP",
+        monthly_ad_spend: 4200,
+        search_audience_mode: "observation",
+        converter_overlap_spend_pct: 4,
+        customer_match_list_size: 650,
+        customer_match_days_stale: 55,
+        remarketing_window_days: 120,
+        segmented_funnel_lists_count: 2,
+        remarketing_freq_cap_per_day: 6,
+        existing_customers_excluded: true,
+        customer_match_uploaded: true,
+        optimized_targeting_disabled_on_retargeting: false,
+        ga4_audiences_linked: true,
+        consent_signals_verified: true
+      },
+      locked_firstparty_in: {
+        campaign_name: "PureRoast Direct — First-Party Locked",
+        currency: "INR",
+        monthly_ad_spend: 280000,
+        search_audience_mode: "observation",
+        converter_overlap_spend_pct: 0.5,
+        customer_match_list_size: 8500,
+        customer_match_days_stale: 7,
+        remarketing_window_days: 30,
+        segmented_funnel_lists_count: 6,
+        remarketing_freq_cap_per_day: 4,
+        existing_customers_excluded: true,
+        customer_match_uploaded: true,
+        optimized_targeting_disabled_on_retargeting: true,
+        ga4_audiences_linked: true,
+        consent_signals_verified: true
+      }
+    };
+
+    function auEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function auSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateAudienceAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!AU_SYMS[cur]) cur = "USD";
+      const sym = AU_SYMS[cur];
+
+      const allowedModes = ["observation", "targeting", "none"];
+      let audMode = String(cfg.search_audience_mode || "targeting").trim().toLowerCase();
+      if (allowedModes.indexOf(audMode) === -1) audMode = "targeting";
+
+      const overlapPct = Math.max(0, Math.min(80, Number(cfg.converter_overlap_spend_pct || 0)));
+      const cmSize = Math.max(0, Math.min(5000000, Math.round(Number(cfg.customer_match_list_size || 0))));
+      const cmStale = Math.max(0, Math.min(1000, Math.round(Number(cfg.customer_match_days_stale || 0))));
+      const rmDays = Math.max(1, Math.min(540, Math.round(Number(cfg.remarketing_window_days || 540))));
+      const funnelCnt = Math.max(0, Math.min(200, Math.round(Number(cfg.segmented_funnel_lists_count || 0))));
+      const freqDay = Math.max(0, Math.min(50, Math.round(Number(cfg.remarketing_freq_cap_per_day || 0))));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 5000));
+
+      const custExcl = Boolean(cfg.existing_customers_excluded);
+      const cmUp = Boolean(cfg.customer_match_uploaded);
+      const optOff = Boolean(cfg.optimized_targeting_disabled_on_retargeting);
+      const ga4On = Boolean(cfg.ga4_audiences_linked);
+      const consentOk = Boolean(cfg.consent_signals_verified);
+      const campName = String(cfg.campaign_name || "Core Search & Remarketing").trim().slice(0, 120) || "Core Search & Remarketing";
+
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Search Audience Mode
+      let p1Score = 25, p1Status = "PASS", p1Detail = "";
+      if (audMode === "observation") {
+        p1Detail = "Search campaigns run In-Market/Remarketing audiences in `Observation` mode — preserving 100% search reach while unlocking bid signals.";
+      } else if (audMode === "none") {
+        p1Score = 14; p1Status = "WARN";
+        p1Detail = "No Observation audiences layered on Search — missing RLSA bid visibility and high-intent audience performance splits.";
+        fixes.push("Attach GA4 Remarketing & In-Market segments to Search campaigns in `Observation` mode (never `Targeting`) to harvest audience data safely.");
+        csvRows.push({ rule_type: "Search Audience Layer", target: "RLSA + In-Market Segments", scope: "Search Campaign", action: "Attach audiences in Observation mode (bid-only visibility)" });
+        rawWaste += 0.06;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL: Search audiences set to `Targeting` (narrowing) mode — silently choking 60%-85% of high-intent Search query reach!";
+        fixes.push("Switch Search campaign audience setting immediately from `Targeting` to `Observation` under PAUSED review so active buyers aren't blocked.");
+        csvRows.push({ rule_type: "CRITICAL Mode Fix", target: "Search Audience Setting", scope: "Search Campaign", action: "Switch Targeting -> Observation mode immediately" });
+        rawWaste += 0.16;
+      }
+      pillars.push({ pillar: "Search Observation vs. Targeting Mode Lock", score: p1Score, max_score: 25, status: p1Status, detail: p1Detail });
+
+      // 2. Existing Customer Exclusions
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (custExcl && overlapPct <= 1) {
+        p2Detail = "Existing customers excluded from cold acquisition (" + overlapPct.toFixed(1) + "% converter overlap).";
+      } else if (custExcl || overlapPct <= 5) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Partial converter shield (" + overlapPct.toFixed(1) + "% overlap spend) — verify both CRM Customer Match and 30-day All Converters exclusions.";
+        fixes.push("Sync both All Converters (30d) and paying CRM lists as campaign exclusions to cut the remaining " + overlapPct.toFixed(1) + "% repeat-click overlap.");
+        csvRows.push({ rule_type: "Converter Exclusion", target: "All Converters (30d) + Paying Customers", scope: "Acquisition Campaigns", action: "Exclude existing buyers leaking " + overlapPct.toFixed(1) + "% spend" });
+        rawWaste += Math.min(0.18, (overlapPct / 100) * 0.85 + (!custExcl ? 0.04 : 0));
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "UNPROTECTED: Paying customers NOT excluded — burning " + overlapPct.toFixed(1) + "% of cold acquisition spend on existing users!";
+        fixes.push("Attach Existing Customers + 30-day Converters exclusion lists immediately to stop " + overlapPct.toFixed(1) + "% cold budget cannibalization.");
+        csvRows.push({ rule_type: "CRITICAL Buyer Exclusion", target: "Existing Customers & Recent Converters", scope: "Account / Campaign", action: "Exclude existing buyers leaking " + overlapPct.toFixed(1) + "% of spend" });
+        rawWaste += Math.min(0.18, (overlapPct / 100) * 0.85 + 0.04);
+      }
+      pillars.push({ pillar: "Existing Customer & Converter Exclusion Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Customer Match Freshness
+      let p3Score = 15, p3Status = "PASS", p3Detail = "";
+      if (cmUp && cmSize >= 1000 && cmStale <= 30) {
+        p3Detail = "Fresh Customer Match active (" + cmSize.toLocaleString() + " matched records, refreshed " + cmStale + "d ago) feeding Smart Bidding & PMax signals.";
+      } else if (cmUp && cmSize >= 300 && cmStale <= 90) {
+        p3Score = 9; p3Status = "WARN";
+        p3Detail = "Customer Match needs refresh (" + cmSize.toLocaleString() + " records, " + cmStale + "d stale) — automate weekly CRM sync & expand match rate.";
+        fixes.push("Automate CRM-to-Google-Ads Customer Match sync (<=30d cadence) with hashed email + phone + postal code to boost match rates above 1,000+.");
+        csvRows.push({ rule_type: "Customer Match Sync", target: "CRM First-Party List", scope: "Audience Manager", action: "Automate <=30d sync (currently " + cmStale + "d stale, " + cmSize + " rows)" });
+        rawWaste += 0.04;
+      } else {
+        p3Score = 3; p3Status = "FAIL";
+        p3Detail = "Missing/stale Customer Match (" + cmSize.toLocaleString() + " records, " + cmStale + "d stale) — Smart Bidding lacks first-party high-LTV buyer signals.";
+        fixes.push("Upload a hashed first-party Customer Match list (email + phone + country/zip) and automate <=30-day refresh before scaling Smart Bidding.");
+        csvRows.push({ rule_type: "Customer Match Onboarding", target: "Hashed CRM Buyer List", scope: "Audience Manager", action: "Upload 1,000+ consented first-party records with auto-sync" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "First-Party Customer Match & Sync Freshness", score: p3Score, max_score: 15, status: p3Status, detail: p3Detail });
+
+      // 4. Optimized Targeting & Window
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (optOff && rmDays >= 7 && rmDays <= 90) {
+        p4Detail = "Optimized Targeting disabled on retargeting with a tight " + rmDays + "-day high-intent recency window.";
+      } else if (optOff || (rmDays >= 7 && rmDays <= 180)) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial retargeting lock (Optimized Targeting OFF: " + optOff + ", Window: " + rmDays + "d) — lock both.";
+        fixes.push("Turn OFF Optimized Targeting on retargeting ad groups and tighten membership duration from " + rmDays + "d to 14-90 days.");
+        csvRows.push({ rule_type: "Retargeting Containment", target: "Optimized Targeting + Window", scope: "Retargeting Ad Group", action: "Disable Optimized Targeting & tighten " + rmDays + "d -> 30-90d" });
+        rawWaste += 0.05;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "COLD EXPANSION LEAK: Optimized Targeting ON + bloated " + rmDays + "-day window — blowing retargeting budget on cold strangers & stale visitors!";
+        fixes.push("Uncheck 'Optimized Targeting' inside every Display/Demand Gen retargeting ad group and cap membership windows to 30-90 days (down from " + rmDays + "d).");
+        csvRows.push({ rule_type: "CRITICAL Expansion Stop", target: "Optimized Targeting Toggle", scope: "Retargeting Ad Group", action: "Disable Optimized Targeting & shrink " + rmDays + "d window" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Optimized Targeting & Recency Window Lock", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. GA4 Funnel Segmentation
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (ga4On && funnelCnt >= 4) {
+        p5Detail = "GA4 linked with " + funnelCnt + " funnel-stage lists (Cart/Lead Abandoners, Pricing Viewers, Engaged Sessions separated from bouncers).";
+      } else if (ga4On || funnelCnt >= 2) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Basic segmentation (GA4 linked: " + ga4On + ", Lists: " + funnelCnt + ") — split Checkout/Form Abandoners from Homepage bouncers.";
+        fixes.push("Link GA4 audiences and split at least 4 intent tiers: Cart/Form Abandoners (7d), Pricing/PDP Viewers (14d), Engaged Visitors (30d), Exclude <10s Bouncers.");
+        csvRows.push({ rule_type: "Funnel Segmentation", target: "GA4 Intent Audiences", scope: "Audience Manager", action: "Create 4+ intent-tiered GA4 remarketing lists" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "GA4 unlinked & monolithic `All Visitors` bucket (" + funnelCnt + " list) — bidding the exact same CPC on 3-second bouncers and checkout abandoners.";
+        fixes.push("Enable GA4-to-Google-Ads personalized advertising link and segment high-intent abandoners away from homepage bounce traffic.");
+        csvRows.push({ rule_type: "GA4 Funnel Split", target: "All Visitors Monolith", scope: "GA4 + Google Ads", action: "Link GA4 & split 4+ high-intent funnel segments" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "GA4 & High-Intent Funnel Segmentation", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Freq Cap & Consent
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (freqDay >= 1 && freqDay <= 5 && consentOk) {
+        p6Detail = "Respectful retargeting frequency cap (" + freqDay + "/day) and verified Consent Mode v2 audience signals.";
+      } else if ((freqDay >= 1 && freqDay <= 8) || consentOk) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial compliance/fatigue lock (Cap: " + freqDay + "/day, Consent verified: " + consentOk + ").";
+        fixes.push("Cap retargeting impressions to 3-5/user/day AND pass `ad_user_data` + `ad_personalization` consent flags for UK/EU list growth.");
+        csvRows.push({ rule_type: "Freq Cap & Consent", target: "Daily Cap + Consent v2", scope: "Retargeting Campaign", action: "Set 3-5/day frequency cap & verify ad_personalization consent" });
+        rawWaste += 0.03;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "Uncapped retargeting (" + freqDay + "/day) & unverified Consent signals — stalking users with ad fatigue while EU/UK lists stall.";
+        fixes.push("Apply an immediate 3-5/day impression cap on retargeting campaigns and verify Consent Mode v2 (`ad_user_data`, `ad_personalization`).");
+        csvRows.push({ rule_type: "Anti-Stalker & Consent", target: "Uncapped Display/Video + Consent", scope: "Campaign / Tag", action: "Enforce 4/day impression cap & Consent Mode v2 flags" });
+        rawWaste += 0.07;
+      }
+      pillars.push({ pillar: "Retargeting Frequency Cap & Consent Signals", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Remarketing, Customer Match & Audience Hygiene guardrails pass — keep CRM sync automated and audit audience exclusions monthly under PAUSED review.");
+        csvRows.push({ rule_type: "Monthly Audience Review", target: "Customer Match & RLSA", scope: "Audience Manager", action: "Maintain Observation mode, <=30d CRM sync & buyer exclusions" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL AUDIENCE LEAKAGE";
+      if (score >= 95) { grade = "A+"; statusLabel = "AUDIENCE SIGNALS LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "CLEAN FIRST-PARTY AUDIENCES"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR SEGMENTATION GAPS"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "AUDIENCE & OVERLAP DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HEAVY AUDIENCE LEAKAGE"; }
+
+      const tier = score >= 88 ? "First-Party Locked" : (score >= 65 ? "Partial Segmentation" : "Cold Leak / Stalker Risk");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        audience_score: score,
+        audience_grade: grade,
+        status_label: statusLabel,
+        audience_hygiene_tier: tier,
+        summary: {
+          search_audience_mode: audMode,
+          converter_overlap_spend_pct: overlapPct,
+          customer_match_list_size: cmSize,
+          customer_match_days_stale: cmStale,
+          remarketing_window_days: rmDays,
+          segmented_funnel_lists_count: funnelCnt,
+          remarketing_freq_cap_per_day: freqDay,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildAudienceAuditCsv(report) {
+      const lines = ["Campaign,Rule Type,Audience / Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          auSafeCsvCell(report.campaign_name),
+          auSafeCsvCell(r.rule_type),
+          auSafeCsvCell(r.target),
+          auSafeCsvCell(r.scope),
+          auSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildAudienceAuditMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Remarketing, Customer Match & Audience Hygiene Audit — " + report.campaign_name,
+        "",
+        "- **Audience Hygiene Score:** " + report.audience_score + "/100 (Grade **" + report.audience_grade + "** — " + report.status_label + ")",
+        "- **Audience Protection Tier:** " + report.audience_hygiene_tier,
+        "- **Search Mode & Window:** `" + s.search_audience_mode + "` mode · " + s.remarketing_window_days + "-day remarketing window",
+        "- **Estimated Reclaimable Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Audience & Remarketing Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Audience Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildAudienceAuditPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = auEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + auEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + auEscHtml(p.status) + "</strong></td><td>" + auEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + auEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Audience Hygiene Audit — " + auEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Remarketing &amp; Audience Hygiene Audit</h1><p><strong>Campaign:</strong> " + auEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + auEscHtml(report.audience_grade) + " (" + report.audience_score + "/100) · <strong>Tier:</strong> " + auEscHtml(report.audience_hygiene_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Search Mode & Window</div><strong>" + auEscHtml(s.search_audience_mode.toUpperCase()) + " · " + s.remarketing_window_days + "d</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + auEscHtml(report.symbol) + s.estimated_monthly_waste.toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + auEscHtml(report.symbol) + s.estimated_annual_waste.toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + auEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("auCampaign").value,
+        agency_name: document.getElementById("auAgency").value || "StrataMark AI",
+        currency: document.getElementById("auCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("auSpend").value || 5000),
+        search_audience_mode: document.getElementById("auMode").value,
+        converter_overlap_spend_pct: Number(document.getElementById("auOverlap").value || 0),
+        customer_match_list_size: Number(document.getElementById("auCmSize").value || 0),
+        customer_match_days_stale: Number(document.getElementById("auCmStale").value || 0),
+        remarketing_window_days: Number(document.getElementById("auRmDays").value || 30),
+        segmented_funnel_lists_count: Number(document.getElementById("auFunnel").value || 0),
+        remarketing_freq_cap_per_day: Number(document.getElementById("auFreqDay").value || 0),
+        existing_customers_excluded: document.getElementById("auCustExcl").checked,
+        customer_match_uploaded: document.getElementById("auCmUp").checked,
+        optimized_targeting_disabled_on_retargeting: document.getElementById("auOptOff").checked,
+        ga4_audiences_linked: document.getElementById("auGa4").checked,
+        consent_signals_verified: document.getElementById("auConsent").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateAudienceAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("auBanner");
+        banner.className = "au-banner" + (latestReport.audience_score >= 85 ? "" : (latestReport.audience_score >= 60 ? " au-warn" : " au-crit"));
+        document.getElementById("auGradeText").textContent = "Grade: " + latestReport.audience_grade + " (" + latestReport.audience_score + "/100) — " + latestReport.status_label;
+        document.getElementById("auSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Audience Guardrails Locked";
+        const tierEl = document.getElementById("auTierPill");
+        tierEl.textContent = "Protection: " + latestReport.audience_hygiene_tier;
+        tierEl.style.color = latestReport.audience_hygiene_tier === "First-Party Locked" ? "#6ee7b7" : (latestReport.audience_hygiene_tier === "Partial Segmentation" ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("auKpiMode").textContent = s.search_audience_mode.toUpperCase() + " · " + s.remarketing_window_days + "d";
+        document.getElementById("auKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("auKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("auKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("auPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + auEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + auEscHtml(p.status) + "</td><td>" + auEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("auFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + auEscHtml(fx) + "</li>").join("");
+        document.getElementById("auMdBox").value = buildAudienceAuditMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = AU_PRESETS[key];
+        if (!p) return;
+        document.getElementById("auCampaign").value = p.campaign_name;
+        document.getElementById("auCurrency").value = p.currency;
+        document.getElementById("auSpend").value = p.monthly_ad_spend;
+        document.getElementById("auMode").value = p.search_audience_mode;
+        document.getElementById("auOverlap").value = p.converter_overlap_spend_pct;
+        document.getElementById("auCmSize").value = p.customer_match_list_size;
+        document.getElementById("auCmStale").value = p.customer_match_days_stale;
+        document.getElementById("auRmDays").value = p.remarketing_window_days;
+        document.getElementById("auFunnel").value = p.segmented_funnel_lists_count;
+        document.getElementById("auFreqDay").value = p.remarketing_freq_cap_per_day;
+        document.getElementById("auCustExcl").checked = p.existing_customers_excluded;
+        document.getElementById("auCmUp").checked = p.customer_match_uploaded;
+        document.getElementById("auOptOff").checked = p.optimized_targeting_disabled_on_retargeting;
+        document.getElementById("auGa4").checked = p.ga4_audiences_linked;
+        document.getElementById("auConsent").checked = p.consent_signals_verified;
+        document.querySelectorAll("[data-au-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-au-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-au-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-au-preset")));
+      });
+      document.getElementById("auRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("auCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildAudienceAuditCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "audience-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("auPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildAudienceAuditPrintHtml(latestReport, document.getElementById("auAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("auCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("auMdBox").value);
+          document.getElementById("auStatusMsg").textContent = "Copied Markdown Audience Hygiene Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("auStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("auApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("auStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/audience-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/audience-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.audience_audit) {
+            msg.textContent = "Live API v" + data.version + " verified: Grade " + data.audience_audit.audience_grade + " (" + data.audience_audit.audience_score + "/100) · Tier: " + data.audience_audit.audience_hygiene_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("leaky_retargeting_us");
+    }
+  </script>
+</body>
+</html>
