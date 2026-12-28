@@ -83,6 +83,7 @@ from database.db import (
     detect_negative_keyword_conflicts,
     ensure_workspace,
     evaluate_ad_spend_anomaly,
+    evaluate_google_ads_ad_groups,
     evaluate_google_ads_assets,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_quality_score,
@@ -119,6 +120,7 @@ from database.db import (
     list_workspaces,
     record_campaign_signoff,
     revoke_workspace_api_key,
+    run_workspace_ad_groups_audit,
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
     run_workspace_bid_strategy_audit,
@@ -142,6 +144,8 @@ from safety.guardrails import get_default_db_path, log_activity
 from utils.exports import (
     build_ad_assets_audit_html,
     build_ad_assets_editor_csv,
+    build_ad_groups_audit_html,
+    build_ad_groups_stag_editor_csv,
     build_agency_portfolio_csv,
     build_agency_portfolio_rollup_csv,
     build_agency_portfolio_rollup_html,
@@ -440,6 +444,28 @@ class WorkspaceAdAssetsAuditRequest(BaseModel):
     has_image_asset: bool = Field(default=True)
     has_business_logo: bool = Field(default=True)
     has_price_or_lead_form: bool = Field(default=False)
+    avg_cpc: float = Field(default=3.80, gt=0.0, le=10000.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicAdGroupsGraderRequest(BaseModel):
+    ad_groups: str | list[dict] = Field(
+        default=(
+            "STAG - Core | [google ads guardrail software] | EXACT | 2\n"
+            "STAG - Core | \"google ads budget caps\" | PHRASE | 2\n"
+            "STAG - Core | [google ads spend cap tool] | EXACT | 2"
+        )
+    )
+    monthly_ad_spend: float = Field(default=3000.0, gt=0.0, le=100000000.0)
+    avg_cpc: float = Field(default=4.0, gt=0.0, le=10000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Search Core Campaign", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAdGroupsAuditRequest(BaseModel):
+    ad_groups: str | list[dict] | None = None
     avg_cpc: float = Field(default=3.80, gt=0.0, le=10000.0)
     campaign_name: str | None = Field(default=None, max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
@@ -878,6 +904,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "negative_conflicts": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conflicts.html",
                 "bid_strategy_advisor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html",
                 "ad_assets_grader": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-assets.html",
+                "ad_groups_grader": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-groups.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -1857,6 +1884,123 @@ async def workspace_ad_assets_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "ad_assets_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_ad_groups_grader_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Ad Group Structure & STAG Grader (81st OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAdGroupsGraderRequest(**body)
+        report = evaluate_google_ads_ad_groups(
+            ad_groups=req.ad_groups,
+            monthly_ad_spend=req.monthly_ad_spend,
+            avg_cpc=req.avg_cpc,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_ad_groups_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_ad_groups_stag_editor_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "ad-groups")
+    filename = f"{slug}-ad-groups-stag-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-stag-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "ad_groups_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_ad_groups_audit_post(request: Request) -> Response:
+    """82nd OpenAPI Route: secret-free Google Ads Ad Group STAG Structure Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAdGroupsAuditRequest(**body)
+        report = run_workspace_ad_groups_audit(
+            workspace_id=wid,
+            ad_groups=req.ad_groups,
+            avg_cpc=req.avg_cpc,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_ad_groups_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_ad_groups_stag_editor_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-ad-groups-stag-audit.html"
+    log_activity(
+        "WORKSPACE_AD_GROUPS_AUDIT",
+        {
+            "workspace_id": wid,
+            "structure_score": report["structure_score"],
+            "structure_grade": report["structure_grade"],
+            "bloated_groups_count": report["summary"]["bloated_groups_count"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-stag-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "ad_groups_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -4012,6 +4156,7 @@ routes = [
     Route("/tools/negative-conflicts", public_negative_conflicts_post, methods=["POST"]),
     Route("/tools/bid-strategy-advisor", public_bid_strategy_advisor_post, methods=["POST"]),
     Route("/tools/ad-assets-grader", public_ad_assets_grader_post, methods=["POST"]),
+    Route("/tools/ad-groups-grader", public_ad_groups_grader_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -4081,6 +4226,7 @@ routes = [
     Route("/workspaces/{workspace_id}/negative-conflicts", workspace_negative_conflicts_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/bid-strategy-audit", workspace_bid_strategy_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/ad-assets-audit", workspace_ad_assets_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/ad-groups-audit", workspace_ad_groups_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

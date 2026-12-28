@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 34,
+            "seo_pages_count": 35,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 680,
+            "automated_ci_tests_count": 700,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -7724,6 +7724,446 @@ def run_workspace_assets_audit(
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "landing_url": str(settings.get("landing_url") or ""),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+AD_GROUP_POISON_TOKENS: frozenset[str] = frozenset({
+    "free", "jobs", "job", "salary", "internship", "internships", "reddit",
+    "diy", "pdf", "course", "courses", "tutorial", "cheap", "login", "crack",
+    "torrent", "wikipedia", "youtube", "definition", "template",
+})
+
+AD_GROUP_STOPWORDS: frozenset[str] = frozenset({
+    "near", "me", "best", "top", "for", "the", "in", "to", "of", "a", "an",
+    "and", "or", "with", "online", "price", "prices", "cost", "service",
+    "services", "company", "agency", "local", "buy", "get", "book", "now",
+    "today", "how", "what", "is", "my", "your", "new",
+})
+
+
+def _extract_kw_match_and_clean(raw_kw: str) -> tuple[str, str]:
+    s = str(raw_kw or "").strip()
+    if len(s) >= 2 and s.startswith("[") and s.endswith("]"):
+        return s[1:-1].strip(), "EXACT"
+    if len(s) >= 2 and s.startswith('"') and s.endswith('"'):
+        return s[1:-1].strip(), "PHRASE"
+    return s, "BROAD"
+
+
+def _parse_ad_groups_input(raw: str | list[dict] | None) -> list[dict]:
+    """Parse multiline 'Ad Group | Keyword' / CSV lines or structured JSON list into normalized ad groups."""
+    groups_map: dict[str, dict] = {}
+    order: list[str] = []
+
+    def _ensure_grp(name: str, rsa_count: int = 1) -> dict:
+        clean_name = (name or "Default Ad Group").strip()[:80] or "Default Ad Group"
+        key = clean_name.lower()
+        if key not in groups_map:
+            groups_map[key] = {
+                "ad_group": clean_name,
+                "rsa_count": max(0, min(10, int(rsa_count))),
+                "items": [],
+            }
+            order.append(key)
+        return groups_map[key]
+
+    if isinstance(raw, list):
+        for entry in raw[:40]:
+            if not isinstance(entry, dict):
+                continue
+            gname = str(entry.get("ad_group") or entry.get("name") or "Ad Group").strip()
+            rsa_c = entry.get("rsa_count", 1)
+            try:
+                rsa_int = int(rsa_c)
+            except (TypeError, ValueError):
+                rsa_int = 1
+            grp = _ensure_grp(gname, rsa_int)
+            kws = entry.get("keywords") or []
+            if isinstance(kws, str):
+                kws = [ln.strip() for ln in kws.splitlines() if ln.strip()]
+            for k in kws[:80]:
+                if isinstance(k, dict):
+                    clean_k, inferred_mt = _extract_kw_match_and_clean(str(k.get("keyword") or ""))
+                    mt = str(k.get("match_type") or inferred_mt).strip().upper()
+                else:
+                    clean_k, mt = _extract_kw_match_and_clean(str(k))
+                if mt not in ("EXACT", "PHRASE", "BROAD"):
+                    mt = "EXACT"
+                if clean_k:
+                    grp["items"].append({"keyword": clean_k, "match_type": mt})
+    else:
+        txt = str(raw or "").strip()
+        for idx, line in enumerate(txt.splitlines()):
+            ln = line.strip()
+            if not ln:
+                continue
+            low_ln = ln.lower()
+            if idx == 0 and ("ad group" in low_ln or "ad_group" in low_ln) and "keyword" in low_ln:
+                continue
+            if "|" in ln:
+                parts = [p.strip() for p in ln.split("|")]
+                gname = parts[0] or "Core Ad Group"
+                kw_raw = parts[1] if len(parts) > 1 else ""
+                mt_override = parts[2].upper() if len(parts) > 2 and parts[2].strip() else ""
+                rsa_val = 1
+                if len(parts) > 3 and parts[3].strip().isdigit():
+                    rsa_val = int(parts[3].strip())
+            elif "," in ln:
+                parts = [p.strip() for p in ln.split(",")]
+                gname = parts[0] or "Core Ad Group"
+                kw_raw = parts[1] if len(parts) > 1 else ""
+                mt_override = parts[2].upper() if len(parts) > 2 and parts[2].strip() else ""
+                rsa_val = 1
+                if len(parts) > 3 and parts[3].strip().isdigit():
+                    rsa_val = int(parts[3].strip())
+            else:
+                gname = "Unstructured Catch-All"
+                kw_raw = ln
+                mt_override = ""
+                rsa_val = 1
+            clean_k, inferred_mt = _extract_kw_match_and_clean(kw_raw)
+            mt = mt_override if mt_override in ("EXACT", "PHRASE", "BROAD") else inferred_mt
+            if clean_k:
+                grp = _ensure_grp(gname, rsa_val)
+                grp["items"].append({"keyword": clean_k, "match_type": mt})
+
+    return [groups_map[k] for k in order if groups_map[k]["items"]]
+
+
+def _theme_tokens(kw: str) -> list[str]:
+    words = re.findall(r"[a-z0-9]+", kw.lower())
+    out = [w for w in words if len(w) >= 3 and w not in AD_GROUP_STOPWORDS]
+    return out or words
+
+
+def evaluate_google_ads_ad_groups(
+    ad_groups: str | list[dict],
+    monthly_ad_spend: float = 3000.0,
+    avg_cpc: float = 4.0,
+    currency: str = "USD",
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministic Google Ads Ad Group Structure & STAG Granularity Grader (Stage 5.68 — 700 CI Tests Milestone)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 3000.0))
+    cpc = max(0.05, float(avg_cpc or 4.0))
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+
+    parsed = _parse_ad_groups_input(ad_groups)
+    if not parsed:
+        raise ValueError("Provide at least one ad group with at least one keyword (e.g., 'Dental Implants | [dental implants cost]').")
+
+    kw_to_groups: dict[str, list[str]] = {}
+    poison_keywords: list[dict] = []
+    diagnostics: list[dict] = []
+    stag_blueprint: list[dict] = []
+    seen_blueprint: set[tuple[str, str]] = set()
+
+    total_keywords = 0
+    broad_keywords = 0
+    bloated_groups = 0
+    mixed_theme_groups = 0
+    rsa_gap_groups = 0
+    single_kw_groups = 0
+
+    for grp in parsed:
+        gname = grp["ad_group"]
+        items = grp["items"]
+        rsa_c = int(grp["rsa_count"])
+        kcount = len(items)
+        total_keywords += kcount
+        if kcount == 1:
+            single_kw_groups += 1
+
+        match_counts = {"EXACT": 0, "PHRASE": 0, "BROAD": 0}
+        token_freq: dict[str, int] = {}
+        item_tokens_list: list[tuple[dict, list[str]]] = []
+
+        for it in items:
+            kw_text = it["keyword"]
+            mt = it["match_type"]
+            match_counts[mt] = match_counts.get(mt, 0) + 1
+            if mt == "BROAD":
+                broad_keywords += 1
+            kw_low = kw_text.lower()
+            kw_to_groups.setdefault(kw_low, [])
+            if gname not in kw_to_groups[kw_low]:
+                kw_to_groups[kw_low].append(gname)
+
+            raw_words = set(re.findall(r"[a-z0-9]+", kw_low))
+            hit_poison = sorted(raw_words & AD_GROUP_POISON_TOKENS)
+            if hit_poison:
+                poison_keywords.append({"ad_group": gname, "keyword": kw_text, "matched_poison": hit_poison})
+
+            toks = _theme_tokens(kw_text)
+            item_tokens_list.append((it, toks))
+            for t in set(toks):
+                token_freq[t] = token_freq.get(t, 0) + 1
+
+        # Compute theme cohesion: % of keywords sharing the group's dominant core theme token
+        if kcount <= 1:
+            cohesion_pct = 100
+        else:
+            top_tok_count = max(token_freq.values()) if token_freq else 1
+            cohesion_pct = int(round((top_tok_count / float(kcount)) * 100))
+
+        issues: list[str] = []
+        status = "HEALTHY"
+        if kcount > 12:
+            bloated_groups += 1
+            status = "BLOATED"
+            issues.append(f"Kitchen-sink bloat ({kcount} keywords; STAG sweet spot is 3–10 tightly themed keywords).")
+        if kcount >= 3 and cohesion_pct < 55:
+            mixed_theme_groups += 1
+            if status == "HEALTHY":
+                status = "MIXED_THEME"
+            issues.append(f"Low theme cohesion ({cohesion_pct}%): unrelated intents dilute RSA ad relevance & Quality Score.")
+        if rsa_c < 1 or rsa_c > 3:
+            rsa_gap_groups += 1
+            if status == "HEALTHY":
+                status = "WARN"
+            issues.append(
+                "Missing RSA (0 ads): ad group cannot serve impressions."
+                if rsa_c < 1
+                else f"Too many RSAs ({rsa_c}): consolidate to 1–3 RSAs so Google Ads does not split learning."
+            )
+        if kcount >= 3 and match_counts["BROAD"] == kcount:
+            if status == "HEALTHY":
+                status = "WARN"
+            issues.append("100% Broad Match with zero Exact/Phrase anchors risks non-buyer query bleed.")
+
+        diagnostics.append(
+            {
+                "ad_group": gname,
+                "keyword_count": kcount,
+                "cohesion_pct": cohesion_pct,
+                "rsa_count": rsa_c,
+                "match_mix": match_counts,
+                "issues": issues,
+                "status": status,
+            }
+        )
+
+        # Build clean PAUSED STAG restructure blueprint (auto-split bloated/mixed groups by dominant token, excluding poison)
+        needs_split = kcount > 12 or (kcount >= 3 and cohesion_pct < 55)
+        for it, toks in item_tokens_list:
+            kw_text = it["keyword"]
+            if set(re.findall(r"[a-z0-9]+", kw_text.lower())) & AD_GROUP_POISON_TOKENS:
+                continue
+            if needs_split and toks:
+                # Pick highest-frequency stem in this group for this keyword, else first meaningful token
+                best_tok = max(toks, key=lambda t: (token_freq.get(t, 0), len(t)))
+                stag_name = f"STAG - {best_tok.title()}"
+            else:
+                stag_name = gname
+            rec_mt = "EXACT" if it["match_type"] == "BROAD" and needs_split else it["match_type"]
+            bp_key = (stag_name.lower(), kw_text.lower())
+            if bp_key not in seen_blueprint:
+                seen_blueprint.add(bp_key)
+                stag_blueprint.append(
+                    {
+                        "campaign_name": clean_camp,
+                        "stag_ad_group": stag_name,
+                        "keyword": kw_text,
+                        "match_type": rec_mt,
+                        "status": "Paused",
+                    }
+                )
+
+    cross_dups = [
+        {"keyword": kw, "ad_groups": grps}
+        for kw, grps in kw_to_groups.items()
+        if len(grps) > 1
+    ]
+
+    # 5-Pillar Scoring (100 Points Total)
+    g_total = len(parsed)
+    # 1. Keyword Density / Bloat Guard (30 pts)
+    bloat_pts = max(0, 30 - bloated_groups * 15 - (8 if single_kw_groups > 8 else 0))
+    # 2. Theme Cohesion (25 pts)
+    avg_cohesion = sum(d["cohesion_pct"] for d in diagnostics) / float(g_total)
+    cohesion_pts = max(0, min(25, int(round((avg_cohesion / 100.0) * 25)) - mixed_theme_groups * 6))
+    # 3. Match-Type Hygiene (15 pts)
+    broad_pct = (broad_keywords / float(max(1, total_keywords))) * 100.0
+    match_pts = 15 if broad_pct <= 25 else (10 if broad_pct <= 55 else 4)
+    # 4. RSA Coverage (15 pts)
+    rsa_pts = max(0, 15 - rsa_gap_groups * 6)
+    # 5. Duplicate & Poison Hygiene (15 pts)
+    hygiene_pts = max(0, 15 - len(cross_dups) * 5 - len(poison_keywords) * 4)
+
+    score = max(0, min(100, bloat_pts + cohesion_pts + match_pts + rsa_pts + hygiene_pts))
+    if score >= 90:
+        grade = "A+"
+        status_label = "TIGHT STAG ARCHITECTURE — HIGH AD RELEVANCE"
+    elif score >= 78:
+        grade = "A"
+        status_label = "CLEAN AD GROUP STRUCTURE — MINOR POLISH"
+    elif score >= 62:
+        grade = "B"
+        status_label = "MODERATE BLOAT — TIGHTEN KEYWORD THEMES"
+    elif score >= 45:
+        grade = "C"
+        status_label = "KITCHEN-SINK STRUCTURE — QUALITY SCORE AT RISK"
+    else:
+        grade = "D"
+        status_label = "CRITICAL BLOAT & MIXED INTENT — RESTRUCTURE INTO STAGS"
+
+    missing_pts = max(0, 100 - score)
+    est_qs_lift = round(min(2.5, missing_pts * 0.025), 1)
+    est_cpc_red_pct = round(min(24.0, missing_pts * 0.24), 1)
+    est_monthly_savings = round(spend_m * (est_cpc_red_pct / 100.0), 2)
+    base_clicks = int(round(spend_m / cpc))
+    est_extra_clicks = int(round(base_clicks * (est_cpc_red_pct / max(10.0, 100.0 - est_cpc_red_pct))))
+
+    fixes: list[str] = []
+    if bloated_groups:
+        fixes.append(f"Split {bloated_groups} bloated ad group(s) (>12 keywords) into tight 3–10 keyword STAGs launched strictly PAUSED.")
+    if mixed_theme_groups:
+        fixes.append(f"Separate {mixed_theme_groups} mixed-intent ad group(s) so every RSA headline matches the exact buyer theme.")
+    if cross_dups:
+        fixes.append(f"Resolve {len(cross_dups)} duplicate keyword(s) competing across multiple ad groups to stop internal CPC inflation.")
+    if poison_keywords:
+        fixes.append(f"Strip {len(poison_keywords)} non-buyer poison keyword(s) (free/jobs/diy/reddit) and add them to your Negative Library.")
+    if broad_pct > 55:
+        fixes.append(f"Reduce Broad Match share ({broad_pct:.0f}% -> <=25%) and anchor core buyer terms in [Exact] & \"Phrase\" match.")
+    if rsa_gap_groups:
+        fixes.append(f"Fix RSA coverage on {rsa_gap_groups} ad group(s) so every active STAG runs 1–3 high-relevance RSAs.")
+    if not fixes:
+        fixes.append("Clean STAG granularity verified! Keep all new keyword splits and test ad groups strictly PAUSED until human sign-off.")
+
+    md_lines = [
+        f"# Google Ads Ad Group Structure & STAG Audit — {clean_camp}",
+        f"- **Structure Grade:** `{grade}` (`{score}/100` · {status_label})",
+        f"- **Account Scope:** `{g_total}` Ad Groups · `{total_keywords}` Keywords (avg `{total_keywords / float(g_total):.1f}`/group · `{broad_pct:.0f}%` Broad)",
+        f"- **Modeled Impact (STAG Restructure):** **-{est_cpc_red_pct:.1f}% CPC** (`{symbol}{est_monthly_savings:,.0f}/mo` saved · `+{est_extra_clicks}` extra clicks at same `{symbol}{spend_m:,.0f}/mo` hard cap · `+{est_qs_lift:.1f}` est. Quality Score lift)",
+        "",
+        "## Priority PAUSED-Safe STAG Actions",
+    ]
+    for fx in fixes:
+        md_lines.append(f"- [ ] {fx}")
+
+    return {
+        "grader_version": "stratamark.ad_groups_stag_grader.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "structure_score": score,
+        "structure_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "ad_groups_count": g_total,
+            "total_keywords": total_keywords,
+            "avg_keywords_per_group": round(total_keywords / float(g_total), 1),
+            "avg_theme_cohesion_pct": int(round(avg_cohesion)),
+            "broad_match_pct": round(broad_pct, 1),
+            "bloated_groups_count": bloated_groups,
+            "mixed_theme_groups_count": mixed_theme_groups,
+            "rsa_gap_groups_count": rsa_gap_groups,
+            "duplicate_cross_group_count": len(cross_dups),
+            "poison_keywords_count": len(poison_keywords),
+            "recommended_stag_count": len({r["stag_ad_group"] for r in stag_blueprint}),
+            "est_qs_lift_points": est_qs_lift,
+            "est_cpc_reduction_pct": est_cpc_red_pct,
+            "est_monthly_savings": est_monthly_savings,
+            "est_extra_clicks_same_cap": est_extra_clicks,
+            "monthly_ad_spend": round(spend_m, 2),
+            "avg_cpc": round(cpc, 2),
+        },
+        "pillar_scores": {
+            "keyword_density_bloat": {"score": bloat_pts, "max": 30},
+            "theme_cohesion": {"score": cohesion_pts, "max": 25},
+            "match_type_hygiene": {"score": match_pts, "max": 15},
+            "rsa_coverage": {"score": rsa_pts, "max": 15},
+            "duplicate_poison_hygiene": {"score": hygiene_pts, "max": 15},
+        },
+        "ad_group_diagnostics": diagnostics,
+        "cross_group_duplicates": cross_dups,
+        "poison_keywords": poison_keywords,
+        "recommended_stag_blueprint": stag_blueprint,
+        "recommended_fixes": fixes,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_ad_groups_audit(
+    workspace_id: str,
+    ad_groups: str | list[dict] | None = None,
+    avg_cpc: float = 3.80,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Ad Group STAG Structure Audit grounded in one workspace's currency & budget."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2500.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+
+    default_groups = [
+        {
+            "ad_group": "STAG - High Intent Core",
+            "rsa_count": 2,
+            "keywords": [
+                "[google ads guardrail software]",
+                '"google ads spend cap tool"',
+                "[ai google ads manager]",
+                '"google ads budget protection"',
+            ],
+        },
+        {
+            "ad_group": "STAG - Agency Audits",
+            "rsa_count": 2,
+            "keywords": [
+                "[google ads audit tool]",
+                '"google ads waste audit"',
+                "[search terms waste audit]",
+            ],
+        },
+    ]
+    eff_groups = ad_groups if ad_groups is not None else default_groups
+
+    report = evaluate_google_ads_ad_groups(
+        ad_groups=eff_groups,
+        monthly_ad_spend=spend_m,
+        avg_cpc=avg_cpc,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

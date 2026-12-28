@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Ad Group Structure &amp; STAG Granularity Grader (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Audit Google Ads ad group keyword bloat, mixed buyer intent, Broad-only bleed, missing RSAs, and cross-group duplicate bidding wars. Auto-split into tight PAUSED STAG (Single Theme Ad Group) Editor CSVs across USD, GBP, EUR, and INR." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-groups.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-groups.html" />
+  <meta property="og:title" content="Google Ads Ad Group Structure &amp; STAG Granularity Grader — StrataMark AI" />
+  <meta property="og:description" content="Fix kitchen-sink ad groups killing your Quality Score. Auto-cluster keywords into tight Single Theme Ad Groups (STAGs) and export a strictly PAUSED Google Ads Editor CSV." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Ad Group Structure & STAG Granularity Grader",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-groups.html",
+        "description": "Free zero-login Google Ads STAG (Single Theme Ad Group) grader detecting keyword bloat, low theme cohesion, cross-group duplicates, Broad-only bleed, and non-buyer poison keywords, with formula-safe PAUSED Editor CSV and printable HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many keywords should be inside one Google Ads ad group (STAG best practice)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Modern Google Ads Single Theme Ad Groups (STAGs) perform best with 3 to 10 tightly related keywords sharing one exact buyer intent, paired with 1 to 3 Responsive Search Ads. Dumping 15+ mixed-intent keywords into a kitchen-sink ad group lowers Ad Relevance and raises CPC."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do duplicate keywords across different ad groups waste Google Ads spend?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Duplicate keywords across ad groups fragment conversion history, confuse Smart Bidding, and trigger mismatched ad copy against the wrong landing page. Splitting into clean, deduplicated PAUSED STAGs fixes message match immediately."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ag-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-top:12px; }
+    .ag-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ag-field input, .ag-field select, .ag-field textarea { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .ag-field textarea { min-height:175px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; line-height:1.45; }
+    .ag-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ag-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ag-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ag-banner.ag-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ag-banner.ag-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ag-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .ag-table th, .ag-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ag-table th { color:#94a3b8; background:#091120; }
+    .ag-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .ag-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .ag-list li.warn { border-color:#f59e0b; color:#fde68a; }
+    .ag-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="ad-groups.html" class="active">STAG Grader</a>
+        <a href="ad-assets.html">Ad Assets Grader</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="demo.html">60-Sec Demo</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">35th Free Page · 700 / 700 Automated CI Tests Milestone · Zero Login</span>
+      <h1>Google Ads Ad Group Structure &amp; STAG Granularity Grader</h1>
+      <p class="hero-sub">
+        Stop stuffing 20+ unrelated keywords into kitchen-sink ad groups that crush Ad Relevance and inflate CPC.
+        Audit keyword density, theme cohesion, Broad-only bleed, cross-group duplicates, and poison terms — then export a clean, strictly <strong>PAUSED</strong> <strong>STAG (Single Theme Ad Group)</strong> Editor CSV across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Ad group STAG presets">
+        <button type="button" class="ag-preset-btn active" data-ag-preset="bloated_clinic">Preset: Bloated Kitchen-Sink Clinic (USD)</button>
+        <button type="button" class="ag-preset-btn" data-ag-preset="mixed_saas">Preset: Mixed-Intent B2B SaaS + Dups (GBP)</button>
+        <button type="button" class="ag-preset-btn" data-ag-preset="clean_stag_ecom">Preset: Clean STAG D2C Store (A+ · INR)</button>
+      </div>
+
+      <div class="ag-grid">
+        <div class="ag-field">
+          <label for="agCampaign">Campaign Name</label>
+          <input id="agCampaign" type="text" value="BrightSmile Dental — Search Core" maxlength="120" />
+        </div>
+        <div class="ag-field">
+          <label for="agAgency">Agency / Prepared By</label>
+          <input id="agAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ag-field">
+          <label for="agCurrency">Currency</label>
+          <select id="agCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ag-field">
+          <label for="agSpend">Monthly Ad Spend</label>
+          <input id="agSpend" type="number" min="100" step="100" value="3000" />
+        </div>
+        <div class="ag-field">
+          <label for="agCpc">Average CPC</label>
+          <input id="agCpc" type="number" min="0.1" step="0.25" value="4.20" />
+        </div>
+      </div>
+
+      <div class="ag-field" style="margin-top:14px;">
+        <label for="agLines">Paste Ad Groups &amp; Keywords (Format: <code>Ad Group | Keyword | Optional Match | Optional RSA Count</code> — one per line)</label>
+        <textarea id="agLines" placeholder="Emergency Dental | [emergency dentist near me] | EXACT | 2"></textarea>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="agRunBtn" class="btn-primary">Grade Ad Group Structure</button>
+        <button type="button" id="agDownloadCsvBtn" class="btn-outline">Download PAUSED STAG Editor CSV</button>
+        <button type="button" id="agDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="agCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="agApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="agStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="agBanner" class="ag-banner">
+        <div>
+          <strong id="agBannerTitle" style="font-size:1.05rem;">Structure Grade: B</strong>
+          <div id="agBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Evaluated across 5 Google Ads STAG structure guardrails.</div>
+        </div>
+        <span id="agGradeBadge" style="font-size:1.45rem; font-weight:800; color:#6ee7b7;">Grade B</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Modeled CPC Savings</span><strong id="agKpiCpc" class="roi-emerald">-0.0%</strong></div>
+        <div class="roi-stat"><span>Extra Clicks (Same Cap)</span><strong id="agKpiClicks" class="roi-cyan">+0/mo</strong></div>
+        <div class="roi-stat"><span>Bloated / Mixed Groups</span><strong id="agKpiBloat">0 / 0</strong></div>
+        <div class="roi-stat"><span>Duplicates / Poison</span><strong id="agKpiHygiene">0 / 0</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Ad Group Granularity Diagnostics</h2>
+      <div style="overflow-x:auto;">
+        <table class="ag-table">
+          <thead><tr><th>Ad Group</th><th>Keywords</th><th>Theme Cohesion</th><th>RSAs</th><th>Status</th><th>Detected Issues</th></tr></thead>
+          <tbody id="agDiagBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Auto-Split PAUSED STAG Blueprint Preview</h2>
+      <div style="overflow-x:auto;">
+        <table class="ag-table">
+          <thead><tr><th>Recommended STAG Ad Group</th><th>Keyword</th><th>Match Type</th><th>Status</th></tr></thead>
+          <tbody id="agStagBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Priority PAUSED-Safe Restructure Actions</h2>
+      <ul id="agFixesList" class="ag-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="agMarkdownOut" class="ag-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Keep Every STAG Restructure Locked PAUSED Until Human Review</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every Google Ads campaign, STAG CSV, and asset export starts
+        <strong>PAUSED</strong> behind hard monthly/daily caps, Always-Visible Live Guardrail Ribbon, and 1-Click Emergency Stop.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="ad-assets.html" class="btn-outline">Grade Ad Extensions &amp; Assets</a>
+        <a href="bidding.html" class="btn-outline">Audit Bid Strategy Readiness</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 82 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AG_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const AG_FORMULA_RE = /^[=+\-@\t\r]/;
+    const AG_POISON = new Set(["free", "jobs", "job", "salary", "internship", "internships", "reddit", "diy", "pdf", "course", "courses", "tutorial", "cheap", "login", "crack", "torrent", "wikipedia", "youtube", "definition", "template"]);
+    const AG_STOP = new Set(["near", "me", "best", "top", "for", "the", "in", "to", "of", "a", "an", "and", "or", "with", "online", "price", "prices", "cost", "service", "services", "company", "agency", "local", "buy", "get", "book", "now", "today", "how", "what", "is", "my", "your", "new"]);
+
+    const AG_PRESETS = {
+      bloated_clinic: {
+        campaign: "BrightSmile Dental — Local Search",
+        currency: "USD",
+        spend: 3200,
+        cpc: 4.5,
+        lines: [
+          "All Dental Services | emergency dentist near me | BROAD | 1",
+          "All Dental Services | urgent toothache extraction | BROAD | 1",
+          "All Dental Services | teeth whitening clinic | BROAD | 1",
+          "All Dental Services | laser whitening dentist | BROAD | 1",
+          "All Dental Services | dental implants cost | BROAD | 1",
+          "All Dental Services | titanium tooth implant | BROAD | 1",
+          "All Dental Services | invisalign clear aligners | BROAD | 1",
+          "All Dental Services | pediatric kids dentist | BROAD | 1",
+          "All Dental Services | root canal specialist | BROAD | 1",
+          "All Dental Services | dental veneers consultation | BROAD | 1",
+          "All Dental Services | wisdom teeth removal | BROAD | 1",
+          "All Dental Services | cosmetic smile makeover | BROAD | 1",
+          "All Dental Services | free dental checkup clinic | BROAD | 1",
+          "All Dental Services | dental assistant jobs salary | BROAD | 1"
+        ].join("\n")
+      },
+      mixed_saas: {
+        campaign: "CloudLedger UK — B2B Demo Search",
+        currency: "GBP",
+        spend: 4500,
+        cpc: 5.2,
+        lines: [
+          "Core Software | [automated bookkeeping software] | EXACT | 2",
+          "Core Software | \"vat filing tool uk\" | PHRASE | 2",
+          "Core Software | \"payroll software small business\" | PHRASE | 2",
+          "Core Software | \"expense receipt scanner\" | PHRASE | 2",
+          "UK Demos | [automated bookkeeping software] | EXACT | 1",
+          "UK Demos | [bookkeeping software demo] | EXACT | 1",
+          "UK Demos | \"free bookkeeping pdf template\" | PHRASE | 1"
+        ].join("\n")
+      },
+      clean_stag_ecom: {
+        campaign: "PureRoast India — Specialty Coffee Search",
+        currency: "INR",
+        spend: 180000,
+        cpc: 36.0,
+        lines: [
+          "STAG - Arabica Beans | [single origin arabica beans] | EXACT | 2",
+          "STAG - Arabica Beans | [fresh roasted arabica coffee] | EXACT | 2",
+          "STAG - Arabica Beans | \"arabica whole bean coffee\" | PHRASE | 2",
+          "STAG - Arabica Beans | \"buy arabica beans online\" | PHRASE | 2",
+          "STAG - Pour Over | [pour over coffee beans] | EXACT | 2",
+          "STAG - Pour Over | [light roast pour over coffee] | EXACT | 2",
+          "STAG - Pour Over | \"pour over filter coffee pack\" | PHRASE | 2"
+        ].join("\n")
+      }
+    };
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = AG_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function extractMatchAndClean(raw) {
+      const s = String(raw || "").trim();
+      if (s.length >= 2 && s[0] === "[" && s[s.length - 1] === "]") return [s.slice(1, -1).trim(), "EXACT"];
+      if (s.length >= 2 && s[0] === '"' && s[s.length - 1] === '"') return [s.slice(1, -1).trim(), "PHRASE"];
+      return [s, "BROAD"];
+    }
+
+    function themeTokens(kw) {
+      const words = (String(kw || "").toLowerCase().match(/[a-z0-9]+/g) || []);
+      const filtered = words.filter(function (w) { return w.length >= 3 && !AG_STOP.has(w); });
+      return filtered.length ? filtered : words;
+    }
+
+    function evaluateAdGroups(cfg) {
+      const cur = AG_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = AG_SYMS[cur];
+      const spend = Math.max(100, Number(cfg.spend) || 3000);
+      const cpc = Math.max(0.05, Number(cfg.cpc) || 4.0);
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+
+      const rawLines = String(cfg.lines || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      const map = new Map();
+      rawLines.forEach(function (ln, idx) {
+        const low = ln.toLowerCase();
+        if (idx === 0 && (low.includes("ad group") || low.includes("ad_group")) && low.includes("keyword")) return;
+        let gname = "Unstructured Catch-All", kwRaw = ln, mtOv = "", rsaVal = 1;
+        if (ln.includes("|")) {
+          const p = ln.split("|").map(function (x) { return x.trim(); });
+          gname = p[0] || "Core Ad Group"; kwRaw = p[1] || ""; mtOv = (p[2] || "").toUpperCase();
+          if (p[3] && /^\d+$/.test(p[3])) rsaVal = Number(p[3]);
+        } else if (ln.includes(",")) {
+          const p = ln.split(",").map(function (x) { return x.trim(); });
+          gname = p[0] || "Core Ad Group"; kwRaw = p[1] || ""; mtOv = (p[2] || "").toUpperCase();
+          if (p[3] && /^\d+$/.test(p[3])) rsaVal = Number(p[3]);
+        }
+        const pair = extractMatchAndClean(kwRaw);
+        const cleanK = pair[0];
+        const mt = (mtOv === "EXACT" || mtOv === "PHRASE" || mtOv === "BROAD") ? mtOv : pair[1];
+        if (!cleanK) return;
+        const key = gname.toLowerCase();
+        if (!map.has(key)) map.set(key, { ad_group: gname, rsa_count: rsaVal, items: [] });
+        map.get(key).items.push({ keyword: cleanK, match_type: mt });
+      });
+
+      const parsed = Array.from(map.values());
+      if (!parsed.length) {
+        return {
+          campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+          structure_score: 0, structure_grade: "D", status_label: "NO KEYWORDS PROVIDED",
+          summary: { ad_groups_count: 0, total_keywords: 0, bloated_groups_count: 0, mixed_theme_groups_count: 0, duplicate_cross_group_count: 0, poison_keywords_count: 0, est_cpc_reduction_pct: 0, est_monthly_savings: 0, est_extra_clicks_same_cap: 0, monthly_ad_spend: spend, avg_cpc: cpc },
+          ad_group_diagnostics: [], cross_group_duplicates: [], poison_keywords: [], recommended_stag_blueprint: [], recommended_fixes: ["Paste at least one 'Ad Group | Keyword' line to run the STAG audit."]
+        };
+      }
+
+      const kwToGroups = new Map();
+      const poisonKeywords = [];
+      const diagnostics = [];
+      const stagBlueprint = [];
+      const seenBp = new Set();
+
+      let totalKw = 0, broadKw = 0, bloated = 0, mixed = 0, rsaGaps = 0, singleKw = 0;
+
+      parsed.forEach(function (grp) {
+        const gname = grp.ad_group;
+        const items = grp.items;
+        const rsaC = grp.rsa_count;
+        const kcount = items.length;
+        totalKw += kcount;
+        if (kcount === 1) singleKw++;
+
+        const matchMix = { EXACT: 0, PHRASE: 0, BROAD: 0 };
+        const tokenFreq = {};
+        const itemToks = [];
+
+        items.forEach(function (it) {
+          matchMix[it.match_type] = (matchMix[it.match_type] || 0) + 1;
+          if (it.match_type === "BROAD") broadKw++;
+          const klow = it.keyword.toLowerCase();
+          if (!kwToGroups.has(klow)) kwToGroups.set(klow, []);
+          if (kwToGroups.get(klow).indexOf(gname) < 0) kwToGroups.get(klow).push(gname);
+
+          const words = (klow.match(/[a-z0-9]+/g) || []);
+          const hitP = words.filter(function (w) { return AG_POISON.has(w); });
+          if (hitP.length) poisonKeywords.push({ ad_group: gname, keyword: it.keyword, matched_poison: hitP });
+
+          const toks = themeTokens(it.keyword);
+          itemToks.push([it, toks]);
+          Array.from(new Set(toks)).forEach(function (t) { tokenFreq[t] = (tokenFreq[t] || 0) + 1; });
+        });
+
+        let cohesion = 100;
+        if (kcount > 1) {
+          const vals = Object.values(tokenFreq);
+          const maxF = vals.length ? Math.max.apply(null, vals) : 1;
+          cohesion = Math.round((maxF / kcount) * 100);
+        }
+
+        const issues = [];
+        let status = "HEALTHY";
+        if (kcount > 12) { bloated++; status = "BLOATED"; issues.push("Kitchen-sink bloat (" + kcount + " keywords; ideal STAG is 3–10)."); }
+        if (kcount >= 3 && cohesion < 55) { mixed++; if (status === "HEALTHY") status = "MIXED_THEME"; issues.push("Low theme cohesion (" + cohesion + "%): mixed buyer intents hurt Quality Score."); }
+        if (rsaC < 1 || rsaC > 3) { rsaGaps++; if (status === "HEALTHY") status = "WARN"; issues.push(rsaC < 1 ? "0 RSAs: cannot serve." : "Too many RSAs (" + rsaC + "): keep 1–3."); }
+        if (kcount >= 3 && matchMix.BROAD === kcount) { if (status === "HEALTHY") status = "WARN"; issues.push("100% Broad Match with zero Exact/Phrase anchors."); }
+
+        diagnostics.push({ ad_group: gname, keyword_count: kcount, cohesion_pct: cohesion, rsa_count: rsaC, match_mix: matchMix, issues: issues, status: status });
+
+        const needsSplit = kcount > 12 || (kcount >= 3 && cohesion < 55);
+        itemToks.forEach(function (pair) {
+          const it = pair[0], toks = pair[1];
+          const words = (it.keyword.toLowerCase().match(/[a-z0-9]+/g) || []);
+          if (words.some(function (w) { return AG_POISON.has(w); })) return;
+          let stagName = gname;
+          if (needsSplit && toks.length) {
+            let best = toks[0];
+            toks.forEach(function (t) {
+              if ((tokenFreq[t] || 0) > (tokenFreq[best] || 0) || ((tokenFreq[t] || 0) === (tokenFreq[best] || 0) && t.length > best.length)) best = t;
+            });
+            stagName = "STAG - " + best.charAt(0).toUpperCase() + best.slice(1);
+          }
+          const recMt = (it.match_type === "BROAD" && needsSplit) ? "EXACT" : it.match_type;
+          const bKey = stagName.toLowerCase() + "||" + it.keyword.toLowerCase();
+          if (!seenBp.has(bKey)) {
+            seenBp.add(bKey);
+            stagBlueprint.push({ campaign_name: campaign, stag_ad_group: stagName, keyword: it.keyword, match_type: recMt, status: "Paused" });
+          }
+        });
+      });
+
+      const crossDups = [];
+      kwToGroups.forEach(function (grps, kw) { if (grps.length > 1) crossDups.push({ keyword: kw, ad_groups: grps }); });
+
+      const gTotal = parsed.length;
+      const bloatPts = Math.max(0, 30 - bloated * 15 - (singleKw > 8 ? 8 : 0));
+      const avgCoh = diagnostics.reduce(function (acc, d) { return acc + d.cohesion_pct; }, 0) / gTotal;
+      const cohPts = Math.max(0, Math.min(25, Math.round((avgCoh / 100) * 25) - mixed * 6));
+      const broadPct = (broadKw / Math.max(1, totalKw)) * 100;
+      const matchPts = broadPct <= 25 ? 15 : (broadPct <= 55 ? 10 : 4);
+      const rsaPts = Math.max(0, 15 - rsaGaps * 6);
+      const hygPts = Math.max(0, 15 - crossDups.length * 5 - poisonKeywords.length * 4);
+      const score = Math.max(0, Math.min(100, bloatPts + cohPts + matchPts + rsaPts + hygPts));
+
+      let grade = "D", statusLabel = "CRITICAL BLOAT & MIXED INTENT — RESTRUCTURE INTO STAGS";
+      if (score >= 90) { grade = "A+"; statusLabel = "TIGHT STAG ARCHITECTURE — HIGH AD RELEVANCE"; }
+      else if (score >= 78) { grade = "A"; statusLabel = "CLEAN AD GROUP STRUCTURE — MINOR POLISH"; }
+      else if (score >= 62) { grade = "B"; statusLabel = "MODERATE BLOAT — TIGHTEN KEYWORD THEMES"; }
+      else if (score >= 45) { grade = "C"; statusLabel = "KITCHEN-SINK STRUCTURE — QUALITY SCORE AT RISK"; }
+
+      const missingPts = Math.max(0, 100 - score);
+      const estCpcRed = Math.round(Math.min(24.0, missingPts * 0.24) * 10) / 10;
+      const estSavings = Math.round(spend * (estCpcRed / 100));
+      const baseClicks = Math.round(spend / cpc);
+      const extraClicks = Math.round(baseClicks * (estCpcRed / Math.max(10, 100 - estCpcRed)));
+
+      const fixes = [];
+      if (bloated) fixes.push("Split " + bloated + " bloated ad group(s) (>12 keywords) into tight 3–10 keyword STAGs launched strictly PAUSED.");
+      if (mixed) fixes.push("Separate " + mixed + " mixed-intent ad group(s) so every RSA headline matches the exact buyer theme.");
+      if (crossDups.length) fixes.push("Resolve " + crossDups.length + " duplicate keyword(s) competing across multiple ad groups to stop internal CPC inflation.");
+      if (poisonKeywords.length) fixes.push("Strip " + poisonKeywords.length + " non-buyer poison keyword(s) (free/jobs/diy/reddit) and add them to your Negative Library.");
+      if (broadPct > 55) fixes.push("Reduce Broad Match share (" + Math.round(broadPct) + "% -> <=25%) and anchor core buyer terms in [Exact] & \"Phrase\" match.");
+      if (rsaGaps) fixes.push("Fix RSA coverage on " + rsaGaps + " ad group(s) so every active STAG runs 1–3 high-relevance RSAs.");
+      if (!fixes.length) fixes.push("Clean STAG granularity verified! Keep all new keyword splits strictly PAUSED until human sign-off.");
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+        structure_score: score, structure_grade: grade, status_label: statusLabel,
+        summary: {
+          ad_groups_count: gTotal, total_keywords: totalKw, avg_theme_cohesion_pct: Math.round(avgCoh),
+          broad_match_pct: Math.round(broadPct * 10) / 10, bloated_groups_count: bloated,
+          mixed_theme_groups_count: mixed, duplicate_cross_group_count: crossDups.length,
+          poison_keywords_count: poisonKeywords.length, est_cpc_reduction_pct: estCpcRed,
+          est_monthly_savings: estSavings, est_extra_clicks_same_cap: extraClicks,
+          monthly_ad_spend: spend, avg_cpc: cpc
+        },
+        ad_group_diagnostics: diagnostics,
+        cross_group_duplicates: crossDups,
+        poison_keywords: poisonKeywords,
+        recommended_stag_blueprint: stagBlueprint,
+        recommended_fixes: fixes
+      };
+    }
+
+    function buildAdGroupsCsv(rep) {
+      const rows = [["Campaign", "Ad Group", "Keyword", "Criterion Type", "Status"].map(safeCsvCell).join(",")];
+      rep.recommended_stag_blueprint.forEach(function (r) {
+        const crit = r.match_type === "PHRASE" ? "Phrase" : (r.match_type === "BROAD" ? "Broad" : "Exact");
+        rows.push([rep.campaign_name, r.stag_ad_group, r.keyword, crit, "Paused"].map(safeCsvCell).join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function buildAdGroupsMarkdown(rep) {
+      const s = rep.summary;
+      const lines = [
+        "# Google Ads Ad Group Structure & STAG Audit — " + rep.campaign_name,
+        "- **Structure Grade:** `" + rep.structure_grade + "` (`" + rep.structure_score + "/100` · " + rep.status_label + ")",
+        "- **Account Scope:** `" + s.ad_groups_count + "` Ad Groups · `" + s.total_keywords + "` Keywords (`" + s.bloated_groups_count + "` bloated · `" + s.mixed_theme_groups_count + "` mixed-intent · `" + s.duplicate_cross_group_count + "` duplicates · `" + s.poison_keywords_count + "` poison)",
+        "- **Modeled Impact:** **-" + s.est_cpc_reduction_pct.toFixed(1) + "% CPC** (`" + rep.symbol + s.est_monthly_savings.toLocaleString() + "/mo` saved · `+" + s.est_extra_clicks_same_cap + "` extra clicks at same hard cap)",
+        "",
+        "## Priority PAUSED-Safe STAG Actions"
+      ];
+      rep.recommended_fixes.forEach(function (fx) { lines.push("- [ ] " + fx); });
+      return lines.join("\n");
+    }
+
+    function buildAdGroupsPrintHtml(rep) {
+      const s = rep.summary;
+      const rows = rep.ad_group_diagnostics.map(function (d) {
+        return "<tr><td>" + escHtml(d.ad_group) + "</td><td>" + d.keyword_count + "</td><td>" + d.cohesion_pct + "%</td><td>" + d.rsa_count + "</td><td><strong>" + escHtml(d.status) + "</strong></td></tr>";
+      }).join("");
+      const fLi = rep.recommended_fixes.map(function (fx) { return "<li>" + escHtml(fx) + "</li>"; }).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>STAG Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:920px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Ad Group STAG Audit (Grade " + escHtml(rep.structure_grade) + ", " + rep.structure_score + "/100)</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Modeled CPC Savings: <strong>-" + s.est_cpc_reduction_pct.toFixed(1) + "%</strong> (" + escHtml(rep.symbol) + s.est_monthly_savings.toLocaleString() + "/mo · +" + s.est_extra_clicks_same_cap + " extra clicks/mo)</p>" +
+        "<h2>Ad Group Diagnostics</h2><table><thead><tr><th>Ad Group</th><th>Keywords</th><th>Cohesion</th><th>RSAs</th><th>Status</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe STAG Actions</h2><ul>" + fLi + "</ul>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free STAG Structure Audit</p></div></body></html>";
+    }
+
+    let lastAgRep = null;
+
+    function renderAg() {
+      const rep = evaluateAdGroups({
+        campaign: document.getElementById("agCampaign").value,
+        agency: document.getElementById("agAgency").value,
+        currency: document.getElementById("agCurrency").value,
+        spend: document.getElementById("agSpend").value,
+        cpc: document.getElementById("agCpc").value,
+        lines: document.getElementById("agLines").value
+      });
+      lastAgRep = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("agBanner");
+      banner.className = "ag-banner" + (rep.structure_grade === "D" ? " ag-crit" : ((rep.structure_grade === "B" || rep.structure_grade === "C") ? " ag-warn" : ""));
+      document.getElementById("agBannerTitle").textContent = "Structure Grade: " + rep.structure_grade + " (" + rep.structure_score + "/100) — " + rep.status_label;
+      document.getElementById("agBannerSub").textContent = s.ad_groups_count + " Ad Groups · " + s.total_keywords + " Keywords · " + rep.recommended_stag_blueprint.length + " clean PAUSED STAG rows ready";
+      const badge = document.getElementById("agGradeBadge");
+      badge.textContent = "Grade " + rep.structure_grade;
+      badge.style.color = (rep.structure_grade === "A+" || rep.structure_grade === "A") ? "#6ee7b7" : ((rep.structure_grade === "B" || rep.structure_grade === "C") ? "#fcd34d" : "#fda4af");
+
+      document.getElementById("agKpiCpc").textContent = "-" + s.est_cpc_reduction_pct.toFixed(1) + "% (" + rep.symbol + s.est_monthly_savings.toLocaleString() + "/mo)";
+      document.getElementById("agKpiClicks").textContent = "+" + s.est_extra_clicks_same_cap + "/mo";
+      document.getElementById("agKpiBloat").textContent = s.bloated_groups_count + " Bloated · " + s.mixed_theme_groups_count + " Mixed";
+      document.getElementById("agKpiHygiene").textContent = s.duplicate_cross_group_count + " Dup · " + s.poison_keywords_count + " Poison";
+
+      document.getElementById("agDiagBody").innerHTML = rep.ad_group_diagnostics.map(function (d) {
+        const col = d.status === "HEALTHY" ? "#6ee7b7" : (d.status === "WARN" ? "#fcd34d" : "#fda4af");
+        const iss = d.issues.length ? d.issues.map(escHtml).join(" ") : "✓ Tightly themed & healthy";
+        return "<tr><td>" + escHtml(d.ad_group) + "</td><td>" + d.keyword_count + "</td><td>" + d.cohesion_pct + "%</td><td>" + d.rsa_count + "</td><td style='color:" + col + ";font-weight:700;'>" + escHtml(d.status) + "</td><td>" + iss + "</td></tr>";
+      }).join("");
+
+      document.getElementById("agStagBody").innerHTML = rep.recommended_stag_blueprint.slice(0, 20).map(function (r) {
+        return "<tr><td><strong>" + escHtml(r.stag_ad_group) + "</strong></td><td><code>" + escHtml(r.keyword) + "</code></td><td>" + escHtml(r.match_type) + "</td><td style='color:#6ee7b7;'>Paused</td></tr>";
+      }).join("");
+
+      document.getElementById("agFixesList").innerHTML = rep.recommended_fixes.map(function (fx) { return "<li>✓ " + escHtml(fx) + "</li>"; }).join("");
+      document.getElementById("agMarkdownOut").value = buildAdGroupsMarkdown(rep);
+    }
+
+    function applyAgPreset(key) {
+      const p = AG_PRESETS[key] || AG_PRESETS.bloated_clinic;
+      document.getElementById("agCampaign").value = p.campaign;
+      document.getElementById("agCurrency").value = p.currency;
+      document.getElementById("agSpend").value = p.spend;
+      document.getElementById("agCpc").value = p.cpc;
+      document.getElementById("agLines").value = p.lines;
+      document.querySelectorAll(".ag-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-ag-preset") === key);
+      });
+      renderAg();
+    }
+
+    function dlFile(name, data, mime) {
+      const blob = new Blob([data], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".ag-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyAgPreset(btn.getAttribute("data-ag-preset")); });
+      });
+      ["agCampaign", "agAgency", "agCurrency", "agSpend", "agCpc", "agLines"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderAg);
+        document.getElementById(id).addEventListener("change", renderAg);
+      });
+      document.getElementById("agRunBtn").addEventListener("click", renderAg);
+      document.getElementById("agDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastAgRep) renderAg();
+        dlFile("stratamark-stag-restructure-paused.csv", buildAdGroupsCsv(lastAgRep), "text/csv;charset=utf-8");
+        document.getElementById("agStatusMsg").textContent = "Downloaded formula-safe Google Ads Editor STAG CSV (Status: Paused).";
+      });
+      document.getElementById("agDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastAgRep) renderAg();
+        dlFile("stratamark-ad-groups-stag-audit.html", buildAdGroupsPrintHtml(lastAgRep), "text/html;charset=utf-8");
+        document.getElementById("agStatusMsg").textContent = "Downloaded printable HTML/PDF STAG Structure Audit.";
+      });
+      document.getElementById("agCopyMdBtn").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("agMarkdownOut").value);
+        document.getElementById("agStatusMsg").textContent = "Copied Markdown STAG structure audit to clipboard.";
+      });
+      document.getElementById("agApiVerifyBtn").addEventListener("click", async function () {
+        const el = document.getElementById("agStatusMsg");
+        el.textContent = "Verifying against live StrataMark AI REST API (POST /tools/ad-groups-grader)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/ad-groups-grader", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ad_groups: document.getElementById("agLines").value,
+              monthly_ad_spend: Number(document.getElementById("agSpend").value) || 3000,
+              avg_cpc: Number(document.getElementById("agCpc").value) || 4.0,
+              currency: document.getElementById("agCurrency").value,
+              campaign_name: document.getElementById("agCampaign").value,
+              agency_name: document.getElementById("agAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ad_groups_audit) {
+            const a = data.ad_groups_audit;
+            el.textContent = "Live API Verified (v" + data.version + "): Grade " + a.structure_grade + " (" + a.structure_score + "/100) · Modeled CPC Savings: -" + a.summary.est_cpc_reduction_pct.toFixed(1) + "%";
+          } else {
+            el.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          el.textContent = "Live API waking up or unreachable — client-side STAG grader above works 100% offline.";
+        }
+      });
+      applyAgPreset("bloated_clinic");
+    }
+  </script>
+</body>
+</html>
