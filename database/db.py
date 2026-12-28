@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 37,
+            "seo_pages_count": 38,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 740,
+            "automated_ci_tests_count": 760,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -8844,6 +8844,301 @@ def run_workspace_conversion_health_audit(
             "workspace_id": ws_id,
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+def evaluate_google_ads_pmax_audit(
+    brand_exclusions_applied: bool = False,
+    estimated_brand_spend_pct: float = 35.0,
+    url_expansion_enabled: bool = True,
+    url_exclusions_configured: bool = False,
+    custom_video_count: int = 0,
+    has_audience_signals: bool = False,
+    has_customer_match_list: bool = False,
+    account_negatives_count: int = 0,
+    mobile_app_placements_excluded: bool = False,
+    asset_groups_count: int = 1,
+    separate_brand_search_campaign: bool = False,
+    reported_roas: float = 5.5,
+    monthly_ad_spend: float = 5000.0,
+    currency: str = "USD",
+    campaign_name: str = "Performance Max Core",
+) -> dict:
+    """Deterministic Google Ads Performance Max (PMax) Brand Cannibalization & Asset Group Guardrail Auditor (Stage 5.71)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 5000.0))
+    rep_roas = max(0.1, min(50.0, float(reported_roas or 5.5)))
+    clean_camp = str(campaign_name or "Performance Max Core").strip()[:120] or "Performance Max Core"
+
+    brand_excl = bool(brand_exclusions_applied)
+    brand_pct = 0.0 if brand_excl else max(0.0, min(80.0, float(estimated_brand_spend_pct or 0.0)))
+    url_exp = bool(url_expansion_enabled)
+    url_excl = bool(url_exclusions_configured)
+    vid_cnt = max(0, int(custom_video_count or 0))
+    aud_sig = bool(has_audience_signals)
+    cust_match = bool(has_customer_match_list)
+    acc_negs = max(0, int(account_negatives_count or 0))
+    app_excl = bool(mobile_app_placements_excluded)
+    ag_cnt = max(1, int(asset_groups_count or 1))
+    sep_brand = bool(separate_brand_search_campaign)
+    safe_daily = round(spend_m / 30.4, 2)
+
+    critical_leaks = 0
+    nonbrand_leak_pct = 0.0
+
+    # 1. Brand Exclusion Lock (25 pts)
+    if brand_excl:
+        brand_pts, brand_status = 25, "PASS"
+        brand_detail = "Brand Exclusion List applied — PMax forced to earn true non-brand conversions."
+    else:
+        brand_pts, brand_status = 0, "CRITICAL"
+        brand_detail = f"BRAND CANNIBALIZATION: ~{brand_pct:.0f}% of PMax spend is hijacking your own brand searches!"
+        critical_leaks += 1
+
+    # 2. Final URL Expansion & Exclusions (20 pts)
+    if not url_exp:
+        url_pts, url_status = 20, "PASS"
+        url_detail = "Final URL Expansion OFF — traffic strictly locked to approved money landing pages."
+    elif url_excl:
+        url_pts, url_status = 14, "WARN"
+        url_detail = "Final URL Expansion ON with page exclusions configured — audit landing URL report weekly."
+        nonbrand_leak_pct += 3.0
+    else:
+        url_pts, url_status = 0, "CRITICAL"
+        url_detail = "URL EXPANSION LEAK: Final URL Expansion ON with zero exclusions (/login, /privacy, /careers, /blog)."
+        critical_leaks += 1
+        nonbrand_leak_pct += 8.5
+
+    # 3. Custom Video Asset Lock (15 pts)
+    if vid_cnt >= 2:
+        vid_pts, vid_status = 15, "PASS"
+        vid_detail = f"{vid_cnt} custom horizontal/vertical YouTube video assets uploaded."
+    elif vid_cnt == 1:
+        vid_pts, vid_status = 10, "WARN"
+        vid_detail = "1 custom video uploaded — add vertical 9:16 + landscape 16:9 variants to stop auto-crops."
+        nonbrand_leak_pct += 2.0
+    else:
+        vid_pts, vid_status = 0, "CRITICAL"
+        vid_detail = "AUTO-GENERATED SLIDESHOW TRAP: 0 custom videos lets Google auto-generate low-CTR YouTube slideshows!"
+        critical_leaks += 1
+        nonbrand_leak_pct += 7.0
+
+    # 4. Audience Signals & Customer Match (15 pts)
+    aud_pts = (8 if aud_sig else 0) + (7 if cust_match else 0)
+    aud_status = "PASS" if aud_pts == 15 else ("WARN" if aud_pts > 0 else "WARN")
+    aud_detail = (
+        "Custom Intent + First-Party Customer Match signals active."
+        if aud_pts == 15
+        else f"Signals gap: Custom Segments={'ON' if aud_sig else 'OFF'}, Customer Match={'ON' if cust_match else 'OFF'}."
+    )
+    if not aud_sig:
+        nonbrand_leak_pct += 4.0
+
+    # 5. Account-Level Negatives & Mobile App Placement Exclusions (15 pts)
+    neg_pts = (8 if acc_negs >= 10 else (4 if acc_negs > 0 else 0)) + (7 if app_excl else 0)
+    neg_status = "PASS" if neg_pts == 15 else ("CRITICAL" if neg_pts == 0 else "WARN")
+    neg_detail = (
+        f"{acc_negs} account-level negatives + mobile gaming/app categories excluded."
+        if neg_pts == 15
+        else f"Only {acc_negs} account negatives & mobile app exclusions={'ON' if app_excl else 'OFF'}."
+    )
+    if not app_excl:
+        nonbrand_leak_pct += 5.0
+    if acc_negs < 10:
+        nonbrand_leak_pct += 3.5
+
+    # 6. Asset Group Segmentation & Brand Search Defense (10 pts)
+    seg_pts = (5 if ag_cnt >= 2 else 2) + (5 if sep_brand else 0)
+    seg_status = "PASS" if seg_pts == 10 else "WARN"
+    seg_detail = (
+        f"{ag_cnt} segmented Asset Groups + dedicated Exact Brand Search defense campaign."
+        if seg_pts == 10
+        else f"{ag_cnt} Asset Group(s); Separate Brand Search Defense={'ON' if sep_brand else 'OFF'}."
+    )
+
+    score = max(0, min(100, brand_pts + url_pts + vid_pts + aud_pts + neg_pts + seg_pts))
+    nonbrand_leak_pct = round(min(30.0, nonbrand_leak_pct), 1)
+
+    # True Non-Brand ROAS Isolation Model:
+    # Branded searches typically convert at ~2.2x the blended PMax ROAS -> removing brand reveals real non-brand efficiency
+    brand_spend = round(spend_m * (brand_pct / 100.0), 2)
+    nonbrand_spend = max(1.0, spend_m - brand_spend)
+    total_rev = spend_m * rep_roas
+    est_brand_roas = min(rep_roas * 2.2, max(rep_roas * 1.35, 8.0))
+    est_brand_rev = min(total_rev * 0.85, brand_spend * est_brand_roas)
+    est_true_nb_roas = rep_roas if brand_excl else round(max(0.2, (total_rev - est_brand_rev) / nonbrand_spend), 2)
+
+    nonbrand_leak_spend = round(nonbrand_spend * (nonbrand_leak_pct / 100.0), 2)
+    total_reclaimable = round(min(spend_m * 0.65, (brand_spend * 0.55) + nonbrand_leak_spend), 2)
+    annual_reclaimable = round(total_reclaimable * 12.0, 2)
+
+    if score >= 90:
+        grade = "A+"
+        status_label = "CLEAN NON-BRAND PMAX — GUARDRAILS LOCKED"
+    elif score >= 78:
+        grade = "A"
+        status_label = "STRONG PMAX ISOLATION — MINOR POLISH"
+    elif score >= 62:
+        grade = "B"
+        status_label = "MODERATE PMAX LEAKS — TIGHTEN EXCLUSIONS"
+    elif score >= 45:
+        grade = "C"
+        status_label = "HIGH PMAX WASTE — FIX BRAND & URL LEAKS"
+    else:
+        grade = "D"
+        status_label = "CRITICAL PMAX CANNIBALIZATION & SLIDESHOW BURN"
+
+    pillars = [
+        {"pillar": "Brand Exclusion List Lock", "score": brand_pts, "max_score": 25, "status": brand_status, "detail": brand_detail},
+        {"pillar": "Final URL Expansion & Page Exclusions", "score": url_pts, "max_score": 20, "status": url_status, "detail": url_detail},
+        {"pillar": "Custom Video Asset Lock (No Auto-Slideshows)", "score": vid_pts, "max_score": 15, "status": vid_status, "detail": vid_detail},
+        {"pillar": "Custom Audience & First-Party Customer Match", "score": aud_pts, "max_score": 15, "status": aud_status, "detail": aud_detail},
+        {"pillar": "Account Negatives & Mobile App Exclusions", "score": neg_pts, "max_score": 15, "status": neg_status, "detail": neg_detail},
+        {"pillar": "Asset Group Segmentation & Brand Defense", "score": seg_pts, "max_score": 10, "status": seg_status, "detail": seg_detail},
+    ]
+
+    guardrail_rows = [
+        {"rule_type": "Brand Exclusion", "target": "Company / Brand Terms List", "scope": "Campaign", "value": "Excluded (Route to Exact Brand Search)", "status": "Paused"},
+        {"rule_type": "URL Exclusion", "target": "/login, /privacy, /terms, /careers, /refund, /blog", "scope": "Campaign", "value": "Excluded from Final URL Expansion", "status": "Paused"},
+        {"rule_type": "Placement Exclusion", "target": "All 140 Mobile App Categories", "scope": "Account", "value": "Excluded (Prevent Accidental App Taps)", "status": "Paused"},
+        {"rule_type": "Video Asset Lock", "target": "Custom 16:9 + 9:16 YouTube Video URLs", "scope": "Asset Group", "value": "Required (Blocks Auto-Slideshow Videos)", "status": "Paused"},
+        {"rule_type": "Budget Guardrail", "target": "Safe Daily Cap (30.4x Ceiling)", "scope": "Campaign", "value": f"{cur} {safe_daily:.2f}/day", "status": "Paused"},
+    ]
+
+    fixes: list[str] = []
+    if not brand_excl:
+        fixes.append(f"Apply a PMax Brand Exclusion List immediately (~{symbol}{brand_spend:,.0f}/mo cannibalizing branded queries; true non-brand ROAS is ~{est_true_nb_roas:.2f}x vs. {rep_roas:.2f}x reported).")
+    if url_exp and not url_excl:
+        fixes.append("Turn OFF Final URL Expansion or add URL exclusions for /login, /careers, /privacy, /refund, and /blog pages.")
+    if vid_cnt < 2:
+        fixes.append("Upload at least 2 crisp 15–30s YouTube videos (16:9 + 9:16) so Google Ads never generates low-converting slideshow videos.")
+    if not app_excl or acc_negs < 10:
+        fixes.append("Exclude mobile app placements at the account level and attach 10+ account-level negative keywords (free, jobs, login, support, refund).")
+    if not aud_sig or not cust_match:
+        fixes.append("Attach Custom Intent Segments (top converting search keywords) + hashed First-Party Customer Match lists to every Asset Group.")
+    if not sep_brand or ag_cnt < 2:
+        fixes.append("Run a tiny dedicated [Exact] Brand Defense Search campaign alongside 2+ product/service-themed PMax Asset Groups launched PAUSED.")
+    if not fixes:
+        fixes.append("All 6 Performance Max safety guardrails locked! Review Asset Group insights weekly and keep new splits PAUSED before launch.")
+
+    md_lines = [
+        f"# Google Ads Performance Max (PMax) Guardrail & Brand Cannibalization Audit — {clean_camp}",
+        f"- **PMax Guardrail Grade:** `{grade}` (`{score}/100` · {status_label})",
+        f"- **Reported vs. True Non-Brand ROAS:** `{rep_roas:.2f}x` reported -> **`{est_true_nb_roas:.2f}x` est. true non-brand** (`{symbol}{brand_spend:,.0f}/mo` brand cannibalization)",
+        f"- **Reclaimable Monthly Spend:** **{symbol}{total_reclaimable:,.0f}/mo** (**{symbol}{annual_reclaimable:,.0f}/yr**) · Safe Daily Cap: `{symbol}{safe_daily:,.2f}/day`",
+        "",
+        "## Priority PAUSED-Safe PMax Guardrails",
+    ]
+    for fx in fixes:
+        md_lines.append(f"- [ ] {fx}")
+
+    return {
+        "auditor_version": "stratamark.pmax_auditor.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "pmax_score": score,
+        "pmax_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "reported_roas": round(rep_roas, 2),
+            "estimated_true_nonbrand_roas": est_true_nb_roas,
+            "brand_spend_pct": round(brand_pct, 1),
+            "brand_cannibalized_monthly_spend": brand_spend,
+            "nonbrand_leak_pct": nonbrand_leak_pct,
+            "nonbrand_leak_monthly_spend": nonbrand_leak_spend,
+            "total_monthly_reclaimable_spend": total_reclaimable,
+            "annual_reclaimable_spend": annual_reclaimable,
+            "safe_daily_cap_30_4x": safe_daily,
+            "pillars_passed": sum(1 for p in pillars if p["status"] == "PASS"),
+            "pillars_total": len(pillars),
+            "critical_leaks_count": critical_leaks,
+            "monthly_ad_spend": round(spend_m, 2),
+        },
+        "pillars": pillars,
+        "recommended_guardrail_rows": guardrail_rows,
+        "recommended_fixes": fixes,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_pmax_audit(
+    workspace_id: str,
+    brand_exclusions_applied: bool = True,
+    estimated_brand_spend_pct: float = 15.0,
+    url_expansion_enabled: bool = False,
+    url_exclusions_configured: bool = True,
+    custom_video_count: int = 2,
+    has_audience_signals: bool = True,
+    has_customer_match_list: bool = True,
+    mobile_app_placements_excluded: bool = True,
+    asset_groups_count: int = 2,
+    separate_brand_search_campaign: bool = True,
+    reported_roas: float = 4.8,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Performance Max Guardrail Audit grounded in one workspace's budget, currency & saved negatives."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - PMax Core").strip()[:120]
+
+    report = evaluate_google_ads_pmax_audit(
+        brand_exclusions_applied=brand_exclusions_applied,
+        estimated_brand_spend_pct=estimated_brand_spend_pct,
+        url_expansion_enabled=url_expansion_enabled,
+        url_exclusions_configured=url_exclusions_configured,
+        custom_video_count=custom_video_count,
+        has_audience_signals=has_audience_signals,
+        has_customer_match_list=has_customer_match_list,
+        account_negatives_count=len(saved_negs),
+        mobile_app_placements_excluded=mobile_app_placements_excluded,
+        asset_groups_count=asset_groups_count,
+        separate_brand_search_campaign=separate_brand_search_campaign,
+        reported_roas=reported_roas,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

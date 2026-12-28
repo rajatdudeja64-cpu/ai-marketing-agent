@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.70"
+API_VERSION = "5.71"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -188,6 +188,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Conversion Tracking, Primary-Action Hygiene & Enhanced Conversions Health Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Conversion health audit JSON, printable text/html, PAUSED blueprint text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/pmax-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Performance Max (PMax) Brand Cannibalization & Asset Group Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "PMax brand cannibalization audit JSON, printable text/html, PAUSED guardrail text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -734,6 +741,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Google Ads Conversion Tracking, Primary-Action Hygiene & Enhanced Conversions Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace conversion health audit JSON, printable text/html, PAUSED blueprint text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/pmax-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Google Ads Performance Max (PMax) Brand Cannibalization Audit grounded in one workspace's real budget & saved negative library (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace PMax guardrail audit JSON, printable text/html, PAUSED blueprint text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

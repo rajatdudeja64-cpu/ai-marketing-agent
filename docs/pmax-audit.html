@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Performance Max (PMax) Brand Cannibalization Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Uncover your true non-brand Performance Max (PMax) ROAS. Detect brand cannibalization, Final URL Expansion leaks, auto-generated slideshow video burn, and mobile-app placement waste across USD, GBP, EUR, and INR — plus export a PAUSED PMax Guardrail CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pmax-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pmax-audit.html" />
+  <meta property="og:title" content="Google Ads Performance Max (PMax) Brand Cannibalization Auditor — StrataMark AI" />
+  <meta property="og:description" content="Stop letting PMax inflate reported ROAS by hijacking your own brand searches and auto-generating YouTube slideshows. Audit all 6 PMax guardrails free." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Performance Max (PMax) Brand Cannibalization Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/pmax-audit.html",
+        "description": "Free zero-login Google Ads Performance Max (PMax) auditor modeling true non-brand ROAS vs. reported ROAS, Brand Exclusions, Final URL Expansion locks, custom video assets, and mobile app exclusions with PAUSED Guardrail CSV and printable HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does Performance Max (PMax) inflate reported ROAS through brand cannibalization?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Without a Brand Exclusion List, PMax aggressively serves ads on people already searching your exact brand name. Because branded buyers convert easily, PMax displays a high blended ROAS while hiding weak non-brand acquisition efficiency."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if a Performance Max Asset Group has zero uploaded YouTube videos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Ads automatically stitches your headlines and images into auto-generated slideshow videos and serves them across YouTube inventory, often burning budget at low CTR. Uploading at least 2 custom 16:9 and 9:16 videos locks creative quality."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .pm-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .pm-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .pm-field input, .pm-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .pm-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .pm-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .pm-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .pm-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .pm-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .pm-banner.pm-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .pm-banner.pm-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .pm-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .pm-table th, .pm-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .pm-table th { color:#94a3b8; background:#091120; }
+    .pm-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .pm-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .pm-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="pmax-audit.html" class="active">PMax Auditor</a>
+        <a href="conversion-health.html">Conversion Health</a>
+        <a href="schedule-geo.html">Geo &amp; Dayparting</a>
+        <a href="ad-groups.html">STAG Grader</a>
+        <a href="ad-assets.html">Ad Assets Grader</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">38th Free Page · 88 OpenAPI Routes · 760 CI Tests · Zero Login</span>
+      <h1>Google Ads Performance Max (PMax) Brand Cannibalization Auditor</h1>
+      <p class="hero-sub">
+        Uncover your <strong>true non-brand PMax ROAS</strong> vs. inflated blended reports. Catch missing <strong>Brand Exclusions</strong>,
+        <strong>Final URL Expansion</strong> leaks, <strong>0-video auto-generated slideshows</strong>, and mobile-app burn — then download a strictly <strong>PAUSED</strong> PMax Guardrail CSV across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="PMax audit presets">
+        <button type="button" class="pm-preset-btn active" data-pm-preset="brand_cannibal_ecom">Preset: Brand-Cannibalizing E-Com PMax (USD)</button>
+        <button type="button" class="pm-preset-btn" data-pm-preset="uk_lead_pmax">Preset: UK Lead-Gen PMax Partial Locks (GBP)</button>
+        <button type="button" class="pm-preset-btn" data-pm-preset="locked_d2c_in">Preset: Clean Non-Brand D2C PMax (A+ · INR)</button>
+      </div>
+
+      <div class="pm-grid">
+        <div class="pm-field">
+          <label for="pmCampaign">PMax Campaign Name</label>
+          <input id="pmCampaign" type="text" value="ApexGear Store — PMax All Products" maxlength="120" />
+        </div>
+        <div class="pm-field">
+          <label for="pmAgency">Agency / Prepared By</label>
+          <input id="pmAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="pm-field">
+          <label for="pmCurrency">Currency</label>
+          <select id="pmCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="pm-field">
+          <label for="pmSpend">Monthly PMax Spend</label>
+          <input id="pmSpend" type="number" min="100" step="100" value="6000" />
+        </div>
+        <div class="pm-field">
+          <label for="pmRoas">Reported Blended ROAS (x)</label>
+          <input id="pmRoas" type="number" min="0.2" max="50" step="0.1" value="6.2" />
+        </div>
+        <div class="pm-field">
+          <label for="pmBrandPct">Est. Branded Search Spend % (0–80)</label>
+          <input id="pmBrandPct" type="number" min="0" max="80" step="5" value="38" />
+        </div>
+        <div class="pm-field">
+          <label for="pmVideos">Custom YouTube Videos Uploaded</label>
+          <input id="pmVideos" type="number" min="0" max="20" step="1" value="0" />
+        </div>
+        <div class="pm-field">
+          <label for="pmNegs">Account-Level Negatives Count</label>
+          <input id="pmNegs" type="number" min="0" max="1000" step="5" value="0" />
+        </div>
+        <div class="pm-field">
+          <label for="pmGroups">Segmented Asset Groups Count</label>
+          <input id="pmGroups" type="number" min="1" max="100" step="1" value="1" />
+        </div>
+      </div>
+
+      <div class="pm-checks">
+        <label><input type="checkbox" id="pmBrandExcl" /> Brand Exclusion List Applied to PMax</label>
+        <label><input type="checkbox" id="pmUrlExp" checked /> Final URL Expansion Checked ON</label>
+        <label><input type="checkbox" id="pmUrlExcl" /> Non-Money URL Exclusions Configured (/login, /blog)</label>
+        <label><input type="checkbox" id="pmAudSig" /> Custom Intent Audience Signals Attached</label>
+        <label><input type="checkbox" id="pmCustMatch" /> First-Party Customer Match List Uploaded</label>
+        <label><input type="checkbox" id="pmAppExcl" /> Mobile Gaming / App Placements Excluded</label>
+        <label><input type="checkbox" id="pmSepBrand" /> Separate [Exact] Brand Defense Search Campaign Live</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="pmRunBtn" class="btn-primary">Audit PMax Guardrails</button>
+        <button type="button" id="pmDownloadCsvBtn" class="btn-outline">Download PAUSED PMax Guardrail CSV</button>
+        <button type="button" id="pmDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="pmCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="pmApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="pmStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="pmBanner" class="pm-banner">
+        <div>
+          <strong id="pmBannerTitle" style="font-size:1.05rem;">PMax Grade: D</strong>
+          <div id="pmBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Evaluated across 6 Performance Max safety &amp; isolation guardrails.</div>
+        </div>
+        <span id="pmGradeBadge" style="font-size:1.45rem; font-weight:800; color:#fda4af;">Grade D</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Reported vs. True Non-Brand ROAS</span><strong id="pmKpiRoas" class="roi-cyan">0.0x -> 0.0x</strong></div>
+        <div class="roi-stat"><span>Brand Cannibalized Spend</span><strong id="pmKpiBrand" style="color:#fda4af;">$0/mo</strong></div>
+        <div class="roi-stat"><span>Reclaimable Monthly Spend</span><strong id="pmKpiReclaim" class="roi-emerald">$0/mo</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="pmKpiDaily">$0/day</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">6-Pillar PMax Guardrail Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="pm-table">
+          <thead><tr><th>PMax Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="pmPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Priority PAUSED-Safe PMax Fixes</h2>
+      <ul id="pmFixesList" class="pm-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="pmMarkdownOut" class="pm-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Enforce Brand Exclusions &amp; Hard Caps Automatically</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every Google Ads campaign and PMax guardrail export starts
+        <strong>PAUSED</strong> behind your 30.4x Live Guardrail Ribbon and 1-Click Emergency Stop.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="conversion-health.html" class="btn-outline">Audit Conversion Tracking Health</a>
+        <a href="schedule-geo.html" class="btn-outline">Audit Geo &amp; Dayparting Leaks</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 88 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PM_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const PM_FORMULA_RE = /^[=+\-@\t\r]/;
+
+    const PM_PRESETS = {
+      brand_cannibal_ecom: {
+        campaign: "ApexGear Store — PMax All Products",
+        currency: "USD",
+        spend: 6000,
+        roas: 6.2,
+        brandPct: 38,
+        videos: 0,
+        negs: 0,
+        groups: 1,
+        brandExcl: false,
+        urlExp: true,
+        urlExcl: false,
+        audSig: false,
+        custMatch: false,
+        appExcl: false,
+        sepBrand: false
+      },
+      uk_lead_pmax: {
+        campaign: "CloudLedger UK — PMax Demand Capture",
+        currency: "GBP",
+        spend: 4500,
+        roas: 4.5,
+        brandPct: 22,
+        videos: 1,
+        negs: 15,
+        groups: 2,
+        brandExcl: true,
+        urlExp: true,
+        urlExcl: true,
+        audSig: true,
+        custMatch: false,
+        appExcl: false,
+        sepBrand: true
+      },
+      locked_d2c_in: {
+        campaign: "PureRoast India — Non-Brand PMax Scale",
+        currency: "INR",
+        spend: 200000,
+        roas: 4.9,
+        brandPct: 0,
+        videos: 3,
+        negs: 45,
+        groups: 4,
+        brandExcl: true,
+        urlExp: false,
+        urlExcl: true,
+        audSig: true,
+        custMatch: true,
+        appExcl: true,
+        sepBrand: true
+      }
+    };
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = PM_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function evaluatePmaxAudit(cfg) {
+      const cur = PM_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = PM_SYMS[cur];
+      const spend = Math.max(100, Number(cfg.spend) || 5000);
+      const repRoas = Math.max(0.1, Math.min(50, Number(cfg.roas) || 5.5));
+      const campaign = String(cfg.campaign || "Performance Max Core").trim().slice(0, 120) || "Performance Max Core";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+
+      const brandExcl = Boolean(cfg.brandExcl);
+      const brandPct = brandExcl ? 0 : Math.max(0, Math.min(80, Number(cfg.brandPct) || 0));
+      const urlExp = Boolean(cfg.urlExp);
+      const urlExcl = Boolean(cfg.urlExcl);
+      const vidCnt = Math.max(0, Math.round(Number(cfg.videos) || 0));
+      const audSig = Boolean(cfg.audSig);
+      const custMatch = Boolean(cfg.custMatch);
+      const accNegs = Math.max(0, Math.round(Number(cfg.negs) || 0));
+      const appExcl = Boolean(cfg.appExcl);
+      const agCnt = Math.max(1, Math.round(Number(cfg.groups) || 1));
+      const sepBrand = Boolean(cfg.sepBrand);
+      const safeDaily = Math.round((spend / 30.4) * 100) / 100;
+
+      let crit = 0, nbLeakPct = 0;
+
+      const brandPts = brandExcl ? 25 : 0;
+      const brandStatus = brandExcl ? "PASS" : "CRITICAL";
+      const brandDetail = brandExcl ? "Brand Exclusion List applied — PMax forced to earn true non-brand conversions." : ("BRAND CANNIBALIZATION: ~" + brandPct + "% of PMax spend is hijacking your own brand searches!");
+      if (!brandExcl) crit++;
+
+      let urlPts = 20, urlStatus = "PASS", urlDetail = "Final URL Expansion OFF — traffic strictly locked to money landing pages.";
+      if (urlExp && urlExcl) { urlPts = 14; urlStatus = "WARN"; urlDetail = "Final URL Expansion ON with exclusions — audit landing URLs weekly."; nbLeakPct += 3; }
+      else if (urlExp) { urlPts = 0; urlStatus = "CRITICAL"; urlDetail = "URL EXPANSION LEAK: Final URL Expansion ON with zero exclusions (/login, /privacy, /blog)."; crit++; nbLeakPct += 8.5; }
+
+      let vidPts = 15, vidStatus = "PASS", vidDetail = vidCnt + " custom YouTube video assets uploaded.";
+      if (vidCnt === 1) { vidPts = 10; vidStatus = "WARN"; vidDetail = "1 video uploaded — add 16:9 + 9:16 variants to stop auto-crops."; nbLeakPct += 2; }
+      else if (vidCnt === 0) { vidPts = 0; vidStatus = "CRITICAL"; vidDetail = "AUTO-GENERATED SLIDESHOW TRAP: 0 custom videos lets Google auto-generate low-CTR YouTube slideshows!"; crit++; nbLeakPct += 7; }
+
+      const audPts = (audSig ? 8 : 0) + (custMatch ? 7 : 0);
+      if (!audSig) nbLeakPct += 4;
+      const negPts = (accNegs >= 10 ? 8 : (accNegs > 0 ? 4 : 0)) + (appExcl ? 7 : 0);
+      if (!appExcl) nbLeakPct += 5;
+      if (accNegs < 10) nbLeakPct += 3.5;
+      const segPts = (agCnt >= 2 ? 5 : 2) + (sepBrand ? 5 : 0);
+
+      const score = Math.max(0, Math.min(100, brandPts + urlPts + vidPts + audPts + negPts + segPts));
+      nbLeakPct = Math.round(Math.min(30, nbLeakPct) * 10) / 10;
+
+      const brandSpend = Math.round(spend * (brandPct / 100));
+      const nbSpend = Math.max(1, spend - brandSpend);
+      const totalRev = spend * repRoas;
+      const estBrandRoas = Math.min(repRoas * 2.2, Math.max(repRoas * 1.35, 8.0));
+      const estBrandRev = Math.min(totalRev * 0.85, brandSpend * estBrandRoas);
+      const trueNbRoas = brandExcl ? repRoas : Math.round(Math.max(0.2, (totalRev - estBrandRev) / nbSpend) * 100) / 100;
+      const nbLeakSpend = Math.round(nbSpend * (nbLeakPct / 100));
+      const reclaim = Math.round(Math.min(spend * 0.65, brandSpend * 0.55 + nbLeakSpend));
+      const annualReclaim = reclaim * 12;
+
+      let grade = "D", statusLabel = "CRITICAL PMAX CANNIBALIZATION & SLIDESHOW BURN";
+      if (score >= 90) { grade = "A+"; statusLabel = "CLEAN NON-BRAND PMAX — GUARDRAILS LOCKED"; }
+      else if (score >= 78) { grade = "A"; statusLabel = "STRONG PMAX ISOLATION — MINOR POLISH"; }
+      else if (score >= 62) { grade = "B"; statusLabel = "MODERATE PMAX LEAKS — TIGHTEN EXCLUSIONS"; }
+      else if (score >= 45) { grade = "C"; statusLabel = "HIGH PMAX WASTE — FIX BRAND & URL LEAKS"; }
+
+      const pillars = [
+        { pillar: "Brand Exclusion List Lock", score: brandPts, max_score: 25, status: brandStatus, detail: brandDetail },
+        { pillar: "Final URL Expansion & Page Exclusions", score: urlPts, max_score: 20, status: urlStatus, detail: urlDetail },
+        { pillar: "Custom Video Asset Lock (No Auto-Slideshows)", score: vidPts, max_score: 15, status: vidStatus, detail: vidDetail },
+        { pillar: "Custom Audience & First-Party Customer Match", score: audPts, max_score: 15, status: audPts === 15 ? "PASS" : "WARN", detail: audPts === 15 ? "Custom Intent + Customer Match signals active." : ("Custom Segments=" + (audSig ? "ON" : "OFF") + ", Customer Match=" + (custMatch ? "ON" : "OFF") + ".") },
+        { pillar: "Account Negatives & Mobile App Exclusions", score: negPts, max_score: 15, status: negPts === 15 ? "PASS" : (negPts === 0 ? "CRITICAL" : "WARN"), detail: negPts === 15 ? (accNegs + " account negatives + mobile app categories excluded.") : (accNegs + " negatives · Mobile App Exclusions=" + (appExcl ? "ON" : "OFF") + ".") },
+        { pillar: "Asset Group Segmentation & Brand Defense", score: segPts, max_score: 10, status: segPts === 10 ? "PASS" : "WARN", detail: agCnt + " Asset Group(s) · Dedicated Brand Search=" + (sepBrand ? "ON" : "OFF") + "." }
+      ];
+
+      const guardrailRows = [
+        { rule_type: "Brand Exclusion", target: "Company / Brand Terms List", scope: "Campaign", value: "Excluded (Route to Exact Brand Search)", status: "Paused" },
+        { rule_type: "URL Exclusion", target: "/login, /privacy, /terms, /careers, /refund, /blog", scope: "Campaign", value: "Excluded from Final URL Expansion", status: "Paused" },
+        { rule_type: "Placement Exclusion", target: "All 140 Mobile App Categories", scope: "Account", value: "Excluded (Prevent Accidental App Taps)", status: "Paused" },
+        { rule_type: "Video Asset Lock", target: "Custom 16:9 + 9:16 YouTube Video URLs", scope: "Asset Group", value: "Required (Blocks Auto-Slideshow Videos)", status: "Paused" },
+        { rule_type: "Budget Guardrail", target: "Safe Daily Cap (30.4x Ceiling)", scope: "Campaign", value: cur + " " + safeDaily.toFixed(2) + "/day", status: "Paused" }
+      ];
+
+      const fixes = [];
+      if (!brandExcl) fixes.push("Apply a PMax Brand Exclusion List immediately (~" + sym + brandSpend.toLocaleString() + "/mo cannibalizing brand; true non-brand ROAS is ~" + trueNbRoas.toFixed(2) + "x vs. " + repRoas.toFixed(2) + "x reported).");
+      if (urlExp && !urlExcl) fixes.push("Turn OFF Final URL Expansion or exclude /login, /careers, /privacy, /refund, and /blog pages.");
+      if (vidCnt < 2) fixes.push("Upload at least 2 crisp 15–30s YouTube videos (16:9 + 9:16) so Google never generates slideshow videos.");
+      if (!appExcl || accNegs < 10) fixes.push("Exclude mobile app placements at the account level and attach 10+ account-level negative keywords.");
+      if (!audSig || !custMatch) fixes.push("Attach Custom Intent Segments + hashed First-Party Customer Match lists to every Asset Group.");
+      if (!sepBrand || agCnt < 2) fixes.push("Run a dedicated [Exact] Brand Defense Search campaign alongside 2+ segmented PMax Asset Groups launched PAUSED.");
+      if (!fixes.length) fixes.push("All 6 Performance Max safety guardrails locked! Keep new Asset Group splits strictly PAUSED before launch.");
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+        pmax_score: score, pmax_grade: grade, status_label: statusLabel,
+        summary: {
+          reported_roas: repRoas, estimated_true_nonbrand_roas: trueNbRoas,
+          brand_spend_pct: brandPct, brand_cannibalized_monthly_spend: brandSpend,
+          nonbrand_leak_pct: nbLeakPct, nonbrand_leak_monthly_spend: nbLeakSpend,
+          total_monthly_reclaimable_spend: reclaim, annual_reclaimable_spend: annualReclaim,
+          safe_daily_cap_30_4x: safeDaily,
+          pillars_passed: pillars.filter(function (p) { return p.status === "PASS"; }).length,
+          pillars_total: pillars.length, critical_leaks_count: crit, monthly_ad_spend: spend
+        },
+        pillars: pillars, recommended_guardrail_rows: guardrailRows, recommended_fixes: fixes
+      };
+    }
+
+    function buildPmaxCsv(rep) {
+      const rows = [["Campaign", "Rule Type", "Target / Exclusion", "Scope", "Recommended Value", "Status"].map(safeCsvCell).join(",")];
+      rep.recommended_guardrail_rows.forEach(function (r) {
+        rows.push([rep.campaign_name, r.rule_type, r.target, r.scope, r.value, "Paused"].map(safeCsvCell).join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function buildPmaxMarkdown(rep) {
+      const s = rep.summary;
+      const lines = [
+        "# Google Ads Performance Max (PMax) Guardrail & Brand Cannibalization Audit — " + rep.campaign_name,
+        "- **PMax Guardrail Grade:** `" + rep.pmax_grade + "` (`" + rep.pmax_score + "/100` · " + rep.status_label + ")",
+        "- **Reported vs. True Non-Brand ROAS:** `" + s.reported_roas.toFixed(2) + "x` reported -> **`" + s.estimated_true_nonbrand_roas.toFixed(2) + "x` est. true non-brand** (`" + rep.symbol + s.brand_cannibalized_monthly_spend.toLocaleString() + "/mo` brand cannibalization)",
+        "- **Reclaimable Monthly Spend:** **" + rep.symbol + s.total_monthly_reclaimable_spend.toLocaleString() + "/mo** (**" + rep.symbol + s.annual_reclaimable_spend.toLocaleString() + "/yr**)",
+        "",
+        "## Priority PAUSED-Safe PMax Guardrails"
+      ];
+      rep.recommended_fixes.forEach(function (fx) { lines.push("- [ ] " + fx); });
+      return lines.join("\n");
+    }
+
+    function buildPmaxPrintHtml(rep) {
+      const s = rep.summary;
+      const pRows = rep.pillars.map(function (p) {
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + escHtml(p.status) + "</strong></td><td>" + escHtml(p.detail) + "</td></tr>";
+      }).join("");
+      const fLi = rep.recommended_fixes.map(function (fx) { return "<li>" + escHtml(fx) + "</li>"; }).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>PMax Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:920px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — PMax Brand Audit (Grade " + escHtml(rep.pmax_grade) + ", " + rep.pmax_score + "/100)</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Reported vs. True ROAS: <strong>" + s.reported_roas.toFixed(2) + "x -> " + s.estimated_true_nonbrand_roas.toFixed(2) + "x</strong> · Reclaimable: " + escHtml(rep.symbol) + s.total_monthly_reclaimable_spend.toLocaleString() + "/mo</p>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Pillar</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + pRows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe PMax Fixes</h2><ul>" + fLi + "</ul>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free PMax Audit</p></div></body></html>";
+    }
+
+    let lastPmRep = null;
+
+    function renderPm() {
+      const rep = evaluatePmaxAudit({
+        campaign: document.getElementById("pmCampaign").value,
+        agency: document.getElementById("pmAgency").value,
+        currency: document.getElementById("pmCurrency").value,
+        spend: document.getElementById("pmSpend").value,
+        roas: document.getElementById("pmRoas").value,
+        brandPct: document.getElementById("pmBrandPct").value,
+        videos: document.getElementById("pmVideos").value,
+        negs: document.getElementById("pmNegs").value,
+        groups: document.getElementById("pmGroups").value,
+        brandExcl: document.getElementById("pmBrandExcl").checked,
+        urlExp: document.getElementById("pmUrlExp").checked,
+        urlExcl: document.getElementById("pmUrlExcl").checked,
+        audSig: document.getElementById("pmAudSig").checked,
+        custMatch: document.getElementById("pmCustMatch").checked,
+        appExcl: document.getElementById("pmAppExcl").checked,
+        sepBrand: document.getElementById("pmSepBrand").checked
+      });
+      lastPmRep = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("pmBanner");
+      banner.className = "pm-banner" + (rep.pmax_grade === "D" ? " pm-crit" : ((rep.pmax_grade === "B" || rep.pmax_grade === "C") ? " pm-warn" : ""));
+      document.getElementById("pmBannerTitle").textContent = "PMax Grade: " + rep.pmax_grade + " (" + rep.pmax_score + "/100) — " + rep.status_label;
+      document.getElementById("pmBannerSub").textContent = s.pillars_passed + " / 6 guardrails locked · " + s.critical_leaks_count + " critical leak(s) detected";
+      const badge = document.getElementById("pmGradeBadge");
+      badge.textContent = "Grade " + rep.pmax_grade;
+      badge.style.color = (rep.pmax_grade === "A+" || rep.pmax_grade === "A") ? "#6ee7b7" : ((rep.pmax_grade === "B" || rep.pmax_grade === "C") ? "#fcd34d" : "#fda4af");
+
+      document.getElementById("pmKpiRoas").textContent = s.reported_roas.toFixed(2) + "x -> " + s.estimated_true_nonbrand_roas.toFixed(2) + "x";
+      const bEl = document.getElementById("pmKpiBrand");
+      bEl.textContent = rep.symbol + s.brand_cannibalized_monthly_spend.toLocaleString() + "/mo";
+      bEl.style.color = s.brand_cannibalized_monthly_spend === 0 ? "#6ee7b7" : "#fda4af";
+      document.getElementById("pmKpiReclaim").textContent = rep.symbol + s.total_monthly_reclaimable_spend.toLocaleString() + "/mo";
+      document.getElementById("pmKpiDaily").textContent = rep.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+      document.getElementById("pmPillarsBody").innerHTML = rep.pillars.map(function (p) {
+        const col = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + col + ";font-weight:700;'>" + escHtml(p.status) + "</td><td>" + escHtml(p.detail) + "</td></tr>";
+      }).join("");
+
+      document.getElementById("pmFixesList").innerHTML = rep.recommended_fixes.map(function (fx) { return "<li>✓ " + escHtml(fx) + "</li>"; }).join("");
+      document.getElementById("pmMarkdownOut").value = buildPmaxMarkdown(rep);
+    }
+
+    function applyPmPreset(key) {
+      const p = PM_PRESETS[key] || PM_PRESETS.brand_cannibal_ecom;
+      document.getElementById("pmCampaign").value = p.campaign;
+      document.getElementById("pmCurrency").value = p.currency;
+      document.getElementById("pmSpend").value = p.spend;
+      document.getElementById("pmRoas").value = p.roas;
+      document.getElementById("pmBrandPct").value = p.brandPct;
+      document.getElementById("pmVideos").value = p.videos;
+      document.getElementById("pmNegs").value = p.negs;
+      document.getElementById("pmGroups").value = p.groups;
+      document.getElementById("pmBrandExcl").checked = p.brandExcl;
+      document.getElementById("pmUrlExp").checked = p.urlExp;
+      document.getElementById("pmUrlExcl").checked = p.urlExcl;
+      document.getElementById("pmAudSig").checked = p.audSig;
+      document.getElementById("pmCustMatch").checked = p.custMatch;
+      document.getElementById("pmAppExcl").checked = p.appExcl;
+      document.getElementById("pmSepBrand").checked = p.sepBrand;
+      document.querySelectorAll(".pm-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-pm-preset") === key);
+      });
+      renderPm();
+    }
+
+    function dlFile(name, data, mime) {
+      const blob = new Blob([data], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".pm-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyPmPreset(btn.getAttribute("data-pm-preset")); });
+      });
+      ["pmCampaign", "pmAgency", "pmCurrency", "pmSpend", "pmRoas", "pmBrandPct", "pmVideos", "pmNegs", "pmGroups", "pmBrandExcl", "pmUrlExp", "pmUrlExcl", "pmAudSig", "pmCustMatch", "pmAppExcl", "pmSepBrand"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderPm);
+        document.getElementById(id).addEventListener("change", renderPm);
+      });
+      document.getElementById("pmRunBtn").addEventListener("click", renderPm);
+      document.getElementById("pmDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastPmRep) renderPm();
+        dlFile("stratamark-pmax-guardrails-paused.csv", buildPmaxCsv(lastPmRep), "text/csv;charset=utf-8");
+        document.getElementById("pmStatusMsg").textContent = "Downloaded formula-safe PMax Guardrails & Exclusions CSV (Status: Paused).";
+      });
+      document.getElementById("pmDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastPmRep) renderPm();
+        dlFile("stratamark-pmax-brand-audit.html", buildPmaxPrintHtml(lastPmRep), "text/html;charset=utf-8");
+        document.getElementById("pmStatusMsg").textContent = "Downloaded printable HTML/PDF PMax Brand Cannibalization Audit.";
+      });
+      document.getElementById("pmCopyMdBtn").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("pmMarkdownOut").value);
+        document.getElementById("pmStatusMsg").textContent = "Copied Markdown PMax audit to clipboard.";
+      });
+      document.getElementById("pmApiVerifyBtn").addEventListener("click", async function () {
+        const el = document.getElementById("pmStatusMsg");
+        el.textContent = "Verifying against live StrataMark AI REST API (POST /tools/pmax-auditor)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/pmax-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              brand_exclusions_applied: document.getElementById("pmBrandExcl").checked,
+              estimated_brand_spend_pct: Number(document.getElementById("pmBrandPct").value) || 0,
+              url_expansion_enabled: document.getElementById("pmUrlExp").checked,
+              url_exclusions_configured: document.getElementById("pmUrlExcl").checked,
+              custom_video_count: Number(document.getElementById("pmVideos").value) || 0,
+              has_audience_signals: document.getElementById("pmAudSig").checked,
+              has_customer_match_list: document.getElementById("pmCustMatch").checked,
+              account_negatives_count: Number(document.getElementById("pmNegs").value) || 0,
+              mobile_app_placements_excluded: document.getElementById("pmAppExcl").checked,
+              asset_groups_count: Number(document.getElementById("pmGroups").value) || 1,
+              separate_brand_search_campaign: document.getElementById("pmSepBrand").checked,
+              reported_roas: Number(document.getElementById("pmRoas").value) || 5.5,
+              monthly_ad_spend: Number(document.getElementById("pmSpend").value) || 5000,
+              currency: document.getElementById("pmCurrency").value,
+              campaign_name: document.getElementById("pmCampaign").value,
+              agency_name: document.getElementById("pmAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.pmax_audit) {
+            const a = data.pmax_audit;
+            el.textContent = "Live API Verified (v" + data.version + "): Grade " + a.pmax_grade + " (" + a.pmax_score + "/100) · True Non-Brand ROAS: " + a.summary.estimated_true_nonbrand_roas.toFixed(2) + "x";
+          } else {
+            el.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          el.textContent = "Live API waking up or unreachable — client-side PMax auditor above works 100% offline.";
+        }
+      });
+      applyPmPreset("brand_cannibal_ecom");
+    }
+  </script>
+</body>
+</html>

@@ -100,6 +100,7 @@ from database.db import (
     run_workspace_bid_strategy_audit,
     run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
+    run_workspace_pmax_audit,
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
@@ -150,6 +151,8 @@ from utils.exports import (
     build_instagram_calendar_csv,
     build_negative_conflicts_audit_html,
     build_negative_keywords_csv,
+    build_pmax_audit_html,
+    build_pmax_guardrails_csv,
     build_qbr_scorecard_csv,
     build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
@@ -170,7 +173,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.70")
+init_sentry_telemetry(release="stratamark-ai@5.71")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -678,7 +681,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (25 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (27 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -923,6 +926,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-conversion-health-blueprint.csv",
                     mime="text/csv",
                     key=f"dl_conversion_health_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _pm_doc = run_workspace_pmax_audit(active_workspace_id, db_path=_db_path)
+                _pm_html = build_pmax_audit_html(_pm_doc, agency_name="StrataMark AI")
+                _pm_csv = build_pmax_guardrails_csv(_pm_doc)
+                st.download_button(
+                    "Download Performance Max Brand Cannibalization Audit (HTML/PDF)",
+                    data=_pm_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-pmax-brand-audit.html",
+                    mime="text/html",
+                    key=f"dl_pmax_audit_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED PMax Guardrails & Exclusions CSV",
+                    data=_pm_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-pmax-guardrails-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_pmax_audit_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
