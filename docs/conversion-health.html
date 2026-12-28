@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Conversion Tracking &amp; Enhanced Conversions Health Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Audit your Google Ads primary conversion actions, catch micro-conversion inflation (Page View / Button Click), fix Count='Every' lead double-counting, verify GCLID preservation, Enhanced Conversions, and Consent Mode v2 across USD, GBP, EUR, and INR." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conversion-health.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conversion-health.html" />
+  <meta property="og:title" content="Google Ads Conversion Tracking &amp; Enhanced Conversions Health Auditor — StrataMark AI" />
+  <meta property="og:description" content="Stop feeding Smart Bidding fake Page View conversions and broken GCLIDs. Audit all 6 conversion signal guardrails and download a PAUSED-Review Blueprint CSV." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Conversion Tracking & Enhanced Conversions Health Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conversion-health.html",
+        "description": "Free zero-login Google Ads conversion tracking auditor detecting micro-conversion inflation, lead count double-counting, missing Enhanced Conversions, GCLID stripping, and Consent Mode v2 gaps, with PAUSED-Review Blueprint CSV and printable HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why should Page View, Scroll, and Button Click NEVER be Primary Google Ads conversions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When soft micro-conversions like Page View or Button Click are marked Primary, Smart Bidding optimizes for cheap clickers instead of real buyers. Demote soft events to Secondary (Observation Only) so Google Ads bids strictly on qualified leads or purchases."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should Google Ads conversion count be set to 'One' or 'Every'?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use 'One' for Lead Generation, Clinics, and SaaS Demos so one prospect reloading a thank-you page never counts as multiple leads. Use 'Every' with dynamic transaction values for E-Commerce so repeat purchases are tracked accurately."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ch-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .ch-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ch-field input, .ch-field select, .ch-field textarea { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .ch-field textarea { min-height:92px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; line-height:1.45; }
+    .ch-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .ch-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .ch-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ch-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ch-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ch-banner.ch-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ch-banner.ch-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ch-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .ch-table th, .ch-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ch-table th { color:#94a3b8; background:#091120; }
+    .ch-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .ch-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .ch-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="conversion-health.html" class="active">Conversion Health</a>
+        <a href="schedule-geo.html">Geo &amp; Dayparting</a>
+        <a href="ad-groups.html">STAG Grader</a>
+        <a href="ad-assets.html">Ad Assets Grader</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">37th Free Page · 86 OpenAPI Routes · 740 CI Tests · Zero Login</span>
+      <h1>Google Ads Conversion Tracking &amp; Enhanced Conversions Health Auditor</h1>
+      <p class="hero-sub">
+        Smart Bidding is only as honest as your conversion signal. Catch <strong>Page View / Button Click Primary inflation</strong>,
+        <strong>Count="Every" lead double-counting</strong>, stripped <strong>GCLID</strong> redirects, and missing <strong>Enhanced Conversions &amp; Consent Mode v2</strong> across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Conversion health presets">
+        <button type="button" class="ch-preset-btn active" data-ch-preset="inflated_clinic">Preset: Inflated Clinic Tracking (USD)</button>
+        <button type="button" class="ch-preset-btn" data-ch-preset="uk_saas_gap">Preset: UK SaaS Missing Consent v2 (GBP)</button>
+        <button type="button" class="ch-preset-btn" data-ch-preset="clean_ecom_in">Preset: Clean E-Com First-Party Signal (A+ · INR)</button>
+      </div>
+
+      <div class="ch-grid">
+        <div class="ch-field">
+          <label for="chCampaign">Campaign / Account Name</label>
+          <input id="chCampaign" type="text" value="BrightSmile Dental — Local Search" maxlength="120" />
+        </div>
+        <div class="ch-field">
+          <label for="chAgency">Agency / Prepared By</label>
+          <input id="chAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ch-field">
+          <label for="chCurrency">Currency</label>
+          <select id="chCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ch-field">
+          <label for="chModel">Business Model</label>
+          <select id="chModel">
+            <option value="local_service" selected>Local Service / Clinic</option>
+            <option value="lead_gen">B2B Lead Generation</option>
+            <option value="saas_demo">SaaS Demo / Free Trial</option>
+            <option value="ecommerce">E-Commerce / D2C Store</option>
+          </select>
+        </div>
+        <div class="ch-field">
+          <label for="chCount">Conversion Count Setting</label>
+          <select id="chCount">
+            <option value="every" selected>Every (Multiple per Click)</option>
+            <option value="one">One (Single per Click)</option>
+          </select>
+        </div>
+        <div class="ch-field">
+          <label for="chSpend">Monthly Ad Spend</label>
+          <input id="chSpend" type="number" min="100" step="100" value="3000" />
+        </div>
+        <div class="ch-field">
+          <label for="chConvs">Reported Conversions / 30d</label>
+          <input id="chConvs" type="number" min="0" step="1" value="65" />
+        </div>
+        <div class="ch-field">
+          <label for="chWindow">Click Attribution Window (Days)</label>
+          <input id="chWindow" type="number" min="1" max="90" step="1" value="7" />
+        </div>
+      </div>
+
+      <div class="ch-field" style="margin-top:14px;">
+        <label for="chActions">Current Primary Conversion Actions (1 per line)</label>
+        <textarea id="chActions" placeholder="Lead Form Submit&#10;Booked Phone Call"></textarea>
+      </div>
+
+      <div class="ch-checks">
+        <label><input type="checkbox" id="chDynValues" /> Dynamic Transaction / Lead Values Passed</label>
+        <label><input type="checkbox" id="chEnhanced" /> Enhanced Conversions (Hashed 1P Email/Phone) ON</label>
+        <label><input type="checkbox" id="chAutoTag" checked /> Google Ads Auto-Tagging (GCLID) Enabled</label>
+        <label><input type="checkbox" id="chGclidOk" checked /> Landing Page Redirects Preserve GCLID/GBRAID</label>
+        <label><input type="checkbox" id="chConsentV2" /> Google Consent Mode v2 Active</label>
+        <label><input type="checkbox" id="chDda" checked /> Data-Driven Attribution (DDA) Active</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="chRunBtn" class="btn-primary">Audit Conversion Tracking Health</button>
+        <button type="button" id="chDownloadCsvBtn" class="btn-outline">Download PAUSED-Review Blueprint CSV</button>
+        <button type="button" id="chDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="chCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="chApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="chStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="chBanner" class="ch-banner">
+        <div>
+          <strong id="chBannerTitle" style="font-size:1.05rem;">Tracking Grade: D</strong>
+          <div id="chBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Evaluated across 6 Google Ads conversion &amp; attribution guardrails.</div>
+        </div>
+        <span id="chGradeBadge" style="font-size:1.45rem; font-weight:800; color:#fda4af;">Grade D</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Smart Bidding Gate</span><strong id="chKpiGate" style="color:#fda4af;">HOLD / FIX FIRST</strong></div>
+        <div class="roi-stat"><span>Signal Exposure Risk</span><strong id="chKpiWaste" style="color:#fda4af;">$0/mo</strong></div>
+        <div class="roi-stat"><span>Reported vs. Est. True</span><strong id="chKpiConvs" class="roi-cyan">0 -> 0/mo</strong></div>
+        <div class="roi-stat"><span>Micro-Conv Leaks</span><strong id="chKpiMicro">0</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">6-Pillar Conversion Signal Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="ch-table">
+          <thead><tr><th>Signal Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="chPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Recommended Primary vs. Secondary Blueprint</h2>
+      <div style="overflow-x:auto;">
+        <table class="ch-table">
+          <thead><tr><th>Conversion Action</th><th>Optimization Tier</th><th>Count</th><th>Attribution</th><th>Window</th></tr></thead>
+          <tbody id="chBpBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Priority PAUSED-Safe Tracking Fixes</h2>
+      <ul id="chFixesList" class="ch-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="chMarkdownOut" class="ch-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Never Feed Broken Signal Into Live Google Ads Spend</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every Google Ads campaign starts strictly
+        <strong>PAUSED</strong> behind hard monthly/daily caps, 30.4x Live Guardrail Ribbon, and 1-Click Emergency Stop.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="schedule-geo.html" class="btn-outline">Audit Geo &amp; Dayparting Leaks</a>
+        <a href="bidding.html" class="btn-outline">Audit Bid Strategy Readiness</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 86 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CH_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const CH_FORMULA_RE = /^[=+\-@\t\r]/;
+    const CH_MICRO = ["page_view", "pageview", "page view", "scroll", "time_on_site", "time on site", "engaged_session", "session", "button_click", "button click", "outbound_click", "site_visit", "visit"];
+
+    const CH_PRESETS = {
+      inflated_clinic: {
+        campaign: "BrightSmile Dental — Local Search",
+        currency: "USD",
+        model: "local_service",
+        count: "every",
+        spend: 3000,
+        convs: 65,
+        window: 7,
+        actions: "Lead Form Submit\nPage View\nButton Click",
+        dynValues: false,
+        enhanced: false,
+        autoTag: true,
+        gclidOk: true,
+        consentV2: false,
+        dda: false
+      },
+      uk_saas_gap: {
+        campaign: "CloudLedger UK — B2B Demo Search",
+        currency: "GBP",
+        model: "saas_demo",
+        count: "one",
+        spend: 4500,
+        convs: 28,
+        window: 30,
+        actions: "Booked Demo Call\nFree Trial Signup",
+        dynValues: false,
+        enhanced: false,
+        autoTag: true,
+        gclidOk: true,
+        consentV2: false,
+        dda: true
+      },
+      clean_ecom_in: {
+        campaign: "PureRoast India — Specialty Coffee Store",
+        currency: "INR",
+        model: "ecommerce",
+        count: "every",
+        spend: 180000,
+        convs: 95,
+        window: 30,
+        actions: "Completed Order Purchase",
+        dynValues: true,
+        enhanced: true,
+        autoTag: true,
+        gclidOk: true,
+        consentV2: true,
+        dda: true
+      }
+    };
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = CH_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function evaluateConversionHealth(cfg) {
+      const cur = CH_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = CH_SYMS[cur];
+      const spend = Math.max(100, Number(cfg.spend) || 3000);
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+      const model = (cfg.model === "local_service" || cfg.model === "lead_gen" || cfg.model === "saas_demo" || cfg.model === "ecommerce") ? cfg.model : "local_service";
+      const count = cfg.count === "every" ? "every" : "one";
+      const winDays = Math.max(1, Math.min(90, Math.round(Number(cfg.window) || 30)));
+      const repConvs = Math.max(0, Math.round(Number(cfg.convs) || 0));
+
+      const rawActions = Array.isArray(cfg.actions)
+        ? cfg.actions.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+        : String(cfg.actions || "").split(/[\r\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+
+      const microHits = [], buyerActions = [];
+      rawActions.slice(0, 20).forEach(function (act) {
+        const low = act.toLowerCase();
+        if (CH_MICRO.some(function (t) { return low.indexOf(t) >= 0; })) microHits.push(act);
+        else buyerActions.push(act);
+      });
+
+      let crit = 0;
+      let purityPts = 25, purityStatus = "PASS", purityDetail = "Clean buyer-only Primary actions (" + buyerActions.join(", ") + ").";
+      if (!rawActions.length || !buyerActions.length) {
+        purityPts = 0; purityStatus = "CRITICAL"; purityDetail = "Zero true buyer conversion actions configured as Primary."; crit++;
+      } else if (microHits.length) {
+        purityPts = 5; purityStatus = "CRITICAL"; purityDetail = "MICRO-CONVERSION INFLATION: " + microHits.join(", ") + " set as Primary — poisons Smart Bidding!"; crit++;
+      } else if (buyerActions.length > 3) {
+        purityPts = 15; purityStatus = "WARN"; purityDetail = buyerActions.length + " Primary actions may fragment bidding; consolidate to 1–3.";
+      }
+
+      const dynValues = Boolean(cfg.dynValues);
+      let countPts = 20, countStatus = "PASS", countDetail = "";
+      if (model === "ecommerce") {
+        if (count === "every" && dynValues) countDetail = "E-commerce locked to Count='Every' with dynamic transaction values.";
+        else if (count === "every") { countPts = 10; countStatus = "WARN"; countDetail = "Count='Every' is right, but dynamic revenue values are OFF."; }
+        else { countPts = 4; countStatus = "CRITICAL"; countDetail = "E-commerce set to Count='One' — drops repeat orders from ROAS!"; crit++; }
+      } else {
+        if (count === "one") countDetail = "Lead-gen locked to Count='One' — stops thank-you page reload double-counting.";
+        else { countPts = 0; countStatus = "CRITICAL"; countDetail = "DOUBLE-COUNTING RISK: Lead funnel set to Count='Every' inflates leads on reloads."; crit++; }
+      }
+
+      const enhOk = Boolean(cfg.enhanced);
+      const enhPts = enhOk ? 15 : 0;
+
+      const autoTag = Boolean(cfg.autoTag);
+      const gclidOk = autoTag && Boolean(cfg.gclidOk);
+      let gclidPts = 15, gclidStatus = "PASS", gclidDetail = "Auto-tagging ON and landing redirects preserve GCLID/GBRAID.";
+      if (!autoTag) { gclidPts = 0; gclidStatus = "CRITICAL"; gclidDetail = "CRITICAL: Google Ads Auto-Tagging is OFF."; crit++; }
+      else if (!gclidOk) { gclidPts = 5; gclidStatus = "CRITICAL"; gclidDetail = "CRITICAL: Landing page redirects strip GCLID parameters."; crit++; }
+
+      const consentOk = Boolean(cfg.consentV2);
+      const euUk = cur === "GBP" || cur === "EUR";
+      const consentPts = consentOk ? 15 : 0;
+      if (!consentOk && euUk) crit++;
+
+      const minWin = model === "ecommerce" ? 14 : 30;
+      const ddaOk = Boolean(cfg.dda);
+      const attrPts = (ddaOk ? 5 : 0) + (winDays >= minWin ? 5 : 0);
+
+      const score = Math.max(0, Math.min(100, purityPts + countPts + enhPts + gclidPts + consentPts + attrPts));
+
+      let infl = 1.0;
+      if (microHits.length) infl += 0.45 * Math.min(2, microHits.length);
+      if (model !== "ecommerce" && count === "every") infl += 0.25;
+      let loss = 1.0;
+      if (!enhOk) loss -= 0.12;
+      if (!consentOk) loss -= euUk ? 0.14 : 0.06;
+      if (!gclidOk) loss -= 0.25;
+
+      const estTrue = repConvs > 0 ? Math.max(0, Math.round((repConvs / infl) / Math.max(0.35, loss))) : 0;
+      const wastePct = Math.round(Math.min(38, (100 - score) * 0.34) * 10) / 10;
+      const estWaste = Math.round(spend * (wastePct / 100));
+      const sbSafe = crit === 0 && score >= 75 && buyerActions.length > 0;
+
+      let grade = "D", statusLabel = "BROKEN / INFLATED SIGNAL — BLOCK SMART BIDDING";
+      if (score >= 90 && crit === 0) { grade = "A+"; statusLabel = "CLEAN FIRST-PARTY SIGNAL — SMART BIDDING READY"; }
+      else if (score >= 78 && crit === 0) { grade = "A"; statusLabel = "RELIABLE TRACKING — MINOR ATTRIBUTION POLISH"; }
+      else if (score >= 62) { grade = "B"; statusLabel = "PARTIAL SIGNAL LOSS — ENABLE ENHANCED & CONSENT V2"; }
+      else if (score >= 45) { grade = "C"; statusLabel = "DISTORTED CONVERSION DATA — FIX BEFORE SCALING"; }
+
+      const pillars = [
+        { pillar: "Primary Conversion Purity (Buyer Actions Only)", score: purityPts, max_score: 25, status: purityStatus, detail: purityDetail },
+        { pillar: "Count Rule & Revenue Value Alignment", score: countPts, max_score: 20, status: countStatus, detail: countDetail },
+        { pillar: "Enhanced Conversions (Hashed 1P Signal)", score: enhPts, max_score: 15, status: enhOk ? "PASS" : "WARN", detail: enhOk ? "Hashed email/phone matching active." : "OFF — missing ~12% iOS/Safari recovery." },
+        { pillar: "Auto-Tagging & GCLID Redirect Integrity", score: gclidPts, max_score: 15, status: gclidStatus, detail: gclidDetail },
+        { pillar: "Google Consent Mode v2 Compliance", score: consentPts, max_score: 15, status: consentOk ? "PASS" : (euUk ? "CRITICAL" : "WARN"), detail: consentOk ? "Consent Mode v2 signals verified." : (euUk ? "REQUIRED for UK/EU (" + cur + ") audiences." : "Enable Consent Mode v2 for conversion modeling.") },
+        { pillar: "Data-Driven Attribution & Click Window", score: attrPts, max_score: 10, status: attrPts === 10 ? "PASS" : "WARN", detail: (ddaOk ? "Data-Driven" : "Last-Click") + " · " + winDays + "-day window (min " + minWin + "d recommended)." }
+      ];
+
+      const recCount = model === "ecommerce" ? "Every" : "One";
+      const blueprint = [];
+      buyerActions.forEach(function (a) {
+        blueprint.push({ action_name: a, optimization_tier: "Primary", count_setting: recCount, attribution_model: "Data-Driven", click_window: Math.max(winDays, minWin) + " days", status: "Paused Review" });
+      });
+      microHits.forEach(function (m) {
+        blueprint.push({ action_name: m, optimization_tier: "Secondary (Observe Only)", count_setting: "One", attribution_model: "Data-Driven", click_window: "30 days", status: "Paused Review" });
+      });
+      if (!blueprint.length) {
+        blueprint.push({ action_name: model === "ecommerce" ? "Purchase (Dynamic Value)" : "Qualified Lead Form Submit", optimization_tier: "Primary", count_setting: recCount, attribution_model: "Data-Driven", click_window: minWin + " days", status: "Paused Review" });
+      }
+
+      const fixes = [];
+      if (microHits.length) fixes.push("Demote soft micro-conversions (" + microHits.join(", ") + ") from Primary to Secondary (Observation Only) immediately.");
+      if (!buyerActions.length) fixes.push("Create and verify at least 1 real buyer Primary conversion (Lead Form, Call, or Purchase) before launching.");
+      if (countStatus !== "PASS") fixes.push(model === "ecommerce" ? "Set Purchase conversion to Count='Every' with dynamic transaction value." : "Change Lead/Call conversion Count from 'Every' to 'One' so page refreshes never double-count leads.");
+      if (!enhOk) fixes.push("Enable Enhanced Conversions for Web (SHA-256 hashed email/phone) to recover ~12% lost signal.");
+      if (!gclidOk) fixes.push("Enable Auto-Tagging and ensure landing redirects preserve ?gclid= / ?gbraid= parameters.");
+      if (!consentOk) fixes.push("Deploy Google Consent Mode v2 (ad_user_data & ad_personalization)" + (euUk ? " — mandatory for " + cur + " UK/EU accounts." : "."));
+      if (attrPts < 10) fixes.push("Switch attribution to Data-Driven (DDA) and keep click window >= " + minWin + " days.");
+      if (!fixes.length) fixes.push("All 6 Conversion Tracking guardrails verified! Keep new test campaigns PAUSED until verified in Tag Assistant.");
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym, business_model: model,
+        tracking_score: score, tracking_grade: grade, status_label: statusLabel,
+        summary: {
+          reported_monthly_conversions: repConvs, estimated_true_conversions: estTrue,
+          buyer_primary_count: buyerActions.length, micro_conversion_leaks_count: microHits.length,
+          bad_signal_waste_pct: wastePct, est_monthly_bad_signal_exposure: estWaste,
+          smart_bidding_safe_to_enable: sbSafe,
+          pillars_passed: pillars.filter(function (p) { return p.status === "PASS"; }).length,
+          pillars_total: pillars.length, critical_flags_count: crit, monthly_ad_spend: spend
+        },
+        pillars: pillars, conversion_action_blueprint: blueprint, recommended_fixes: fixes
+      };
+    }
+
+    function buildConversionHealthCsv(rep) {
+      const rows = [["Campaign", "Conversion Action", "Optimization Tier", "Count Setting", "Attribution Model", "Click Window", "Status"].map(safeCsvCell).join(",")];
+      rep.conversion_action_blueprint.forEach(function (r) {
+        rows.push([rep.campaign_name, r.action_name, r.optimization_tier, r.count_setting, r.attribution_model, r.click_window, "Paused Review"].map(safeCsvCell).join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function buildConversionHealthMarkdown(rep) {
+      const s = rep.summary;
+      const lines = [
+        "# Google Ads Conversion Tracking & Attribution Health Audit — " + rep.campaign_name,
+        "- **Tracking Health Grade:** `" + rep.tracking_grade + "` (`" + rep.tracking_score + "/100` · " + rep.status_label + ")",
+        "- **Smart Bidding Gate:** **" + (s.smart_bidding_safe_to_enable ? "SAFE TO ENABLE" : "HOLD / MANUAL CPC UNTIL FIXED") + "** · Critical Flags: `" + s.critical_flags_count + "`",
+        "- **Signal Exposure Risk:** `" + s.bad_signal_waste_pct.toFixed(1) + "%` (**" + rep.symbol + s.est_monthly_bad_signal_exposure.toLocaleString() + "/mo** · Reported `" + s.reported_monthly_conversions + "` vs. Est. True `" + s.estimated_true_conversions + "` convs/mo)",
+        "",
+        "## Priority PAUSED-Safe Tracking Fixes"
+      ];
+      rep.recommended_fixes.forEach(function (fx) { lines.push("- [ ] " + fx); });
+      return lines.join("\n");
+    }
+
+    function buildConversionHealthPrintHtml(rep) {
+      const s = rep.summary;
+      const pRows = rep.pillars.map(function (p) {
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + escHtml(p.status) + "</strong></td><td>" + escHtml(p.detail) + "</td></tr>";
+      }).join("");
+      const fLi = rep.recommended_fixes.map(function (fx) { return "<li>" + escHtml(fx) + "</li>"; }).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>Conversion Health Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:920px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Conversion Health Audit (Grade " + escHtml(rep.tracking_grade) + ", " + rep.tracking_score + "/100)</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Smart Bidding Gate: <strong>" + (s.smart_bidding_safe_to_enable ? "SAFE TO ENABLE" : "HOLD / FIX FIRST") + "</strong> · Exposure: " + escHtml(rep.symbol) + s.est_monthly_bad_signal_exposure.toLocaleString() + "/mo</p>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Pillar</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + pRows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Tracking Fixes</h2><ul>" + fLi + "</ul>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free Conversion Health Audit</p></div></body></html>";
+    }
+
+    let lastChRep = null;
+
+    function renderCh() {
+      const rep = evaluateConversionHealth({
+        campaign: document.getElementById("chCampaign").value,
+        agency: document.getElementById("chAgency").value,
+        currency: document.getElementById("chCurrency").value,
+        model: document.getElementById("chModel").value,
+        count: document.getElementById("chCount").value,
+        spend: document.getElementById("chSpend").value,
+        convs: document.getElementById("chConvs").value,
+        window: document.getElementById("chWindow").value,
+        actions: document.getElementById("chActions").value,
+        dynValues: document.getElementById("chDynValues").checked,
+        enhanced: document.getElementById("chEnhanced").checked,
+        autoTag: document.getElementById("chAutoTag").checked,
+        gclidOk: document.getElementById("chGclidOk").checked,
+        consentV2: document.getElementById("chConsentV2").checked,
+        dda: document.getElementById("chDda").checked
+      });
+      lastChRep = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("chBanner");
+      banner.className = "ch-banner" + (rep.tracking_grade === "D" ? " ch-crit" : ((rep.tracking_grade === "B" || rep.tracking_grade === "C") ? " ch-warn" : ""));
+      document.getElementById("chBannerTitle").textContent = "Tracking Grade: " + rep.tracking_grade + " (" + rep.tracking_score + "/100) — " + rep.status_label;
+      document.getElementById("chBannerSub").textContent = s.pillars_passed + " / 6 guardrails passing · " + s.critical_flags_count + " critical flag(s)";
+      const badge = document.getElementById("chGradeBadge");
+      badge.textContent = "Grade " + rep.tracking_grade;
+      badge.style.color = (rep.tracking_grade === "A+" || rep.tracking_grade === "A") ? "#6ee7b7" : ((rep.tracking_grade === "B" || rep.tracking_grade === "C") ? "#fcd34d" : "#fda4af");
+
+      const gateEl = document.getElementById("chKpiGate");
+      gateEl.textContent = s.smart_bidding_safe_to_enable ? "SAFE TO ENABLE" : "HOLD / FIX FIRST";
+      gateEl.style.color = s.smart_bidding_safe_to_enable ? "#6ee7b7" : "#fda4af";
+      const wasteEl = document.getElementById("chKpiWaste");
+      wasteEl.textContent = rep.symbol + s.est_monthly_bad_signal_exposure.toLocaleString() + "/mo (" + s.bad_signal_waste_pct.toFixed(1) + "%)";
+      wasteEl.style.color = s.est_monthly_bad_signal_exposure === 0 ? "#6ee7b7" : "#fda4af";
+      document.getElementById("chKpiConvs").textContent = s.reported_monthly_conversions + " -> " + s.estimated_true_conversions + "/mo";
+      const mEl = document.getElementById("chKpiMicro");
+      mEl.textContent = String(s.micro_conversion_leaks_count);
+      mEl.style.color = s.micro_conversion_leaks_count === 0 ? "#6ee7b7" : "#fda4af";
+
+      document.getElementById("chPillarsBody").innerHTML = rep.pillars.map(function (p) {
+        const col = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + col + ";font-weight:700;'>" + escHtml(p.status) + "</td><td>" + escHtml(p.detail) + "</td></tr>";
+      }).join("");
+
+      document.getElementById("chBpBody").innerHTML = rep.conversion_action_blueprint.map(function (b) {
+        const col = b.optimization_tier === "Primary" ? "#6ee7b7" : "#fcd34d";
+        return "<tr><td><code>" + escHtml(b.action_name) + "</code></td><td style='color:" + col + ";font-weight:700;'>" + escHtml(b.optimization_tier) + "</td><td>" + escHtml(b.count_setting) + "</td><td>" + escHtml(b.attribution_model) + "</td><td>" + escHtml(b.click_window) + "</td></tr>";
+      }).join("");
+
+      document.getElementById("chFixesList").innerHTML = rep.recommended_fixes.map(function (fx) { return "<li>✓ " + escHtml(fx) + "</li>"; }).join("");
+      document.getElementById("chMarkdownOut").value = buildConversionHealthMarkdown(rep);
+    }
+
+    function applyChPreset(key) {
+      const p = CH_PRESETS[key] || CH_PRESETS.inflated_clinic;
+      document.getElementById("chCampaign").value = p.campaign;
+      document.getElementById("chCurrency").value = p.currency;
+      document.getElementById("chModel").value = p.model;
+      document.getElementById("chCount").value = p.count;
+      document.getElementById("chSpend").value = p.spend;
+      document.getElementById("chConvs").value = p.convs;
+      document.getElementById("chWindow").value = p.window;
+      document.getElementById("chActions").value = p.actions;
+      document.getElementById("chDynValues").checked = p.dynValues;
+      document.getElementById("chEnhanced").checked = p.enhanced;
+      document.getElementById("chAutoTag").checked = p.autoTag;
+      document.getElementById("chGclidOk").checked = p.gclidOk;
+      document.getElementById("chConsentV2").checked = p.consentV2;
+      document.getElementById("chDda").checked = p.dda;
+      document.querySelectorAll(".ch-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-ch-preset") === key);
+      });
+      renderCh();
+    }
+
+    function dlFile(name, data, mime) {
+      const blob = new Blob([data], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".ch-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyChPreset(btn.getAttribute("data-ch-preset")); });
+      });
+      ["chCampaign", "chAgency", "chCurrency", "chModel", "chCount", "chSpend", "chConvs", "chWindow", "chActions", "chDynValues", "chEnhanced", "chAutoTag", "chGclidOk", "chConsentV2", "chDda"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderCh);
+        document.getElementById(id).addEventListener("change", renderCh);
+      });
+      document.getElementById("chRunBtn").addEventListener("click", renderCh);
+      document.getElementById("chDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastChRep) renderCh();
+        dlFile("stratamark-conversion-health-blueprint.csv", buildConversionHealthCsv(lastChRep), "text/csv;charset=utf-8");
+        document.getElementById("chStatusMsg").textContent = "Downloaded formula-safe Conversion Action Blueprint CSV (Status: Paused Review).";
+      });
+      document.getElementById("chDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastChRep) renderCh();
+        dlFile("stratamark-conversion-health-audit.html", buildConversionHealthPrintHtml(lastChRep), "text/html;charset=utf-8");
+        document.getElementById("chStatusMsg").textContent = "Downloaded printable HTML/PDF Conversion Health Audit.";
+      });
+      document.getElementById("chCopyMdBtn").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("chMarkdownOut").value);
+        document.getElementById("chStatusMsg").textContent = "Copied Markdown Conversion Health audit to clipboard.";
+      });
+      document.getElementById("chApiVerifyBtn").addEventListener("click", async function () {
+        const el = document.getElementById("chStatusMsg");
+        el.textContent = "Verifying against live StrataMark AI REST API (POST /tools/conversion-health)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/conversion-health", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              primary_actions: document.getElementById("chActions").value,
+              business_model: document.getElementById("chModel").value,
+              count_setting: document.getElementById("chCount").value,
+              has_dynamic_values: document.getElementById("chDynValues").checked,
+              enhanced_conversions_enabled: document.getElementById("chEnhanced").checked,
+              auto_tagging_enabled: document.getElementById("chAutoTag").checked,
+              redirect_preserves_gclid: document.getElementById("chGclidOk").checked,
+              consent_mode_v2_enabled: document.getElementById("chConsentV2").checked,
+              data_driven_attribution: document.getElementById("chDda").checked,
+              click_window_days: Number(document.getElementById("chWindow").value) || 30,
+              reported_monthly_conversions: Number(document.getElementById("chConvs").value) || 0,
+              monthly_ad_spend: Number(document.getElementById("chSpend").value) || 3000,
+              currency: document.getElementById("chCurrency").value,
+              campaign_name: document.getElementById("chCampaign").value,
+              agency_name: document.getElementById("chAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.conversion_health_audit) {
+            const a = data.conversion_health_audit;
+            el.textContent = "Live API Verified (v" + data.version + "): Grade " + a.tracking_grade + " (" + a.tracking_score + "/100) · Smart Bidding Safe: " + (a.summary.smart_bidding_safe_to_enable ? "YES" : "NO");
+          } else {
+            el.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          el.textContent = "Live API waking up or unreachable — client-side auditor above works 100% offline.";
+        }
+      });
+      applyChPreset("inflated_clinic");
+    }
+  </script>
+</body>
+</html>

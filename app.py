@@ -98,6 +98,7 @@ from database.db import (
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
     run_workspace_bid_strategy_audit,
+    run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
@@ -141,6 +142,8 @@ from utils.exports import (
     build_clean_negatives_conflict_free_csv,
     build_client_proposal_deck_html,
     build_compliance_audit_trail_csv,
+    build_conversion_health_audit_html,
+    build_conversion_health_csv,
     build_executive_report_html,
     build_google_ads_editor_csv,
     build_guardrail_status_badge_svg,
@@ -167,7 +170,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.69")
+init_sentry_telemetry(release="stratamark-ai@5.70")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -675,7 +678,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (23 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (25 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -901,6 +904,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-schedule-geo-paused.csv",
                     mime="text/csv",
                     key=f"dl_schedule_geo_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _ch_doc = run_workspace_conversion_health_audit(active_workspace_id, db_path=_db_path)
+                _ch_html = build_conversion_health_audit_html(_ch_doc, agency_name="StrataMark AI")
+                _ch_csv = build_conversion_health_csv(_ch_doc)
+                st.download_button(
+                    "Download Conversion Tracking Health Audit (HTML/PDF)",
+                    data=_ch_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-conversion-health-audit.html",
+                    mime="text/html",
+                    key=f"dl_conversion_health_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download Conversion Action Hygiene CSV (PAUSED Review)",
+                    data=_ch_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-conversion-health-blueprint.csv",
+                    mime="text/csv",
+                    key=f"dl_conversion_health_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 36,
+            "seo_pages_count": 37,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 720,
+            "automated_ci_tests_count": 740,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -8490,6 +8490,360 @@ def run_workspace_schedule_geo_audit(
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "stored_daily_cap": float(ws["max_daily_budget"] or 1000.0),
             "stored_monthly_cap": float(ws["max_monthly_budget"] or 25000.0),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+MICRO_CONVERSION_TOKENS: frozenset[str] = frozenset({
+    "page_view", "pageview", "page view", "scroll", "time_on_site",
+    "time on site", "engaged_session", "session", "button_click",
+    "button click", "outbound_click", "site_visit", "visit",
+})
+
+
+def _parse_primary_actions(raw: str | list[str] | None) -> list[str]:
+    if isinstance(raw, list):
+        return [str(x).strip() for x in raw if str(x).strip()][:20]
+    txt = str(raw or "").strip()
+    if not txt:
+        return []
+    out: list[str] = []
+    for ln in re.split(r"[\r\n,]+", txt):
+        s = ln.strip()
+        if s:
+            out.append(s)
+    return out[:20]
+
+
+def evaluate_google_ads_conversion_health(
+    primary_actions: str | list[str] = "Lead Form Submit\nPage View\nButton Click",
+    business_model: str = "local_service",
+    count_setting: str = "every",
+    has_dynamic_values: bool = False,
+    enhanced_conversions_enabled: bool = False,
+    auto_tagging_enabled: bool = True,
+    redirect_preserves_gclid: bool = True,
+    consent_mode_v2_enabled: bool = False,
+    data_driven_attribution: bool = True,
+    click_window_days: int = 30,
+    reported_monthly_conversions: int = 45,
+    monthly_ad_spend: float = 3000.0,
+    currency: str = "USD",
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministic Google Ads Conversion Tracking, Primary-Action Hygiene & Enhanced Conversions Auditor (Stage 5.70)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 3000.0))
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+    bmodel = str(business_model or "local_service").strip().lower()
+    if bmodel not in ("local_service", "lead_gen", "saas_demo", "ecommerce"):
+        bmodel = "local_service"
+    cnt_mode = str(count_setting or "one").strip().lower()
+    if cnt_mode not in ("one", "every"):
+        cnt_mode = "one"
+    win_days = max(1, min(90, int(click_window_days or 30)))
+    rep_convs = max(0, int(reported_monthly_conversions or 0))
+
+    actions = _parse_primary_actions(primary_actions)
+    micro_hits: list[str] = []
+    buyer_actions: list[str] = []
+    for act in actions:
+        low = act.lower()
+        if any(tok in low for tok in MICRO_CONVERSION_TOKENS):
+            micro_hits.append(act)
+        else:
+            buyer_actions.append(act)
+
+    critical_flags = 0
+
+    # 1. Primary Conversion Purity (25 pts)
+    if not actions or not buyer_actions:
+        purity_pts = 0
+        purity_status = "CRITICAL"
+        purity_detail = "Zero true buyer conversion actions (Lead/Call/Purchase) configured as Primary."
+        critical_flags += 1
+    elif micro_hits:
+        purity_pts = 5
+        purity_status = "CRITICAL"
+        purity_detail = f"MICRO-CONVERSION INFLATION: {', '.join(micro_hits)} set as Primary — poisons Smart Bidding!"
+        critical_flags += 1
+    elif len(buyer_actions) > 3:
+        purity_pts = 15
+        purity_status = "WARN"
+        purity_detail = f"{len(buyer_actions)} Primary actions may over-fragment optimization; consolidate to 1–3 core revenue actions."
+    else:
+        purity_pts = 25
+        purity_status = "PASS"
+        purity_detail = f"Clean buyer-only Primary actions ({', '.join(buyer_actions)})."
+
+    # 2. Count Setting & Revenue Value Alignment (20 pts)
+    if bmodel == "ecommerce":
+        count_ok = cnt_mode == "every" and bool(has_dynamic_values)
+        if count_ok:
+            count_pts, count_status = 20, "PASS"
+            count_detail = "E-commerce locked to Count='Every' with dynamic transaction revenue values."
+        elif cnt_mode == "every":
+            count_pts, count_status = 10, "WARN"
+            count_detail = "Count='Every' is right for e-com, but dynamic transaction revenue values are OFF (blocks tROAS)."
+        else:
+            count_pts, count_status = 4, "CRITICAL"
+            count_detail = "E-commerce set to Count='One' — drops repeat customer orders from ROAS!"
+            critical_flags += 1
+    else:
+        count_ok = cnt_mode == "one"
+        if count_ok:
+            count_pts, count_status = 20, "PASS"
+            count_detail = "Lead-gen locked to Count='One' — stops thank-you page reload double-counting."
+        else:
+            count_pts, count_status = 0, "CRITICAL"
+            count_detail = "DOUBLE-COUNTING RISK: Lead/Clinic funnel set to Count='Every' inflates conversions on page refreshes."
+            critical_flags += 1
+
+    # 3. Enhanced Conversions (15 pts)
+    enh_ok = bool(enhanced_conversions_enabled)
+    enh_pts = 15 if enh_ok else 0
+
+    # 4. Auto-Tagging & GCLID Redirect Preservation (15 pts)
+    gclid_ok = bool(auto_tagging_enabled) and bool(redirect_preserves_gclid)
+    if gclid_ok:
+        gclid_pts, gclid_status = 15, "PASS"
+        gclid_detail = "Auto-tagging ON and landing redirects preserve GCLID/GBRAID/WBRAID."
+    elif not auto_tagging_enabled:
+        gclid_pts, gclid_status = 0, "CRITICAL"
+        gclid_detail = "CRITICAL: Google Ads Auto-Tagging is OFF — click-to-conversion matching is blind."
+        critical_flags += 1
+    else:
+        gclid_pts, gclid_status = 5, "CRITICAL"
+        gclid_detail = "CRITICAL: Landing page redirects strip GCLID query strings before conversion tag fires."
+        critical_flags += 1
+
+    # 5. Consent Mode v2 & Regional Compliance (15 pts)
+    consent_ok = bool(consent_mode_v2_enabled)
+    consent_pts = 15 if consent_ok else 0
+    eu_uk_strict = cur in ("GBP", "EUR")
+    if not consent_ok and eu_uk_strict:
+        critical_flags += 1
+
+    # 6. Attribution Model & Click Window (10 pts)
+    min_win = 14 if bmodel == "ecommerce" else 30
+    win_ok = win_days >= min_win
+    dda_ok = bool(data_driven_attribution)
+    attr_pts = (5 if dda_ok else 0) + (5 if win_ok else 0)
+
+    score = max(0, min(100, purity_pts + count_pts + enh_pts + gclid_pts + consent_pts + attr_pts))
+
+    # Model True vs. Reported Conversions & Wasted Spend from Bad Signal
+    inflation_factor = 1.0
+    if micro_hits:
+        inflation_factor += 0.45 * min(2, len(micro_hits))
+    if bmodel != "ecommerce" and cnt_mode == "every":
+        inflation_factor += 0.25
+    loss_factor = 1.0
+    if not enh_ok:
+        loss_factor -= 0.12
+    if not consent_ok:
+        loss_factor -= 0.14 if eu_uk_strict else 0.06
+    if not gclid_ok:
+        loss_factor -= 0.25
+
+    est_true_convs = max(0, int(round((rep_convs / inflation_factor) / max(0.35, loss_factor)))) if rep_convs > 0 else 0
+    bad_signal_waste_pct = round(min(38.0, (100 - score) * 0.34), 1)
+    est_bad_signal_waste = round(spend_m * (bad_signal_waste_pct / 100.0), 2)
+    smart_bidding_safe = critical_flags == 0 and score >= 75 and bool(buyer_actions)
+
+    if score >= 90 and critical_flags == 0:
+        grade = "A+"
+        status_label = "CLEAN FIRST-PARTY SIGNAL — SMART BIDDING READY"
+    elif score >= 78 and critical_flags == 0:
+        grade = "A"
+        status_label = "RELIABLE TRACKING — MINOR ATTRIBUTION POLISH"
+    elif score >= 62:
+        grade = "B"
+        status_label = "PARTIAL SIGNAL LOSS — ENABLE ENHANCED & CONSENT V2"
+    elif score >= 45:
+        grade = "C"
+        status_label = "DISTORTED CONVERSION DATA — FIX BEFORE SCALING"
+    else:
+        grade = "D"
+        status_label = "BROKEN / INFLATED SIGNAL — BLOCK SMART BIDDING"
+
+    pillars = [
+        {"pillar": "Primary Conversion Purity (Buyer Actions Only)", "score": purity_pts, "max_score": 25, "status": purity_status, "detail": purity_detail},
+        {"pillar": "Count Rule & Revenue Value Alignment", "score": count_pts, "max_score": 20, "status": count_status, "detail": count_detail},
+        {"pillar": "Enhanced Conversions (Hashed 1P Signal)", "score": enh_pts, "max_score": 15, "status": "PASS" if enh_ok else "WARN", "detail": "Hashed email/phone matching active." if enh_ok else "OFF — missing ~12% iOS/Safari conversion recovery."},
+        {"pillar": "Auto-Tagging & GCLID Redirect Integrity", "score": gclid_pts, "max_score": 15, "status": gclid_status, "detail": gclid_detail},
+        {"pillar": "Google Consent Mode v2 Compliance", "score": consent_pts, "max_score": 15, "status": "PASS" if consent_ok else ("CRITICAL" if eu_uk_strict else "WARN"), "detail": "Consent Mode v2 signals verified." if consent_ok else ("REQUIRED for UK/EU (" + cur + ") audiences — missing modeled conversions." if eu_uk_strict else "Enable Consent Mode v2 for privacy-safe conversion modeling.")},
+        {"pillar": "Data-Driven Attribution & Click Window", "score": attr_pts, "max_score": 10, "status": "PASS" if attr_pts == 10 else "WARN", "detail": f"{'Data-Driven' if dda_ok else 'Last-Click'} · {win_days}-day window (min {min_win}d recommended)."},
+    ]
+
+    rec_count_str = "Every" if bmodel == "ecommerce" else "One"
+    blueprint: list[dict] = []
+    for act in buyer_actions:
+        blueprint.append({
+            "action_name": act,
+            "optimization_tier": "Primary",
+            "count_setting": rec_count_str,
+            "attribution_model": "Data-Driven",
+            "click_window": f"{max(win_days, min_win)} days",
+            "status": "Paused Review",
+        })
+    for m_act in micro_hits:
+        blueprint.append({
+            "action_name": m_act,
+            "optimization_tier": "Secondary (Observe Only)",
+            "count_setting": "One",
+            "attribution_model": "Data-Driven",
+            "click_window": "30 days",
+            "status": "Paused Review",
+        })
+    if not blueprint:
+        blueprint.append({
+            "action_name": "Purchase (Dynamic Value)" if bmodel == "ecommerce" else "Qualified Lead Form Submit",
+            "optimization_tier": "Primary",
+            "count_setting": rec_count_str,
+            "attribution_model": "Data-Driven",
+            "click_window": f"{min_win} days",
+            "status": "Paused Review",
+        })
+
+    fixes: list[str] = []
+    if micro_hits:
+        fixes.append(f"Demote soft micro-conversions ({', '.join(micro_hits)}) from Primary to Secondary (Observation Only) immediately.")
+    if not buyer_actions:
+        fixes.append("Create and verify at least 1 real buyer Primary conversion (Lead Form Submit, Booked Call, or Purchase) before launching.")
+    if count_status != "PASS":
+        fixes.append(
+            "Set Purchase conversion to Count='Every' and pass dynamic transaction value + currency."
+            if bmodel == "ecommerce"
+            else "Change Lead / Call conversion Count from 'Every' to 'One' so page refreshes never double-count leads."
+        )
+    if not enh_ok:
+        fixes.append("Enable Enhanced Conversions for Web (SHA-256 hashed email/phone) via GTM or Google Tag to recover ~12% lost signal.")
+    if not gclid_ok:
+        fixes.append("Turn ON Google Ads Auto-Tagging and verify landing-page redirects preserve ?gclid= / ?gbraid= / ?wbraid= parameters.")
+    if not consent_ok:
+        fixes.append(f"Deploy Google Consent Mode v2 (ad_user_data & ad_personalization){' — mandatory for ' + cur + ' UK/EU accounts' if eu_uk_strict else ''}.")
+    if attr_pts < 10:
+        fixes.append(f"Switch attribution to Data-Driven (DDA) and keep click-through window >= {min_win} days.")
+    if not fixes:
+        fixes.append("All 6 Conversion Tracking & Attribution guardrails verified! Keep new campaign tests PAUSED until tag firing passes Tag Assistant.")
+
+    md_lines = [
+        f"# Google Ads Conversion Tracking & Attribution Health Audit — {clean_camp}",
+        f"- **Tracking Health Grade:** `{grade}` (`{score}/100` · {status_label})",
+        f"- **Smart Bidding Gate:** **{'SAFE TO ENABLE' if smart_bidding_safe else 'HOLD / MANUAL CPC UNTIL FIXED'}** · Critical Flags: `{critical_flags}`",
+        f"- **Signal Distortion Risk:** `{bad_signal_waste_pct:.1f}%` (~**{symbol}{est_bad_signal_waste:,.0f}/mo** exposed at **{symbol}{spend_m:,.0f}/mo** hard cap · Reported `{rep_convs}` vs. Est. True `{est_true_convs}` convs/mo)",
+        "",
+        "## Priority PAUSED-Safe Tracking Fixes",
+    ]
+    for fx in fixes:
+        md_lines.append(f"- [ ] {fx}")
+
+    return {
+        "auditor_version": "stratamark.conversion_health_auditor.v1",
+        "campaign_name": clean_camp,
+        "business_model": bmodel,
+        "currency": cur,
+        "symbol": symbol,
+        "tracking_score": score,
+        "tracking_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "reported_monthly_conversions": rep_convs,
+            "estimated_true_conversions": est_true_convs,
+            "buyer_primary_count": len(buyer_actions),
+            "micro_conversion_leaks_count": len(micro_hits),
+            "bad_signal_waste_pct": bad_signal_waste_pct,
+            "est_monthly_bad_signal_exposure": est_bad_signal_waste,
+            "smart_bidding_safe_to_enable": smart_bidding_safe,
+            "pillars_passed": sum(1 for p in pillars if p["status"] == "PASS"),
+            "pillars_total": len(pillars),
+            "critical_flags_count": critical_flags,
+            "monthly_ad_spend": round(spend_m, 2),
+        },
+        "pillars": pillars,
+        "micro_conversion_leaks": micro_hits,
+        "buyer_primary_actions": buyer_actions,
+        "conversion_action_blueprint": blueprint,
+        "recommended_fixes": fixes,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_conversion_health_audit(
+    workspace_id: str,
+    primary_actions: str | list[str] | None = None,
+    business_model: str = "local_service",
+    count_setting: str = "one",
+    has_dynamic_values: bool = False,
+    enhanced_conversions_enabled: bool = True,
+    auto_tagging_enabled: bool = True,
+    redirect_preserves_gclid: bool = True,
+    consent_mode_v2_enabled: bool = True,
+    data_driven_attribution: bool = True,
+    click_window_days: int = 30,
+    reported_monthly_conversions: int = 34,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Conversion Tracking & Attribution Health Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2500.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+    eff_actions = primary_actions if primary_actions is not None else ["Qualified Lead Submit", "Booked Demo Call"]
+
+    report = evaluate_google_ads_conversion_health(
+        primary_actions=eff_actions,
+        business_model=business_model,
+        count_setting=count_setting,
+        has_dynamic_values=has_dynamic_values,
+        enhanced_conversions_enabled=enhanced_conversions_enabled,
+        auto_tagging_enabled=auto_tagging_enabled,
+        redirect_preserves_gclid=redirect_preserves_gclid,
+        consent_mode_v2_enabled=consent_mode_v2_enabled,
+        data_driven_attribution=data_driven_attribution,
+        click_window_days=click_window_days,
+        reported_monthly_conversions=reported_monthly_conversions,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

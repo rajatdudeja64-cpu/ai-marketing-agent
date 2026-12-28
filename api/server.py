@@ -86,6 +86,7 @@ from database.db import (
     evaluate_google_ads_ad_groups,
     evaluate_google_ads_assets,
     evaluate_google_ads_bid_strategy,
+    evaluate_google_ads_conversion_health,
     evaluate_google_ads_quality_score,
     evaluate_google_ads_schedule_geo,
     evaluate_public_launch_readiness,
@@ -125,6 +126,7 @@ from database.db import (
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
     run_workspace_bid_strategy_audit,
+    run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
@@ -162,6 +164,8 @@ from utils.exports import (
     build_clean_negatives_conflict_free_csv,
     build_client_proposal_deck_html,
     build_compliance_audit_trail_csv,
+    build_conversion_health_audit_html,
+    build_conversion_health_csv,
     build_guardrail_status_badge_svg,
     build_negative_conflicts_audit_html,
     build_qbr_scorecard_csv,
@@ -505,6 +509,40 @@ class WorkspaceScheduleGeoAuditRequest(BaseModel):
     mobile_cvr_gap_pct: float = Field(default=10.0, ge=0.0, le=80.0)
     account_timezone_verified: bool = Field(default=True)
     avg_cpc: float = Field(default=3.80, gt=0.0, le=10000.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicConversionHealthRequest(BaseModel):
+    primary_actions: str | list[str] = Field(default="Lead Form Submit\nPage View\nButton Click")
+    business_model: str = Field(default="local_service", max_length=32)
+    count_setting: str = Field(default="every", max_length=16)
+    has_dynamic_values: bool = Field(default=False)
+    enhanced_conversions_enabled: bool = Field(default=False)
+    auto_tagging_enabled: bool = Field(default=True)
+    redirect_preserves_gclid: bool = Field(default=True)
+    consent_mode_v2_enabled: bool = Field(default=False)
+    data_driven_attribution: bool = Field(default=True)
+    click_window_days: int = Field(default=30, ge=1, le=90)
+    reported_monthly_conversions: int = Field(default=45, ge=0, le=1000000)
+    monthly_ad_spend: float = Field(default=3000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Search Core Campaign", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceConversionHealthAuditRequest(BaseModel):
+    primary_actions: str | list[str] | None = None
+    business_model: str = Field(default="local_service", max_length=32)
+    count_setting: str = Field(default="one", max_length=16)
+    has_dynamic_values: bool = Field(default=False)
+    enhanced_conversions_enabled: bool = Field(default=True)
+    auto_tagging_enabled: bool = Field(default=True)
+    redirect_preserves_gclid: bool = Field(default=True)
+    consent_mode_v2_enabled: bool = Field(default=True)
+    data_driven_attribution: bool = Field(default=True)
+    click_window_days: int = Field(default=30, ge=1, le=90)
+    reported_monthly_conversions: int = Field(default=34, ge=0, le=1000000)
     campaign_name: str | None = Field(default=None, max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
@@ -944,6 +982,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "ad_assets_grader": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-assets.html",
                 "ad_groups_grader": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-groups.html",
                 "schedule_geo_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/schedule-geo.html",
+                "conversion_health_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/conversion-health.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -2175,6 +2214,141 @@ async def workspace_schedule_geo_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "schedule_geo_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_conversion_health_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Conversion Tracking & Enhanced Conversions Auditor (85th OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicConversionHealthRequest(**body)
+        report = evaluate_google_ads_conversion_health(
+            primary_actions=req.primary_actions,
+            business_model=req.business_model,
+            count_setting=req.count_setting,
+            has_dynamic_values=req.has_dynamic_values,
+            enhanced_conversions_enabled=req.enhanced_conversions_enabled,
+            auto_tagging_enabled=req.auto_tagging_enabled,
+            redirect_preserves_gclid=req.redirect_preserves_gclid,
+            consent_mode_v2_enabled=req.consent_mode_v2_enabled,
+            data_driven_attribution=req.data_driven_attribution,
+            click_window_days=req.click_window_days,
+            reported_monthly_conversions=req.reported_monthly_conversions,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_conversion_health_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_conversion_health_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "conversion-health")
+    filename = f"{slug}-conversion-health-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-conversion-health-blueprint.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "conversion_health_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_conversion_health_audit_post(request: Request) -> Response:
+    """86th OpenAPI Route: secret-free Google Ads Conversion Tracking Health Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceConversionHealthAuditRequest(**body)
+        report = run_workspace_conversion_health_audit(
+            workspace_id=wid,
+            primary_actions=req.primary_actions,
+            business_model=req.business_model,
+            count_setting=req.count_setting,
+            has_dynamic_values=req.has_dynamic_values,
+            enhanced_conversions_enabled=req.enhanced_conversions_enabled,
+            auto_tagging_enabled=req.auto_tagging_enabled,
+            redirect_preserves_gclid=req.redirect_preserves_gclid,
+            consent_mode_v2_enabled=req.consent_mode_v2_enabled,
+            data_driven_attribution=req.data_driven_attribution,
+            click_window_days=req.click_window_days,
+            reported_monthly_conversions=req.reported_monthly_conversions,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_conversion_health_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_conversion_health_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-conversion-health-audit.html"
+    log_activity(
+        "WORKSPACE_CONVERSION_HEALTH_AUDIT",
+        {
+            "workspace_id": wid,
+            "tracking_score": report["tracking_score"],
+            "tracking_grade": report["tracking_grade"],
+            "smart_bidding_safe": report["summary"]["smart_bidding_safe_to_enable"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-conversion-health-blueprint.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "conversion_health_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -4332,6 +4506,7 @@ routes = [
     Route("/tools/ad-assets-grader", public_ad_assets_grader_post, methods=["POST"]),
     Route("/tools/ad-groups-grader", public_ad_groups_grader_post, methods=["POST"]),
     Route("/tools/schedule-geo-auditor", public_schedule_geo_auditor_post, methods=["POST"]),
+    Route("/tools/conversion-health", public_conversion_health_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -4403,6 +4578,7 @@ routes = [
     Route("/workspaces/{workspace_id}/ad-assets-audit", workspace_ad_assets_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/ad-groups-audit", workspace_ad_groups_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/schedule-geo-audit", workspace_schedule_geo_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/conversion-health-audit", workspace_conversion_health_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

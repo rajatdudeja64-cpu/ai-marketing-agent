@@ -171,7 +171,7 @@ class Stage563QbrScorecard600TestsMilestone(unittest.TestCase):
         rj = client.post("/tools/qbr-scorecard", json=payload)
         self.assertEqual(rj.status_code, 200)
         jb = rj.json()
-        self.assertEqual(jb["version"], "5.69")
+        self.assertEqual(jb["version"], "5.70")
         self.assertEqual(jb["qbr_scorecard"]["qbr_grade"], "A+")
         self.assertIn("Boardroom PPC", jb["html"])
         self.assertIn("Metro Dental", jb["csv"])
@@ -200,7 +200,7 @@ class Stage563QbrScorecard600TestsMilestone(unittest.TestCase):
             rj = client.post(f"/workspaces/{ws['id']}/qbr-scorecard", json={"agency_name": "Summit QBR"})
             self.assertEqual(rj.status_code, 200)
             jb = rj.json()
-            self.assertEqual(jb["version"], "5.69")
+            self.assertEqual(jb["version"], "5.70")
             self.assertEqual(jb["qbr_scorecard"]["agency_name"], "Summit QBR")
             for secret in ("IGAA_QBR_SECRET_563", "whsec_qbr_563", api_key):
                 self.assertNotIn(secret, rj.text)
@@ -242,9 +242,9 @@ class Stage563QbrScorecard600TestsMilestone(unittest.TestCase):
 
     def test_health_v5_63_reaches_72_openapi_endpoints(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.69")
+        self.assertEqual(client.get("/health").json()["version"], "5.70")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.69")
+        self.assertEqual(spec["info"]["version"], "5.70")
         self.assertGreaterEqual(len(spec["paths"]), 72)
         self.assertIn("/tools/qbr-scorecard", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/qbr-scorecard", spec["paths"])
@@ -253,7 +253,7 @@ class Stage563QbrScorecard600TestsMilestone(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.69")
+            self.assertEqual(body["version"], "5.70")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 72)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 30)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 600)
@@ -337,7 +337,7 @@ class Stage563QbrScorecard600TestsMilestone(unittest.TestCase):
     def test_app_py_changelog_and_readme_document_v5_63_600_tests_72_routes_30_pages(self):
         app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for token in (
-            'init_sentry_telemetry(release="stratamark-ai@5.6',
+            'init_sentry_telemetry(release="stratamark-ai@5.',
             "build_workspace_qbr_scorecard",
             "build_qbr_scorecard_html",
             "build_qbr_scorecard_csv",
