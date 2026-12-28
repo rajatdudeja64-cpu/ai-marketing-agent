@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.68"
+API_VERSION = "5.69"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -174,6 +174,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Ad Group Structure & STAG Granularity Grader (catches bloated kitchen-sink groups, mixed intent, duplicates & poison; ?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Ad group STAG audit JSON, printable text/html, Google Ads Editor PAUSED STAG text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/schedule-geo-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Geo-Targeting, Dayparting (Ad Schedule) & Network Leak Auditor (catches Presence-or-Interest, Display/Partners opt-ins & 24/7 burn; ?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Geo & schedule leak audit JSON, printable text/html, PAUSED Editor schedule text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -704,6 +711,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "Run a secret-free Google Ads Ad Group Structure & STAG Granularity Audit grounded in one workspace's real currency & budget (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace ad group STAG audit JSON, printable text/html, PAUSED Editor text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/schedule-geo-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "Run a secret-free Google Ads Geo-Targeting, Dayparting & Network Leak Audit grounded in one workspace's real currency & budget (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace geo & schedule audit JSON, printable text/html, PAUSED Editor text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

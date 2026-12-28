@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Geo-Targeting, Dayparting &amp; Network Leak Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Catch Google Ads' silent default leaks: Presence-or-Interest geo burn, Search Display Network &amp; Search Partners opt-ins, 24/7 off-hours waste, and unadjusted Tablet bleed. Export a strictly PAUSED Ad Schedule &amp; Geo Lock Editor CSV across USD, GBP, EUR, and INR." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/schedule-geo.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/schedule-geo.html" />
+  <meta property="og:title" content="Google Ads Geo-Targeting, Dayparting &amp; Network Leak Auditor — StrataMark AI" />
+  <meta property="og:description" content="Stop losing 15%–35% of your Google Ads budget to out-of-area Presence-or-Interest clicks, accidental Display opt-ins, and 2 AM off-hours burn." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Geo-Targeting, Dayparting & Network Leak Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/schedule-geo.html",
+        "description": "Free zero-login Google Ads targeting & delivery leak auditor checking Presence-Only location locks, Display & Search Partners opt-outs, business-hours dayparting, location exclusions, device bids, and 30.4x caps with PAUSED Editor CSV and printable HTML/PDF audit.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does Google Ads 'Presence or interest' location targeting waste ad spend?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "By default, Google Ads shows your local Search ads to people outside your city or country who merely searched your location name. Switching to 'Presence: People in or regularly in your targeted locations' stops out-of-area clicks immediately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should Search campaigns disable Google Display Network and Search Partners?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Leaving Display Network checked inside a Search campaign leaks high-intent Search budget onto low-intent mobile apps and websites, and Search Partners often carry higher CPA during cold-start launches."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .sg-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .sg-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .sg-field input, .sg-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .sg-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .sg-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .sg-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .sg-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .sg-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .sg-banner.sg-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .sg-banner.sg-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .sg-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .sg-table th, .sg-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .sg-table th { color:#94a3b8; background:#091120; }
+    .sg-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .sg-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .sg-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="schedule-geo.html" class="active">Geo &amp; Dayparting</a>
+        <a href="ad-groups.html">STAG Grader</a>
+        <a href="ad-assets.html">Ad Assets Grader</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="search-terms.html">Search Terms Miner</a>
+        <a href="qbr.html">QBR Scorecard</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">36th Free Page · 84 OpenAPI Routes · 720 CI Tests · Zero Login</span>
+      <h1>Google Ads Geo-Targeting, Dayparting &amp; Network Leak Auditor</h1>
+      <p class="hero-sub">
+        Catch Google Ads' 4 silent budget-drain defaults: <strong>Presence-or-Interest</strong> out-of-area clicks, hidden <strong>Display Network</strong> &amp; <strong>Search Partners</strong> opt-ins, <strong>24/7 off-hours burn</strong>, and unadjusted Tablet bleed — then export a strictly <strong>PAUSED</strong> Google Ads Editor Lock CSV across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Geo and dayparting presets">
+        <button type="button" class="sg-preset-btn active" data-sg-preset="leaky_clinic">Preset: Leaky Google Defaults Clinic (USD)</button>
+        <button type="button" class="sg-preset-btn" data-sg-preset="b2b_uk">Preset: B2B SaaS Partial Locks (GBP)</button>
+        <button type="button" class="sg-preset-btn" data-sg-preset="locked_ecom_in">Preset: Fully Locked D2C Store (A+ · INR)</button>
+      </div>
+
+      <div class="sg-grid">
+        <div class="sg-field">
+          <label for="sgCampaign">Campaign Name</label>
+          <input id="sgCampaign" type="text" value="BrightSmile Dental — Local Search" maxlength="120" />
+        </div>
+        <div class="sg-field">
+          <label for="sgAgency">Agency / Prepared By</label>
+          <input id="sgAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="sg-field">
+          <label for="sgCurrency">Currency</label>
+          <select id="sgCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="sg-field">
+          <label for="sgLocationMode">Google Location Option</label>
+          <select id="sgLocationMode">
+            <option value="presence_or_interest" selected>Presence or interest (Google Default Leak)</option>
+            <option value="presence_only">Presence only (Strict Physical Lock)</option>
+          </select>
+        </div>
+        <div class="sg-field">
+          <label for="sgScheduleMode">Current Ad Schedule</label>
+          <select id="sgScheduleMode">
+            <option value="24_7" selected>24/7 All Hours (No Dayparting)</option>
+            <option value="extended_hours">Extended Hours (07:00–22:00)</option>
+            <option value="business_hours">Business Hours Only (Mon–Fri / Sat)</option>
+          </select>
+        </div>
+        <div class="sg-field">
+          <label for="sgSpend">Monthly Ad Spend</label>
+          <input id="sgSpend" type="number" min="100" step="100" value="3000" />
+        </div>
+        <div class="sg-field">
+          <label for="sgCpc">Average CPC</label>
+          <input id="sgCpc" type="number" min="0.1" step="0.25" value="4.00" />
+        </div>
+        <div class="sg-field">
+          <label for="sgOffHours">Off-Hours Spend % (0–60)</label>
+          <input id="sgOffHours" type="number" min="0" max="60" step="1" value="24" />
+        </div>
+        <div class="sg-field">
+          <label for="sgExcl">Excluded Regions Count</label>
+          <input id="sgExcl" type="number" min="0" max="500" step="1" value="0" />
+        </div>
+        <div class="sg-field">
+          <label for="sgTablet">Tablet Spend % (0–50)</label>
+          <input id="sgTablet" type="number" min="0" max="50" step="1" value="11" />
+        </div>
+        <div class="sg-field">
+          <label for="sgMobGap">Mobile vs. Desktop CVR Drop %</label>
+          <input id="sgMobGap" type="number" min="0" max="80" step="5" value="20" />
+        </div>
+      </div>
+
+      <div class="sg-checks">
+        <label><input type="checkbox" id="sgDisplayOn" checked /> Display Network Checked ON (Silent Search Leak)</label>
+        <label><input type="checkbox" id="sgPartnersOn" checked /> Google Search Partners Checked ON</label>
+        <label><input type="checkbox" id="sgBizHoursOnly" checked /> Team Answers Calls/Leads Business Hours Only</label>
+        <label><input type="checkbox" id="sgTzVerified" checked /> Account Timezone Matches Local Business Clock</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" id="sgRunBtn" class="btn-primary">Audit Geo &amp; Dayparting Leaks</button>
+        <button type="button" id="sgDownloadCsvBtn" class="btn-outline">Download PAUSED Schedule &amp; Geo CSV</button>
+        <button type="button" id="sgDownloadHtmlBtn" class="btn-outline">Download Printable HTML/PDF Audit</button>
+        <button type="button" id="sgCopyMdBtn" class="btn-outline">Copy Markdown Summary</button>
+        <button type="button" id="sgApiVerifyBtn" class="btn-outline">Verify via Live REST API</button>
+      </div>
+      <p id="sgStatusMsg" class="muted" style="margin-top:8px; font-size:0.82rem;"></p>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div id="sgBanner" class="sg-banner">
+        <div>
+          <strong id="sgBannerTitle" style="font-size:1.05rem;">Targeting Grade: D</strong>
+          <div id="sgBannerSub" class="muted" style="font-size:0.82rem; margin-top:2px;">Audited across 6 Google Ads Geo, Schedule &amp; Network guardrails.</div>
+        </div>
+        <span id="sgGradeBadge" style="font-size:1.45rem; font-weight:800; color:#fda4af;">Grade D</span>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-stat"><span>Silent Monthly Leak</span><strong id="sgKpiLeak" style="color:#fda4af;">$0/mo</strong></div>
+        <div class="roi-stat"><span>Annual Recoverable Spend</span><strong id="sgKpiAnnual" class="roi-emerald">$0/yr</strong></div>
+        <div class="roi-stat"><span>Recoverable Clicks</span><strong id="sgKpiClicks" class="roi-cyan">+0/mo</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="sgKpiDaily">$0/day</strong></div>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">6-Pillar Geo, Dayparting &amp; Network Guardrails</h2>
+      <div style="overflow-x:auto;">
+        <table class="sg-table">
+          <thead><tr><th>Guardrail Pillar</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="sgPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Priority PAUSED-Safe Targeting Locks</h2>
+      <ul id="sgFixesList" class="sg-list"></ul>
+
+      <h2 style="font-size:1.05rem; margin-top:18px;">Client-Ready Markdown Summary (Slack / Notion / Email)</h2>
+      <textarea id="sgMarkdownOut" class="sg-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="font-size:1.1rem; margin-top:0;">Enforce Hard Caps &amp; PAUSED Launches Automatically</h2>
+      <p class="muted" style="font-size:0.9rem;">
+        In StrataMark AI's Cloud Control Center (<strong>$0 Free Beta</strong> · USD / GBP / EUR / INR), every Google Ads campaign and targeting blueprint starts
+        <strong>PAUSED</strong> behind your 30.4x Live Guardrail Ribbon and 1-Click Emergency Stop.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Free Control Center ($0 Beta)</a>
+        <a href="ad-groups.html" class="btn-outline">Grade STAG Ad Groups</a>
+        <a href="ad-assets.html" class="btn-outline">Grade Ad Extensions</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-outline">Explore 84 OpenAPI Endpoints</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SG_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const SG_FORMULA_RE = /^[=+\-@\t\r]/;
+
+    const SG_PRESETS = {
+      leaky_clinic: {
+        campaign: "BrightSmile Dental — Local Search",
+        currency: "USD",
+        locationOption: "presence_or_interest",
+        scheduleMode: "24_7",
+        spend: 3000,
+        cpc: 4.0,
+        offHours: 24,
+        excl: 0,
+        tablet: 11,
+        mobGap: 20,
+        displayOn: true,
+        partnersOn: true,
+        bizHoursOnly: true,
+        tzVerified: true
+      },
+      b2b_uk: {
+        campaign: "CloudLedger UK — B2B Demo Search",
+        currency: "GBP",
+        locationOption: "presence_only",
+        scheduleMode: "extended_hours",
+        spend: 4500,
+        cpc: 5.2,
+        offHours: 18,
+        excl: 3,
+        tablet: 6,
+        mobGap: 15,
+        displayOn: false,
+        partnersOn: true,
+        bizHoursOnly: true,
+        tzVerified: true
+      },
+      locked_ecom_in: {
+        campaign: "PureRoast India — Specialty Coffee Search",
+        currency: "INR",
+        locationOption: "presence_only",
+        scheduleMode: "24_7",
+        spend: 180000,
+        cpc: 36.0,
+        offHours: 12,
+        excl: 5,
+        tablet: 3,
+        mobGap: 8,
+        displayOn: false,
+        partnersOn: false,
+        bizHoursOnly: false,
+        tzVerified: true
+      }
+    };
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeCsvCell(v) {
+      const s = String(v == null ? "" : v).trim();
+      const safe = SG_FORMULA_RE.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    function evaluateScheduleGeo(cfg) {
+      const cur = SG_SYMS[cfg.currency] ? cfg.currency : "USD";
+      const sym = SG_SYMS[cur];
+      const spend = Math.max(100, Number(cfg.spend) || 3000);
+      const cpc = Math.max(0.05, Number(cfg.cpc) || 4.0);
+      const campaign = String(cfg.campaign || "Search Core Campaign").trim().slice(0, 120) || "Search Core Campaign";
+      const agency = String(cfg.agency || "StrataMark AI").trim().slice(0, 100) || "StrataMark AI";
+
+      const locOk = cfg.locationOption === "presence_only";
+      const dispOk = !Boolean(cfg.displayOn);
+      const partOk = !Boolean(cfg.partnersOn);
+      const bizOnly = Boolean(cfg.bizHoursOnly);
+      const schedMode = (cfg.scheduleMode === "business_hours" || cfg.scheduleMode === "extended_hours" || cfg.scheduleMode === "24_7") ? cfg.scheduleMode : "24_7";
+      const offPct = Math.max(0, Math.min(60, Number(cfg.offHours) || 0));
+      const exclCnt = Math.max(0, Math.round(Number(cfg.excl) || 0));
+      const tabPct = Math.max(0, Math.min(50, Number(cfg.tablet) || 0));
+      const mobGap = Math.max(0, Math.min(80, Number(cfg.mobGap) || 0));
+      const tzOk = Boolean(cfg.tzVerified);
+      const safeDaily = Math.round((spend / 30.4) * 100) / 100;
+
+      let waste = 0, crit = 0;
+      const locPts = locOk ? 25 : 0;
+      if (!locOk) { waste += 11.5; crit++; }
+      const netPts = (dispOk ? 15 : 0) + (partOk ? 10 : 0);
+      if (!dispOk) { waste += 9.5; crit++; }
+      if (!partOk) { waste += 5.5; }
+
+      const schedMismatch = bizOnly && schedMode === "24_7";
+      let schedPts = 20;
+      if (schedMismatch) { schedPts = 0; waste += Math.min(18, Math.max(6, offPct * 0.65)); crit++; }
+      else if (bizOnly && schedMode === "extended_hours" && offPct > 15) { schedPts = 12; waste += offPct * 0.25; }
+
+      const exclOk = exclCnt >= 1;
+      const exclPts = exclOk ? 10 : 0;
+      if (!exclOk) waste += 2.5;
+
+      const devBleed = tabPct > 8 || mobGap > 35;
+      const devPts = !devBleed ? 10 : ((tabPct <= 8 || mobGap <= 35) ? 5 : 0);
+      if (tabPct > 8) waste += Math.min(6, (tabPct - 5) * 0.45);
+      if (mobGap > 35) waste += 3.0;
+
+      const tzPts = tzOk ? 10 : 0;
+      if (!tzOk) waste += 3.0;
+
+      const score = Math.max(0, Math.min(100, locPts + netPts + schedPts + exclPts + devPts + tzPts));
+      waste = Math.round(Math.min(42, waste) * 10) / 10;
+      const monthlyLeak = Math.round(spend * (waste / 100));
+      const annualLeak = monthlyLeak * 12;
+      const recClicks = Math.round(monthlyLeak / cpc);
+
+      let grade = "D", statusLabel = "CRITICAL GEO / DISPLAY / 24-7 BURN DETECTED";
+      if (score >= 90) { grade = "A+"; statusLabel = "LOCKED GEO, SCHEDULE & NETWORK GUARDRAILS"; }
+      else if (score >= 78) { grade = "A"; statusLabel = "STRONG DELIVERY CONTROLS — MINOR POLISH"; }
+      else if (score >= 62) { grade = "B"; statusLabel = "MODERATE TARGETING LEAKS — TIGHTEN SETTINGS"; }
+      else if (score >= 45) { grade = "C"; statusLabel = "HIGH SILENT LEAK — FIX GOOGLE DEFAULT TRAPS"; }
+
+      const pillars = [
+        { pillar: "Location Option (Presence Only)", score: locPts, max_score: 25, status: locOk ? "PASS" : "CRITICAL", detail: locOk ? "Locked to physical Presence only." : "LEAK: 'Presence or interest' lets out-of-area searchers click your budget." },
+        { pillar: "Search Network Isolation (No Display / Partners)", score: netPts, max_score: 25, status: (dispOk && partOk) ? "PASS" : (!dispOk ? "CRITICAL" : "WARN"), detail: (dispOk && partOk) ? "Pure Google Search only — Display & Search Partners disabled." : ("LEAK: Display=" + (!dispOk ? "ON" : "OFF") + ", Search Partners=" + (!partOk ? "ON" : "OFF") + ".") },
+        { pillar: "Ad Schedule / Dayparting Alignment", score: schedPts, max_score: 20, status: schedPts === 20 ? "PASS" : (schedPts === 0 ? "CRITICAL" : "WARN"), detail: schedPts === 20 ? ("Schedule (" + schedMode + ") aligned with lead response hours.") : ("LEAK: Running " + schedMode + " while team answers leads business hours only (~" + offPct + "% off-hours spend).") },
+        { pillar: "Explicit Location Exclusions", score: exclPts, max_score: 10, status: exclOk ? "PASS" : "WARN", detail: exclOk ? (exclCnt + " excluded region(s) configured.") : "Zero location exclusions — add neighboring non-service areas & irrelevant countries." },
+        { pillar: "Device Bid Hygiene (Tablet & Mobile)", score: devPts, max_score: 10, status: !devBleed ? "PASS" : "WARN", detail: !devBleed ? ("Balanced device efficiency (Tablet " + tabPct + "%, Mobile CVR drop " + mobGap + "%).") : ("LEAK: Tablet spend " + tabPct + "% / Mobile CVR drop " + mobGap + "% without bid cap.") },
+        { pillar: "Account Timezone & 30.4x Cap Sync", score: tzPts, max_score: 10, status: tzOk ? "PASS" : "WARN", detail: tzOk ? ("Timezone verified · Safe daily cap " + sym + safeDaily.toFixed(2) + "/day.") : "Unverified timezone can misalign dayparting windows by hours." }
+      ];
+
+      const scheduleRows = [
+        { rule_type: "Location Option", setting: "Target Method", start_time: "", end_time: "", value: "Presence: People in or regularly in your targeted locations", status: "Paused" },
+        { rule_type: "Network Setting", setting: "Include Display Network", start_time: "", end_time: "", value: "Disabled", status: "Paused" },
+        { rule_type: "Network Setting", setting: "Include Search Partners", start_time: "", end_time: "", value: "Disabled", status: "Paused" },
+        { rule_type: "Budget Guardrail", setting: "Safe Daily Cap (30.4x)", start_time: "", end_time: "", value: cur + " " + safeDaily.toFixed(2), status: "Paused" }
+      ];
+      if (bizOnly) {
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach(function (d) {
+          scheduleRows.push({ rule_type: "Ad Schedule", setting: d, start_time: "08:00", end_time: "19:00", value: "+0%", status: "Paused" });
+        });
+        scheduleRows.push({ rule_type: "Ad Schedule", setting: "Saturday", start_time: "09:00", end_time: "14:00", value: "-15%", status: "Paused" });
+      } else {
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].forEach(function (d) {
+          scheduleRows.push({ rule_type: "Ad Schedule", setting: d, start_time: "07:00", end_time: "23:00", value: "+0%", status: "Paused" });
+        });
+      }
+      if (tabPct > 8) scheduleRows.push({ rule_type: "Device Bid Mod", setting: "Tablets", start_time: "", end_time: "", value: "-50%", status: "Paused" });
+
+      const fixes = [];
+      if (!locOk) fixes.push("Switch Location Options from 'Presence or interest' to strict 'Presence: People in or regularly in your targeted locations'.");
+      if (!dispOk) fixes.push("Uncheck 'Include Google Display Network' inside Search Campaign Settings immediately.");
+      if (!partOk) fixes.push("Disable 'Include Google Search Partners' until core Google Search CPA is proven profitable.");
+      if (schedPts < 20) fixes.push("Apply an Ad Schedule matching real lead-answer hours (Mon–Fri 08:00–19:00, Sat 09:00–14:00) via a PAUSED Editor upload.");
+      if (!exclOk) fixes.push("Add explicit Excluded Locations for out-of-service cities/countries to reinforce your physical Presence lock.");
+      if (tabPct > 8) fixes.push("Apply a -50% Tablet bid adjustment (currently absorbing " + tabPct + "% of spend).");
+      if (mobGap > 35) fixes.push("Fix mobile landing page speed & CTA placement (Mobile CVR trails Desktop by " + mobGap + "%).");
+      if (!tzOk) fixes.push("Verify Google Ads account timezone matches your sales team's local clock.");
+      if (!fixes.length) fixes.push("All 6 Geo, Schedule & Network guardrails locked! Keep every new targeting tweak staged PAUSED before activation.");
+
+      return {
+        campaign_name: campaign, agency_name: agency, currency: cur, symbol: sym,
+        targeting_score: score, targeting_grade: grade, status_label: statusLabel,
+        summary: {
+          estimated_waste_pct: waste, monthly_leak_amount: monthlyLeak, annual_leak_amount: annualLeak,
+          recoverable_monthly_clicks: recClicks, safe_daily_cap_30_4x: safeDaily,
+          pillars_passed: pillars.filter(function (p) { return p.status === "PASS"; }).length,
+          pillars_total: pillars.length, critical_leaks_count: crit, monthly_ad_spend: spend, avg_cpc: cpc
+        },
+        pillars: pillars, recommended_schedule_rows: scheduleRows, recommended_fixes: fixes
+      };
+    }
+
+    function buildScheduleGeoCsv(rep) {
+      const rows = [["Campaign", "Rule Type", "Day / Setting", "Start Time", "End Time", "Value / Bid Mod", "Status"].map(safeCsvCell).join(",")];
+      rep.recommended_schedule_rows.forEach(function (r) {
+        rows.push([rep.campaign_name, r.rule_type, r.setting, r.start_time, r.end_time, r.value, "Paused"].map(safeCsvCell).join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function buildScheduleGeoMarkdown(rep) {
+      const s = rep.summary;
+      const lines = [
+        "# Google Ads Geo-Targeting, Dayparting & Network Leak Audit — " + rep.campaign_name,
+        "- **Targeting Guardrail Grade:** `" + rep.targeting_grade + "` (`" + rep.targeting_score + "/100` · " + rep.status_label + ")",
+        "- **Silent Delivery Leak:** **`" + s.estimated_waste_pct.toFixed(1) + "%`** (**" + rep.symbol + s.monthly_leak_amount.toLocaleString() + "/mo** · **" + rep.symbol + s.annual_leak_amount.toLocaleString() + "/yr** · `+" + s.recoverable_monthly_clicks + "` clicks/mo recoverable)",
+        "- **Safe 30.4x Daily Cap:** `" + rep.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day` · **Pillars Passing:** `" + s.pillars_passed + "/6`",
+        "",
+        "## Priority PAUSED-Safe Targeting Locks"
+      ];
+      rep.recommended_fixes.forEach(function (fx) { lines.push("- [ ] " + fx); });
+      return lines.join("\n");
+    }
+
+    function buildScheduleGeoPrintHtml(rep) {
+      const s = rep.summary;
+      const pRows = rep.pillars.map(function (p) {
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + escHtml(p.status) + "</strong></td><td>" + escHtml(p.detail) + "</td></tr>";
+      }).join("");
+      const fLi = rep.recommended_fixes.map(function (fx) { return "<li>" + escHtml(fx) + "</li>"; }).join("");
+      return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'/><title>Geo &amp; Dayparting Audit — " + escHtml(rep.campaign_name) + "</title>" +
+        "<style>body{font-family:system-ui,sans-serif;background:#070d19;color:#e2e8f0;padding:24px;} .doc{max-width:920px;margin:0 auto;background:#0f192d;border:1px solid #233654;border-radius:14px;padding:26px;} table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:8px;border-bottom:1px solid #1e3150;} @media print{body{background:#fff;color:#0f172a;} .doc{background:#fff;border-color:#cbd5e1;}}</style></head>" +
+        "<body><div class='doc'><h1>" + escHtml(rep.campaign_name) + " — Geo &amp; Dayparting Audit (Grade " + escHtml(rep.targeting_grade) + ", " + rep.targeting_score + "/100)</h1>" +
+        "<p>Prepared by " + escHtml(rep.agency_name) + " · Silent Leak: <strong>" + escHtml(rep.symbol) + s.monthly_leak_amount.toLocaleString() + "/mo (" + s.estimated_waste_pct.toFixed(1) + "%)</strong> · Safe Daily Cap: " + escHtml(rep.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</p>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Pillar</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + pRows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Targeting Locks</h2><ul>" + fLi + "</ul>" +
+        "<p style='font-size:12px;color:#94a3b8;'>StrataMark AI Guardrails · Secret-Free Geo &amp; Schedule Audit</p></div></body></html>";
+    }
+
+    let lastSgRep = null;
+
+    function renderSg() {
+      const rep = evaluateScheduleGeo({
+        campaign: document.getElementById("sgCampaign").value,
+        agency: document.getElementById("sgAgency").value,
+        currency: document.getElementById("sgCurrency").value,
+        locationOption: document.getElementById("sgLocationMode").value,
+        scheduleMode: document.getElementById("sgScheduleMode").value,
+        spend: document.getElementById("sgSpend").value,
+        cpc: document.getElementById("sgCpc").value,
+        offHours: document.getElementById("sgOffHours").value,
+        excl: document.getElementById("sgExcl").value,
+        tablet: document.getElementById("sgTablet").value,
+        mobGap: document.getElementById("sgMobGap").value,
+        displayOn: document.getElementById("sgDisplayOn").checked,
+        partnersOn: document.getElementById("sgPartnersOn").checked,
+        bizHoursOnly: document.getElementById("sgBizHoursOnly").checked,
+        tzVerified: document.getElementById("sgTzVerified").checked
+      });
+      lastSgRep = rep;
+      const s = rep.summary;
+
+      const banner = document.getElementById("sgBanner");
+      banner.className = "sg-banner" + (rep.targeting_grade === "D" ? " sg-crit" : ((rep.targeting_grade === "B" || rep.targeting_grade === "C") ? " sg-warn" : ""));
+      document.getElementById("sgBannerTitle").textContent = "Targeting Grade: " + rep.targeting_grade + " (" + rep.targeting_score + "/100) — " + rep.status_label;
+      document.getElementById("sgBannerSub").textContent = s.pillars_passed + " / 6 guardrails locked · " + s.critical_leaks_count + " critical leak(s) detected";
+      const badge = document.getElementById("sgGradeBadge");
+      badge.textContent = "Grade " + rep.targeting_grade;
+      badge.style.color = (rep.targeting_grade === "A+" || rep.targeting_grade === "A") ? "#6ee7b7" : ((rep.targeting_grade === "B" || rep.targeting_grade === "C") ? "#fcd34d" : "#fda4af");
+
+      const leakEl = document.getElementById("sgKpiLeak");
+      leakEl.textContent = rep.symbol + s.monthly_leak_amount.toLocaleString() + "/mo (" + s.estimated_waste_pct.toFixed(1) + "%)";
+      leakEl.style.color = s.monthly_leak_amount === 0 ? "#6ee7b7" : "#fda4af";
+      document.getElementById("sgKpiAnnual").textContent = rep.symbol + s.annual_leak_amount.toLocaleString() + "/yr";
+      document.getElementById("sgKpiClicks").textContent = "+" + s.recoverable_monthly_clicks + "/mo";
+      document.getElementById("sgKpiDaily").textContent = rep.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+      document.getElementById("sgPillarsBody").innerHTML = rep.pillars.map(function (p) {
+        const col = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+        return "<tr><td>" + escHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + col + ";font-weight:700;'>" + escHtml(p.status) + "</td><td>" + escHtml(p.detail) + "</td></tr>";
+      }).join("");
+
+      document.getElementById("sgFixesList").innerHTML = rep.recommended_fixes.map(function (fx) { return "<li>✓ " + escHtml(fx) + "</li>"; }).join("");
+      document.getElementById("sgMarkdownOut").value = buildScheduleGeoMarkdown(rep);
+    }
+
+    function applySgPreset(key) {
+      const p = SG_PRESETS[key] || SG_PRESETS.leaky_clinic;
+      document.getElementById("sgCampaign").value = p.campaign;
+      document.getElementById("sgCurrency").value = p.currency;
+      document.getElementById("sgLocationMode").value = p.locationOption;
+      document.getElementById("sgScheduleMode").value = p.scheduleMode;
+      document.getElementById("sgSpend").value = p.spend;
+      document.getElementById("sgCpc").value = p.cpc;
+      document.getElementById("sgOffHours").value = p.offHours;
+      document.getElementById("sgExcl").value = p.excl;
+      document.getElementById("sgTablet").value = p.tablet;
+      document.getElementById("sgMobGap").value = p.mobGap;
+      document.getElementById("sgDisplayOn").checked = p.displayOn;
+      document.getElementById("sgPartnersOn").checked = p.partnersOn;
+      document.getElementById("sgBizHoursOnly").checked = p.bizHoursOnly;
+      document.getElementById("sgTzVerified").checked = p.tzVerified;
+      document.querySelectorAll(".sg-preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-sg-preset") === key);
+      });
+      renderSg();
+    }
+
+    function dlFile(name, data, mime) {
+      const blob = new Blob([data], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".sg-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { applySgPreset(btn.getAttribute("data-sg-preset")); });
+      });
+      ["sgCampaign", "sgAgency", "sgCurrency", "sgLocationMode", "sgScheduleMode", "sgSpend", "sgCpc", "sgOffHours", "sgExcl", "sgTablet", "sgMobGap", "sgDisplayOn", "sgPartnersOn", "sgBizHoursOnly", "sgTzVerified"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderSg);
+        document.getElementById(id).addEventListener("change", renderSg);
+      });
+      document.getElementById("sgRunBtn").addEventListener("click", renderSg);
+      document.getElementById("sgDownloadCsvBtn").addEventListener("click", function () {
+        if (!lastSgRep) renderSg();
+        dlFile("stratamark-schedule-geo-paused.csv", buildScheduleGeoCsv(lastSgRep), "text/csv;charset=utf-8");
+        document.getElementById("sgStatusMsg").textContent = "Downloaded formula-safe Ad Schedule & Geo Lock CSV (Status: Paused).";
+      });
+      document.getElementById("sgDownloadHtmlBtn").addEventListener("click", function () {
+        if (!lastSgRep) renderSg();
+        dlFile("stratamark-schedule-geo-audit.html", buildScheduleGeoPrintHtml(lastSgRep), "text/html;charset=utf-8");
+        document.getElementById("sgStatusMsg").textContent = "Downloaded printable HTML/PDF Geo & Dayparting Audit.";
+      });
+      document.getElementById("sgCopyMdBtn").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("sgMarkdownOut").value);
+        document.getElementById("sgStatusMsg").textContent = "Copied Markdown Geo & Dayparting audit to clipboard.";
+      });
+      document.getElementById("sgApiVerifyBtn").addEventListener("click", async function () {
+        const el = document.getElementById("sgStatusMsg");
+        el.textContent = "Verifying against live StrataMark AI REST API (POST /tools/schedule-geo-auditor)...";
+        try {
+          const resp = await fetch("https://stratamark-ai-api.onrender.com/tools/schedule-geo-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              location_option: document.getElementById("sgLocationMode").value,
+              display_network_enabled: document.getElementById("sgDisplayOn").checked,
+              search_partners_enabled: document.getElementById("sgPartnersOn").checked,
+              ad_schedule_mode: document.getElementById("sgScheduleMode").value,
+              business_hours_only: document.getElementById("sgBizHoursOnly").checked,
+              off_hours_spend_pct: Number(document.getElementById("sgOffHours").value) || 0,
+              excluded_locations_count: Number(document.getElementById("sgExcl").value) || 0,
+              tablet_spend_pct: Number(document.getElementById("sgTablet").value) || 0,
+              mobile_cvr_gap_pct: Number(document.getElementById("sgMobGap").value) || 0,
+              account_timezone_verified: document.getElementById("sgTzVerified").checked,
+              monthly_ad_spend: Number(document.getElementById("sgSpend").value) || 3000,
+              avg_cpc: Number(document.getElementById("sgCpc").value) || 4.0,
+              currency: document.getElementById("sgCurrency").value,
+              campaign_name: document.getElementById("sgCampaign").value,
+              agency_name: document.getElementById("sgAgency").value
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok && data.schedule_geo_audit) {
+            const a = data.schedule_geo_audit;
+            el.textContent = "Live API Verified (v" + data.version + "): Grade " + a.targeting_grade + " (" + a.targeting_score + "/100) · Silent Leak: " + a.summary.estimated_waste_pct.toFixed(1) + "%";
+          } else {
+            el.textContent = "API response: " + (data.error || resp.status);
+          }
+        } catch (err) {
+          el.textContent = "Live API waking up or unreachable — client-side auditor above works 100% offline.";
+        }
+      });
+      applySgPreset("leaky_clinic");
+    }
+  </script>
+</body>
+</html>

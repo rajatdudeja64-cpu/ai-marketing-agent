@@ -100,6 +100,7 @@ from database.db import (
     run_workspace_bid_strategy_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
+    run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
@@ -149,6 +150,8 @@ from utils.exports import (
     build_qbr_scorecard_csv,
     build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
+    build_schedule_geo_audit_html,
+    build_schedule_geo_editor_csv,
     build_search_terms_audit_html,
     build_search_terms_negatives_csv,
     build_webhook_deliveries_csv,
@@ -164,7 +167,7 @@ from utils.exports import (
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.68")
+init_sentry_telemetry(release="stratamark-ai@5.69")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -672,7 +675,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (21 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (23 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -879,6 +882,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-ad-groups-stag-paused.csv",
                     mime="text/csv",
                     key=f"dl_ad_groups_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _sg_doc = run_workspace_schedule_geo_audit(active_workspace_id, db_path=_db_path)
+                _sg_html = build_schedule_geo_audit_html(_sg_doc, agency_name="StrataMark AI")
+                _sg_csv = build_schedule_geo_editor_csv(_sg_doc)
+                st.download_button(
+                    "Download Geo, Dayparting & Network Audit (HTML/PDF)",
+                    data=_sg_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-schedule-geo-audit.html",
+                    mime="text/html",
+                    key=f"dl_schedule_geo_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Ad Schedule & Geo Lock CSV (Editor)",
+                    data=_sg_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-schedule-geo-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_schedule_geo_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

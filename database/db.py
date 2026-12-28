@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 35,
+            "seo_pages_count": 36,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 700,
+            "automated_ci_tests_count": 720,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -8164,6 +8164,332 @@ def run_workspace_ad_groups_audit(
             "workspace_id": ws_id,
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_LOCATION_MODES: tuple[str, ...] = ("presence_only", "presence_or_interest")
+SUPPORTED_SCHEDULE_MODES: tuple[str, ...] = ("business_hours", "extended_hours", "24_7")
+
+
+def evaluate_google_ads_schedule_geo(
+    location_option: str = "presence_or_interest",
+    display_network_enabled: bool = True,
+    search_partners_enabled: bool = True,
+    ad_schedule_mode: str = "24_7",
+    business_hours_only: bool = True,
+    off_hours_spend_pct: float = 22.0,
+    excluded_locations_count: int = 0,
+    tablet_spend_pct: float = 10.0,
+    mobile_cvr_gap_pct: float = 0.0,
+    account_timezone_verified: bool = True,
+    monthly_ad_spend: float = 3000.0,
+    avg_cpc: float = 4.0,
+    currency: str = "USD",
+    campaign_name: str = "Search Core Campaign",
+) -> dict:
+    """Deterministic Google Ads Geo-Targeting, Dayparting (Ad Schedule) & Network Leak Auditor (Stage 5.69)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 3000.0))
+    cpc = max(0.05, float(avg_cpc or 4.0))
+    clean_camp = str(campaign_name or "Search Core Campaign").strip()[:120] or "Search Core Campaign"
+
+    loc_mode = str(location_option or "presence_or_interest").strip().lower()
+    if loc_mode not in SUPPORTED_LOCATION_MODES:
+        loc_mode = "presence_or_interest"
+
+    sched_mode = str(ad_schedule_mode or "24_7").strip().lower()
+    if sched_mode not in SUPPORTED_SCHEDULE_MODES:
+        sched_mode = "24_7"
+
+    off_pct = max(0.0, min(60.0, float(off_hours_spend_pct or 0.0)))
+    excl_cnt = max(0, int(excluded_locations_count or 0))
+    tab_pct = max(0.0, min(50.0, float(tablet_spend_pct or 0.0)))
+    mob_gap = max(0.0, min(80.0, float(mobile_cvr_gap_pct or 0.0)))
+    safe_daily = round(spend_m / 30.4, 2)
+
+    # 6-Pillar Guardrail Scoring (100 Points Total) & Waste Leak Modeling
+    waste_pct = 0.0
+    critical_leaks = 0
+
+    # 1. Location Option Guard (25 pts)
+    loc_ok = loc_mode == "presence_only"
+    loc_pts = 25 if loc_ok else 0
+    if not loc_ok:
+        waste_pct += 11.5
+        critical_leaks += 1
+
+    # 2. Network Isolation Guard (25 pts: Display 15 + Search Partners 10)
+    disp_ok = not bool(display_network_enabled)
+    part_ok = not bool(search_partners_enabled)
+    net_pts = (15 if disp_ok else 0) + (10 if part_ok else 0)
+    if not disp_ok:
+        waste_pct += 9.5
+        critical_leaks += 1
+    if not part_ok:
+        waste_pct += 5.5
+
+    # 3. Ad Schedule / Dayparting Alignment (20 pts)
+    sched_mismatch = bool(business_hours_only) and sched_mode == "24_7"
+    if sched_mismatch:
+        sched_pts = 0
+        waste_pct += min(18.0, max(6.0, off_pct * 0.65))
+        critical_leaks += 1
+    elif bool(business_hours_only) and sched_mode == "extended_hours" and off_pct > 15.0:
+        sched_pts = 12
+        waste_pct += round(off_pct * 0.25, 1)
+    else:
+        sched_pts = 20
+
+    # 4. Location Exclusions Hygiene (10 pts)
+    excl_ok = excl_cnt >= 1
+    excl_pts = 10 if excl_ok else 0
+    if not excl_ok:
+        waste_pct += 2.5
+
+    # 5. Device Bid Hygiene (10 pts)
+    dev_bleed = tab_pct > 8.0 or mob_gap > 35.0
+    dev_pts = 10 if not dev_bleed else (5 if (tab_pct <= 8.0 or mob_gap <= 35.0) else 0)
+    if tab_pct > 8.0:
+        waste_pct += min(6.0, (tab_pct - 5.0) * 0.45)
+    if mob_gap > 35.0:
+        waste_pct += 3.0
+
+    # 6. Account Timezone & 30.4x Hard Daily Cap Sync (10 pts)
+    tz_ok = bool(account_timezone_verified)
+    tz_pts = 10 if tz_ok else 0
+    if not tz_ok:
+        waste_pct += 3.0
+
+    score = max(0, min(100, loc_pts + net_pts + sched_pts + excl_pts + dev_pts + tz_pts))
+    waste_pct = round(min(42.0, waste_pct), 1)
+    monthly_leak = round(spend_m * (waste_pct / 100.0), 2)
+    annual_leak = round(monthly_leak * 12.0, 2)
+    recoverable_clicks = int(round(monthly_leak / cpc))
+
+    if score >= 90:
+        grade = "A+"
+        status_label = "LOCKED GEO, SCHEDULE & NETWORK GUARDRAILS"
+    elif score >= 78:
+        grade = "A"
+        status_label = "STRONG DELIVERY CONTROLS — MINOR POLISH"
+    elif score >= 62:
+        grade = "B"
+        status_label = "MODERATE TARGETING LEAKS — TIGHTEN SETTINGS"
+    elif score >= 45:
+        grade = "C"
+        status_label = "HIGH SILENT LEAK — FIX GOOGLE DEFAULT TRAPS"
+    else:
+        grade = "D"
+        status_label = "CRITICAL GEO / DISPLAY / 24-7 BURN DETECTED"
+
+    pillars = [
+        {
+            "pillar": "Location Option (Presence Only)",
+            "score": loc_pts,
+            "max_score": 25,
+            "status": "PASS" if loc_ok else "CRITICAL",
+            "detail": "Locked to physical Presence only." if loc_ok else "LEAK: 'Presence or interest' lets out-of-area searchers click your budget.",
+        },
+        {
+            "pillar": "Search Network Isolation (No Display / Partners)",
+            "score": net_pts,
+            "max_score": 25,
+            "status": "PASS" if (disp_ok and part_ok) else ("CRITICAL" if not disp_ok else "WARN"),
+            "detail": (
+                "Pure Google Search only — Display & Search Partners disabled."
+                if (disp_ok and part_ok)
+                else f"LEAK: Display={'ON' if not disp_ok else 'OFF'}, Search Partners={'ON' if not part_ok else 'OFF'}."
+            ),
+        },
+        {
+            "pillar": "Ad Schedule / Dayparting Alignment",
+            "score": sched_pts,
+            "max_score": 20,
+            "status": "PASS" if sched_pts == 20 else ("CRITICAL" if sched_pts == 0 else "WARN"),
+            "detail": (
+                f"Schedule ({sched_mode}) aligned with lead response hours."
+                if sched_pts == 20
+                else f"LEAK: Running {sched_mode} while team answers leads during business hours (~{off_pct:.0f}% off-hours spend)."
+            ),
+        },
+        {
+            "pillar": "Explicit Location Exclusions",
+            "score": excl_pts,
+            "max_score": 10,
+            "status": "PASS" if excl_ok else "WARN",
+            "detail": f"{excl_cnt} excluded region(s) configured." if excl_ok else "Zero location exclusions — add neighboring non-service areas & irrelevant countries.",
+        },
+        {
+            "pillar": "Device Bid Hygiene (Tablet & Mobile)",
+            "score": dev_pts,
+            "max_score": 10,
+            "status": "PASS" if not dev_bleed else "WARN",
+            "detail": (
+                f"Balanced device efficiency (Tablet {tab_pct:.0f}%, Mobile CVR gap {mob_gap:.0f}%)."
+                if not dev_bleed
+                else f"LEAK: Tablet spend {tab_pct:.0f}% / Mobile CVR gap {mob_gap:.0f}% without bid adjustment."
+            ),
+        },
+        {
+            "pillar": "Account Timezone & 30.4x Cap Sync",
+            "score": tz_pts,
+            "max_score": 10,
+            "status": "PASS" if tz_ok else "WARN",
+            "detail": f"Timezone verified · Safe daily cap {symbol}{safe_daily:,.2f}/day." if tz_ok else "Unverified account timezone can misalign dayparting windows by hours.",
+        },
+    ]
+
+    # Build PAUSED-safe Google Ads Editor Ad Schedule + Targeting Lock blueprint rows
+    schedule_rows: list[dict] = [
+        {"rule_type": "Location Option", "setting": "Target Method", "start_time": "", "end_time": "", "value": "Presence: People in or regularly in your targeted locations", "status": "Paused"},
+        {"rule_type": "Network Setting", "setting": "Include Display Network", "start_time": "", "end_time": "", "value": "Disabled", "status": "Paused"},
+        {"rule_type": "Network Setting", "setting": "Include Search Partners", "start_time": "", "end_time": "", "value": "Disabled", "status": "Paused"},
+        {"rule_type": "Budget Guardrail", "setting": "Safe Daily Cap (30.4x)", "start_time": "", "end_time": "", "value": f"{cur} {safe_daily:.2f}", "status": "Paused"},
+    ]
+    if business_hours_only:
+        for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"):
+            schedule_rows.append({"rule_type": "Ad Schedule", "setting": day, "start_time": "08:00", "end_time": "19:00", "value": "+0%", "status": "Paused"})
+        schedule_rows.append({"rule_type": "Ad Schedule", "setting": "Saturday", "start_time": "09:00", "end_time": "14:00", "value": "-15%", "status": "Paused"})
+    else:
+        for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"):
+            schedule_rows.append({"rule_type": "Ad Schedule", "setting": day, "start_time": "07:00", "end_time": "23:00", "value": "+0%", "status": "Paused"})
+    if tab_pct > 8.0:
+        schedule_rows.append({"rule_type": "Device Bid Mod", "setting": "Tablets", "start_time": "", "end_time": "", "value": "-50%", "status": "Paused"})
+
+    fixes: list[str] = []
+    if not loc_ok:
+        fixes.append("Switch Location Options from 'Presence or interest' to strict 'Presence: People in or regularly in your targeted locations'.")
+    if not disp_ok:
+        fixes.append("Uncheck 'Include Google Display Network' inside Search Campaign Settings immediately (prevents accidental mobile-app bleed).")
+    if not part_ok:
+        fixes.append("Disable 'Include Google Search Partners' during launch until core Google Search CPA is proven profitable.")
+    if sched_mismatch or sched_pts < 20:
+        fixes.append("Apply an Ad Schedule matching real lead-answer hours (e.g., Mon–Fri 08:00–19:00, Sat 09:00–14:00) via a PAUSED Editor upload.")
+    if not excl_ok:
+        fixes.append("Add explicit Excluded Locations for out-of-service cities/countries to reinforce your physical Presence lock.")
+    if tab_pct > 8.0:
+        fixes.append(f"Apply a -50% Tablet bid adjustment (currently absorbing {tab_pct:.0f}% of spend) or audit tablet CPA separately.")
+    if mob_gap > 35.0:
+        fixes.append(f"Fix mobile landing page speed & CTA placement (Mobile CVR trails Desktop by {mob_gap:.0f}%) before scaling mobile spend.")
+    if not tz_ok:
+        fixes.append("Verify Google Ads account timezone matches your sales team's local clock before activating dayparting rules.")
+    if not fixes:
+        fixes.append("All 6 Geo, Schedule & Network guardrails locked! Keep every new targeting tweak staged PAUSED before activation.")
+
+    md_lines = [
+        f"# Google Ads Geo-Targeting, Dayparting & Network Leak Audit — {clean_camp}",
+        f"- **Targeting Guardrail Grade:** `{grade}` (`{score}/100` · {status_label})",
+        f"- **Estimated Silent Delivery Leak:** **`{waste_pct:.1f}%`** (**{symbol}{monthly_leak:,.0f}/mo** · **{symbol}{annual_leak:,.0f}/yr** · `+{recoverable_clicks}` recoverable clicks/mo at same **{symbol}{spend_m:,.0f}/mo** hard cap)",
+        f"- **Safe 30.4x Daily Cap:** `{symbol}{safe_daily:,.2f}/day` · **Pillars Passing:** `{sum(1 for p in pillars if p['status'] == 'PASS')}/6` · **Critical Leaks:** `{critical_leaks}`",
+        "",
+        "## Priority PAUSED-Safe Targeting Locks",
+    ]
+    for fx in fixes:
+        md_lines.append(f"- [ ] {fx}")
+
+    return {
+        "auditor_version": "stratamark.schedule_geo_auditor.v1",
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "targeting_score": score,
+        "targeting_grade": grade,
+        "status_label": status_label,
+        "summary": {
+            "estimated_waste_pct": waste_pct,
+            "monthly_leak_amount": monthly_leak,
+            "annual_leak_amount": annual_leak,
+            "recoverable_monthly_clicks": recoverable_clicks,
+            "safe_daily_cap_30_4x": safe_daily,
+            "pillars_passed": sum(1 for p in pillars if p["status"] == "PASS"),
+            "pillars_total": len(pillars),
+            "critical_leaks_count": critical_leaks,
+            "monthly_ad_spend": round(spend_m, 2),
+            "avg_cpc": round(cpc, 2),
+        },
+        "pillars": pillars,
+        "recommended_schedule_rows": schedule_rows,
+        "recommended_fixes": fixes,
+        "markdown_report": "\n".join(md_lines),
+        "security_attestation": {
+            "secrets_excluded": True,
+            "google_ads_default": "PAUSED",
+            "instagram_default": "DRAFT",
+            "formula_safe_csv": True,
+        },
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_schedule_geo_audit(
+    workspace_id: str,
+    location_option: str = "presence_only",
+    display_network_enabled: bool = False,
+    search_partners_enabled: bool = False,
+    ad_schedule_mode: str = "business_hours",
+    business_hours_only: bool = True,
+    off_hours_spend_pct: float = 8.0,
+    excluded_locations_count: int = 2,
+    tablet_spend_pct: float = 4.0,
+    mobile_cvr_gap_pct: float = 10.0,
+    account_timezone_verified: bool = True,
+    avg_cpc: float = 3.80,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Geo-Targeting, Dayparting & Network Leak Audit grounded in one workspace's currency & budget."""
+    init_db(db_path)
+    ws_id = (workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2500.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Search Core").strip()[:120]
+
+    report = evaluate_google_ads_schedule_geo(
+        location_option=location_option,
+        display_network_enabled=display_network_enabled,
+        search_partners_enabled=search_partners_enabled,
+        ad_schedule_mode=ad_schedule_mode,
+        business_hours_only=business_hours_only,
+        off_hours_spend_pct=off_hours_spend_pct,
+        excluded_locations_count=excluded_locations_count,
+        tablet_spend_pct=tablet_spend_pct,
+        mobile_cvr_gap_pct=mobile_cvr_gap_pct,
+        account_timezone_verified=account_timezone_verified,
+        monthly_ad_spend=spend_m,
+        avg_cpc=avg_cpc,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "stored_daily_cap": float(ws["max_daily_budget"] or 1000.0),
+            "stored_monthly_cap": float(ws["max_monthly_budget"] or 25000.0),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

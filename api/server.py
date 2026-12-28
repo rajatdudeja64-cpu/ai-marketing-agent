@@ -87,6 +87,7 @@ from database.db import (
     evaluate_google_ads_assets,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_quality_score,
+    evaluate_google_ads_schedule_geo,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
@@ -126,6 +127,7 @@ from database.db import (
     run_workspace_bid_strategy_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_quality_score_audit,
+    run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
@@ -165,6 +167,8 @@ from utils.exports import (
     build_qbr_scorecard_csv,
     build_qbr_scorecard_html,
     build_quality_score_action_plan_html,
+    build_schedule_geo_audit_html,
+    build_schedule_geo_editor_csv,
     build_search_terms_audit_html,
     build_search_terms_negatives_csv,
     build_webhook_deliveries_csv,
@@ -466,6 +470,40 @@ class PublicAdGroupsGraderRequest(BaseModel):
 
 class WorkspaceAdGroupsAuditRequest(BaseModel):
     ad_groups: str | list[dict] | None = None
+    avg_cpc: float = Field(default=3.80, gt=0.0, le=10000.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class PublicScheduleGeoAuditorRequest(BaseModel):
+    location_option: str = Field(default="presence_or_interest", max_length=32)
+    display_network_enabled: bool = Field(default=True)
+    search_partners_enabled: bool = Field(default=True)
+    ad_schedule_mode: str = Field(default="24_7", max_length=32)
+    business_hours_only: bool = Field(default=True)
+    off_hours_spend_pct: float = Field(default=22.0, ge=0.0, le=60.0)
+    excluded_locations_count: int = Field(default=0, ge=0, le=500)
+    tablet_spend_pct: float = Field(default=10.0, ge=0.0, le=50.0)
+    mobile_cvr_gap_pct: float = Field(default=0.0, ge=0.0, le=80.0)
+    account_timezone_verified: bool = Field(default=True)
+    monthly_ad_spend: float = Field(default=3000.0, gt=0.0, le=100000000.0)
+    avg_cpc: float = Field(default=4.0, gt=0.0, le=10000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Search Core Campaign", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceScheduleGeoAuditRequest(BaseModel):
+    location_option: str = Field(default="presence_only", max_length=32)
+    display_network_enabled: bool = Field(default=False)
+    search_partners_enabled: bool = Field(default=False)
+    ad_schedule_mode: str = Field(default="business_hours", max_length=32)
+    business_hours_only: bool = Field(default=True)
+    off_hours_spend_pct: float = Field(default=8.0, ge=0.0, le=60.0)
+    excluded_locations_count: int = Field(default=2, ge=0, le=500)
+    tablet_spend_pct: float = Field(default=4.0, ge=0.0, le=50.0)
+    mobile_cvr_gap_pct: float = Field(default=10.0, ge=0.0, le=80.0)
+    account_timezone_verified: bool = Field(default=True)
     avg_cpc: float = Field(default=3.80, gt=0.0, le=10000.0)
     campaign_name: str | None = Field(default=None, max_length=120)
     agency_name: str = Field(default="StrataMark AI", max_length=100)
@@ -905,6 +943,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "bid_strategy_advisor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/bidding.html",
                 "ad_assets_grader": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-assets.html",
                 "ad_groups_grader": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ad-groups.html",
+                "schedule_geo_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/schedule-geo.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -2001,6 +2040,141 @@ async def workspace_ad_groups_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "ad_groups_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_schedule_geo_auditor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Geo, Dayparting & Network Leak Auditor (83rd OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicScheduleGeoAuditorRequest(**body)
+        report = evaluate_google_ads_schedule_geo(
+            location_option=req.location_option,
+            display_network_enabled=req.display_network_enabled,
+            search_partners_enabled=req.search_partners_enabled,
+            ad_schedule_mode=req.ad_schedule_mode,
+            business_hours_only=req.business_hours_only,
+            off_hours_spend_pct=req.off_hours_spend_pct,
+            excluded_locations_count=req.excluded_locations_count,
+            tablet_spend_pct=req.tablet_spend_pct,
+            mobile_cvr_gap_pct=req.mobile_cvr_gap_pct,
+            account_timezone_verified=req.account_timezone_verified,
+            monthly_ad_spend=req.monthly_ad_spend,
+            avg_cpc=req.avg_cpc,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_schedule_geo_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_schedule_geo_editor_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "schedule-geo")
+    filename = f"{slug}-schedule-geo-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-schedule-geo-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "schedule_geo_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_schedule_geo_audit_post(request: Request) -> Response:
+    """84th OpenAPI Route: secret-free Google Ads Geo, Dayparting & Network Leak Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceScheduleGeoAuditRequest(**body)
+        report = run_workspace_schedule_geo_audit(
+            workspace_id=wid,
+            location_option=req.location_option,
+            display_network_enabled=req.display_network_enabled,
+            search_partners_enabled=req.search_partners_enabled,
+            ad_schedule_mode=req.ad_schedule_mode,
+            business_hours_only=req.business_hours_only,
+            off_hours_spend_pct=req.off_hours_spend_pct,
+            excluded_locations_count=req.excluded_locations_count,
+            tablet_spend_pct=req.tablet_spend_pct,
+            mobile_cvr_gap_pct=req.mobile_cvr_gap_pct,
+            account_timezone_verified=req.account_timezone_verified,
+            avg_cpc=req.avg_cpc,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_schedule_geo_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_schedule_geo_editor_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-schedule-geo-audit.html"
+    log_activity(
+        "WORKSPACE_SCHEDULE_GEO_AUDIT",
+        {
+            "workspace_id": wid,
+            "targeting_score": report["targeting_score"],
+            "targeting_grade": report["targeting_grade"],
+            "estimated_waste_pct": report["summary"]["estimated_waste_pct"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-schedule-geo-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "schedule_geo_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -4157,6 +4331,7 @@ routes = [
     Route("/tools/bid-strategy-advisor", public_bid_strategy_advisor_post, methods=["POST"]),
     Route("/tools/ad-assets-grader", public_ad_assets_grader_post, methods=["POST"]),
     Route("/tools/ad-groups-grader", public_ad_groups_grader_post, methods=["POST"]),
+    Route("/tools/schedule-geo-auditor", public_schedule_geo_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -4227,6 +4402,7 @@ routes = [
     Route("/workspaces/{workspace_id}/bid-strategy-audit", workspace_bid_strategy_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/ad-assets-audit", workspace_ad_assets_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/ad-groups-audit", workspace_ad_groups_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/schedule-geo-audit", workspace_schedule_geo_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
