@@ -101,6 +101,7 @@ from database.db import (
     run_workspace_bid_strategy_audit,
     run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
+    run_workspace_offline_crm_audit,
     run_workspace_pmax_audit,
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
@@ -178,11 +179,13 @@ from utils.exports import (
     build_youtube_guard_html,
     build_audience_audit_csv,
     build_audience_audit_html,
+    build_offline_crm_audit_csv,
+    build_offline_crm_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.74")
+init_sentry_telemetry(release="stratamark-ai@5.75")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -690,7 +693,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (33 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (35 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1011,6 +1014,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-audience-guardrails-paused.csv",
                     mime="text/csv",
                     key=f"dl_audience_audit_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _crm_doc = run_workspace_offline_crm_audit(active_workspace_id, db_path=_db_path)
+                _crm_html = build_offline_crm_audit_html(_crm_doc, agency_name="StrataMark AI")
+                _crm_csv = build_offline_crm_audit_csv(_crm_doc)
+                st.download_button(
+                    "Download Offline CRM & Attribution Audit (HTML/PDF)",
+                    data=_crm_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-offline-crm-audit.html",
+                    mime="text/html",
+                    key=f"dl_offline_crm_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Offline CRM Guardrails CSV",
+                    data=_crm_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-offline-crm-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_offline_crm_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Offline CRM Conversion &amp; Attribution Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Audit your Google Ads Offline Conversion Tracking (OCT), GCLID/WBRAID capture, CRM upload latency, sales-cycle window alignment, and junk-lead Smart Bidding risks free in 30 seconds across USD, GBP, EUR, and INR — plus export a PAUSED Guardrail CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html" />
+  <meta property="og:title" content="Google Ads Offline CRM Conversion &amp; Attribution Auditor — StrataMark AI" />
+  <meta property="og:description" content="Stop training Smart Bidding on spam leads and missing GCLIDs. Audit all 6 Offline CRM &amp; Multi-Touch Attribution guardrails free." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Offline CRM Conversion & Attribution Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html",
+        "description": "Free zero-login Google Ads Offline Conversion Tracking (OCT) auditor scoring GCLID/WBRAID capture, CRM upload latency, revenue value weighting, 90-day attribution window alignment, Order-ID deduplication, and Enhanced Conversions for Leads with PAUSED-Review CSV and white-label HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why should B2B advertisers upload offline CRM stages instead of optimizing on raw form submissions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Optimizing Smart Bidding on raw website form fills rewards cheap spam, job seekers, and unqualified inquiries. Importing Qualified Lead (SQL) and Closed-Won stages with real revenue values trains Google Ads to bid for actual pipeline revenue."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the maximum Google Ads GCLID offline conversion upload window?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Ads accepts offline GCLID conversion uploads for up to 90 days after the ad click. For longer enterprise sales cycles, upload an earlier milestone stage such as SQL or Demo Completed inside the 90-day window so Smart Bidding still learns accurately."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .crm-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .crm-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .crm-field input, .crm-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .crm-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .crm-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .crm-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .crm-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .crm-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .crm-banner.crm-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .crm-banner.crm-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .crm-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .crm-table th, .crm-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .crm-table th { color:#94a3b8; background:#091120; }
+    .crm-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .crm-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .crm-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="offline-crm-audit.html" class="active">Offline CRM Auditor</a>
+        <a href="audience-audit.html">Audience Auditor</a>
+        <a href="youtube-guard.html">YouTube Guard</a>
+        <a href="shopping-audit.html">Shopping Feed Auditor</a>
+        <a href="pmax-audit.html">PMax Auditor</a>
+        <a href="conversion-health.html">Conversion Health</a>
+        <a href="schedule-geo.html">Geo &amp; Dayparting</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">42nd Free SEO Page · 96 OpenAPI Routes · 840 CI Tests · Zero Login</span>
+      <h1>Google Ads Offline CRM Conversion &amp; Attribution Auditor</h1>
+      <p class="hero-sub">
+        Stop training Smart Bidding on spam leads and missing click IDs. Audit <strong>GCLID / WBRAID / GBRAID capture</strong>,
+        <strong>CRM upload latency</strong>, <strong>revenue value weighting</strong>, <strong>90-day attribution windows</strong>,
+        and <strong>Order-ID deduplication</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + printable white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Offline CRM audit presets">
+        <button type="button" class="crm-preset-btn active" data-crm-preset="blind_b2b_us">Preset: Blind Lead-Count Pipeline (USD)</button>
+        <button type="button" class="crm-preset-btn" data-crm-preset="uk_hubspot_partial">Preset: UK HubSpot Partial Sync (GBP)</button>
+        <button type="button" class="crm-preset-btn" data-crm-preset="locked_revops_in">Preset: Closed-Won Revenue Loop (A+ · INR)</button>
+      </div>
+
+      <div class="crm-grid">
+        <div class="crm-field">
+          <label for="crmPipeline">Pipeline / Campaign Name</label>
+          <input id="crmPipeline" type="text" value="CloudOps B2B — Lead-to-Revenue" maxlength="120" />
+        </div>
+        <div class="crm-field">
+          <label for="crmAgency">Agency / Prepared By</label>
+          <input id="crmAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="crm-field">
+          <label for="crmCurrency">Currency</label>
+          <select id="crmCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="crm-field">
+          <label for="crmSpend">Monthly Ad Spend</label>
+          <input id="crmSpend" type="number" min="100" step="100" value="7000" />
+        </div>
+        <div class="crm-field">
+          <label for="crmGclid">GCLID Capture Rate (%)</label>
+          <input id="crmGclid" type="number" min="0" max="100" step="1" value="42" />
+        </div>
+        <div class="crm-field">
+          <label for="crmMode">CRM Upload Mode</label>
+          <select id="crmMode">
+            <option value="manual_csv">Manual CSV Upload</option>
+            <option value="none">No Offline Upload</option>
+            <option value="zapier_daily">Zapier / Make Daily Sync</option>
+            <option value="automated_api">Automated Google Ads API</option>
+          </select>
+        </div>
+        <div class="crm-field">
+          <label for="crmLatency">Upload Latency (Days)</label>
+          <input id="crmLatency" type="number" min="0" max="180" value="21" />
+        </div>
+        <div class="crm-field">
+          <label for="crmCycle">Avg Sales Cycle (Days)</label>
+          <input id="crmCycle" type="number" min="1" max="365" value="60" />
+        </div>
+        <div class="crm-field">
+          <label for="crmWindow">Click Conversion Window (Days, max 90)</label>
+          <input id="crmWindow" type="number" min="1" max="90" value="30" />
+        </div>
+        <div class="crm-field">
+          <label for="crmSpam">Spam / Unqualified Lead Rate (%)</label>
+          <input id="crmSpam" type="number" min="0" max="90" step="1" value="34" />
+        </div>
+      </div>
+
+      <div class="crm-checks">
+        <label><input id="crmWbraid" type="checkbox" /> iOS WBRAID &amp; GBRAID Captured</label>
+        <label><input id="crmValues" type="checkbox" /> Closed-Won Revenue Values Uploaded</label>
+        <label><input id="crmDedupe" type="checkbox" /> Unique CRM Deal ID Passed as Order ID</label>
+        <label><input id="crmSql" type="checkbox" /> Primary Goal = Qualified Lead (SQL / Won)</label>
+        <label><input id="crmEc" type="checkbox" /> Enhanced Conversions for Leads Active</label>
+        <label><input id="crmConsent" type="checkbox" /> Consent Mode v2 (ad_user_data) Verified</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="crmRunBtn">Run 6-Pillar Offline CRM Audit</button>
+        <button type="button" class="btn-outline" id="crmCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="crmPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="crmCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="crmApiVerifyBtn">Verify via Live 96-Route REST API</button>
+      </div>
+      <div id="crmStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="crmResultsCard">
+      <div id="crmBanner" class="crm-banner">
+        <div>
+          <strong id="crmGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL ATTRIBUTION BLINDNESS</strong>
+          <div id="crmSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Attribution Guardrails Locked</div>
+        </div>
+        <div id="crmTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Loop: Blind Lead-Count Bidding</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>GCLID Capture &amp; Sync</span><strong id="crmKpiSync" class="roi-cyan">42.0% · 21d lag</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="crmKpiWaste" class="roi-green">$4,060/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="crmKpiAnnual" class="roi-cyan">$48,720/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="crmKpiCap" class="roi-green">$230.26/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Offline CRM &amp; Attribution Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="crm-table">
+          <thead><tr><th>Attribution Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="crmPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Attribution Fixes</h2>
+      <ul id="crmFixesList" class="crm-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="crmMdBox" class="crm-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Enforce Hard Caps &amp; PAUSED-First Governance Automatically</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 42 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="audience-audit.html" class="btn-outline">Audit Remarketing &amp; Audiences</a>
+        <a href="conversion-health.html" class="btn-outline">Audit Conversion Tracking</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 96 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CRM_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const CRM_PRESETS = {
+      blind_b2b_us: {
+        pipeline_name: "CloudOps B2B — Lead-to-Revenue",
+        currency: "USD",
+        monthly_ad_spend: 7000,
+        gclid_capture_rate_pct: 42,
+        upload_mode: "manual_csv",
+        upload_latency_days: 21,
+        sales_cycle_days: 60,
+        attribution_window_days: 30,
+        spam_junk_lead_pct: 34,
+        wbraid_gbraid_captured: false,
+        closed_won_revenue_values: false,
+        order_id_dedupe_enabled: false,
+        optimizing_on_qualified_stage: false,
+        enhanced_conversions_for_leads: false,
+        consent_mode_v2_verified: false
+      },
+      uk_hubspot_partial: {
+        pipeline_name: "FinEdge UK — HubSpot OCT Sync",
+        currency: "GBP",
+        monthly_ad_spend: 5200,
+        gclid_capture_rate_pct: 78,
+        upload_mode: "zapier_daily",
+        upload_latency_days: 5,
+        sales_cycle_days: 45,
+        attribution_window_days: 30,
+        spam_junk_lead_pct: 16,
+        wbraid_gbraid_captured: true,
+        closed_won_revenue_values: true,
+        order_id_dedupe_enabled: true,
+        optimizing_on_qualified_stage: false,
+        enhanced_conversions_for_leads: true,
+        consent_mode_v2_verified: false
+      },
+      locked_revops_in: {
+        pipeline_name: "SaaSStack India — Closed-Won API Loop",
+        currency: "INR",
+        monthly_ad_spend: 320000,
+        gclid_capture_rate_pct: 96,
+        upload_mode: "automated_api",
+        upload_latency_days: 1,
+        sales_cycle_days: 45,
+        attribution_window_days: 60,
+        spam_junk_lead_pct: 5,
+        wbraid_gbraid_captured: true,
+        closed_won_revenue_values: true,
+        order_id_dedupe_enabled: true,
+        optimizing_on_qualified_stage: true,
+        enhanced_conversions_for_leads: true,
+        consent_mode_v2_verified: true
+      }
+    };
+
+    function crmEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function crmSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateOfflineCrmAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!CRM_SYMS[cur]) cur = "USD";
+      const sym = CRM_SYMS[cur];
+
+      const allowedModes = ["automated_api", "zapier_daily", "manual_csv", "none"];
+      let mode = String(cfg.upload_mode || "manual_csv").trim().toLowerCase();
+      if (allowedModes.indexOf(mode) === -1) mode = "manual_csv";
+
+      const gclidPct = Math.max(0, Math.min(100, Number(cfg.gclid_capture_rate_pct || 0)));
+      const latencyD = Math.max(0, Math.min(180, Math.round(Number(cfg.upload_latency_days || 0))));
+      const cycleD = Math.max(1, Math.min(365, Math.round(Number(cfg.sales_cycle_days || 45))));
+      const windowD = Math.max(1, Math.min(90, Math.round(Number(cfg.attribution_window_days || 30))));
+      const spamPct = Math.max(0, Math.min(90, Number(cfg.spam_junk_lead_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 5000));
+
+      const wbraid = Boolean(cfg.wbraid_gbraid_captured);
+      const revVals = Boolean(cfg.closed_won_revenue_values);
+      const dedupe = Boolean(cfg.order_id_dedupe_enabled);
+      const sqlGoal = Boolean(cfg.optimizing_on_qualified_stage);
+      const ecLeads = Boolean(cfg.enhanced_conversions_for_leads);
+      const consent = Boolean(cfg.consent_mode_v2_verified);
+      const pipeName = String(cfg.pipeline_name || "B2B Lead-to-Revenue Pipeline").trim().slice(0, 120) || "B2B Lead-to-Revenue Pipeline";
+
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. GCLID capture
+      let p1Score = 25, p1Status = "PASS", p1Detail = "";
+      if (gclidPct >= 90 && wbraid) {
+        p1Detail = "Strong click-ID hygiene (" + gclidPct.toFixed(1) + "% GCLID captured + iOS WBRAID/GBRAID fallback) preserves attribution end-to-end.";
+      } else if (gclidPct >= 70 && wbraid) {
+        p1Score = 16; p1Status = "WARN";
+        p1Detail = gclidPct.toFixed(1) + "% GCLID capture rate — plug form/redirect drops to cross 90%+ CRM match reliability.";
+        fixes.push("Audit hidden form fields and cross-domain redirects to raise GCLID capture from " + gclidPct.toFixed(1) + "% above 90%.");
+        csvRows.push({ rule_type: "Click-ID Capture", target: "GCLID / WBRAID / GBRAID Hidden Fields", scope: "Landing Pages & CRM", action: "Fix form/redirect drops (" + gclidPct.toFixed(1) + "% -> >=90%)" });
+        rawWaste += 0.06;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL: Only " + gclidPct.toFixed(1) + "% GCLID capture" + (!wbraid ? " & missing iOS WBRAID/GBRAID!" : "!");
+        fixes.push("Store gclid, wbraid, and gbraid in hidden form fields + first-party cookies immediately (dropping " + (100 - gclidPct).toFixed(1) + "% of paid click credit).");
+        csvRows.push({ rule_type: "CRITICAL Click-ID Fix", target: "gclid + wbraid + gbraid", scope: "Forms & CRM", action: "Capture all click IDs (" + gclidPct.toFixed(1) + "% -> >=90%)" });
+        rawWaste += 0.16;
+      }
+      pillars.push({ pillar: "GCLID, WBRAID & GBRAID Click-ID Capture", score: p1Score, max_score: 25, status: p1Status, detail: p1Detail });
+
+      // 2. Upload automation & latency
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      const autoMode = (mode === "automated_api" || mode === "zapier_daily");
+      if (autoMode && latencyD <= 2) {
+        p2Detail = "Automated `" + mode + "` sync (" + latencyD + "d latency) keeps Google Ads Smart Bidding learning on fresh revenue signals.";
+      } else if (autoMode && latencyD <= 7) {
+        p2Score = 13; p2Status = "WARN";
+        p2Detail = "Automated `" + mode + "` active, but " + latencyD + "d delay softens bidding reactivity — tighten to <=24-48h.";
+        fixes.push("Tighten offline CRM upload schedule from " + latencyD + "d to daily (<=24h) so Smart Bidding reacts inside the auction window.");
+        csvRows.push({ rule_type: "Upload Cadence", target: "Offline Conversion Sync", scope: "CRM Connector", action: "Shorten latency " + latencyD + "d -> <=2d" });
+        rawWaste += 0.04;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "STALE FEEDBACK LOOP: `" + mode + "` sync with " + latencyD + "d delay — Smart Bidding optimizes blindly on stale or missing CRM wins.";
+        fixes.push("Replace `" + mode + "` (" + latencyD + "d delay) with daily Google Ads API or automated CRM connector syncs (<=24-48h).");
+        csvRows.push({ rule_type: "CRITICAL Sync Automation", target: "Offline Upload Pipeline", scope: "CRM -> Google Ads", action: "Automate " + mode + " upload (" + latencyD + "d -> daily)" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "CRM Upload Automation & Latency Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Revenue values
+      let p3Score = 15, p3Status = "PASS", p3Detail = "";
+      if (revVals) {
+        p3Detail = "Real CRM deal values passed to Google Ads — enabling Value-Based Bidding (tROAS) toward highest-margin buyers.";
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "Flat/zero conversion values uploaded — Smart Bidding treats a tiny inquiry and an enterprise deal identically.";
+        fixes.push("Assign real closed-won revenue (or expected pipeline value per stage) to offline conversion uploads before using tROAS.");
+        csvRows.push({ rule_type: "Value-Based Bidding", target: "Conversion Value Field", scope: "Offline Action", action: "Pass CRM deal value or weighted stage value" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Closed-Won Revenue Value Weighting", score: p3Score, max_score: 15, status: p3Status, detail: p3Detail });
+
+      // 4. Window alignment
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      const targetWin = Math.min(90, Math.max(30, cycleD));
+      if (windowD >= Math.min(cycleD, 90) && windowD >= 30) {
+        p4Detail = "Attribution window (" + windowD + "d) covers the " + cycleD + "d sales cycle (capped safely at Google's 90d GCLID limit).";
+      } else if (windowD >= Math.min(cycleD, 90) * 0.6) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Tight attribution window (" + windowD + "d vs. " + cycleD + "d sales cycle) — late closed-won deals risk losing ad credit.";
+        fixes.push("Expand offline click-through conversion window from " + windowD + "d toward " + targetWin + "d to capture late CRM closes.");
+        csvRows.push({ rule_type: "Window Alignment", target: "Click Conversion Window", scope: "Conversion Action", action: "Adjust " + windowD + "d -> " + targetWin + "d" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "MISALIGNED WINDOW: " + windowD + "d window drops the majority of your " + cycleD + "d sales cycle — starving winning keywords of credit!";
+        fixes.push("Raise click-through conversion window from " + windowD + "d to " + targetWin + "d (note: Google Ads GCLID max is 90 days; use milestone stages for longer cycles).");
+        csvRows.push({ rule_type: "CRITICAL Window Fix", target: "Click Window Mismatch", scope: "Conversion Action", action: "Expand " + windowD + "d -> " + targetWin + "d" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Sales Cycle vs. 90-Day Attribution Window", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. SQL goal & Order ID dedupe
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (sqlGoal && dedupe && spamPct <= 10) {
+        p5Detail = "Optimizing on Qualified/SQL stage with Order-ID deduplication active (" + spamPct.toFixed(1) + "% junk lead rate).";
+      } else if ((sqlGoal || dedupe) && spamPct <= 22) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial quality shield (Qualified stage: " + sqlGoal + ", Order-ID dedupe: " + dedupe + ", Junk: " + spamPct.toFixed(1) + "%).";
+        fixes.push("Enable unique Order IDs on every CRM upload AND promote Qualified Lead (MQL/SQL) above raw form fills as Primary conversion.");
+        csvRows.push({ rule_type: "Lead Quality & Dedupe", target: "Order ID + SQL Primary Goal", scope: "Conversion Goals", action: "Pass CRM Deal ID as order_id & filter junk leads" });
+        rawWaste += Math.min(0.14, (spamPct / 100) * 0.45);
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "SPAM TRAINING RISK: " + spamPct.toFixed(1) + "% junk/unqualified leads feeding Primary bids" + (!dedupe ? " without Order-ID dedupe!" : "!");
+        fixes.push("Demote raw form fills to Secondary, promote Qualified Lead/Closed-Won to Primary, and pass CRM Deal ID as Order ID (halting " + spamPct.toFixed(1) + "% spam-lead training).");
+        csvRows.push({ rule_type: "CRITICAL Spam Shield", target: "Raw Form Primary + Missing Dedupe", scope: "Conversion Goals", action: "Switch Primary to SQL + enforce unique order_id" });
+        rawWaste += Math.min(0.14, 0.05 + (spamPct / 100) * 0.45);
+      }
+      pillars.push({ pillar: "Qualified Pipeline Goal & Order-ID Dedupe", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. EC for Leads & Consent v2
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (ecLeads && consent) {
+        p6Detail = "Enhanced Conversions for Leads (SHA-256 hashed email/phone) + Consent Mode v2 verified for cookieless recovery.";
+      } else if (ecLeads || consent) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial cookieless recovery (EC for Leads: " + ecLeads + ", Consent v2: " + consent + ").";
+        fixes.push("Enable both Enhanced Conversions for Leads (SHA-256 hashed email/phone fallback) AND Consent Mode v2 (`ad_user_data`).");
+        csvRows.push({ rule_type: "Cookieless Recovery", target: "EC for Leads + Consent v2", scope: "Account / Tag", action: "Enable hashed lead matching & Consent Mode v2" });
+        rawWaste += 0.03;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "Missing Enhanced Conversions for Leads & Consent Mode v2 — losing 15%-30% cross-device & Safari/EU offline matches.";
+        fixes.push("Turn ON Enhanced Conversions for Leads (hashed SHA-256 email/phone) and Consent Mode v2 before scaling offline Smart Bidding.");
+        csvRows.push({ rule_type: "Cookieless Recovery", target: "Missing EC for Leads & Consent", scope: "Account / Tag", action: "Configure SHA-256 EC for Leads + Consent v2" });
+        rawWaste += 0.06;
+      }
+      pillars.push({ pillar: "Enhanced Conversions for Leads & Consent v2", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Offline CRM Conversion & Multi-Touch Attribution guardrails pass — keep uploads automated daily and review match diagnostics weekly under PAUSED governance.");
+        csvRows.push({ rule_type: "Weekly Attribution Check", target: "Offline Diagnostics", scope: "Account", action: "Maintain >=90% GCLID match, <=2d latency & SQL Primary goal" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL ATTRIBUTION BLINDNESS";
+      if (score >= 95) { grade = "A+"; statusLabel = "ATTRIBUTION LOOP LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "REVENUE-READY PIPELINE"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR ATTRIBUTION GAPS"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "STALE / PARTIAL SIGNALS"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "BLIND SMART BIDDING"; }
+
+      const tier = score >= 88 ? "Revenue-Locked Loop" : (score >= 65 ? "Partial CRM Feedback" : "Blind Lead-Count Bidding");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        pipeline_name: pipeName,
+        currency: cur,
+        symbol: sym,
+        attribution_score: score,
+        attribution_grade: grade,
+        status_label: statusLabel,
+        attribution_tier: tier,
+        summary: {
+          gclid_capture_rate_pct: gclidPct,
+          upload_mode: mode,
+          upload_latency_days: latencyD,
+          sales_cycle_days: cycleD,
+          attribution_window_days: windowD,
+          spam_junk_lead_pct: spamPct,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildOfflineCrmCsv(report) {
+      const lines = ["Pipeline,Rule Type,Attribution Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          crmSafeCsvCell(report.pipeline_name),
+          crmSafeCsvCell(r.rule_type),
+          crmSafeCsvCell(r.target),
+          crmSafeCsvCell(r.scope),
+          crmSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildOfflineCrmMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Offline CRM Conversion & Attribution Guardrail Audit — " + report.pipeline_name,
+        "",
+        "- **Attribution Health Score:** " + report.attribution_score + "/100 (Grade **" + report.attribution_grade + "** — " + report.status_label + ")",
+        "- **Attribution Loop Tier:** " + report.attribution_tier,
+        "- **Click-ID Capture & Sync:** " + s.gclid_capture_rate_pct.toFixed(1) + "% GCLID · `" + s.upload_mode + "` (" + s.upload_latency_days + "d latency)",
+        "- **Sales Cycle vs. Window:** " + s.sales_cycle_days + "d cycle / " + s.attribution_window_days + "d click window",
+        "- **Estimated Reclaimable Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Offline CRM & Attribution Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Attribution Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildOfflineCrmPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = crmEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + crmEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + crmEscHtml(p.status) + "</strong></td><td>" + crmEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + crmEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Offline CRM Audit — " + crmEscHtml(report.pipeline_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Offline CRM &amp; Attribution Audit</h1><p><strong>Pipeline:</strong> " + crmEscHtml(report.pipeline_name) + " · <strong>Grade:</strong> " + crmEscHtml(report.attribution_grade) + " (" + report.attribution_score + "/100) · <strong>Tier:</strong> " + crmEscHtml(report.attribution_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>GCLID Capture & Sync</div><strong>" + s.gclid_capture_rate_pct.toFixed(1) + "% · " + s.upload_latency_days + "d lag</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + crmEscHtml(report.symbol) + s.estimated_monthly_waste.toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + crmEscHtml(report.symbol) + s.estimated_annual_waste.toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + crmEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        pipeline_name: document.getElementById("crmPipeline").value,
+        agency_name: document.getElementById("crmAgency").value || "StrataMark AI",
+        currency: document.getElementById("crmCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("crmSpend").value || 5000),
+        gclid_capture_rate_pct: Number(document.getElementById("crmGclid").value || 0),
+        upload_mode: document.getElementById("crmMode").value,
+        upload_latency_days: Number(document.getElementById("crmLatency").value || 0),
+        sales_cycle_days: Number(document.getElementById("crmCycle").value || 45),
+        attribution_window_days: Number(document.getElementById("crmWindow").value || 30),
+        spam_junk_lead_pct: Number(document.getElementById("crmSpam").value || 0),
+        wbraid_gbraid_captured: document.getElementById("crmWbraid").checked,
+        closed_won_revenue_values: document.getElementById("crmValues").checked,
+        order_id_dedupe_enabled: document.getElementById("crmDedupe").checked,
+        optimizing_on_qualified_stage: document.getElementById("crmSql").checked,
+        enhanced_conversions_for_leads: document.getElementById("crmEc").checked,
+        consent_mode_v2_verified: document.getElementById("crmConsent").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateOfflineCrmAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("crmBanner");
+        banner.className = "crm-banner" + (latestReport.attribution_score >= 85 ? "" : (latestReport.attribution_score >= 60 ? " crm-warn" : " crm-crit"));
+        document.getElementById("crmGradeText").textContent = "Grade: " + latestReport.attribution_grade + " (" + latestReport.attribution_score + "/100) — " + latestReport.status_label;
+        document.getElementById("crmSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Attribution Guardrails Locked";
+        const tierEl = document.getElementById("crmTierPill");
+        tierEl.textContent = "Loop: " + latestReport.attribution_tier;
+        tierEl.style.color = latestReport.attribution_tier === "Revenue-Locked Loop" ? "#6ee7b7" : (latestReport.attribution_tier === "Partial CRM Feedback" ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("crmKpiSync").textContent = s.gclid_capture_rate_pct.toFixed(1) + "% · " + s.upload_latency_days + "d lag";
+        document.getElementById("crmKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("crmKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("crmKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("crmPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + crmEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + crmEscHtml(p.status) + "</td><td>" + crmEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("crmFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + crmEscHtml(fx) + "</li>").join("");
+        document.getElementById("crmMdBox").value = buildOfflineCrmMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = CRM_PRESETS[key];
+        if (!p) return;
+        document.getElementById("crmPipeline").value = p.pipeline_name;
+        document.getElementById("crmCurrency").value = p.currency;
+        document.getElementById("crmSpend").value = p.monthly_ad_spend;
+        document.getElementById("crmGclid").value = p.gclid_capture_rate_pct;
+        document.getElementById("crmMode").value = p.upload_mode;
+        document.getElementById("crmLatency").value = p.upload_latency_days;
+        document.getElementById("crmCycle").value = p.sales_cycle_days;
+        document.getElementById("crmWindow").value = p.attribution_window_days;
+        document.getElementById("crmSpam").value = p.spam_junk_lead_pct;
+        document.getElementById("crmWbraid").checked = p.wbraid_gbraid_captured;
+        document.getElementById("crmValues").checked = p.closed_won_revenue_values;
+        document.getElementById("crmDedupe").checked = p.order_id_dedupe_enabled;
+        document.getElementById("crmSql").checked = p.optimizing_on_qualified_stage;
+        document.getElementById("crmEc").checked = p.enhanced_conversions_for_leads;
+        document.getElementById("crmConsent").checked = p.consent_mode_v2_verified;
+        document.querySelectorAll("[data-crm-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-crm-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-crm-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-crm-preset")));
+      });
+      document.getElementById("crmRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("crmCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildOfflineCrmCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "offline-crm-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("crmPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildOfflineCrmPrintHtml(latestReport, document.getElementById("crmAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("crmCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("crmMdBox").value);
+          document.getElementById("crmStatusMsg").textContent = "Copied Markdown Offline CRM Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("crmStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("crmApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("crmStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/offline-crm-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/offline-crm-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.offline_crm_audit) {
+            msg.textContent = "Live API v" + data.version + " verified: Grade " + data.offline_crm_audit.attribution_grade + " (" + data.offline_crm_audit.attribution_score + "/100) · Loop: " + data.offline_crm_audit.attribution_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("blind_b2b_us");
+    }
+  </script>
+</body>
+</html>

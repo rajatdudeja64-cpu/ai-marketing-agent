@@ -232,7 +232,7 @@ class Stage570ConversionHealthAuditorTests(unittest.TestCase):
         r_json = client.post("/tools/conversion-health", json=payload)
         self.assertEqual(r_json.status_code, 200)
         jb = r_json.json()
-        self.assertEqual(jb["version"], "5.74")
+        self.assertEqual(jb["version"], "5.75")
         self.assertEqual(jb["conversion_health_audit"]["tracking_score"], 100)
         self.assertEqual(jb["conversion_health_audit"]["tracking_grade"], "A+")
 
@@ -263,7 +263,7 @@ class Stage570ConversionHealthAuditorTests(unittest.TestCase):
             r_json = client.post(f"/workspaces/{ws_id}/conversion-health-audit", json={})
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.74")
+            self.assertEqual(jb["version"], "5.75")
             self.assertEqual(jb["workspace_id"], ws_id)
             self.assertEqual(jb["conversion_health_audit"]["currency"], "EUR")
 
@@ -298,9 +298,9 @@ class Stage570ConversionHealthAuditorTests(unittest.TestCase):
 
     def test_15_openapi_spec_reaches_86_routes_and_v5_70(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.74")
+        self.assertEqual(client.get("/health").json()["version"], "5.75")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.74")
+        self.assertEqual(spec["info"]["version"], "5.75")
         self.assertGreaterEqual(len(spec["paths"]), 86)
         self.assertIn("/tools/conversion-health", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/conversion-health-audit", spec["paths"])
@@ -309,7 +309,7 @@ class Stage570ConversionHealthAuditorTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.74")
+            self.assertEqual(body["version"], "5.75")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 86)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 37)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 740)

@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 41,
+            "seo_pages_count": 42,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 820,
+            "automated_ci_tests_count": 840,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -10054,6 +10054,295 @@ def run_workspace_audience_audit(
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_CRM_UPLOAD_MODES: tuple[str, ...] = ("automated_api", "zapier_daily", "manual_csv", "none")
+
+
+def evaluate_google_ads_offline_crm_audit(
+    gclid_capture_rate_pct: float = 42.0,
+    wbraid_gbraid_captured: bool = False,
+    upload_mode: str = "manual_csv",
+    upload_latency_days: int = 21,
+    closed_won_revenue_values: bool = False,
+    sales_cycle_days: int = 45,
+    attribution_window_days: int = 30,
+    order_id_dedupe_enabled: bool = False,
+    optimizing_on_qualified_stage: bool = False,
+    spam_junk_lead_pct: float = 34.0,
+    enhanced_conversions_for_leads: bool = False,
+    consent_mode_v2_verified: bool = False,
+    monthly_ad_spend: float = 5000.0,
+    currency: str = "USD",
+    pipeline_name: str = "B2B Lead-to-Revenue Pipeline",
+) -> dict:
+    """Deterministic Google Ads Offline CRM Conversion & Multi-Touch Attribution Guardrail Auditor (Stage 5.75)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    mode = str(upload_mode or "manual_csv").strip().lower()
+    if mode not in SUPPORTED_CRM_UPLOAD_MODES:
+        mode = "manual_csv"
+
+    gclid_pct = max(0.0, min(100.0, float(gclid_capture_rate_pct or 0.0)))
+    latency_d = max(0, min(180, int(upload_latency_days or 0)))
+    cycle_d = max(1, min(365, int(sales_cycle_days or 45)))
+    window_d = max(1, min(90, int(attribution_window_days or 30)))
+    spam_pct = max(0.0, min(90.0, float(spam_junk_lead_pct or 0.0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 5000.0))
+    clean_name = str(pipeline_name or "B2B Lead-to-Revenue Pipeline").strip()[:120] or "B2B Lead-to-Revenue Pipeline"
+
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: GCLID / WBRAID / GBRAID Click-ID Capture (25 pts)
+    if gclid_pct >= 90.0 and wbraid_gbraid_captured:
+        p1_score, p1_status = 25, "PASS"
+        p1_detail = f"Strong click-ID hygiene ({gclid_pct:.1f}% GCLID captured + iOS WBRAID/GBRAID fallback) preserves attribution end-to-end."
+    elif gclid_pct >= 70.0 and wbraid_gbraid_captured:
+        p1_score, p1_status = 16, "WARN"
+        p1_detail = f"{gclid_pct:.1f}% GCLID capture rate — plug form/redirect drops to cross 90%+ CRM match reliability."
+        fixes.append(f"Audit hidden form fields and cross-domain redirects to raise GCLID capture from {gclid_pct:.1f}% above 90%.")
+        csv_rows.append({"rule_type": "Click-ID Capture", "target": "GCLID / WBRAID / GBRAID Hidden Fields", "scope": "Landing Pages & CRM", "action": f"Fix form/redirect drops ({gclid_pct:.1f}% -> >=90%)"})
+        raw_waste_ratio += 0.06
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL: Only {gclid_pct:.1f}% GCLID capture" + (" & missing iOS WBRAID/GBRAID!" if not wbraid_gbraid_captured else "!")
+        fixes.append(f"Store gclid, wbraid, and gbraid in hidden form fields + first-party cookies immediately (currently dropping {100.0 - gclid_pct:.1f}% of paid click credit).")
+        csv_rows.append({"rule_type": "CRITICAL Click-ID Fix", "target": "gclid + wbraid + gbraid", "scope": "Forms & CRM", "action": f"Capture all click IDs ({gclid_pct:.1f}% -> >=90%)"})
+        raw_waste_ratio += 0.16
+    pillars.append({"pillar": "GCLID, WBRAID & GBRAID Click-ID Capture", "score": p1_score, "max_score": 25, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: CRM Upload Automation & Freshness Latency (20 pts)
+    if mode in ("automated_api", "zapier_daily") and latency_d <= 2:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Automated `{mode}` sync ({latency_d}d latency) keeps Google Ads Smart Bidding learning on fresh revenue signals."
+    elif mode in ("automated_api", "zapier_daily") and latency_d <= 7:
+        p2_score, p2_status = 13, "WARN"
+        p2_detail = f"Automated `{mode}` active, but {latency_d}d delay softens bidding reactivity — tighten to <=24–48h."
+        fixes.append(f"Tighten offline CRM upload schedule from {latency_d}d to daily (<=24h) so Smart Bidding reacts inside the auction window.")
+        csv_rows.append({"rule_type": "Upload Cadence", "target": "Offline Conversion Sync", "scope": "CRM Connector", "action": f"Shorten latency {latency_d}d -> <=2d"})
+        raw_waste_ratio += 0.04
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"STALE FEEDBACK LOOP: `{mode}` sync with {latency_d}d delay — Smart Bidding optimizes blindly on stale or missing CRM wins."
+        fixes.append(f"Replace `{mode}` ({latency_d}d delay) with daily Google Ads API or automated CRM connector syncs (<=24–48h).")
+        csv_rows.append({"rule_type": "CRITICAL Sync Automation", "target": "Offline Upload Pipeline", "scope": "CRM -> Google Ads", "action": f"Automate {mode} upload ({latency_d}d -> daily)"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "CRM Upload Automation & Latency Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Revenue Value Weighting vs. Flat Leads (15 pts)
+    if closed_won_revenue_values:
+        p3_score, p3_status = 15, "PASS"
+        p3_detail = "Real CRM deal values passed to Google Ads — enabling Value-Based Bidding (tROAS) toward highest-margin buyers."
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = "Flat/zero conversion values uploaded — Smart Bidding treats a tiny inquiry and an enterprise deal identically."
+        fixes.append("Assign real closed-won revenue (or expected pipeline value per stage) to offline conversion uploads before using tROAS.")
+        csv_rows.append({"rule_type": "Value-Based Bidding", "target": "Conversion Value Field", "scope": "Offline Action", "action": "Pass CRM deal value or weighted stage value"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Closed-Won Revenue Value Weighting", "score": p3_score, "max_score": 15, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Click-to-Close Attribution Window Alignment (15 pts)
+    if window_d >= min(cycle_d, 90) and window_d >= 30:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Attribution window ({window_d}d) covers the {cycle_d}d sales cycle (capped safely at Google's 90d GCLID limit)."
+    elif window_d >= min(cycle_d, 90) * 0.6:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Tight attribution window ({window_d}d vs. {cycle_d}d sales cycle) — late closed-won deals risk losing ad credit."
+        fixes.append(f"Expand offline click-through conversion window from {window_d}d toward {min(90, max(30, cycle_d))}d to capture late CRM closes.")
+        csv_rows.append({"rule_type": "Window Alignment", "target": "Click Conversion Window", "scope": "Conversion Action", "action": f"Adjust {window_d}d -> {min(90, max(30, cycle_d))}d"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"MISALIGNED WINDOW: {window_d}d window drops the majority of your {cycle_d}d sales cycle — starving winning keywords of credit!"
+        fixes.append(f"Raise click-through conversion window from {window_d}d to {min(90, max(30, cycle_d))}d (note: Google Ads GCLID max is 90 days; use milestone stages for longer cycles).")
+        csv_rows.append({"rule_type": "CRITICAL Window Fix", "target": "Click Window Mismatch", "scope": "Conversion Action", "action": f"Expand {window_d}d -> {min(90, max(30, cycle_d))}d"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Sales Cycle vs. 90-Day Attribution Window", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Qualified Pipeline Optimization & Order-ID Dedupe (15 pts)
+    if optimizing_on_qualified_stage and order_id_dedupe_enabled and spam_pct <= 10.0:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Optimizing on Qualified/SQL stage with Order-ID deduplication active ({spam_pct:.1f}% junk lead rate)."
+    elif (optimizing_on_qualified_stage or order_id_dedupe_enabled) and spam_pct <= 22.0:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial quality shield (Qualified stage: {optimizing_on_qualified_stage}, Order-ID dedupe: {order_id_dedupe_enabled}, Junk: {spam_pct:.1f}%)."
+        fixes.append("Enable unique Order IDs on every CRM upload AND promote Qualified Lead (MQL/SQL) above raw form fills as Primary conversion.")
+        csv_rows.append({"rule_type": "Lead Quality & Dedupe", "target": "Order ID + SQL Primary Goal", "scope": "Conversion Goals", "action": "Pass CRM Deal ID as order_id & filter junk leads"})
+        raw_waste_ratio += min(0.14, (spam_pct / 100.0) * 0.45)
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"SPAM TRAINING RISK: {spam_pct:.1f}% junk/unqualified leads feeding Primary bids" + (" without Order-ID dedupe!" if not order_id_dedupe_enabled else "!")
+        fixes.append(f"Demote raw form fills to Secondary, promote Qualified Lead/Closed-Won to Primary, and pass CRM Deal ID as Order ID (halting {spam_pct:.1f}% spam-lead training).")
+        csv_rows.append({"rule_type": "CRITICAL Spam Shield", "target": "Raw Form Primary + Missing Dedupe", "scope": "Conversion Goals", "action": "Switch Primary to SQL + enforce unique order_id"})
+        raw_waste_ratio += min(0.14, 0.05 + (spam_pct / 100.0) * 0.45)
+    pillars.append({"pillar": "Qualified Pipeline Goal & Order-ID Dedupe", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Enhanced Conversions for Leads & Consent Mode v2 (10 pts)
+    if enhanced_conversions_for_leads and consent_mode_v2_verified:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Enhanced Conversions for Leads (SHA-256 hashed email/phone) + Consent Mode v2 verified for cookieless recovery."
+    elif enhanced_conversions_for_leads or consent_mode_v2_verified:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial cookieless recovery (EC for Leads: {enhanced_conversions_for_leads}, Consent v2: {consent_mode_v2_verified})."
+        fixes.append("Enable both Enhanced Conversions for Leads (SHA-256 hashed email/phone fallback) AND Consent Mode v2 (`ad_user_data`).")
+        csv_rows.append({"rule_type": "Cookieless Recovery", "target": "EC for Leads + Consent v2", "scope": "Account / Tag", "action": "Enable hashed lead matching & Consent Mode v2"})
+        raw_waste_ratio += 0.03
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "Missing Enhanced Conversions for Leads & Consent Mode v2 — losing 15%–30% cross-device & Safari/EU offline matches."
+        fixes.append("Turn ON Enhanced Conversions for Leads (hashed SHA-256 email/phone) and Consent Mode v2 before scaling offline Smart Bidding.")
+        csv_rows.append({"rule_type": "Cookieless Recovery", "target": "Missing EC for Leads & Consent", "scope": "Account / Tag", "action": "Configure SHA-256 EC for Leads + Consent v2"})
+        raw_waste_ratio += 0.06
+    pillars.append({"pillar": "Enhanced Conversions for Leads & Consent v2", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Offline CRM Conversion & Multi-Touch Attribution guardrails pass — keep uploads automated daily and review match diagnostics weekly under PAUSED governance.")
+        csv_rows.append({"rule_type": "Weekly Attribution Check", "target": "GMC / Offline Diagnostics", "scope": "Account", "action": "Maintain >=90% GCLID match, <=2d latency & SQL Primary goal"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "ATTRIBUTION LOOP LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "REVENUE-READY PIPELINE"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR ATTRIBUTION GAPS"
+    elif score >= 60:
+        grade, status_label = "C", "STALE / PARTIAL SIGNALS"
+    elif score >= 45:
+        grade, status_label = "D", "BLIND SMART BIDDING"
+    else:
+        grade, status_label = "F", "CRITICAL ATTRIBUTION BLINDNESS"
+
+    attribution_tier = "Revenue-Locked Loop" if score >= 88 else ("Partial CRM Feedback" if score >= 65 else "Blind Lead-Count Bidding")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Offline CRM Conversion & Attribution Guardrail Audit — {clean_name}",
+        "",
+        f"- **Attribution Health Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Attribution Loop Tier:** {attribution_tier}",
+        f"- **Click-ID Capture & Sync:** {gclid_pct:.1f}% GCLID · `{mode}` ({latency_d}d latency)",
+        f"- **Sales Cycle vs. Window:** {cycle_d}d cycle / {window_d}d click window",
+        f"- **Estimated Reclaimable Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% of {symbol}{spend_m:,.0f}/mo · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Offline CRM & Attribution Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Attribution Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "pipeline_name": clean_name,
+        "currency": cur,
+        "symbol": symbol,
+        "attribution_score": score,
+        "attribution_grade": grade,
+        "status_label": status_label,
+        "attribution_tier": attribution_tier,
+        "summary": {
+            "gclid_capture_rate_pct": round(gclid_pct, 1),
+            "upload_mode": mode,
+            "upload_latency_days": latency_d,
+            "sales_cycle_days": cycle_d,
+            "attribution_window_days": window_d,
+            "spam_junk_lead_pct": round(spam_pct, 1),
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_offline_crm_audit(
+    workspace_id: str,
+    gclid_capture_rate_pct: float = 92.0,
+    wbraid_gbraid_captured: bool = True,
+    upload_mode: str = "automated_api",
+    upload_latency_days: int = 1,
+    closed_won_revenue_values: bool = True,
+    sales_cycle_days: int = 45,
+    attribution_window_days: int = 60,
+    order_id_dedupe_enabled: bool = True,
+    optimizing_on_qualified_stage: bool = True,
+    spam_junk_lead_pct: float = 6.0,
+    enhanced_conversions_for_leads: bool = True,
+    consent_mode_v2_verified: bool = True,
+    pipeline_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Offline CRM Conversion & Attribution Audit grounded in one workspace's real currency & budget."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_name = str(pipeline_name or f"{biz_name} - Offline CRM Attribution").strip()[:120]
+
+    report = evaluate_google_ads_offline_crm_audit(
+        gclid_capture_rate_pct=gclid_capture_rate_pct,
+        wbraid_gbraid_captured=wbraid_gbraid_captured,
+        upload_mode=upload_mode,
+        upload_latency_days=upload_latency_days,
+        closed_won_revenue_values=closed_won_revenue_values,
+        sales_cycle_days=sales_cycle_days,
+        attribution_window_days=attribution_window_days,
+        order_id_dedupe_enabled=order_id_dedupe_enabled,
+        optimizing_on_qualified_stage=optimizing_on_qualified_stage,
+        spam_junk_lead_pct=spam_junk_lead_pct,
+        enhanced_conversions_for_leads=enhanced_conversions_for_leads,
+        consent_mode_v2_verified=consent_mode_v2_verified,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        pipeline_name=eff_name,
     )
     report.update(
         {

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.74"
+API_VERSION = "5.75"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -216,6 +216,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Remarketing, Customer Match & Audience Hygiene Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Audience & Customer Match audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/offline-crm-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "Public zero-login Google Ads Offline CRM Conversion & Multi-Touch Attribution Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Offline CRM & Attribution audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -794,6 +801,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "94th OpenAPI Route: Run a secret-free Google Ads Remarketing, Customer Match & Audience Hygiene Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace audience & remarketing audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/offline-crm-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "96th OpenAPI Route: Run a secret-free Google Ads Offline CRM Conversion & Multi-Touch Attribution Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace offline CRM attribution audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

@@ -88,6 +88,7 @@ from database.db import (
     evaluate_google_ads_audience_audit,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_conversion_health,
+    evaluate_google_ads_offline_crm_audit,
     evaluate_google_ads_pmax_audit,
     evaluate_google_ads_quality_score,
     evaluate_google_ads_schedule_geo,
@@ -133,6 +134,7 @@ from database.db import (
     run_workspace_bid_strategy_audit,
     run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
+    run_workspace_offline_crm_audit,
     run_workspace_pmax_audit,
     run_workspace_quality_score_audit,
     run_workspace_schedule_geo_audit,
@@ -200,6 +202,8 @@ from utils.exports import (
     build_youtube_guard_html,
     build_audience_audit_csv,
     build_audience_audit_html,
+    build_offline_crm_audit_csv,
+    build_offline_crm_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -708,6 +712,42 @@ class WorkspaceAudienceAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicOfflineCrmAuditRequest(BaseModel):
+    gclid_capture_rate_pct: float = Field(default=42.0, ge=0.0, le=100.0)
+    wbraid_gbraid_captured: bool = Field(default=False)
+    upload_mode: str = Field(default="manual_csv", max_length=24)
+    upload_latency_days: int = Field(default=21, ge=0, le=180)
+    closed_won_revenue_values: bool = Field(default=False)
+    sales_cycle_days: int = Field(default=45, ge=1, le=365)
+    attribution_window_days: int = Field(default=30, ge=1, le=90)
+    order_id_dedupe_enabled: bool = Field(default=False)
+    optimizing_on_qualified_stage: bool = Field(default=False)
+    spam_junk_lead_pct: float = Field(default=34.0, ge=0.0, le=90.0)
+    enhanced_conversions_for_leads: bool = Field(default=False)
+    consent_mode_v2_verified: bool = Field(default=False)
+    monthly_ad_spend: float = Field(default=5000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    pipeline_name: str = Field(default="B2B Lead-to-Revenue Pipeline", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceOfflineCrmAuditRequest(BaseModel):
+    gclid_capture_rate_pct: float = Field(default=92.0, ge=0.0, le=100.0)
+    wbraid_gbraid_captured: bool = Field(default=True)
+    upload_mode: str = Field(default="automated_api", max_length=24)
+    upload_latency_days: int = Field(default=1, ge=0, le=180)
+    closed_won_revenue_values: bool = Field(default=True)
+    sales_cycle_days: int = Field(default=45, ge=1, le=365)
+    attribution_window_days: int = Field(default=60, ge=1, le=90)
+    order_id_dedupe_enabled: bool = Field(default=True)
+    optimizing_on_qualified_stage: bool = Field(default=True)
+    spam_junk_lead_pct: float = Field(default=6.0, ge=0.0, le=90.0)
+    enhanced_conversions_for_leads: bool = Field(default=True)
+    consent_mode_v2_verified: bool = Field(default=True)
+    pipeline_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1148,6 +1188,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "shopping_feed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/shopping-audit.html",
                 "youtube_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/youtube-guard.html",
                 "audience_hygiene_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html",
+                "offline_crm_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -3063,6 +3104,143 @@ async def workspace_audience_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "audience_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_offline_crm_auditor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Offline CRM Conversion & Multi-Touch Attribution Auditor (95th OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicOfflineCrmAuditRequest(**body)
+        report = evaluate_google_ads_offline_crm_audit(
+            gclid_capture_rate_pct=req.gclid_capture_rate_pct,
+            wbraid_gbraid_captured=req.wbraid_gbraid_captured,
+            upload_mode=req.upload_mode,
+            upload_latency_days=req.upload_latency_days,
+            closed_won_revenue_values=req.closed_won_revenue_values,
+            sales_cycle_days=req.sales_cycle_days,
+            attribution_window_days=req.attribution_window_days,
+            order_id_dedupe_enabled=req.order_id_dedupe_enabled,
+            optimizing_on_qualified_stage=req.optimizing_on_qualified_stage,
+            spam_junk_lead_pct=req.spam_junk_lead_pct,
+            enhanced_conversions_for_leads=req.enhanced_conversions_for_leads,
+            consent_mode_v2_verified=req.consent_mode_v2_verified,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            pipeline_name=req.pipeline_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_offline_crm_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_offline_crm_audit_csv(report)
+    slug = safe_export_slug(report.get("pipeline_name") or "offline-crm-audit")
+    filename = f"{slug}-offline-crm-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-offline-crm-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "offline_crm_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_offline_crm_audit_post(request: Request) -> Response:
+    """96th OpenAPI Route: secret-free Google Ads Offline CRM Conversion & Multi-Touch Attribution Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceOfflineCrmAuditRequest(**body)
+        report = run_workspace_offline_crm_audit(
+            workspace_id=wid,
+            gclid_capture_rate_pct=req.gclid_capture_rate_pct,
+            wbraid_gbraid_captured=req.wbraid_gbraid_captured,
+            upload_mode=req.upload_mode,
+            upload_latency_days=req.upload_latency_days,
+            closed_won_revenue_values=req.closed_won_revenue_values,
+            sales_cycle_days=req.sales_cycle_days,
+            attribution_window_days=req.attribution_window_days,
+            order_id_dedupe_enabled=req.order_id_dedupe_enabled,
+            optimizing_on_qualified_stage=req.optimizing_on_qualified_stage,
+            spam_junk_lead_pct=req.spam_junk_lead_pct,
+            enhanced_conversions_for_leads=req.enhanced_conversions_for_leads,
+            consent_mode_v2_verified=req.consent_mode_v2_verified,
+            pipeline_name=req.pipeline_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_offline_crm_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_offline_crm_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-offline-crm-audit.html"
+    log_activity(
+        "WORKSPACE_OFFLINE_CRM_AUDIT",
+        {
+            "workspace_id": wid,
+            "attribution_score": report["attribution_score"],
+            "attribution_grade": report["attribution_grade"],
+            "attribution_tier": report["attribution_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-offline-crm-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "offline_crm_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -5225,6 +5403,7 @@ routes = [
     Route("/tools/shopping-feed-auditor", public_shopping_feed_auditor_post, methods=["POST"]),
     Route("/tools/youtube-placement-auditor", public_youtube_placement_auditor_post, methods=["POST"]),
     Route("/tools/audience-auditor", public_audience_auditor_post, methods=["POST"]),
+    Route("/tools/offline-crm-auditor", public_offline_crm_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -5301,6 +5480,7 @@ routes = [
     Route("/workspaces/{workspace_id}/shopping-feed-audit", workspace_shopping_feed_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/youtube-placement-audit", workspace_youtube_placement_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/audience-audit", workspace_audience_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/offline-crm-audit", workspace_offline_crm_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
