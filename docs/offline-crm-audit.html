@@ -52,7 +52,7 @@
   </script>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .crm-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; }
+    .crm-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
     .crm-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
     .crm-field input, .crm-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
     .crm-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
@@ -112,7 +112,7 @@
       <div class="crm-grid">
         <div class="crm-field">
           <label for="crmPipeline">Pipeline / Campaign Name</label>
-          <input id="crmPipeline" type="text" value="CloudOps B2B — Lead-to-Revenue" maxlength="120" />
+          <input id="crmPipeline" type="text" value="CloudOps B2B Pipeline" maxlength="120" />
         </div>
         <div class="crm-field">
           <label for="crmAgency">Agency / Prepared By</label>
@@ -231,7 +231,7 @@
     const CRM_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
     const CRM_PRESETS = {
       blind_b2b_us: {
-        pipeline_name: "CloudOps B2B — Lead-to-Revenue",
+        pipeline_name: "CloudOps B2B Pipeline",
         currency: "USD",
         monthly_ad_spend: 7000,
         gclid_capture_rate_pct: 42,
@@ -581,7 +581,8 @@
 
         document.getElementById("crmPillarsBody").innerHTML = latestReport.pillars.map(p => {
           const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
-          return "<tr><td>" + crmEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + crmEscHtml(p.status) + "</td><td>" + crmEscHtml(p.detail) + "</td></tr>";
+          const cleanDetail = String(p.detail || "").replace(/`/g, "");
+          return "<tr><td>" + crmEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + crmEscHtml(p.status) + "</td><td>" + crmEscHtml(cleanDetail) + "</td></tr>";
         }).join("");
 
         document.getElementById("crmFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + crmEscHtml(fx) + "</li>").join("");

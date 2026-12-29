@@ -87,6 +87,7 @@ from database.db import (
     evaluate_google_ads_assets,
     evaluate_google_ads_audience_audit,
     evaluate_google_ads_bid_strategy,
+    evaluate_google_ads_broad_match_audit,
     evaluate_google_ads_conversion_health,
     evaluate_google_ads_offline_crm_audit,
     evaluate_google_ads_pmax_audit,
@@ -132,6 +133,7 @@ from database.db import (
     run_workspace_assets_audit,
     run_workspace_audience_audit,
     run_workspace_bid_strategy_audit,
+    run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
@@ -204,6 +206,8 @@ from utils.exports import (
     build_audience_audit_html,
     build_offline_crm_audit_csv,
     build_offline_crm_audit_html,
+    build_broad_match_audit_csv,
+    build_broad_match_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -748,6 +752,35 @@ class WorkspaceOfflineCrmAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicBroadMatchAuditRequest(BaseModel):
+    broad_match_spend_pct: float = Field(default=65.0, ge=0.0, le=100.0)
+    bid_strategy: str = Field(default="manual_cpc", max_length=24)
+    close_variant_bleed_pct: float = Field(default=28.0, ge=0.0, le=80.0)
+    account_negatives_count: int = Field(default=8, ge=0, le=50000)
+    search_terms_review_days: int = Field(default=30, ge=0, le=365)
+    brand_exclusions_applied: bool = Field(default=False)
+    monthly_conversions: int = Field(default=12, ge=0, le=1000000)
+    competitor_terms_leaking: bool = Field(default=True)
+    exact_phrase_core_isolated: bool = Field(default=False)
+    monthly_ad_spend: float = Field(default=5000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Core Search Match Types", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceBroadMatchAuditRequest(BaseModel):
+    broad_match_spend_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    bid_strategy: str = Field(default="value_based_troas", max_length=24)
+    close_variant_bleed_pct: float = Field(default=3.0, ge=0.0, le=80.0)
+    search_terms_review_days: int = Field(default=5, ge=0, le=365)
+    brand_exclusions_applied: bool = Field(default=True)
+    monthly_conversions: int = Field(default=42, ge=0, le=1000000)
+    competitor_terms_leaking: bool = Field(default=False)
+    exact_phrase_core_isolated: bool = Field(default=True)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1189,6 +1222,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "youtube_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/youtube-guard.html",
                 "audience_hygiene_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html",
                 "offline_crm_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html",
+                "broad_match_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -3241,6 +3275,136 @@ async def workspace_offline_crm_audit_post(request: Request) -> Response:
             "workspace_id": wid,
             "filename": filename,
             "offline_crm_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
+async def public_broad_match_auditor_post(request: Request) -> Response:
+    """Public CORS-enabled zero-login Google Ads Broad Match & Close-Variant Waste Auditor (97th OpenAPI route, ?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicBroadMatchAuditRequest(**body)
+        report = evaluate_google_ads_broad_match_audit(
+            broad_match_spend_pct=req.broad_match_spend_pct,
+            bid_strategy=req.bid_strategy,
+            close_variant_bleed_pct=req.close_variant_bleed_pct,
+            account_negatives_count=req.account_negatives_count,
+            search_terms_review_days=req.search_terms_review_days,
+            brand_exclusions_applied=req.brand_exclusions_applied,
+            monthly_conversions=req.monthly_conversions,
+            competitor_terms_leaking=req.competitor_terms_leaking,
+            exact_phrase_core_isolated=req.exact_phrase_core_isolated,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_broad_match_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_broad_match_audit_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "broad-match-audit")
+    filename = f"{slug}-broad-match-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-broad-match-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "broad_match_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_broad_match_audit_post(request: Request) -> Response:
+    """98th OpenAPI Route: secret-free Google Ads Broad Match & Close-Variant Waste Audit grounded in one workspace's real saved negatives (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceBroadMatchAuditRequest(**body)
+        report = run_workspace_broad_match_audit(
+            workspace_id=wid,
+            broad_match_spend_pct=req.broad_match_spend_pct,
+            bid_strategy=req.bid_strategy,
+            close_variant_bleed_pct=req.close_variant_bleed_pct,
+            search_terms_review_days=req.search_terms_review_days,
+            brand_exclusions_applied=req.brand_exclusions_applied,
+            monthly_conversions=req.monthly_conversions,
+            competitor_terms_leaking=req.competitor_terms_leaking,
+            exact_phrase_core_isolated=req.exact_phrase_core_isolated,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_broad_match_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_broad_match_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-broad-match-audit.html"
+    log_activity(
+        "WORKSPACE_BROAD_MATCH_AUDIT",
+        {
+            "workspace_id": wid,
+            "match_score": report["match_score"],
+            "match_grade": report["match_grade"],
+            "match_control_tier": report["match_control_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-broad-match-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "broad_match_audit": report,
             "html": html_doc,
             "csv": csv_doc,
         },
@@ -5404,6 +5568,7 @@ routes = [
     Route("/tools/youtube-placement-auditor", public_youtube_placement_auditor_post, methods=["POST"]),
     Route("/tools/audience-auditor", public_audience_auditor_post, methods=["POST"]),
     Route("/tools/offline-crm-auditor", public_offline_crm_auditor_post, methods=["POST"]),
+    Route("/tools/broad-match-auditor", public_broad_match_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -5481,6 +5646,7 @@ routes = [
     Route("/workspaces/{workspace_id}/youtube-placement-audit", workspace_youtube_placement_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/audience-audit", workspace_audience_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/offline-crm-audit", workspace_offline_crm_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/broad-match-audit", workspace_broad_match_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

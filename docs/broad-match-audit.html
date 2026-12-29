@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Broad Match &amp; Close-Variant Waste Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop bleeding Google Ads spend on unguarded Broad Match and loose Exact close variants. Audit Smart Bidding gates, negative depth, weekly review cadence, brand isolation, and conversion volume free across USD, GBP, EUR, and INR — plus export a PAUSED Guardrail CSV." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html" />
+  <meta property="og:title" content="Google Ads Broad Match &amp; Close-Variant Waste Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit Broad Match spend ratio, close-variant bleed, negative keyword depth, and Search Terms cadence free in 30 seconds." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Broad Match & Close-Variant Waste Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html",
+        "description": "Free zero-login Google Ads Broad Match and Close-Variant auditor scoring Smart Bidding readiness, close-variant bleed, negative library depth, Search Terms review cadence, brand exclusions, and 30+ monthly conversion density gates with PAUSED-Review CSV and printable HTML/PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When is it actually safe to run Broad Match keywords in Google Ads?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Broad Match should only run when paired with value-based Smart Bidding (tROAS or tCPA), clean offline or revenue conversion signals, 30+ conversions per month, a 60+ negative keyword list, Brand Exclusions, and weekly Search Terms reviews."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do Exact Match Google Ads still show irrelevant search terms?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Modern Google Ads Exact Match includes close variants based on implied intent, allowing loose synonyms and even competitor terms to trigger ads. Adding exact-match negative keywords weekly plugs this drift."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .bm-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .bm-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .bm-field input, .bm-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .bm-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .bm-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .bm-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .bm-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .bm-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .bm-banner.bm-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .bm-banner.bm-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .bm-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .bm-table th, .bm-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .bm-table th { color:#94a3b8; background:#091120; }
+    .bm-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .bm-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .bm-md { width:100%; min-height:145px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="broad-match-audit.html" class="active">Broad Match Auditor</a>
+        <a href="offline-crm-audit.html">Offline CRM Auditor</a>
+        <a href="audience-audit.html">Audience Auditor</a>
+        <a href="youtube-guard.html">YouTube Guard</a>
+        <a href="shopping-audit.html">Shopping Feed Auditor</a>
+        <a href="pmax-audit.html">PMax Auditor</a>
+        <a href="conflicts.html">Conflict Detector</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">43rd Free SEO Page · 98 OpenAPI Routes · 860 CI Tests · Zero Login</span>
+      <h1>Google Ads Broad Match &amp; Close-Variant Waste Auditor</h1>
+      <p class="hero-sub">
+        Stop burning Search budget on <strong>unguarded Broad Match</strong> and <strong>loose Exact close variants</strong>. Audit
+        <strong>Smart Bidding gates</strong>, <strong>negative shield depth</strong>, <strong>Search Terms review cadence</strong>,
+        and <strong>30+ conv/mo signal density</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + printable white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Broad match presets">
+        <button type="button" class="bm-preset-btn active" data-bm-preset="runaway_broad_us">Preset: Runaway Broad Bleed (USD)</button>
+        <button type="button" class="bm-preset-btn" data-bm-preset="uk_phrase_partial">Preset: UK Phrase Partial Shield (GBP)</button>
+        <button type="button" class="bm-preset-btn" data-bm-preset="locked_exact_in">Preset: Tight Exact/Phrase Lock (A+ · INR)</button>
+      </div>
+
+      <div class="bm-grid">
+        <div class="bm-field">
+          <label for="bmCampaign">Campaign Name</label>
+          <input id="bmCampaign" type="text" value="DentalCore Search Broad" maxlength="120" />
+        </div>
+        <div class="bm-field">
+          <label for="bmAgency">Agency / Prepared By</label>
+          <input id="bmAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="bm-field">
+          <label for="bmCurrency">Currency</label>
+          <select id="bmCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="bm-field">
+          <label for="bmSpend">Monthly Ad Spend</label>
+          <input id="bmSpend" type="number" min="100" step="100" value="5000" />
+        </div>
+        <div class="bm-field">
+          <label for="bmBroadPct">Broad Match Spend (%)</label>
+          <input id="bmBroadPct" type="number" min="0" max="100" step="1" value="65" />
+        </div>
+        <div class="bm-field">
+          <label for="bmBid">Bid Strategy</label>
+          <select id="bmBid">
+            <option value="manual_cpc">Manual CPC</option>
+            <option value="max_clicks">Maximize Clicks</option>
+            <option value="target_cpa">Target CPA (Smart)</option>
+            <option value="value_based_troas">Value-Based tROAS</option>
+          </select>
+        </div>
+        <div class="bm-field">
+          <label for="bmCvBleed">Close-Variant Bleed (%)</label>
+          <input id="bmCvBleed" type="number" min="0" max="80" step="1" value="28" />
+        </div>
+        <div class="bm-field">
+          <label for="bmNegs">Shared Negatives Count</label>
+          <input id="bmNegs" type="number" min="0" max="50000" value="8" />
+        </div>
+        <div class="bm-field">
+          <label for="bmReviewDays">Days Since Term Audit</label>
+          <input id="bmReviewDays" type="number" min="0" max="365" value="30" />
+        </div>
+        <div class="bm-field">
+          <label for="bmConvs">Monthly Conversions</label>
+          <input id="bmConvs" type="number" min="0" max="1000000" value="12" />
+        </div>
+      </div>
+
+      <div class="bm-checks">
+        <label><input id="bmBrandExcl" type="checkbox" /> Brand Exclusions Applied to Broad</label>
+        <label><input id="bmIsolated" type="checkbox" /> Exact &amp; Phrase Core Isolated</label>
+        <label><input id="bmCompLeak" type="checkbox" checked /> Competitor Queries Leaking</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="bmRunBtn">Run 6-Pillar Broad Match Audit</button>
+        <button type="button" class="btn-outline" id="bmCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="bmPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="bmCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="bmApiVerifyBtn">Verify via Live 98-Route REST API</button>
+      </div>
+      <div id="bmStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="bmResultsCard">
+      <div id="bmBanner" class="bm-banner">
+        <div>
+          <strong id="bmGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (19/100) — RUNAWAY BROAD MATCH BLEED</strong>
+          <div id="bmSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Match Guardrails Locked</div>
+        </div>
+        <div id="bmTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Control: Runaway Broad Bleed</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Broad Spend &amp; Drift</span><strong id="bmKpiDrift" class="roi-cyan">65.0% Broad · 28.0% Drift</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="bmKpiWaste" class="roi-green">$2,900/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="bmKpiAnnual" class="roi-cyan">$34,800/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="bmKpiCap" class="roi-green">$164.47/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Match-Type &amp; Close-Variant Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="bm-table">
+          <thead><tr><th>Match Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="bmPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Remediation Checklist</h2>
+      <ul id="bmFixesList" class="bm-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="bmMdBox" class="bm-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Enforce Hard Caps &amp; PAUSED-First Governance Automatically</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 43 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="conflicts.html" class="btn-outline">Check Negative Conflicts</a>
+        <a href="offline-crm-audit.html" class="btn-outline">Audit Offline CRM Loop</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 98 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BM_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const BM_PRESETS = {
+      runaway_broad_us: {
+        campaign_name: "DentalCore Search Broad",
+        currency: "USD",
+        monthly_ad_spend: 5000,
+        broad_match_spend_pct: 65,
+        bid_strategy: "manual_cpc",
+        close_variant_bleed_pct: 28,
+        account_negatives_count: 8,
+        search_terms_review_days: 30,
+        monthly_conversions: 12,
+        brand_exclusions_applied: false,
+        exact_phrase_core_isolated: false,
+        competitor_terms_leaking: true
+      },
+      uk_phrase_partial: {
+        campaign_name: "LondonClinic Phrase Core",
+        currency: "GBP",
+        monthly_ad_spend: 3800,
+        broad_match_spend_pct: 20,
+        bid_strategy: "target_cpa",
+        close_variant_bleed_pct: 12,
+        account_negatives_count: 35,
+        search_terms_review_days: 12,
+        monthly_conversions: 24,
+        brand_exclusions_applied: true,
+        exact_phrase_core_isolated: false,
+        competitor_terms_leaking: false
+      },
+      locked_exact_in: {
+        campaign_name: "SaaSStack Exact Core",
+        currency: "INR",
+        monthly_ad_spend: 260000,
+        broad_match_spend_pct: 0,
+        bid_strategy: "value_based_troas",
+        close_variant_bleed_pct: 2,
+        account_negatives_count: 145,
+        search_terms_review_days: 4,
+        monthly_conversions: 58,
+        brand_exclusions_applied: true,
+        exact_phrase_core_isolated: true,
+        competitor_terms_leaking: false
+      }
+    };
+
+    function bmEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function bmSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateBroadMatchAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!BM_SYMS[cur]) cur = "USD";
+      const sym = BM_SYMS[cur];
+
+      const allowedBids = ["value_based_troas", "target_cpa", "manual_cpc", "max_clicks"];
+      let bidStr = String(cfg.bid_strategy || "manual_cpc").trim().toLowerCase();
+      if (allowedBids.indexOf(bidStr) === -1) bidStr = "manual_cpc";
+
+      const broadPct = Math.max(0, Math.min(100, Number(cfg.broad_match_spend_pct || 0)));
+      const cvBleed = Math.max(0, Math.min(80, Number(cfg.close_variant_bleed_pct || 0)));
+      const negCnt = Math.max(0, Math.min(50000, Math.round(Number(cfg.account_negatives_count || 0))));
+      const revDays = Math.max(0, Math.min(365, Math.round(Number(cfg.search_terms_review_days || 0))));
+      const convsM = Math.max(0, Math.min(1000000, Math.round(Number(cfg.monthly_conversions || 0))));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 5000));
+
+      const brandExcl = Boolean(cfg.brand_exclusions_applied);
+      const isolated = Boolean(cfg.exact_phrase_core_isolated);
+      const compLeak = Boolean(cfg.competitor_terms_leaking);
+      const campName = String(cfg.campaign_name || "Core Search Match Types").trim().slice(0, 120) || "Core Search Match Types";
+
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Broad Match Ratio & Smart Bidding Gate
+      const smartBid = (bidStr === "value_based_troas" || bidStr === "target_cpa");
+      let p1Score = 25, p1Status = "PASS", p1Detail = "";
+      if (broadPct === 0 || (smartBid && convsM >= 30)) {
+        p1Detail = broadPct === 0
+          ? "Zero unguarded Broad Match spend — tight Exact/Phrase control active."
+          : "Broad Match (" + broadPct.toFixed(1) + "%) is paired with " + bidStr + " and " + convsM + " conv/mo — safe auction-time bidding.";
+      } else if (broadPct <= 25 && smartBid) {
+        p1Score = 16; p1Status = "WARN";
+        p1Detail = "Limited Broad Match (" + broadPct.toFixed(1) + "%) with " + bidStr + ", but volume (" + convsM + " conv/mo) is below the 30+ threshold.";
+        fixes.push("Cap Broad Match test spend at <=15% until the campaign clears 30+ conversions/mo cleanly.");
+        csvRows.push({ rule_type: "Broad Match Cap", target: "Broad Match Keywords", scope: "Search Campaign", action: "Cap broad spend <=15% while at " + convsM + " conv/mo" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL: " + broadPct.toFixed(1) + "% Broad Match running on " + bidStr + " with " + convsM + " conv/mo — massive irrelevant query drift!";
+        fixes.push("Pause unguarded Broad Match keywords (" + broadPct.toFixed(1) + "% of spend) and move core buyer queries into [Exact] & \"Phrase\" until Smart Bidding hits 30+ conv/mo.");
+        csvRows.push({ rule_type: "CRITICAL Broad Stop", target: "Unguarded Broad Match", scope: "Search Campaign", action: "Pause Broad (" + Math.round(broadPct) + "%) on " + bidStr + " & switch to Exact/Phrase" });
+        rawWaste += Math.min(0.22, (broadPct / 100) * 0.30 + (!smartBid ? 0.06 : 0));
+      }
+      pillars.push({ pillar: "Broad Match Ratio & Smart Bidding Gate", score: p1Score, max_score: 25, status: p1Status, detail: p1Detail });
+
+      // 2. Close-Variant Shield
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (cvBleed <= 5 && !compLeak) {
+        p2Detail = "Tight close-variant hygiene (" + cvBleed.toFixed(1) + "% bleed) with competitor leak queries blocked.";
+      } else if (cvBleed <= 15) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Moderate close-variant drift (" + cvBleed.toFixed(1) + "% of Exact/Phrase spend leaking to loose meanings).";
+        fixes.push("Add exact-match negative blockers for off-intent close variants draining " + cvBleed.toFixed(1) + "% of budget.");
+        csvRows.push({ rule_type: "Close-Variant Negative", target: "Loose Variant Queries", scope: "Ad Group", action: "Negate loose variants leaking " + cvBleed.toFixed(1) + "% spend" });
+        rawWaste += Math.min(0.16, (cvBleed / 100) * 0.65);
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "HEAVY CLOSE-VARIANT BLEED: " + cvBleed.toFixed(1) + "% spend diverted to loose synonyms" + (compLeak ? " & competitor brand queries!" : "!");
+        fixes.push("Mine Search Terms report by Match Type = Exact (close variant) and block loose competitor/DIY triggers leaking " + cvBleed.toFixed(1) + "%.");
+        csvRows.push({ rule_type: "CRITICAL Variant Block", target: "Close Variants & Competitor Drift", scope: "Campaign", action: "Add [Exact] negatives for " + cvBleed.toFixed(1) + "% variant bleed" });
+        rawWaste += Math.min(0.16, (cvBleed / 100) * 0.65 + (compLeak ? 0.04 : 0));
+      }
+      pillars.push({ pillar: "Close-Variant & Competitor Drift Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Negative depth
+      let p3Score = 15, p3Status = "PASS", p3Detail = "";
+      if (negCnt >= 60) {
+        p3Detail = "Deep negative keyword shield (" + negCnt.toLocaleString() + " blockers) absorbing informational, job & free-bie drift.";
+      } else if (negCnt >= 25) {
+        p3Score = 9; p3Status = "WARN";
+        p3Detail = "Partial negative library (" + negCnt.toLocaleString() + " blockers) — expand above 60+ to guard Broad & Phrase close variants.";
+        fixes.push("Grow shared negative keyword list from " + negCnt + " to 60+ high-waste blockers (free, jobs, diy, course, login, pdf, salary).");
+        csvRows.push({ rule_type: "Negative Depth", target: "Shared Negative List", scope: "Account", action: "Expand negatives " + negCnt + " -> 60+ blockers" });
+        rawWaste += 0.04;
+      } else {
+        p3Score = 3; p3Status = "FAIL";
+        p3Detail = "Thin negative shield (" + negCnt + " blockers) — Broad & close-variant queries have almost zero guardrails.";
+        fixes.push("Import a 60+ starter negative pack (jobs, free, reddit, tutorial, login, template, torrent, cheap) before enabling spend.");
+        csvRows.push({ rule_type: "CRITICAL Negative Pack", target: "Thin Negative Library", scope: "Account", action: "Attach 60+ blockers (currently " + negCnt + ")" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Negative Keyword Shield Depth", score: p3Score, max_score: 15, status: p3Status, detail: p3Detail });
+
+      // 4. Review cadence
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (revDays <= 7) {
+        p4Detail = "Disciplined " + revDays + "-day Search Terms review cadence stops runaway variant leaks early.";
+      } else if (revDays <= 14) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Search Terms reviewed every " + revDays + "d — tighten to weekly (<=7d) whenever Broad/Phrase is active.";
+        fixes.push("Move Search Terms negative harvesting from " + revDays + "d to a strict 7-day cadence under PAUSED review.");
+        csvRows.push({ rule_type: "Review Cadence", target: "Search Terms Audit", scope: "Operations", action: "Tighten query review " + revDays + "d -> <=7d" });
+        rawWaste += 0.03;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "BLIND DRIFT: " + revDays + " days since last Search Terms review — close variants quietly compound waste for weeks.";
+        fixes.push("Set a weekly (<=7d) Search Terms review & negative harvesting workflow (currently " + revDays + "d stale).");
+        csvRows.push({ rule_type: "CRITICAL Audit Cadence", target: "Stale Search Terms Log", scope: "Operations", action: "Audit & harvest waste weekly (" + revDays + "d -> 7d)" });
+        rawWaste += 0.07;
+      }
+      pillars.push({ pillar: "Search Terms Harvesting Cadence", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Brand & Core Isolation
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (brandExcl && isolated) {
+        p5Detail = "Brand searches excluded from Broad/non-brand and Exact/Phrase winners isolated in dedicated ad groups.";
+      } else if (brandExcl || isolated) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial isolation (Brand excluded: " + brandExcl + ", Exact/Phrase core isolated: " + isolated + ").";
+        fixes.push("Apply Brand Exclusions to non-brand Broad Match AND isolate top Exact/Phrase winners from Broad experiments.");
+        csvRows.push({ rule_type: "Match-Type Isolation", target: "Brand + Exact/Phrase Split", scope: "Campaign", action: "Exclude brand & split winning Exact/Phrase keywords" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "Broad Match mixed with Exact/Phrase winners & zero Brand exclusions — cannibalizing cheap branded clicks.";
+        fixes.push("Separate Exact/Phrase non-brand winners into a dedicated campaign and apply a Brand Exclusion List to Broad Match.");
+        csvRows.push({ rule_type: "CRITICAL Isolation", target: "Mixed Broad + Brand Traffic", scope: "Campaign", action: "Apply Brand Exclusions & separate Broad vs. Exact" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Brand Exclusion & Core Match Isolation", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Conversion Volume Gate
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (convsM >= 30) {
+        p6Detail = "Healthy " + convsM + " conversions/mo gives Google's matching engine sufficient signal density.";
+      } else if (convsM >= 15) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Borderline " + convsM + " conv/mo — stick primarily to Exact/Phrase until reaching 30+ conv/mo.";
+        fixes.push("Hold Broad Match expansion until conversion volume crosses 30+/mo (currently " + convsM + "/mo).");
+        csvRows.push({ rule_type: "Signal Volume Gate", target: "Monthly Conversions", scope: "Bidding", action: "Favor Exact/Phrase until 30+ conv/mo (at " + convsM + ")" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "Low signal density (" + convsM + " conv/mo) — Broad Match cannot distinguish buyers from noise at this volume.";
+        fixes.push("Restrict campaign to high-intent Exact & Phrase matches until exceeding 30 conversions/mo (currently " + convsM + "/mo).");
+        csvRows.push({ rule_type: "Volume Guardrail", target: "Low Conversion Density", scope: "Bidding", action: "Lock Exact/Phrase only at " + convsM + " conv/mo" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Conversion Density Gate (>=30/mo)", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Broad Match & Close-Variant guardrails locked — keep Search Terms harvesting weekly under PAUSED-first negative additions.");
+        csvRows.push({ rule_type: "Weekly Match Hygiene", target: "Close Variants & Negatives", scope: "Campaign", action: "Maintain <=7d review & 60+ shared negatives" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "RUNAWAY BROAD MATCH BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "MATCH TYPES LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "TIGHT QUERY CONTROL"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR VARIANT LEAKS"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "BROAD MATCH DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HEAVY VARIANT WASTE"; }
+
+      const tier = score >= 88 ? "Tight Exact/Phrase Shield" : (score >= 65 ? "Controlled Variant Drift" : "Runaway Broad Bleed");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        match_score: score,
+        match_grade: grade,
+        status_label: statusLabel,
+        match_control_tier: tier,
+        summary: {
+          broad_match_spend_pct: broadPct,
+          bid_strategy: bidStr,
+          close_variant_bleed_pct: cvBleed,
+          account_negatives_count: negCnt,
+          search_terms_review_days: revDays,
+          monthly_conversions: convsM,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildBroadMatchCsv(report) {
+      const lines = ["Campaign,Rule Type,Match / Query Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          bmSafeCsvCell(report.campaign_name),
+          bmSafeCsvCell(r.rule_type),
+          bmSafeCsvCell(r.target),
+          bmSafeCsvCell(r.scope),
+          bmSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildBroadMatchMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Broad Match & Close-Variant Waste Audit — " + report.campaign_name,
+        "",
+        "- **Match-Type Guardrail Score:** " + report.match_score + "/100 (Grade **" + report.match_grade + "** — " + report.status_label + ")",
+        "- **Query Control Tier:** " + report.match_control_tier,
+        "- **Broad Match & Bidding:** " + s.broad_match_spend_pct.toFixed(1) + "% broad on " + s.bid_strategy + " (" + s.monthly_conversions + " conv/mo)",
+        "- **Close-Variant Bleed & Negatives:** " + s.close_variant_bleed_pct.toFixed(1) + "% drift · " + s.account_negatives_count.toLocaleString() + " negative blockers",
+        "- **Estimated Reclaimable Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Match-Type & Close-Variant Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Remediation Checklist");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildBroadMatchPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = bmEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + bmEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + bmEscHtml(p.status) + "</strong></td><td>" + bmEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + bmEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Broad Match Audit — " + bmEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Broad Match &amp; Close-Variant Audit</h1><p><strong>Campaign:</strong> " + bmEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + bmEscHtml(report.match_grade) + " (" + report.match_score + "/100) · <strong>Tier:</strong> " + bmEscHtml(report.match_control_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Broad Spend & Drift</div><strong>" + s.broad_match_spend_pct.toFixed(1) + "% · " + s.close_variant_bleed_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + bmEscHtml(report.symbol) + s.estimated_monthly_waste.toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + bmEscHtml(report.symbol) + s.estimated_annual_waste.toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + bmEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("bmCampaign").value,
+        agency_name: document.getElementById("bmAgency").value || "StrataMark AI",
+        currency: document.getElementById("bmCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("bmSpend").value || 5000),
+        broad_match_spend_pct: Number(document.getElementById("bmBroadPct").value || 0),
+        bid_strategy: document.getElementById("bmBid").value,
+        close_variant_bleed_pct: Number(document.getElementById("bmCvBleed").value || 0),
+        account_negatives_count: Number(document.getElementById("bmNegs").value || 0),
+        search_terms_review_days: Number(document.getElementById("bmReviewDays").value || 0),
+        monthly_conversions: Number(document.getElementById("bmConvs").value || 0),
+        brand_exclusions_applied: document.getElementById("bmBrandExcl").checked,
+        exact_phrase_core_isolated: document.getElementById("bmIsolated").checked,
+        competitor_terms_leaking: document.getElementById("bmCompLeak").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateBroadMatchAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("bmBanner");
+        banner.className = "bm-banner" + (latestReport.match_score >= 85 ? "" : (latestReport.match_score >= 60 ? " bm-warn" : " bm-crit"));
+        document.getElementById("bmGradeText").textContent = "Grade: " + latestReport.match_grade + " (" + latestReport.match_score + "/100) — " + latestReport.status_label;
+        document.getElementById("bmSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Match Guardrails Locked";
+        const tierEl = document.getElementById("bmTierPill");
+        tierEl.textContent = "Control: " + latestReport.match_control_tier;
+        tierEl.style.color = latestReport.match_control_tier === "Tight Exact/Phrase Shield" ? "#6ee7b7" : (latestReport.match_control_tier === "Controlled Variant Drift" ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("bmKpiDrift").textContent = s.broad_match_spend_pct.toFixed(1) + "% Broad · " + s.close_variant_bleed_pct.toFixed(1) + "% Drift";
+        document.getElementById("bmKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("bmKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("bmKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("bmPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + bmEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + bmEscHtml(p.status) + "</td><td>" + bmEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("bmFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + bmEscHtml(fx) + "</li>").join("");
+        document.getElementById("bmMdBox").value = buildBroadMatchMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = BM_PRESETS[key];
+        if (!p) return;
+        document.getElementById("bmCampaign").value = p.campaign_name;
+        document.getElementById("bmCurrency").value = p.currency;
+        document.getElementById("bmSpend").value = p.monthly_ad_spend;
+        document.getElementById("bmBroadPct").value = p.broad_match_spend_pct;
+        document.getElementById("bmBid").value = p.bid_strategy;
+        document.getElementById("bmCvBleed").value = p.close_variant_bleed_pct;
+        document.getElementById("bmNegs").value = p.account_negatives_count;
+        document.getElementById("bmReviewDays").value = p.search_terms_review_days;
+        document.getElementById("bmConvs").value = p.monthly_conversions;
+        document.getElementById("bmBrandExcl").checked = p.brand_exclusions_applied;
+        document.getElementById("bmIsolated").checked = p.exact_phrase_core_isolated;
+        document.getElementById("bmCompLeak").checked = p.competitor_terms_leaking;
+        document.querySelectorAll("[data-bm-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-bm-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-bm-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-bm-preset")));
+      });
+      document.getElementById("bmRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("bmCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildBroadMatchCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "broad-match-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("bmPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildBroadMatchPrintHtml(latestReport, document.getElementById("bmAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("bmCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("bmMdBox").value);
+          document.getElementById("bmStatusMsg").textContent = "Copied Markdown Broad Match Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("bmStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("bmApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("bmStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/broad-match-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/broad-match-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.broad_match_audit) {
+            msg.textContent = "Live API v" + data.version + " verified: Grade " + data.broad_match_audit.match_grade + " (" + data.broad_match_audit.match_score + "/100) · Control: " + data.broad_match_audit.match_control_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("runaway_broad_us");
+    }
+  </script>
+</body>
+</html>

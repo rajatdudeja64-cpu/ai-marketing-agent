@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 42,
+            "seo_pages_count": 43,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 840,
+            "automated_ci_tests_count": 860,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -10343,6 +10343,296 @@ def run_workspace_offline_crm_audit(
         monthly_ad_spend=spend_m,
         currency=cur,
         pipeline_name=eff_name,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_BM_BID_STRATEGIES: tuple[str, ...] = ("value_based_troas", "target_cpa", "manual_cpc", "max_clicks")
+
+
+def evaluate_google_ads_broad_match_audit(
+    broad_match_spend_pct: float = 65.0,
+    bid_strategy: str = "manual_cpc",
+    close_variant_bleed_pct: float = 28.0,
+    account_negatives_count: int = 8,
+    search_terms_review_days: int = 30,
+    brand_exclusions_applied: bool = False,
+    monthly_conversions: int = 12,
+    competitor_terms_leaking: bool = True,
+    exact_phrase_core_isolated: bool = False,
+    monthly_ad_spend: float = 5000.0,
+    currency: str = "USD",
+    campaign_name: str = "Core Search Match Types",
+) -> dict:
+    """Deterministic Google Ads Broad Match & Close-Variant Waste Guardrail Auditor (Stage 5.76)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    b_str = str(bid_strategy or "manual_cpc").strip().lower()
+    if b_str not in SUPPORTED_BM_BID_STRATEGIES:
+        b_str = "manual_cpc"
+
+    broad_pct = max(0.0, min(100.0, float(broad_match_spend_pct or 0.0)))
+    cv_bleed = max(0.0, min(80.0, float(close_variant_bleed_pct or 0.0)))
+    neg_cnt = max(0, min(50000, int(account_negatives_count or 0)))
+    rev_days = max(0, min(365, int(search_terms_review_days or 0)))
+    convs_m = max(0, min(1000000, int(monthly_conversions or 0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 5000.0))
+    clean_camp = str(campaign_name or "Core Search Match Types").strip()[:120] or "Core Search Match Types"
+
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Broad Match Ratio & Smart Bidding Gate (25 pts)
+    smart_bid = b_str in ("value_based_troas", "target_cpa")
+    if broad_pct == 0.0 or (smart_bid and convs_m >= 30):
+        p1_score, p1_status = 25, "PASS"
+        p1_detail = (
+            "Zero unguarded Broad Match spend — tight Exact/Phrase control active."
+            if broad_pct == 0.0
+            else f"Broad Match ({broad_pct:.1f}%) is paired with {b_str} and {convs_m} conv/mo — safe auction-time bidding."
+        )
+    elif broad_pct <= 25.0 and smart_bid:
+        p1_score, p1_status = 16, "WARN"
+        p1_detail = f"Limited Broad Match ({broad_pct:.1f}%) with {b_str}, but volume ({convs_m} conv/mo) is below the 30+ threshold."
+        fixes.append(f"Cap Broad Match test spend at <=15% until the campaign clears 30+ conversions/mo cleanly.")
+        csv_rows.append({"rule_type": "Broad Match Cap", "target": "Broad Match Keywords", "scope": "Search Campaign", "action": f"Cap broad spend <=15% while at {convs_m} conv/mo"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL: {broad_pct:.1f}% Broad Match running on {b_str} with {convs_m} conv/mo — massive irrelevant query drift!"
+        fixes.append(f"Pause unguarded Broad Match keywords ({broad_pct:.1f}% of spend) and move core buyer queries into [Exact] & \"Phrase\" until Smart Bidding hits 30+ conv/mo.")
+        csv_rows.append({"rule_type": "CRITICAL Broad Stop", "target": "Unguarded Broad Match", "scope": "Search Campaign", "action": f"Pause Broad ({broad_pct:.0f}%) on {b_str} & switch to Exact/Phrase"})
+        raw_waste_ratio += min(0.22, (broad_pct / 100.0) * 0.30 + (0.06 if not smart_bid else 0.0))
+    pillars.append({"pillar": "Broad Match Ratio & Smart Bidding Gate", "score": p1_score, "max_score": 25, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Close-Variant & Loose Exact Bleed (20 pts)
+    if cv_bleed <= 5.0 and not competitor_terms_leaking:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Tight close-variant hygiene ({cv_bleed:.1f}% bleed) with competitor leak queries blocked."
+    elif cv_bleed <= 15.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Moderate close-variant drift ({cv_bleed:.1f}% of Exact/Phrase spend leaking to loose meanings)."
+        fixes.append(f"Add exact-match negative blockers for off-intent close variants draining {cv_bleed:.1f}% of budget.")
+        csv_rows.append({"rule_type": "Close-Variant Negative", "target": "Loose Variant Queries", "scope": "Ad Group", "action": f"Negate loose variants leaking {cv_bleed:.1f}% spend"})
+        raw_waste_ratio += min(0.16, (cv_bleed / 100.0) * 0.65)
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"HEAVY CLOSE-VARIANT BLEED: {cv_bleed:.1f}% spend diverted to loose synonyms" + (" & competitor brand queries!" if competitor_terms_leaking else "!")
+        fixes.append(f"Mine Search Terms report by Match Type = Exact (close variant) and block loose competitor/DIY triggers leaking {cv_bleed:.1f}%.")
+        csv_rows.append({"rule_type": "CRITICAL Variant Block", "target": "Close Variants & Competitor Drift", "scope": "Campaign", "action": f"Add [Exact] negatives for {cv_bleed:.1f}% variant bleed"})
+        raw_waste_ratio += min(0.16, (cv_bleed / 100.0) * 0.65 + (0.04 if competitor_terms_leaking else 0.0))
+    pillars.append({"pillar": "Close-Variant & Competitor Drift Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Negative Keyword Library Depth (15 pts)
+    if neg_cnt >= 60:
+        p3_score, p3_status = 15, "PASS"
+        p3_detail = f"Deep negative keyword shield ({neg_cnt:,} blockers) absorbing informational, job & free-bie drift."
+    elif neg_cnt >= 25:
+        p3_score, p3_status = 9, "WARN"
+        p3_detail = f"Partial negative library ({neg_cnt:,} blockers) — expand above 60+ to guard Broad & Phrase close variants."
+        fixes.append(f"Grow shared negative keyword list from {neg_cnt} to 60+ high-waste blockers (free, jobs, diy, course, login, pdf, salary).")
+        csv_rows.append({"rule_type": "Negative Depth", "target": "Shared Negative List", "scope": "Account", "action": f"Expand negatives {neg_cnt} -> 60+ blockers"})
+        raw_waste_ratio += 0.04
+    else:
+        p3_score, p3_status = 3, "FAIL"
+        p3_detail = f"Thin negative shield ({neg_cnt} blockers) — Broad & close-variant queries have almost zero guardrails."
+        fixes.append("Import a 60+ starter negative pack (jobs, free, reddit, tutorial, login, template, torrent, cheap) before enabling spend.")
+        csv_rows.append({"rule_type": "CRITICAL Negative Pack", "target": "Thin Negative Library", "scope": "Account", "action": f"Attach 60+ blockers (currently {neg_cnt})"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Negative Keyword Shield Depth", "score": p3_score, "max_score": 15, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Search Terms Review Cadence (15 pts)
+    if rev_days <= 7:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Disciplined {rev_days}-day Search Terms review cadence stops runaway variant leaks early."
+    elif rev_days <= 14:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Search Terms reviewed every {rev_days}d — tighten to weekly (<=7d) whenever Broad/Phrase is active."
+        fixes.append(f"Move Search Terms negative harvesting from {rev_days}d to a strict 7-day cadence under PAUSED review.")
+        csv_rows.append({"rule_type": "Review Cadence", "target": "Search Terms Audit", "scope": "Operations", "action": f"Tighten query review {rev_days}d -> <=7d"})
+        raw_waste_ratio += 0.03
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"BLIND DRIFT: {rev_days} days since last Search Terms review — close variants quietly compound waste for weeks."
+        fixes.append(f"Set a weekly (<=7d) Search Terms review & negative harvesting workflow (currently {rev_days}d stale).")
+        csv_rows.append({"rule_type": "CRITICAL Audit Cadence", "target": "Stale Search Terms Log", "scope": "Operations", "action": f"Audit & harvest waste weekly ({rev_days}d -> 7d)"})
+        raw_waste_ratio += 0.07
+    pillars.append({"pillar": "Search Terms Harvesting Cadence", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Brand Exclusion & Core Isolation (15 pts)
+    if brand_exclusions_applied and exact_phrase_core_isolated:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Brand searches excluded from Broad/non-brand and Exact/Phrase winners isolated in dedicated ad groups."
+    elif brand_exclusions_applied or exact_phrase_core_isolated:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial isolation (Brand excluded: {brand_exclusions_applied}, Exact/Phrase core isolated: {exact_phrase_core_isolated})."
+        fixes.append("Apply Brand Exclusions to non-brand Broad Match AND isolate top Exact/Phrase winners from Broad experiments.")
+        csv_rows.append({"rule_type": "Match-Type Isolation", "target": "Brand + Exact/Phrase Split", "scope": "Campaign", "action": "Exclude brand & split winning Exact/Phrase keywords"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "Broad Match mixed with Exact/Phrase winners & zero Brand exclusions — cannibalizing cheap branded clicks."
+        fixes.append("Separate Exact/Phrase non-brand winners into a dedicated campaign and apply a Brand Exclusion List to Broad Match.")
+        csv_rows.append({"rule_type": "CRITICAL Isolation", "target": "Mixed Broad + Brand Traffic", "scope": "Campaign", "action": "Apply Brand Exclusions & separate Broad vs. Exact"})
+        raw_waste_ratio += 0.08
+    pillars.append({"pillar": "Brand Exclusion & Core Match Isolation", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Conversion Volume Gate (10 pts)
+    if convs_m >= 30:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Healthy {convs_m} conversions/mo gives Google's matching engine sufficient signal density."
+    elif convs_m >= 15:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Borderline {convs_m} conv/mo — stick primarily to Exact/Phrase until reaching 30+ conv/mo."
+        fixes.append(f"Hold Broad Match expansion until conversion volume crosses 30+/mo (currently {convs_m}/mo).")
+        csv_rows.append({"rule_type": "Signal Volume Gate", "target": "Monthly Conversions", "scope": "Bidding", "action": f"Favor Exact/Phrase until 30+ conv/mo (at {convs_m})"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"Low signal density ({convs_m} conv/mo) — Broad Match cannot distinguish buyers from noise at this volume."
+        fixes.append(f"Restrict campaign to high-intent Exact & Phrase matches until exceeding 30 conversions/mo (currently {convs_m}/mo).")
+        csv_rows.append({"rule_type": "Volume Guardrail", "target": "Low Conversion Density", "scope": "Bidding", "action": f"Lock Exact/Phrase only at {convs_m} conv/mo"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Conversion Density Gate (>=30/mo)", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Broad Match & Close-Variant guardrails locked — keep Search Terms harvesting weekly under PAUSED-first negative additions.")
+        csv_rows.append({"rule_type": "Weekly Match Hygiene", "target": "Close Variants & Negatives", "scope": "Campaign", "action": "Maintain <=7d review & 60+ shared negatives"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "MATCH TYPES LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "TIGHT QUERY CONTROL"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR VARIANT LEAKS"
+    elif score >= 60:
+        grade, status_label = "C", "BROAD MATCH DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HEAVY VARIANT WASTE"
+    else:
+        grade, status_label = "F", "RUNAWAY BROAD MATCH BLEED"
+
+    match_tier = "Tight Exact/Phrase Shield" if score >= 88 else ("Controlled Variant Drift" if score >= 65 else "Runaway Broad Bleed")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Broad Match & Close-Variant Waste Audit — {clean_camp}",
+        "",
+        f"- **Match-Type Guardrail Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Query Control Tier:** {match_tier}",
+        f"- **Broad Match & Bidding:** {broad_pct:.1f}% broad on {b_str} ({convs_m} conv/mo)",
+        f"- **Close-Variant Bleed & Negatives:** {cv_bleed:.1f}% drift · {neg_cnt:,} negative blockers",
+        f"- **Estimated Reclaimable Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% of {symbol}{spend_m:,.0f}/mo · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Match-Type & Close-Variant Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Remediation Checklist"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "match_score": score,
+        "match_grade": grade,
+        "status_label": status_label,
+        "match_control_tier": match_tier,
+        "summary": {
+            "broad_match_spend_pct": round(broad_pct, 1),
+            "bid_strategy": b_str,
+            "close_variant_bleed_pct": round(cv_bleed, 1),
+            "account_negatives_count": neg_cnt,
+            "search_terms_review_days": rev_days,
+            "monthly_conversions": convs_m,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_broad_match_audit(
+    workspace_id: str,
+    broad_match_spend_pct: float = 0.0,
+    bid_strategy: str = "value_based_troas",
+    close_variant_bleed_pct: float = 3.0,
+    search_terms_review_days: int = 5,
+    brand_exclusions_applied: bool = True,
+    monthly_conversions: int = 42,
+    competitor_terms_leaking: bool = False,
+    exact_phrase_core_isolated: bool = True,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Run a secret-free Google Ads Broad Match & Close-Variant Waste Audit grounded in one workspace's currency, budget & saved negatives."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Search Match Types").strip()[:120]
+
+    report = evaluate_google_ads_broad_match_audit(
+        broad_match_spend_pct=broad_match_spend_pct,
+        bid_strategy=bid_strategy,
+        close_variant_bleed_pct=close_variant_bleed_pct,
+        account_negatives_count=len(saved_negs),
+        search_terms_review_days=search_terms_review_days,
+        brand_exclusions_applied=brand_exclusions_applied,
+        monthly_conversions=monthly_conversions,
+        competitor_terms_leaking=competitor_terms_leaking,
+        exact_phrase_core_isolated=exact_phrase_core_isolated,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
     )
     report.update(
         {

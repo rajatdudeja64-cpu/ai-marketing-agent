@@ -3576,3 +3576,110 @@ def build_offline_crm_audit_html(report: dict, agency_name: str = "StrataMark AI
   </div>
 </body>
 </html>"""
+
+
+def build_broad_match_audit_csv(report: dict) -> str:
+    """Build a formula-injection-safe Google Ads Broad Match & Close-Variant Guardrails CSV (Status = Paused Review)."""
+    rep = report or {}
+    camp = str(rep.get("campaign_name") or "Core Search Match Types")
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["Campaign", "Rule Type", "Match / Query Target", "Scope", "Recommended Remediation", "Status"])
+    for row in rep.get("recommended_guardrail_rows") or []:
+        writer.writerow([
+            _safe_csv_cell(camp),
+            _safe_csv_cell(row.get("rule_type") or "Match Guardrail"),
+            _safe_csv_cell(row.get("target") or ""),
+            _safe_csv_cell(row.get("scope") or "Campaign"),
+            _safe_csv_cell(row.get("action") or ""),
+            "Paused Review",
+        ])
+    return buf.getvalue()
+
+
+def build_broad_match_audit_html(report: dict, agency_name: str = "StrataMark AI") -> str:
+    """Build an XSS-safe white-label printable Google Ads Broad Match & Close-Variant Waste Audit (HTML/PDF)."""
+    rep = report or {}
+    s = rep.get("summary") or {}
+    safe_agency = html.escape(str(agency_name or "StrataMark AI").strip() or "StrataMark AI")
+    safe_camp = html.escape(str(rep.get("campaign_name") or "Core Search Match Types"))
+    safe_grade = html.escape(str(rep.get("match_grade") or "B"))
+    safe_status = html.escape(str(rep.get("status_label") or "MATCH TYPE AUDIT"))
+    safe_tier = html.escape(str(rep.get("match_control_tier") or "Tight Exact/Phrase Shield"))
+    cur = html.escape(str(rep.get("currency") or "USD"))
+    sym = html.escape(str(rep.get("symbol") or "$"))
+    cert_id = html.escape(str(rep.get("certificate_id") or "SMK-BM"))
+    generated = html.escape(str(rep.get("generated_at_utc") or datetime.now(timezone.utc).isoformat())[:19].replace("T", " "))
+
+    grade_col = "#6ee7b7" if safe_grade in ("A+", "A") else ("#fcd34d" if safe_grade == "B" else "#fda4af")
+    tier_col = "#6ee7b7" if safe_tier == "Tight Exact/Phrase Shield" else ("#fcd34d" if safe_tier == "Controlled Variant Drift" else "#fda4af")
+    p_rows = "".join(
+        f"<tr><td>{html.escape(str(p.get('pillar', '')))}</td>"
+        f"<td>{int(p.get('score') or 0)} / {int(p.get('max_score') or 0)}</td>"
+        f"<td style='color:{'#6ee7b7' if p.get('status') == 'PASS' else ('#fcd34d' if p.get('status') == 'WARN' else '#fda4af')};font-weight:700;'>{html.escape(str(p.get('status', 'WARN')))}</td>"
+        f"<td>{html.escape(str(p.get('detail', '')))}</td></tr>"
+        for p in (rep.get("pillars") or [])
+    )
+    f_li = "\n".join(f"<li>✓ {html.escape(str(fx))}</li>" for fx in (rep.get("recommended_fixes") or []))
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broad Match &amp; Close-Variant Audit — {safe_camp} ({safe_agency})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#070d19; color:#e2e8f0; margin:0; padding:28px; }}
+    .doc {{ max-width:960px; margin:0 auto; background:#0f192d; border:1px solid #233654; border-radius:16px; padding:30px; }}
+    .top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; border-bottom:1px solid #233654; padding-bottom:16px; }}
+    .brand {{ font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#6ee7b7; font-weight:700; }}
+    h1 {{ margin:6px 0 4px; font-size:1.55rem; color:#f8fafc; }}
+    h2 {{ font-size:1.05rem; margin:20px 0 8px; color:#f8fafc; }}
+    .muted {{ color:#94a3b8; font-size:0.84rem; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:18px 0; }}
+    .kpi {{ background:#091120; border:1px solid #1e3150; border-radius:12px; padding:14px; }}
+    .kpi span {{ display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:4px; }}
+    .kpi strong {{ font-size:1.08rem; color:#6ee7b7; }}
+    table {{ width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }}
+    th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }}
+    th {{ color:#94a3b8; background:#091120; }}
+    ul.plist {{ list-style:none; padding:0; margin:8px 0 0; display:grid; gap:8px; }}
+    ul.plist li {{ background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 14px; font-size:0.85rem; color:#d1fae5; }}
+    .foot {{ margin-top:22px; padding-top:14px; border-top:1px solid #233654; font-size:0.78rem; color:#94a3b8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    @media print {{ body {{ background:#fff; color:#0f172a; padding:0; }} .doc {{ background:#fff; border-color:#cbd5e1; }} .kpi, th, ul.plist li {{ background:#f8fafc; color:#0f172a; }} h1, h2, .kpi strong {{ color:#0f172a; }} }}
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <div class="brand">{safe_agency} · Google Ads Broad Match &amp; Close-Variant Waste Audit</div>
+        <h1>{safe_camp}</h1>
+        <div class="muted">{safe_status} · Currency: {cur} · Seal: <code>{cert_id}</code> · {generated} UTC</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.55rem; font-weight:800; color:{grade_col};">Grade: {safe_grade} ({int(rep.get('match_score') or 0)}/100)</div>
+        <div class="muted">{int(s.get('pillars_passed') or 0)} / {int(s.get('pillars_total') or 6)} Match Guardrails Locked</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Query Control Tier</span><strong style="color:{tier_col};">{safe_tier}</strong></div>
+      <div class="kpi"><span>Broad Spend &amp; Drift</span><strong>{float(s.get('broad_match_spend_pct') or 0.0):.1f}% Broad · {float(s.get('close_variant_bleed_pct') or 0.0):.1f}% Drift</strong></div>
+      <div class="kpi"><span>Reclaimable Ad Spend</span><strong style="color:{'#6ee7b7' if float(s.get('estimated_monthly_waste') or 0) == 0 else '#fda4af'};">{sym}{float(s.get('estimated_monthly_waste') or 0.0):,.0f}/mo ({sym}{float(s.get('estimated_annual_waste') or 0.0):,.0f}/yr)</strong></div>
+      <div class="kpi"><span>Safe 30.4x Daily Cap</span><strong>{sym}{float(s.get('safe_daily_cap_30_4x') or 0.0):,.2f}/day</strong></div>
+    </div>
+
+    <h2>6-Pillar Broad Match &amp; Close-Variant Breakdown</h2>
+    <table><thead><tr><th>Match Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead><tbody>{p_rows}</tbody></table>
+
+    <h2>Priority PAUSED-Safe Match Fixes</h2>
+    <ul class="plist">{f_li}</ul>
+
+    <div class="foot">
+      <span>Prepared by {safe_agency} · StrataMark AI Guardrails (PAUSED Review Default)</span>
+      <span>Secret-Free Match-Type Audit · Zero OAuth tokens, API keys, or customer PII included</span>
+    </div>
+  </div>
+</body>
+</html>"""

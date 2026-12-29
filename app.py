@@ -99,6 +99,7 @@ from database.db import (
     run_workspace_assets_audit,
     run_workspace_audience_audit,
     run_workspace_bid_strategy_audit,
+    run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
@@ -181,11 +182,13 @@ from utils.exports import (
     build_audience_audit_html,
     build_offline_crm_audit_csv,
     build_offline_crm_audit_html,
+    build_broad_match_audit_csv,
+    build_broad_match_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.75")
+init_sentry_telemetry(release="stratamark-ai@5.76")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -693,7 +696,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (35 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (37 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1033,6 +1036,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-offline-crm-paused.csv",
                     mime="text/csv",
                     key=f"dl_offline_crm_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _bm_doc = run_workspace_broad_match_audit(active_workspace_id, db_path=_db_path)
+                _bm_html = build_broad_match_audit_html(_bm_doc, agency_name="StrataMark AI")
+                _bm_csv = build_broad_match_audit_csv(_bm_doc)
+                st.download_button(
+                    "Download Broad Match & Close-Variant Audit (HTML/PDF)",
+                    data=_bm_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-broad-match-audit.html",
+                    mime="text/html",
+                    key=f"dl_broad_match_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Broad Match Guardrails CSV",
+                    data=_bm_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-broad-match-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_broad_match_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
