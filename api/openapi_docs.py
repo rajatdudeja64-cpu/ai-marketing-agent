@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.76"
+API_VERSION = "5.77"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -230,6 +230,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "Public zero-login Google Ads Broad Match & Close-Variant Waste Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Broad match & close-variant audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/account-health-scorecard": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "99th OpenAPI Route: Public zero-login Google Ads Account-Wide Master Guardrail & Executive Health Scorecard (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Executive account health scorecard JSON, printable boardroom text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -824,6 +831,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "98th OpenAPI Route: Run a secret-free Google Ads Broad Match & Close-Variant Waste Audit grounded in one workspace's real saved negatives (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace broad match & close-variant audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/account-health-scorecard": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "100th CENTURION OpenAPI Route Milestone: Run a secret-free Account-Wide Executive Health Scorecard grounded in one workspace's live budget, saved negatives & seal (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace executive account health scorecard JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

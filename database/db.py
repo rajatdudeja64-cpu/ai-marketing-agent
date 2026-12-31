@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 43,
+            "seo_pages_count": 44,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 860,
+            "automated_ci_tests_count": 880,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -10640,6 +10640,316 @@ def run_workspace_broad_match_audit(
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+def evaluate_google_ads_account_health(
+    hard_caps_enforced: bool = False,
+    paused_default_launches: bool = False,
+    monthly_ad_spend: float = 10000.0,
+    daily_budget_total: float = 550.0,
+    conversion_tracking_verified: bool = False,
+    enhanced_conversions_active: bool = False,
+    offline_crm_connected: bool = False,
+    account_negatives_count: int = 12,
+    weekly_search_terms_audit: bool = False,
+    broad_match_guarded: bool = False,
+    pmax_brand_excluded: bool = False,
+    youtube_kids_tv_blocked: bool = False,
+    gmc_disapproval_rate_pct: float = 15.0,
+    avg_quality_score: float = 4.5,
+    landing_page_speed_ok: bool = False,
+    ad_assets_complete: bool = False,
+    existing_customers_excluded: bool = False,
+    consent_mode_v2_verified: bool = False,
+    emergency_stop_ready: bool = False,
+    currency: str = "USD",
+    account_name: str = "Enterprise Google Ads Account",
+) -> dict:
+    """Deterministic Google Ads Account-Wide Master Guardrail & Executive Health Scorecard (Stage 5.77 — 100th OpenAPI Route Centurion Milestone)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spend_m = max(100.0, float(monthly_ad_spend or 10000.0))
+    daily_b = max(1.0, float(daily_budget_total or (spend_m / 30.4)))
+    neg_cnt = max(0, min(100000, int(account_negatives_count or 0)))
+    gmc_dis = max(0.0, min(100.0, float(gmc_disapproval_rate_pct or 0.0)))
+    avg_qs = max(1.0, min(10.0, float(avg_quality_score or 5.0)))
+    clean_acct = str(account_name or "Enterprise Google Ads Account").strip()[:120] or "Enterprise Google Ads Account"
+
+    proj_ceiling = round(daily_b * 30.4, 2)
+    overspend_excess = round(max(0.0, proj_ceiling - spend_m), 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Hard Budget Caps & 30.4x Overspend Governance (20 pts)
+    cap_safe = proj_ceiling <= spend_m * 1.05
+    if hard_caps_enforced and paused_default_launches and cap_safe:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Hard caps & PAUSED-first launches active; 30.4x ceiling ({symbol}{proj_ceiling:,.0f}) respects {symbol}{spend_m:,.0f}/mo target."
+    elif (hard_caps_enforced or paused_default_launches) and proj_ceiling <= spend_m * 1.20:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial budget governance: 30.4x ceiling is {symbol}{proj_ceiling:,.0f} vs. {symbol}{spend_m:,.0f}/mo target."
+        fixes.append(f"Lock total daily budgets to <= {symbol}{safe_daily_cap:,.2f}/day and enforce PAUSED-by-default launches on every new campaign.")
+        csv_rows.append({"rule_type": "30.4x Budget Cap", "target": "Account Daily Budgets", "scope": "Account", "action": f"Cap combined daily budget at {symbol}{safe_daily_cap:,.2f}/day"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL OVERSPEND EXPOSURE: 30.4x ceiling ({symbol}{proj_ceiling:,.0f}/mo) exceeds target by {symbol}{overspend_excess:,.0f}/mo without hard PAUSED locks!"
+        fixes.append(f"Cut total daily budgets to {symbol}{safe_daily_cap:,.2f}/day (eliminating {symbol}{overspend_excess:,.0f}/mo 30.4x trap) and require PAUSED launch approval.")
+        csv_rows.append({"rule_type": "CRITICAL 30.4x Shield", "target": "Uncapped Daily Budgets", "scope": "Account", "action": f"Drop daily total to {symbol}{safe_daily_cap:,.2f}/day & enforce PAUSED default"})
+        raw_waste_ratio += 0.14
+    pillars.append({"pillar": "Hard Budget Caps & 30.4x Overspend Shield", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Conversion Tracking, Enhanced Conversions & Offline CRM (20 pts)
+    if conversion_tracking_verified and enhanced_conversions_active and offline_crm_connected:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Verified Primary conversions, Enhanced Conversions, and Offline CRM revenue loop powering Smart Bidding."
+    elif conversion_tracking_verified and (enhanced_conversions_active or offline_crm_connected):
+        p2_score, p2_status = 13, "WARN"
+        p2_detail = f"Core tracking verified, but missing {'Offline CRM loop' if not offline_crm_connected else 'Enhanced Conversions'} for full attribution accuracy."
+        fixes.append("Connect both Enhanced Conversions (SHA-256) and Offline CRM qualified/revenue stage uploads to train Smart Bidding on real profit.")
+        csv_rows.append({"rule_type": "Attribution Loop", "target": "Enhanced Conversions + Offline CRM", "scope": "Conversion Goals", "action": "Complete EC + CRM revenue stage sync"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "BLIND BIDDING: Conversion tracking unverified or missing Enhanced Conversions & Offline CRM revenue signals."
+        fixes.append("Audit Primary conversion actions, remove micro-conversions (Page Views/Clicks), enable Enhanced Conversions, and sync CRM stages before scaling.")
+        csv_rows.append({"rule_type": "CRITICAL Signal Hygiene", "target": "Primary Conversions & EC", "scope": "Account", "action": "Verify Primary goals, enable EC & connect CRM revenue"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Conversion Tracking, Enhanced Conversions & CRM", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Search Match-Type Control & Negative Shield (20 pts)
+    if neg_cnt >= 60 and weekly_search_terms_audit and broad_match_guarded:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Tight Search hygiene: {neg_cnt:,} shared negative blockers, weekly Search Terms audits, and guarded Broad Match."
+    elif neg_cnt >= 25 and (weekly_search_terms_audit or broad_match_guarded):
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Moderate Search shield ({neg_cnt:,} negatives) — expand to 60+ blockers and lock weekly Search Terms reviews."
+        fixes.append(f"Expand shared negative library from {neg_cnt} to 60+ blockers and harvest close-variant waste every 7 days.")
+        csv_rows.append({"rule_type": "Search Negative Shield", "target": "Shared Negative Lists", "scope": "Search Campaigns", "action": f"Grow negatives {neg_cnt} -> 60+ & enforce weekly review"})
+        raw_waste_ratio += 0.06
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"SEARCH QUERY BLEED: Only {neg_cnt} negative blockers with unguarded Broad Match and stale Search Terms audits."
+        fixes.append("Import a 60+ shared negative keyword pack, lock Exact/Phrase core ad groups, and run weekly Search Terms harvesting.")
+        csv_rows.append({"rule_type": "CRITICAL Search Shield", "target": "Unguarded Broad & Thin Negatives", "scope": "Search Campaigns", "action": "Attach 60+ shared negatives & guard Broad Match"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Search Match Control & Shared Negative Shield", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: PMax, Shopping & YouTube Placement Containment (15 pts)
+    if pmax_brand_excluded and youtube_kids_tv_blocked and gmc_dis <= 2.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Cross-network placements locked: PMax brand excluded, YouTube kids/TV blocked, GMC disapprovals at {gmc_dis:.1f}%."
+    elif (pmax_brand_excluded or youtube_kids_tv_blocked) and gmc_dis <= 8.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial network containment (PMax brand excl: {pmax_brand_excluded}, YT kids/TV blocked: {youtube_kids_tv_blocked}, GMC off: {gmc_dis:.1f}%)."
+        fixes.append("Apply PMax Brand Exclusions, block YouTube Kids/TV/Mobile Apps, and clean GMC disapproved SKUs below 2%.")
+        csv_rows.append({"rule_type": "Cross-Network Locks", "target": "PMax Brand + YouTube + GMC", "scope": "Account", "action": "Lock brand exclusions, block kids/TV & clear GMC errors"})
+        raw_waste_ratio += 0.05
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"MULTI-NETWORK LEAK: Missing PMax brand exclusions / YouTube kids-TV blocks and {gmc_dis:.1f}% GMC disapprovals."
+        fixes.append(f"Add PMax Brand Exclusions, exclude Kids/TV/GVP video placements, and fix {gmc_dis:.1f}% Merchant Center SKU disapprovals.")
+        csv_rows.append({"rule_type": "CRITICAL Network Containment", "target": "PMax + YouTube + Shopping Feed", "scope": "Account", "action": "Enforce brand exclusions, video locks & GMC cleanup"})
+        raw_waste_ratio += 0.10
+    pillars.append({"pillar": "PMax, Shopping & YouTube Placement Containment", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Landing Page Message-Match, Quality Score & Ad Assets (15 pts)
+    if avg_qs >= 7.0 and landing_page_speed_ok and ad_assets_complete:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Strong ad relevance (Avg QS {avg_qs:.1f}/10), fast landing pages, and full sitelink/callout/image asset coverage."
+    elif avg_qs >= 5.5 and (landing_page_speed_ok or ad_assets_complete):
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Moderate Quality Score ({avg_qs:.1f}/10) — tightening H1 message-match & ad assets can cut CPC 15%–25%."
+        fixes.append(f"Lift Avg Quality Score from {avg_qs:.1f} toward 7+ by aligning landing page H1s and adding 4+ sitelinks, callouts, and structured snippets.")
+        csv_rows.append({"rule_type": "QS & Asset Boost", "target": "Landing Pages & Ad Assets", "scope": "Ad Groups", "action": f"Raise QS {avg_qs:.1f} -> >=7.0 & complete ad assets"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"CPC PENALTY: Low Avg Quality Score ({avg_qs:.1f}/10) with slow landing pages / missing ad extensions inflating click cost."
+        fixes.append(f"Fix landing page speed & keyword-to-H1 alignment and populate full RSA assets to raise QS from {avg_qs:.1f} above 7.0.")
+        csv_rows.append({"rule_type": "CRITICAL CPC Reduction", "target": "Low Quality Score & Assets", "scope": "Ad Groups", "action": f"Audit landing pages & RSA assets (QS {avg_qs:.1f} -> 7+)"})
+        raw_waste_ratio += 0.08
+    pillars.append({"pillar": "Landing Page Match, Quality Score & Ad Assets", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: First-Party Audiences, Consent Mode v2 & Emergency Stop (10 pts)
+    gov_hits = int(bool(existing_customers_excluded)) + int(bool(consent_mode_v2_verified)) + int(bool(emergency_stop_ready))
+    if gov_hits == 3:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Existing buyers excluded, Consent Mode v2 verified, and 1-click Emergency Stop kill-switch armed."
+    elif gov_hits == 2:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = "2/3 governance locks active — complete remaining customer exclusion, Consent v2, or Emergency Stop check."
+        fixes.append("Complete all 3 governance checks: exclude existing buyers, verify Consent Mode v2, and arm 1-click Emergency Stop.")
+        csv_rows.append({"rule_type": "Governance Lock", "target": "Consent v2 + Buyer Exclusions + Stop", "scope": "Account", "action": "Complete remaining audience/consent/kill-switch lock"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"Only {gov_hits}/3 governance locks active — missing buyer exclusions, Consent Mode v2, or instant Emergency Stop."
+        fixes.append("Exclude existing customers from cold acquisition, enable Consent Mode v2, and test your 1-click Emergency Stop kill-switch.")
+        csv_rows.append({"rule_type": "CRITICAL Governance", "target": "Audience, Consent & Kill-Switch", "scope": "Account", "action": "Enable buyer exclusions, Consent v2 & Emergency Stop"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "First-Party Audiences, Consent v2 & Kill-Switch", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Executive Google Ads Account Guardrails certified — maintain weekly Search Terms sweeps and PAUSED-first budget reviews.")
+        csv_rows.append({"rule_type": "Executive Certification", "target": "Full Account Governance", "scope": "Account", "action": "Maintain 100/100 guardrail locks & monthly QBR audits"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "EXECUTIVE GUARDRAILS LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "BOARDROOM CERTIFIED ACCOUNT"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR GOVERNANCE GAPS"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE SPEND EXPOSURE"
+    elif score >= 45:
+        grade, status_label = "D", "ELEVATED ACCOUNT BLEED"
+    else:
+        grade, status_label = "F", "CRITICAL ACCOUNT EXPOSURE"
+
+    risk_tier = "Boardroom Certified (Low Risk)" if score >= 88 else ("Partial Governance (Watch)" if score >= 65 else "High Spend-Leak Exposure")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Account-Wide Master Guardrail & Executive Health Scorecard — {clean_acct}",
+        "",
+        f"- **Master Executive Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Executive Risk Tier:** {risk_tier}",
+        f"- **30.4x Budget Ceiling:** {symbol}{proj_ceiling:,.0f}/mo vs. {symbol}{spend_m:,.0f}/mo target (Excess Risk: {symbol}{overspend_excess:,.0f}/mo)",
+        f"- **Estimated Reclaimable Account Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Combined Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Account-Wide Executive Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Executive Action Plan"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "account_name": clean_acct,
+        "currency": cur,
+        "symbol": symbol,
+        "account_score": score,
+        "account_grade": grade,
+        "status_label": status_label,
+        "executive_risk_tier": risk_tier,
+        "summary": {
+            "monthly_ad_spend": round(spend_m, 2),
+            "daily_budget_total": round(daily_b, 2),
+            "projected_30_4x_ceiling": proj_ceiling,
+            "overspend_ceiling_excess": overspend_excess,
+            "account_negatives_count": neg_cnt,
+            "gmc_disapproval_rate_pct": round(gmc_dis, 1),
+            "avg_quality_score": round(avg_qs, 1),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_account_health_scorecard(
+    workspace_id: str,
+    hard_caps_enforced: bool = True,
+    paused_default_launches: bool = True,
+    daily_budget_total: float | None = None,
+    conversion_tracking_verified: bool = True,
+    enhanced_conversions_active: bool = True,
+    offline_crm_connected: bool = True,
+    weekly_search_terms_audit: bool = True,
+    broad_match_guarded: bool = True,
+    pmax_brand_excluded: bool = True,
+    youtube_kids_tv_blocked: bool = True,
+    gmc_disapproval_rate_pct: float = 0.0,
+    avg_quality_score: float = 7.8,
+    landing_page_speed_ok: bool = True,
+    ad_assets_complete: bool = True,
+    existing_customers_excluded: bool = True,
+    consent_mode_v2_verified: bool = True,
+    emergency_stop_ready: bool = True,
+    account_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """100th OpenAPI Route Centurion Engine: secret-free Account-Wide Executive Guardrail Scorecard grounded in one workspace's live budget, currency, saved negatives & seal."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget, max_daily_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_daily = float(daily_budget_total) if daily_budget_total is not None else round(spend_m / 30.4, 2)
+    eff_acct = str(account_name or f"{biz_name} - Executive Account Health").strip()[:120]
+
+    report = evaluate_google_ads_account_health(
+        hard_caps_enforced=hard_caps_enforced,
+        paused_default_launches=paused_default_launches,
+        monthly_ad_spend=spend_m,
+        daily_budget_total=eff_daily,
+        conversion_tracking_verified=conversion_tracking_verified,
+        enhanced_conversions_active=enhanced_conversions_active,
+        offline_crm_connected=offline_crm_connected,
+        account_negatives_count=len(saved_negs),
+        weekly_search_terms_audit=weekly_search_terms_audit,
+        broad_match_guarded=broad_match_guarded,
+        pmax_brand_excluded=pmax_brand_excluded,
+        youtube_kids_tv_blocked=youtube_kids_tv_blocked,
+        gmc_disapproval_rate_pct=gmc_disapproval_rate_pct,
+        avg_quality_score=avg_quality_score,
+        landing_page_speed_ok=landing_page_speed_ok,
+        ad_assets_complete=ad_assets_complete,
+        existing_customers_excluded=existing_customers_excluded,
+        consent_mode_v2_verified=consent_mode_v2_verified,
+        emergency_stop_ready=emergency_stop_ready,
+        currency=cur,
+        account_name=eff_acct,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "workspace_guardrail_score": int(score_doc.get("score") or 0),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

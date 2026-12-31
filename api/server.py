@@ -83,6 +83,7 @@ from database.db import (
     detect_negative_keyword_conflicts,
     ensure_workspace,
     evaluate_ad_spend_anomaly,
+    evaluate_google_ads_account_health,
     evaluate_google_ads_ad_groups,
     evaluate_google_ads_assets,
     evaluate_google_ads_audience_audit,
@@ -128,6 +129,7 @@ from database.db import (
     list_workspaces,
     record_campaign_signoff,
     revoke_workspace_api_key,
+    run_workspace_account_health_scorecard,
     run_workspace_ad_groups_audit,
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
@@ -208,6 +210,8 @@ from utils.exports import (
     build_offline_crm_audit_html,
     build_broad_match_audit_csv,
     build_broad_match_audit_html,
+    build_account_health_csv,
+    build_account_health_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -781,6 +785,53 @@ class WorkspaceBroadMatchAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAccountHealthRequest(BaseModel):
+    hard_caps_enforced: bool = Field(default=False)
+    paused_default_launches: bool = Field(default=False)
+    monthly_ad_spend: float = Field(default=10000.0, gt=0.0, le=100000000.0)
+    daily_budget_total: float = Field(default=550.0, gt=0.0, le=10000000.0)
+    conversion_tracking_verified: bool = Field(default=False)
+    enhanced_conversions_active: bool = Field(default=False)
+    offline_crm_connected: bool = Field(default=False)
+    account_negatives_count: int = Field(default=12, ge=0, le=100000)
+    weekly_search_terms_audit: bool = Field(default=False)
+    broad_match_guarded: bool = Field(default=False)
+    pmax_brand_excluded: bool = Field(default=False)
+    youtube_kids_tv_blocked: bool = Field(default=False)
+    gmc_disapproval_rate_pct: float = Field(default=15.0, ge=0.0, le=100.0)
+    avg_quality_score: float = Field(default=4.5, ge=1.0, le=10.0)
+    landing_page_speed_ok: bool = Field(default=False)
+    ad_assets_complete: bool = Field(default=False)
+    existing_customers_excluded: bool = Field(default=False)
+    consent_mode_v2_verified: bool = Field(default=False)
+    emergency_stop_ready: bool = Field(default=False)
+    currency: str = Field(default="USD", max_length=10)
+    account_name: str = Field(default="Enterprise Google Ads Account", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAccountHealthRequest(BaseModel):
+    hard_caps_enforced: bool = Field(default=True)
+    paused_default_launches: bool = Field(default=True)
+    daily_budget_total: float | None = Field(default=None, gt=0.0, le=10000000.0)
+    conversion_tracking_verified: bool = Field(default=True)
+    enhanced_conversions_active: bool = Field(default=True)
+    offline_crm_connected: bool = Field(default=True)
+    weekly_search_terms_audit: bool = Field(default=True)
+    broad_match_guarded: bool = Field(default=True)
+    pmax_brand_excluded: bool = Field(default=True)
+    youtube_kids_tv_blocked: bool = Field(default=True)
+    gmc_disapproval_rate_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    avg_quality_score: float = Field(default=7.8, ge=1.0, le=10.0)
+    landing_page_speed_ok: bool = Field(default=True)
+    ad_assets_complete: bool = Field(default=True)
+    existing_customers_excluded: bool = Field(default=True)
+    consent_mode_v2_verified: bool = Field(default=True)
+    emergency_stop_ready: bool = Field(default=True)
+    account_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1223,6 +1274,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "audience_hygiene_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/audience-audit.html",
                 "offline_crm_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html",
                 "broad_match_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html",
+                "account_health_scorecard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-health.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -3412,6 +3464,154 @@ async def workspace_broad_match_audit_post(request: Request) -> Response:
     )
 
 
+async def public_account_health_scorecard_post(request: Request) -> Response:
+    """99th OpenAPI Route: Public CORS-enabled zero-login Google Ads Account-Wide Master Guardrail & Executive Health Scorecard (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAccountHealthRequest(**body)
+        report = evaluate_google_ads_account_health(
+            hard_caps_enforced=req.hard_caps_enforced,
+            paused_default_launches=req.paused_default_launches,
+            monthly_ad_spend=req.monthly_ad_spend,
+            daily_budget_total=req.daily_budget_total,
+            conversion_tracking_verified=req.conversion_tracking_verified,
+            enhanced_conversions_active=req.enhanced_conversions_active,
+            offline_crm_connected=req.offline_crm_connected,
+            account_negatives_count=req.account_negatives_count,
+            weekly_search_terms_audit=req.weekly_search_terms_audit,
+            broad_match_guarded=req.broad_match_guarded,
+            pmax_brand_excluded=req.pmax_brand_excluded,
+            youtube_kids_tv_blocked=req.youtube_kids_tv_blocked,
+            gmc_disapproval_rate_pct=req.gmc_disapproval_rate_pct,
+            avg_quality_score=req.avg_quality_score,
+            landing_page_speed_ok=req.landing_page_speed_ok,
+            ad_assets_complete=req.ad_assets_complete,
+            existing_customers_excluded=req.existing_customers_excluded,
+            consent_mode_v2_verified=req.consent_mode_v2_verified,
+            emergency_stop_ready=req.emergency_stop_ready,
+            currency=req.currency,
+            account_name=req.account_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_account_health_html(report, agency_name=req.agency_name)
+    csv_doc = build_account_health_csv(report)
+    slug = safe_export_slug(report.get("account_name") or "account-health")
+    filename = f"{slug}-executive-health-scorecard.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-executive-guardrails-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "account_health_scorecard": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_account_health_scorecard_post(request: Request) -> Response:
+    """100th CENTURION OpenAPI Route Milestone: secret-free Account-Wide Executive Guardrail Scorecard grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAccountHealthRequest(**body)
+        report = run_workspace_account_health_scorecard(
+            workspace_id=wid,
+            hard_caps_enforced=req.hard_caps_enforced,
+            paused_default_launches=req.paused_default_launches,
+            daily_budget_total=req.daily_budget_total,
+            conversion_tracking_verified=req.conversion_tracking_verified,
+            enhanced_conversions_active=req.enhanced_conversions_active,
+            offline_crm_connected=req.offline_crm_connected,
+            weekly_search_terms_audit=req.weekly_search_terms_audit,
+            broad_match_guarded=req.broad_match_guarded,
+            pmax_brand_excluded=req.pmax_brand_excluded,
+            youtube_kids_tv_blocked=req.youtube_kids_tv_blocked,
+            gmc_disapproval_rate_pct=req.gmc_disapproval_rate_pct,
+            avg_quality_score=req.avg_quality_score,
+            landing_page_speed_ok=req.landing_page_speed_ok,
+            ad_assets_complete=req.ad_assets_complete,
+            existing_customers_excluded=req.existing_customers_excluded,
+            consent_mode_v2_verified=req.consent_mode_v2_verified,
+            emergency_stop_ready=req.emergency_stop_ready,
+            account_name=req.account_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_account_health_html(report, agency_name=req.agency_name)
+    csv_doc = build_account_health_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-executive-health-scorecard.html"
+    log_activity(
+        "WORKSPACE_ACCOUNT_HEALTH_SCORECARD",
+        {
+            "workspace_id": wid,
+            "account_score": report["account_score"],
+            "account_grade": report["account_grade"],
+            "executive_risk_tier": report["executive_risk_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-executive-guardrails-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "account_health_scorecard": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -5569,6 +5769,7 @@ routes = [
     Route("/tools/audience-auditor", public_audience_auditor_post, methods=["POST"]),
     Route("/tools/offline-crm-auditor", public_offline_crm_auditor_post, methods=["POST"]),
     Route("/tools/broad-match-auditor", public_broad_match_auditor_post, methods=["POST"]),
+    Route("/tools/account-health-scorecard", public_account_health_scorecard_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -5647,6 +5848,7 @@ routes = [
     Route("/workspaces/{workspace_id}/audience-audit", workspace_audience_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/offline-crm-audit", workspace_offline_crm_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/broad-match-audit", workspace_broad_match_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/account-health-scorecard", workspace_account_health_scorecard_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
