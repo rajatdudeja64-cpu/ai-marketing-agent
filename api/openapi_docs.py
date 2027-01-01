@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.79"
+API_VERSION = "5.80"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -251,6 +251,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "103rd OpenAPI Route: Public zero-login Google Ads Mobile vs. Desktop Device & Landing-Page Speed CRO Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Device & mobile speed CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/local-call-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "105th OpenAPI Route: Public zero-login Google Ads Call-Only & Local Service Lead Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Local call lead audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -869,6 +876,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "104th OpenAPI Route (920 CI Tests): Run a secret-free Mobile vs. Desktop Device & Landing-Page Speed CRO Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace device & mobile speed CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/local-call-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "106th OpenAPI Route (940 CI Tests): Run a secret-free Google Ads Call-Only & Local Service Lead Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace local call lead audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

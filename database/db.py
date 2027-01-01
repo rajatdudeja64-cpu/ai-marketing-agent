@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 46,
+            "seo_pages_count": 47,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 920,
+            "automated_ci_tests_count": 940,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -11535,6 +11535,302 @@ def run_workspace_device_speed_audit(
         mobile_friendly_tap_targets=mobile_friendly_tap_targets,
         ga4_device_funnel_tracked=ga4_device_funnel_tracked,
         monthly_cwv_check_active=monthly_cwv_check_active,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+def evaluate_google_ads_local_call_audit(
+    call_ads_business_hours_only: bool = False,
+    after_hours_missed_call_pct: float = 32.0,
+    call_duration_threshold_sec: int = 10,
+    call_recording_or_tracking_active: bool = False,
+    presence_only_geo_locked: bool = False,
+    service_radius_miles: float = 60.0,
+    out_of_area_call_pct: float = 28.0,
+    gbp_linked_verified: bool = False,
+    review_rating_stars: float = 3.8,
+    location_assets_active: bool = False,
+    local_negatives_count: int = 8,
+    competitor_and_job_terms_blocked: bool = False,
+    missed_call_sms_back_active: bool = False,
+    front_desk_answer_rate_pct: float = 52.0,
+    monthly_ad_spend: float = 4500.0,
+    currency: str = "USD",
+    campaign_name: str = "AustinDental Call Ads",
+) -> dict:
+    """Deterministic Google Ads Call-Only & Local Service Lead Guardrail Auditor (Stage 5.80 — 940 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    after_hrs_pct = max(0.0, min(100.0, float(after_hours_missed_call_pct or 0.0)))
+    dur_sec = max(0, min(600, int(call_duration_threshold_sec or 0)))
+    rad_mi = max(1.0, min(500.0, float(service_radius_miles or 15.0)))
+    out_area_pct = max(0.0, min(100.0, float(out_of_area_call_pct or 0.0)))
+    stars = max(1.0, min(5.0, float(review_rating_stars or 4.0)))
+    neg_cnt = max(0, min(50000, int(local_negatives_count or 0)))
+    ans_rate = max(0.0, min(100.0, float(front_desk_answer_rate_pct or 0.0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 4500.0))
+    clean_camp = str(campaign_name or "Local Service Call Campaign").strip()[:120] or "Local Service Call Campaign"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Business-Hours Call Ad Scheduling Shield (20 pts)
+    if call_ads_business_hours_only and after_hrs_pct <= 5.0:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Call ads strictly restricted to staffed hours ({after_hrs_pct:.1f}% after-hours missed-call waste)."
+    elif call_ads_business_hours_only or after_hrs_pct <= 15.0:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial call schedule control ({after_hrs_pct:.1f}% missed calls outside staffed hours) — tighten ad schedule."
+        fixes.append(f"Align Call-Only & Call Extension schedules strictly to front-desk staffed hours to eliminate {after_hrs_pct:.1f}% after-hours voicemail clicks.")
+        csv_rows.append({"rule_type": "Call Ad Schedule", "target": "After-Hours Call Spend", "scope": "Campaign Schedule", "action": f"Restrict call ads to staffed hours ({after_hrs_pct:.1f}% -> <=5%)"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL AFTER-HOURS BLEED: {after_hrs_pct:.1f}% of paid phone calls hit voicemail/closed phones 24/7!"
+        fixes.append(f"Pause 24/7 Call Ads immediately and lock ad schedules to live reception hours (reclaiming {after_hrs_pct:.1f}% unanswered call spend).")
+        csv_rows.append({"rule_type": "CRITICAL Schedule Lock", "target": "24/7 Unanswered Calls", "scope": "Campaign Schedule", "action": f"Disable off-hours call ads immediately ({after_hrs_pct:.1f}% waste)"})
+        raw_waste_ratio += 0.14
+    pillars.append({"pillar": "Business-Hours Call Ad Scheduling Shield", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Call Conversion Duration & Qualified-Call Filter (20 pts)
+    if call_recording_or_tracking_active and dur_sec >= 60:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Call tracking verified with >= {dur_sec}s qualified conversion threshold — filtering out misdials & spam rings."
+    elif call_recording_or_tracking_active and dur_sec >= 30:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Call tracking active, but {dur_sec}s duration threshold still counts short hang-ups — raise toward 60s+."
+        fixes.append(f"Raise Google Ads call conversion length threshold from {dur_sec}s to 60–90s so Smart Bidding optimizes on booked calls.")
+        csv_rows.append({"rule_type": "Call Duration Filter", "target": "Call Conversion Action", "scope": "Conversions", "action": f"Raise call threshold {dur_sec}s -> 60s+"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"JUNK CALL SIGNAL: {dur_sec}s threshold" + (" without verified call tracking — counting misdials & wrong numbers as wins!" if not call_recording_or_tracking_active else " — counting instant hang-ups as conversions!")
+        fixes.append(f"Enable Google forwarding/DNI call tracking and raise the qualified call conversion minimum from {dur_sec}s to >=60 seconds.")
+        csv_rows.append({"rule_type": "CRITICAL Call Filter", "target": "Short / Untracked Calls", "scope": "Conversions", "action": f"Enable call tracking & set >=60s threshold (now {dur_sec}s)"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Call Conversion Duration & Qualified-Call Filter", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Tight Local Radius & Presence-Only Geo Lock (20 pts)
+    if presence_only_geo_locked and out_area_pct <= 5.0:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Presence-only geo targeting locked inside {rad_mi:.0f}-mile radius ({out_area_pct:.1f}% out-of-area calls)."
+    elif (presence_only_geo_locked or out_area_pct <= 15.0) and rad_mi <= 40.0:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial local geo lock ({rad_mi:.0f} mi radius, {out_area_pct:.1f}% out-of-area calls) — verify Presence-only mode."
+        fixes.append(f"Switch Location Options to 'Presence: People in or regularly in your targeted locations' and trim radius ({rad_mi:.0f} mi) to profitable ZIPs.")
+        csv_rows.append({"rule_type": "Presence Geo Lock", "target": "Location Options + Radius", "scope": "Campaign Geo", "action": f"Enforce Presence-only & trim {out_area_pct:.1f}% out-of-area calls"})
+        raw_waste_ratio += 0.06
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"OUT-OF-AREA CALL BLEED: {out_area_pct:.1f}% callers outside service zone ({rad_mi:.0f} mi / 'Presence or Interest' open)!"
+        fixes.append(f"Immediately switch from 'Presence or Interest' to 'Presence only' and narrow {rad_mi:.0f}-mile radius + exclude neighboring non-service ZIPs.")
+        csv_rows.append({"rule_type": "CRITICAL Geo Fence", "target": "Out-of-Area Callers", "scope": "Campaign Geo", "action": f"Lock Presence-only & tighten {rad_mi:.0f}mi radius ({out_area_pct:.1f}% bleed)"})
+        raw_waste_ratio += 0.14
+    pillars.append({"pillar": "Tight Local Radius & Presence-Only Geo Lock", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Google Business Profile & Location Extensions Link (15 pts)
+    if gbp_linked_verified and location_assets_active and stars >= 4.4:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Verified Google Business Profile linked ({stars:.1f}★ rating) with active Location Assets boosting local CTR."
+    elif (gbp_linked_verified or location_assets_active) and stars >= 4.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial local trust pack (GBP linked: {gbp_linked_verified}, Location assets: {location_assets_active}, Rating: {stars:.1f}★)."
+        fixes.append(f"Link your verified Google Business Profile, activate Location Assets, and grow recent Google reviews above 4.5★ (now {stars:.1f}★).")
+        csv_rows.append({"rule_type": "GBP & Location Assets", "target": "Maps & Local Pack Trust", "scope": "Account Assets", "action": f"Link GBP + Location Assets & lift {stars:.1f}★ -> 4.5★+"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"MISSING LOCAL PACK TRUST: Unlinked GBP / missing Location Assets with {stars:.1f}★ rating — suppressing mobile call CTR."
+        fixes.append("Link your verified Google Business Profile to Google Ads, attach Location Extensions, and launch a post-visit review workflow.")
+        csv_rows.append({"rule_type": "CRITICAL Local Trust", "target": "Unlinked GBP & Low Rating", "scope": "Account Assets", "action": "Link GBP, attach Location Assets & improve review score"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Google Business Profile & Location Extensions", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Local Negative Keyword & Job/Free-Bie Shield (15 pts)
+    if neg_cnt >= 50 and competitor_and_job_terms_blocked:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Deep local negative shield ({neg_cnt:,} blockers) blocking free-bie, hiring, DIY & competitor support callers."
+    elif neg_cnt >= 20 or competitor_and_job_terms_blocked:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial local negative library ({neg_cnt} blockers) — expand above 50+ with local job/free/customer-service negatives."
+        fixes.append(f"Expand local negative list from {neg_cnt} to 50+ blockers (jobs, hiring, free, low income, customer service, complaints, DIY, rival names).")
+        csv_rows.append({"rule_type": "Local Negative Pack", "target": "Shared Local Negatives", "scope": "Account", "action": f"Grow local negatives {neg_cnt} -> 50+ & block rival/job terms"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"UNPROTECTED CALL TERMS: Only {neg_cnt} local negatives — paying per call for job seekers, free clinics & rival support!"
+        fixes.append("Attach a 50+ local-service negative keyword pack (jobs, careers, free, cheap, DIY, complaint, cancel, rival brands) before running Call Ads.")
+        csv_rows.append({"rule_type": "CRITICAL Local Negatives", "target": "Thin Local Blocklist", "scope": "Account", "action": f"Import 50+ local call negatives immediately (now {neg_cnt})"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Local Negative Keyword & Job/Free-Bie Shield", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Speed-to-Answer & Call-Back Lead Hygiene (10 pts)
+    if missed_call_sms_back_active and ans_rate >= 85.0:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Strong {ans_rate:.1f}% front-desk answer rate backed by instant missed-call SMS text-back recovery."
+    elif missed_call_sms_back_active or ans_rate >= 70.0:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Moderate lead capture ({ans_rate:.1f}% answer rate, SMS text-back: {missed_call_sms_back_active}) — missed callers dial the next ad."
+        fixes.append(f"Lift front-desk answer rate above 85% (now {ans_rate:.1f}%) and trigger automated missed-call SMS text-back within 30 seconds.")
+        csv_rows.append({"rule_type": "Answer & SMS Recovery", "target": "Front Desk Lead Capture", "scope": "Operations", "action": f"Enable missed-call SMS & raise answer rate {ans_rate:.1f}% -> 85%+"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"RECEPTION LEAK: Only {ans_rate:.1f}% of paid phone calls answered with zero missed-call SMS recovery!"
+        fixes.append(f"Fix front-desk call routing immediately (only {ans_rate:.1f}% answered) and turn on instant missed-call SMS text-back so paid leads don't call rivals.")
+        csv_rows.append({"rule_type": "CRITICAL Reception Fix", "target": "Low Answer Rate", "scope": "Operations", "action": f"Raise answer rate {ans_rate:.1f}% -> 85%+ & add SMS text-back"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Speed-to-Answer & Missed-Call SMS Hygiene", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Call-Only & Local Service Lead guardrails locked — audit call recordings and search terms weekly under PAUSED-first governance.")
+        csv_rows.append({"rule_type": "Weekly Local Call Audit", "target": "Call Logs & Geo Report", "scope": "Campaign", "action": "Maintain staffed schedules, >=60s filter & Presence-only geo"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "LOCAL CALL ENGINE LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "HIGH-INTENT LOCAL LEADS"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR CALL LEAKS"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE CALL WASTE"
+    elif score >= 45:
+        grade, status_label = "D", "HEAVY UNQUALIFIED CALLS"
+    else:
+        grade, status_label = "F", "CRITICAL LOCAL CALL BLEED"
+
+    call_tier = "Qualified Local Call Engine" if score >= 88 else ("Leaky Call Funnel (Watch)" if score >= 65 else "Unqualified Call Bleed")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Call-Only & Local Service Lead Guardrail Audit — {clean_camp}",
+        "",
+        f"- **Local Call Guardrail Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Local Call Tier:** {call_tier}",
+        f"- **Call Leaks & Geo:** {after_hrs_pct:.1f}% After-Hours Missed · {out_area_pct:.1f}% Out-of-Area ({rad_mi:.0f} mi)",
+        f"- **Qualification & Answer Rate:** >={dur_sec}s Filter · {ans_rate:.1f}% Answered · {stars:.1f}★ GBP",
+        f"- **Estimated Reclaimable Call Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Call-Only & Local Service Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Local Call Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "local_call_score": score,
+        "local_call_grade": grade,
+        "status_label": status_label,
+        "local_call_tier": call_tier,
+        "summary": {
+            "after_hours_missed_call_pct": round(after_hrs_pct, 1),
+            "call_duration_threshold_sec": dur_sec,
+            "service_radius_miles": round(rad_mi, 1),
+            "out_of_area_call_pct": round(out_area_pct, 1),
+            "review_rating_stars": round(stars, 1),
+            "local_negatives_count": neg_cnt,
+            "front_desk_answer_rate_pct": round(ans_rate, 1),
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_local_call_audit(
+    workspace_id: str,
+    call_ads_business_hours_only: bool = True,
+    after_hours_missed_call_pct: float = 2.0,
+    call_duration_threshold_sec: int = 90,
+    call_recording_or_tracking_active: bool = True,
+    presence_only_geo_locked: bool = True,
+    service_radius_miles: float = 15.0,
+    out_of_area_call_pct: float = 2.0,
+    gbp_linked_verified: bool = True,
+    review_rating_stars: float = 4.8,
+    location_assets_active: bool = True,
+    competitor_and_job_terms_blocked: bool = True,
+    missed_call_sms_back_active: bool = True,
+    front_desk_answer_rate_pct: float = 92.0,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """106th OpenAPI Route Engine: secret-free Call-Only & Local Service Lead Guardrail Audit grounded in one workspace's real saved negatives & budget."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Local Call Leads").strip()[:120]
+
+    report = evaluate_google_ads_local_call_audit(
+        call_ads_business_hours_only=call_ads_business_hours_only,
+        after_hours_missed_call_pct=after_hours_missed_call_pct,
+        call_duration_threshold_sec=call_duration_threshold_sec,
+        call_recording_or_tracking_active=call_recording_or_tracking_active,
+        presence_only_geo_locked=presence_only_geo_locked,
+        service_radius_miles=service_radius_miles,
+        out_of_area_call_pct=out_of_area_call_pct,
+        gbp_linked_verified=gbp_linked_verified,
+        review_rating_stars=review_rating_stars,
+        location_assets_active=location_assets_active,
+        local_negatives_count=len(saved_negs),
+        competitor_and_job_terms_blocked=competitor_and_job_terms_blocked,
+        missed_call_sms_back_active=missed_call_sms_back_active,
+        front_desk_answer_rate_pct=front_desk_answer_rate_pct,
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,

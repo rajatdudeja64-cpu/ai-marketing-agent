@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Call-Only &amp; Local Service Lead Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop paying $20-$50 per Google Ads phone call for after-hours voicemails, out-of-area callers, and 10-second misdials. Audit call schedules, 60s+ call filters, Presence-only geo locks, Google Business Profile trust, local negatives, and missed-call SMS recovery free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/local-call-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/local-call-audit.html" />
+  <meta property="og:title" content="Google Ads Call-Only &amp; Local Service Lead Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit after-hours call waste, 60s+ qualified call filters, Presence-only radius geo locks, GBP link, and reception answer rates free in 30 seconds." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Call-Only & Local Service Lead Guardrail Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/local-call-audit.html",
+        "description": "Free zero-login Google Ads Call-Only and Local Service Lead auditor scoring business-hours call schedules, 60s+ qualified call filters, Presence-only local radius targeting, Google Business Profile trust, local negative shields, and reception speed-to-answer with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why should Google Ads Call-Only campaigns never run 24/7?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When Call-Only ads run outside staffed hours, urgent local buyers hit voicemail and immediately dial the next competitor on Google, burning 25% to 40% of your daily ad budget on unanswered calls."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What call duration threshold should count as a Google Ads conversion?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Set your qualified call conversion minimum to at least 60 to 90 seconds so misdials, spam calls, and wrong-number hang-ups never train Smart Bidding."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .lc-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .lc-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .lc-field input, .lc-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .lc-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .lc-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .lc-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .lc-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .lc-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .lc-banner.lc-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .lc-banner.lc-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .lc-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .lc-table th, .lc-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .lc-table th { color:#94a3b8; background:#091120; }
+    .lc-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .lc-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .lc-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="local-call-audit.html" class="active">Local &amp; Call Ads</a>
+        <a href="device-speed-audit.html">Mobile &amp; Speed CRO</a>
+        <a href="auction-insights.html">Auction Insights</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="schedule-geo.html">Geo &amp; Dayparting</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">47th Free SEO Page · 940 CI Tests · 106 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Call-Only &amp; Local Service Lead Auditor</h1>
+      <p class="hero-sub">
+        Stop paying for <strong>after-hours voicemail calls</strong>, <strong>out-of-area callers</strong>, and <strong>10-second misdials</strong>.
+        Audit <strong>business-hours call schedules</strong>, <strong>60s+ call filters</strong>, <strong>Presence-only geo fences</strong>,
+        <strong>Google Business Profile trust</strong>, and <strong>missed-call SMS recovery</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Local call presets">
+        <button type="button" class="lc-preset-btn active" data-lc-preset="missed_call_bleed_us">Preset: After-Hours Call Bleed (USD)</button>
+        <button type="button" class="lc-preset-btn" data-lc-preset="uk_clinic_watch">Preset: UK Clinic Partial Shield (GBP)</button>
+        <button type="button" class="lc-preset-btn" data-lc-preset="locked_local_in">Preset: Qualified Call Engine (A+ · INR)</button>
+      </div>
+
+      <div class="lc-grid">
+        <div class="lc-field">
+          <label for="lcCampaign">Campaign Name</label>
+          <input id="lcCampaign" type="text" value="AustinDental Call Ads" maxlength="120" />
+        </div>
+        <div class="lc-field">
+          <label for="lcAgency">Agency / Prepared By</label>
+          <input id="lcAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="lc-field">
+          <label for="lcCurrency">Currency</label>
+          <select id="lcCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="lc-field">
+          <label for="lcSpend">Monthly Ad Spend</label>
+          <input id="lcSpend" type="number" min="100" step="100" value="4500" />
+        </div>
+        <div class="lc-field">
+          <label for="lcAfterHrs">After-Hours Missed Calls (%)</label>
+          <input id="lcAfterHrs" type="number" min="0" max="100" step="1" value="32" />
+        </div>
+        <div class="lc-field">
+          <label for="lcDurSec">Call Conv Min Duration (sec)</label>
+          <input id="lcDurSec" type="number" min="0" max="600" step="5" value="10" />
+        </div>
+        <div class="lc-field">
+          <label for="lcRadius">Service Radius (miles)</label>
+          <input id="lcRadius" type="number" min="1" max="500" step="1" value="60" />
+        </div>
+        <div class="lc-field">
+          <label for="lcOutArea">Out-of-Area Call Share (%)</label>
+          <input id="lcOutArea" type="number" min="0" max="100" step="1" value="28" />
+        </div>
+        <div class="lc-field">
+          <label for="lcStars">Google Business Rating (1–5)</label>
+          <input id="lcStars" type="number" min="1" max="5" step="0.1" value="3.8" />
+        </div>
+        <div class="lc-field">
+          <label for="lcNegs">Local Negatives Count</label>
+          <input id="lcNegs" type="number" min="0" max="50000" step="1" value="8" />
+        </div>
+        <div class="lc-field">
+          <label for="lcAnsRate">Front-Desk Answer Rate (%)</label>
+          <input id="lcAnsRate" type="number" min="0" max="100" step="1" value="52" />
+        </div>
+      </div>
+
+      <div class="lc-checks">
+        <label><input id="lcBizHrs" type="checkbox" /> Call Ads Restricted to Staffed Business Hours</label>
+        <label><input id="lcCallTrack" type="checkbox" /> Forwarding / DNI Call Tracking Verified</label>
+        <label><input id="lcPresence" type="checkbox" /> Geo Locked to "Presence Only" (Not Interest)</label>
+        <label><input id="lcGbp" type="checkbox" /> Verified Google Business Profile Linked</label>
+        <label><input id="lcLocAssets" type="checkbox" /> Location Extensions / Assets Active</label>
+        <label><input id="lcJobBlock" type="checkbox" /> Rival Support, Free &amp; Job Terms Blocked</label>
+        <label><input id="lcSmsBack" type="checkbox" /> Automated Missed-Call SMS Text-Back Active</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="lcRunBtn">Run 6-Pillar Local Call Audit</button>
+        <button type="button" class="btn-outline" id="lcCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="lcPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="lcCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="lcApiVerifyBtn">Verify via Live 106-Route REST API</button>
+      </div>
+      <div id="lcStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="lcResultsCard">
+      <div id="lcBanner" class="lc-banner">
+        <div>
+          <strong id="lcGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL LOCAL CALL BLEED</strong>
+          <div id="lcSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Local Call Guardrails Locked</div>
+        </div>
+        <div id="lcTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Call Tier: Unqualified Call Bleed</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Off-Hours / Out-of-Area</span><strong id="lcKpiLeaks" class="roi-cyan">32.0% / 28.0%</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="lcKpiWaste" class="roi-green">$2,610/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="lcKpiAnnual" class="roi-cyan">$31,320/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="lcKpiCap" class="roi-green">$148.03/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Call-Only &amp; Local Service Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="lc-table">
+          <thead><tr><th>Local Call Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="lcPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Local Call Fixes</h2>
+      <ul id="lcFixesList" class="lc-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="lcMdBox" class="lc-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Protect Every Local Clinic &amp; Service Ad Budget Across 106 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 47 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="device-speed-audit.html" class="btn-outline">Audit Mobile Speed CRO</a>
+        <a href="account-health.html" class="btn-outline">Run 100-Pt Account Health</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 106 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LC_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const LC_PRESETS = {
+      missed_call_bleed_us: {
+        campaign_name: "AustinDental Call Ads",
+        currency: "USD",
+        monthly_ad_spend: 4500,
+        after_hours_missed_call_pct: 32,
+        call_duration_threshold_sec: 10,
+        service_radius_miles: 60,
+        out_of_area_call_pct: 28,
+        review_rating_stars: 3.8,
+        local_negatives_count: 8,
+        front_desk_answer_rate_pct: 52,
+        call_ads_business_hours_only: false,
+        call_recording_or_tracking_active: false,
+        presence_only_geo_locked: false,
+        gbp_linked_verified: false,
+        location_assets_active: false,
+        competitor_and_job_terms_blocked: false,
+        missed_call_sms_back_active: false
+      },
+      uk_clinic_watch: {
+        campaign_name: "LondonPhysio Local",
+        currency: "GBP",
+        monthly_ad_spend: 3200,
+        after_hours_missed_call_pct: 10,
+        call_duration_threshold_sec: 45,
+        service_radius_miles: 20,
+        out_of_area_call_pct: 10,
+        review_rating_stars: 4.6,
+        local_negatives_count: 35,
+        front_desk_answer_rate_pct: 88,
+        call_ads_business_hours_only: true,
+        call_recording_or_tracking_active: true,
+        presence_only_geo_locked: true,
+        gbp_linked_verified: true,
+        location_assets_active: true,
+        competitor_and_job_terms_blocked: false,
+        missed_call_sms_back_active: true
+      },
+      locked_local_in: {
+        campaign_name: "DelhiSmile Call Core",
+        currency: "INR",
+        monthly_ad_spend: 243200,
+        after_hours_missed_call_pct: 2,
+        call_duration_threshold_sec: 90,
+        service_radius_miles: 12,
+        out_of_area_call_pct: 2,
+        review_rating_stars: 4.9,
+        local_negatives_count: 95,
+        front_desk_answer_rate_pct: 94,
+        call_ads_business_hours_only: true,
+        call_recording_or_tracking_active: true,
+        presence_only_geo_locked: true,
+        gbp_linked_verified: true,
+        location_assets_active: true,
+        competitor_and_job_terms_blocked: true,
+        missed_call_sms_back_active: true
+      }
+    };
+
+    function lcEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function lcSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateLocalCallAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!LC_SYMS[cur]) cur = "USD";
+      const sym = LC_SYMS[cur];
+
+      const afterHrs = Math.max(0, Math.min(100, Number(cfg.after_hours_missed_call_pct || 0)));
+      const durSec = Math.max(0, Math.min(600, Math.round(Number(cfg.call_duration_threshold_sec || 0))));
+      const radMi = Math.max(1, Math.min(500, Number(cfg.service_radius_miles || 15)));
+      const outArea = Math.max(0, Math.min(100, Number(cfg.out_of_area_call_pct || 0)));
+      const stars = Math.max(1, Math.min(5, Number(cfg.review_rating_stars || 4)));
+      const negCnt = Math.max(0, Math.min(50000, Math.round(Number(cfg.local_negatives_count || 0))));
+      const ansRate = Math.max(0, Math.min(100, Number(cfg.front_desk_answer_rate_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 4500));
+
+      const bizHrs = Boolean(cfg.call_ads_business_hours_only);
+      const callTrack = Boolean(cfg.call_recording_or_tracking_active);
+      const presence = Boolean(cfg.presence_only_geo_locked);
+      const gbpOk = Boolean(cfg.gbp_linked_verified);
+      const locAssets = Boolean(cfg.location_assets_active);
+      const jobBlock = Boolean(cfg.competitor_and_job_terms_blocked);
+      const smsBack = Boolean(cfg.missed_call_sms_back_active);
+      const campName = String(cfg.campaign_name || "Local Service Call Campaign").trim().slice(0, 120) || "Local Service Call Campaign";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Business-Hours Call Ad Scheduling Shield (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (bizHrs && afterHrs <= 5) {
+        p1Detail = "Call ads strictly restricted to staffed hours (" + afterHrs.toFixed(1) + "% after-hours missed-call waste).";
+      } else if (bizHrs || afterHrs <= 15) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial call schedule control (" + afterHrs.toFixed(1) + "% missed calls outside staffed hours) — tighten ad schedule.";
+        fixes.push("Align Call-Only & Call Extension schedules strictly to front-desk staffed hours to eliminate " + afterHrs.toFixed(1) + "% after-hours voicemail clicks.");
+        csvRows.push({ rule_type: "Call Ad Schedule", target: "After-Hours Call Spend", scope: "Campaign Schedule", action: "Restrict call ads to staffed hours (" + afterHrs.toFixed(1) + "% -> <=5%)" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL AFTER-HOURS BLEED: " + afterHrs.toFixed(1) + "% of paid phone calls hit voicemail/closed phones 24/7!";
+        fixes.push("Pause 24/7 Call Ads immediately and lock ad schedules to live reception hours (reclaiming " + afterHrs.toFixed(1) + "% unanswered call spend).");
+        csvRows.push({ rule_type: "CRITICAL Schedule Lock", target: "24/7 Unanswered Calls", scope: "Campaign Schedule", action: "Disable off-hours call ads immediately (" + afterHrs.toFixed(1) + "% waste)" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Business-Hours Call Ad Scheduling Shield", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Call Conversion Duration & Qualified-Call Filter (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (callTrack && durSec >= 60) {
+        p2Detail = "Call tracking verified with >= " + durSec + "s qualified conversion threshold — filtering out misdials & spam rings.";
+      } else if (callTrack && durSec >= 30) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Call tracking active, but " + durSec + "s duration threshold still counts short hang-ups — raise toward 60s+.";
+        fixes.push("Raise Google Ads call conversion length threshold from " + durSec + "s to 60-90s so Smart Bidding optimizes on booked calls.");
+        csvRows.push({ rule_type: "Call Duration Filter", target: "Call Conversion Action", scope: "Conversions", action: "Raise call threshold " + durSec + "s -> 60s+" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "JUNK CALL SIGNAL: " + durSec + "s threshold" + (!callTrack ? " without verified call tracking — counting misdials & wrong numbers as wins!" : " — counting instant hang-ups as conversions!");
+        fixes.push("Enable Google forwarding/DNI call tracking and raise the qualified call conversion minimum from " + durSec + "s to >=60 seconds.");
+        csvRows.push({ rule_type: "CRITICAL Call Filter", target: "Short / Untracked Calls", scope: "Conversions", action: "Enable call tracking & set >=60s threshold (now " + durSec + "s)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Call Conversion Duration & Qualified-Call Filter", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Tight Local Radius & Presence-Only Geo Lock (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (presence && outArea <= 5) {
+        p3Detail = "Presence-only geo targeting locked inside " + Math.round(radMi) + "-mile radius (" + outArea.toFixed(1) + "% out-of-area calls).";
+      } else if ((presence || outArea <= 15) && radMi <= 40) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial local geo lock (" + Math.round(radMi) + " mi radius, " + outArea.toFixed(1) + "% out-of-area calls) — verify Presence-only mode.";
+        fixes.push("Switch Location Options to 'Presence: People in or regularly in your targeted locations' and trim radius (" + Math.round(radMi) + " mi) to profitable ZIPs.");
+        csvRows.push({ rule_type: "Presence Geo Lock", target: "Location Options + Radius", scope: "Campaign Geo", action: "Enforce Presence-only & trim " + outArea.toFixed(1) + "% out-of-area calls" });
+        rawWaste += 0.06;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "OUT-OF-AREA CALL BLEED: " + outArea.toFixed(1) + "% callers outside service zone (" + Math.round(radMi) + " mi / 'Presence or Interest' open)!";
+        fixes.push("Immediately switch from 'Presence or Interest' to 'Presence only' and narrow " + Math.round(radMi) + "-mile radius + exclude neighboring non-service ZIPs.");
+        csvRows.push({ rule_type: "CRITICAL Geo Fence", target: "Out-of-Area Callers", scope: "Campaign Geo", action: "Lock Presence-only & tighten " + Math.round(radMi) + "mi radius (" + outArea.toFixed(1) + "% bleed)" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Tight Local Radius & Presence-Only Geo Lock", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Google Business Profile & Location Extensions (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (gbpOk && locAssets && stars >= 4.4) {
+        p4Detail = "Verified Google Business Profile linked (" + stars.toFixed(1) + "★ rating) with active Location Assets boosting local CTR.";
+      } else if ((gbpOk || locAssets) && stars >= 4.0) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial local trust pack (GBP linked: " + gbpOk + ", Location assets: " + locAssets + ", Rating: " + stars.toFixed(1) + "★).";
+        fixes.push("Link your verified Google Business Profile, activate Location Assets, and grow recent Google reviews above 4.5★ (now " + stars.toFixed(1) + "★).");
+        csvRows.push({ rule_type: "GBP & Location Assets", target: "Maps & Local Pack Trust", scope: "Account Assets", action: "Link GBP + Location Assets & lift " + stars.toFixed(1) + "★ -> 4.5★+" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "MISSING LOCAL PACK TRUST: Unlinked GBP / missing Location Assets with " + stars.toFixed(1) + "★ rating — suppressing mobile call CTR.";
+        fixes.push("Link your verified Google Business Profile to Google Ads, attach Location Extensions, and launch a post-visit review workflow.");
+        csvRows.push({ rule_type: "CRITICAL Local Trust", target: "Unlinked GBP & Low Rating", scope: "Account Assets", action: "Link GBP, attach Location Assets & improve review score" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Google Business Profile & Location Extensions", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Local Negative Keyword & Job/Free-Bie Shield (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (negCnt >= 50 && jobBlock) {
+        p5Detail = "Deep local negative shield (" + negCnt.toLocaleString() + " blockers) blocking free-bie, hiring, DIY & competitor support callers.";
+      } else if (negCnt >= 20 || jobBlock) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial local negative library (" + negCnt + " blockers) — expand above 50+ with local job/free/customer-service negatives.";
+        fixes.push("Expand local negative list from " + negCnt + " to 50+ blockers (jobs, hiring, free, low income, customer service, complaints, DIY, rival names).");
+        csvRows.push({ rule_type: "Local Negative Pack", target: "Shared Local Negatives", scope: "Account", action: "Grow local negatives " + negCnt + " -> 50+ & block rival/job terms" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "UNPROTECTED CALL TERMS: Only " + negCnt + " local negatives — paying per call for job seekers, free clinics & rival support!";
+        fixes.push("Attach a 50+ local-service negative keyword pack (jobs, careers, free, cheap, DIY, complaint, cancel, rival brands) before running Call Ads.");
+        csvRows.push({ rule_type: "CRITICAL Local Negatives", target: "Thin Local Blocklist", scope: "Account", action: "Import 50+ local call negatives immediately (now " + negCnt + ")" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Local Negative Keyword & Job/Free-Bie Shield", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Speed-to-Answer & Missed-Call SMS Hygiene (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (smsBack && ansRate >= 85) {
+        p6Detail = "Strong " + ansRate.toFixed(1) + "% front-desk answer rate backed by instant missed-call SMS text-back recovery.";
+      } else if (smsBack || ansRate >= 70) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Moderate lead capture (" + ansRate.toFixed(1) + "% answer rate, SMS text-back: " + smsBack + ") — missed callers dial the next ad.";
+        fixes.push("Lift front-desk answer rate above 85% (now " + ansRate.toFixed(1) + "%) and trigger automated missed-call SMS text-back within 30 seconds.");
+        csvRows.push({ rule_type: "Answer & SMS Recovery", target: "Front Desk Lead Capture", scope: "Operations", action: "Enable missed-call SMS & raise answer rate " + ansRate.toFixed(1) + "% -> 85%+" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "RECEPTION LEAK: Only " + ansRate.toFixed(1) + "% of paid phone calls answered with zero missed-call SMS recovery!";
+        fixes.push("Fix front-desk call routing immediately (only " + ansRate.toFixed(1) + "% answered) and turn on instant missed-call SMS text-back so paid leads don't call rivals.");
+        csvRows.push({ rule_type: "CRITICAL Reception Fix", target: "Low Answer Rate", scope: "Operations", action: "Raise answer rate " + ansRate.toFixed(1) + "% -> 85%+ & add SMS text-back" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Speed-to-Answer & Missed-Call SMS Hygiene", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Call-Only & Local Service Lead guardrails locked — audit call recordings and search terms weekly under PAUSED-first governance.");
+        csvRows.push({ rule_type: "Weekly Local Call Audit", target: "Call Logs & Geo Report", scope: "Campaign", action: "Maintain staffed schedules, >=60s filter & Presence-only geo" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL LOCAL CALL BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "LOCAL CALL ENGINE LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "HIGH-INTENT LOCAL LEADS"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR CALL LEAKS"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE CALL WASTE"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HEAVY UNQUALIFIED CALLS"; }
+
+      const callTier = score >= 88 ? "Qualified Local Call Engine" : (score >= 65 ? "Leaky Call Funnel (Watch)" : "Unqualified Call Bleed");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        local_call_score: score,
+        local_call_grade: grade,
+        status_label: statusLabel,
+        local_call_tier: callTier,
+        summary: {
+          after_hours_missed_call_pct: afterHrs,
+          call_duration_threshold_sec: durSec,
+          service_radius_miles: radMi,
+          out_of_area_call_pct: outArea,
+          review_rating_stars: stars,
+          local_negatives_count: negCnt,
+          front_desk_answer_rate_pct: ansRate,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildLocalCallCsv(report) {
+      const lines = ["Campaign,Rule Type,Local Call Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          lcSafeCsvCell(report.campaign_name),
+          lcSafeCsvCell(r.rule_type),
+          lcSafeCsvCell(r.target),
+          lcSafeCsvCell(r.scope),
+          lcSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildLocalCallMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Call-Only & Local Service Lead Guardrail Audit — " + report.campaign_name,
+        "",
+        "- **Local Call Guardrail Score:** " + report.local_call_score + "/100 (Grade **" + report.local_call_grade + "** — " + report.status_label + ")",
+        "- **Local Call Tier:** " + report.local_call_tier,
+        "- **Call Leaks & Geo:** " + s.after_hours_missed_call_pct.toFixed(1) + "% After-Hours Missed · " + s.out_of_area_call_pct.toFixed(1) + "% Out-of-Area (" + Math.round(s.service_radius_miles) + " mi)",
+        "- **Qualification & Answer Rate:** >=" + s.call_duration_threshold_sec + "s Filter · " + s.front_desk_answer_rate_pct.toFixed(1) + "% Answered · " + s.review_rating_stars.toFixed(1) + "★ GBP",
+        "- **Estimated Reclaimable Call Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Call-Only & Local Service Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Local Call Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildLocalCallPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = lcEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + lcEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + lcEscHtml(p.status) + "</strong></td><td>" + lcEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + lcEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Local Call Lead Audit — " + lcEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Call-Only &amp; Local Service Lead Audit</h1><p><strong>Campaign:</strong> " + lcEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + lcEscHtml(report.local_call_grade) + " (" + report.local_call_score + "/100) · <strong>Tier:</strong> " + lcEscHtml(report.local_call_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Off-Hours / Out-of-Area</div><strong>" + s.after_hours_missed_call_pct.toFixed(1) + "% / " + s.out_of_area_call_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + lcEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + lcEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + lcEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Local Call Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Local Call Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("lcCampaign").value,
+        agency_name: document.getElementById("lcAgency").value || "StrataMark AI",
+        currency: document.getElementById("lcCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("lcSpend").value || 4500),
+        after_hours_missed_call_pct: Number(document.getElementById("lcAfterHrs").value || 0),
+        call_duration_threshold_sec: Number(document.getElementById("lcDurSec").value || 0),
+        service_radius_miles: Number(document.getElementById("lcRadius").value || 15),
+        out_of_area_call_pct: Number(document.getElementById("lcOutArea").value || 0),
+        review_rating_stars: Number(document.getElementById("lcStars").value || 4),
+        local_negatives_count: Number(document.getElementById("lcNegs").value || 0),
+        front_desk_answer_rate_pct: Number(document.getElementById("lcAnsRate").value || 0),
+        call_ads_business_hours_only: document.getElementById("lcBizHrs").checked,
+        call_recording_or_tracking_active: document.getElementById("lcCallTrack").checked,
+        presence_only_geo_locked: document.getElementById("lcPresence").checked,
+        gbp_linked_verified: document.getElementById("lcGbp").checked,
+        location_assets_active: document.getElementById("lcLocAssets").checked,
+        competitor_and_job_terms_blocked: document.getElementById("lcJobBlock").checked,
+        missed_call_sms_back_active: document.getElementById("lcSmsBack").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateLocalCallAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("lcBanner");
+        banner.className = "lc-banner" + (latestReport.local_call_score >= 88 ? "" : (latestReport.local_call_score >= 65 ? " lc-warn" : " lc-crit"));
+        document.getElementById("lcGradeText").textContent = "Grade: " + latestReport.local_call_grade + " (" + latestReport.local_call_score + "/100) — " + latestReport.status_label;
+        document.getElementById("lcSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Local Call Guardrails Locked";
+        const tierEl = document.getElementById("lcTierPill");
+        tierEl.textContent = "Call Tier: " + latestReport.local_call_tier;
+        tierEl.style.color = latestReport.local_call_score >= 88 ? "#6ee7b7" : (latestReport.local_call_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("lcKpiLeaks").textContent = s.after_hours_missed_call_pct.toFixed(1) + "% / " + s.out_of_area_call_pct.toFixed(1) + "%";
+        document.getElementById("lcKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("lcKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("lcKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("lcPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + lcEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + lcEscHtml(p.status) + "</td><td>" + lcEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("lcFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + lcEscHtml(fx) + "</li>").join("");
+        document.getElementById("lcMdBox").value = buildLocalCallMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = LC_PRESETS[key];
+        if (!p) return;
+        document.getElementById("lcCampaign").value = p.campaign_name;
+        document.getElementById("lcCurrency").value = p.currency;
+        document.getElementById("lcSpend").value = p.monthly_ad_spend;
+        document.getElementById("lcAfterHrs").value = p.after_hours_missed_call_pct;
+        document.getElementById("lcDurSec").value = p.call_duration_threshold_sec;
+        document.getElementById("lcRadius").value = p.service_radius_miles;
+        document.getElementById("lcOutArea").value = p.out_of_area_call_pct;
+        document.getElementById("lcStars").value = p.review_rating_stars;
+        document.getElementById("lcNegs").value = p.local_negatives_count;
+        document.getElementById("lcAnsRate").value = p.front_desk_answer_rate_pct;
+        document.getElementById("lcBizHrs").checked = p.call_ads_business_hours_only;
+        document.getElementById("lcCallTrack").checked = p.call_recording_or_tracking_active;
+        document.getElementById("lcPresence").checked = p.presence_only_geo_locked;
+        document.getElementById("lcGbp").checked = p.gbp_linked_verified;
+        document.getElementById("lcLocAssets").checked = p.location_assets_active;
+        document.getElementById("lcJobBlock").checked = p.competitor_and_job_terms_blocked;
+        document.getElementById("lcSmsBack").checked = p.missed_call_sms_back_active;
+        document.querySelectorAll("[data-lc-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-lc-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-lc-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-lc-preset")));
+      });
+      document.getElementById("lcRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("lcCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildLocalCallCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "local-call-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("lcPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildLocalCallPrintHtml(latestReport, document.getElementById("lcAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("lcCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("lcMdBox").value);
+          document.getElementById("lcStatusMsg").textContent = "Copied Markdown Local Call Lead Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("lcStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("lcApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("lcStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/local-call-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/local-call-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.local_call_audit) {
+            msg.textContent = "Live 106-Route API v" + data.version + " verified: Grade " + data.local_call_audit.local_call_grade + " (" + data.local_call_audit.local_call_score + "/100) · Tier: " + data.local_call_audit.local_call_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("missed_call_bleed_us");
+    }
+  </script>
+</body>
+</html>

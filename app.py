@@ -104,6 +104,7 @@ from database.db import (
     run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
+    run_workspace_local_call_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
     run_workspace_pmax_audit,
@@ -193,11 +194,13 @@ from utils.exports import (
     build_auction_insights_html,
     build_device_speed_audit_csv,
     build_device_speed_audit_html,
+    build_local_call_audit_csv,
+    build_local_call_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.79")
+init_sentry_telemetry(release="stratamark-ai@5.80")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -705,7 +708,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (43 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (45 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1121,6 +1124,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-device-speed-paused.csv",
                     mime="text/csv",
                     key=f"dl_device_speed_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _lc_doc = run_workspace_local_call_audit(active_workspace_id, db_path=_db_path)
+                _lc_html = build_local_call_audit_html(_lc_doc, agency_name="StrataMark AI")
+                _lc_csv = build_local_call_audit_csv(_lc_doc)
+                st.download_button(
+                    "Download Local & Call-Only Lead Audit (HTML/PDF)",
+                    data=_lc_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-local-call-audit.html",
+                    mime="text/html",
+                    key=f"dl_local_call_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Local Call Guardrails CSV",
+                    data=_lc_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-local-call-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_local_call_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
