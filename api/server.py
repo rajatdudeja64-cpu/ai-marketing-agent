@@ -93,6 +93,7 @@ from database.db import (
     evaluate_google_ads_broad_match_audit,
     evaluate_google_ads_conversion_health,
     evaluate_google_ads_device_speed_audit,
+    evaluate_google_ads_lead_form_cro_audit,
     evaluate_google_ads_local_call_audit,
     evaluate_google_ads_offline_crm_audit,
     evaluate_google_ads_pmax_audit,
@@ -148,6 +149,7 @@ from database.db import (
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
     run_workspace_instagram_funnel_audit,
+    run_workspace_lead_form_cro_audit,
     run_workspace_local_call_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
@@ -240,6 +242,8 @@ from utils.exports import (
     build_agency_command_audit_html,
     build_instagram_funnel_audit_csv,
     build_instagram_funnel_audit_html,
+    build_lead_form_cro_audit_csv,
+    build_lead_form_cro_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1125,6 +1129,42 @@ class WorkspaceInstagramFunnelAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicLeadFormCroAuditRequest(BaseModel):
+    form_fields_count: int = Field(default=11, ge=1, le=30)
+    spam_protection_mode: str = Field(default="none", max_length=24)
+    junk_spam_lead_rate_pct: float = Field(default=38.0, ge=0.0, le=100.0)
+    speed_to_lead_minutes: float = Field(default=180.0, ge=0.5, le=10080.0)
+    above_fold_cta_and_trust_proof: bool = Field(default=False)
+    work_email_or_phone_validation: bool = Field(default=False)
+    dedicated_thank_you_conversion_tag: bool = Field(default=False)
+    mobile_autofill_and_thumb_cta: bool = Field(default=False)
+    multi_step_micro_commitment: bool = Field(default=False)
+    crm_instant_autoresponder_sms: bool = Field(default=False)
+    qualified_lead_crm_sync: bool = Field(default=False)
+    privacy_consent_banner_clean: bool = Field(default=False)
+    monthly_ad_spend: float = Field(default=5000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    landing_page_name: str = Field(default="High-Friction B2B Lead Form", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceLeadFormCroAuditRequest(BaseModel):
+    form_fields_count: int = Field(default=4, ge=1, le=30)
+    spam_protection_mode: str = Field(default="honeypot_turnstile", max_length=24)
+    junk_spam_lead_rate_pct: float = Field(default=2.0, ge=0.0, le=100.0)
+    speed_to_lead_minutes: float = Field(default=2.0, ge=0.5, le=10080.0)
+    above_fold_cta_and_trust_proof: bool = Field(default=True)
+    work_email_or_phone_validation: bool = Field(default=True)
+    dedicated_thank_you_conversion_tag: bool = Field(default=True)
+    mobile_autofill_and_thumb_cta: bool = Field(default=True)
+    multi_step_micro_commitment: bool = Field(default=True)
+    crm_instant_autoresponder_sms: bool = Field(default=True)
+    qualified_lead_crm_sync: bool = Field(default=True)
+    privacy_consent_banner_clean: bool = Field(default=True)
+    landing_page_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1575,6 +1615,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "seasonality_surge_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html",
                 "agency_command_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html",
                 "instagram_funnel_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/instagram-funnel-audit.html",
+                "lead_form_cro_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/lead-form-cro-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -4884,6 +4925,143 @@ async def workspace_instagram_funnel_audit_post(request: Request) -> Response:
     )
 
 
+async def public_lead_form_cro_auditor_post(request: Request) -> Response:
+    """115th OpenAPI Route: Public CORS-enabled zero-login Google Ads Lead-Form CRO & Spam-Lead Shield Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicLeadFormCroAuditRequest(**body)
+        report = evaluate_google_ads_lead_form_cro_audit(
+            form_fields_count=req.form_fields_count,
+            spam_protection_mode=req.spam_protection_mode,
+            junk_spam_lead_rate_pct=req.junk_spam_lead_rate_pct,
+            speed_to_lead_minutes=req.speed_to_lead_minutes,
+            above_fold_cta_and_trust_proof=req.above_fold_cta_and_trust_proof,
+            work_email_or_phone_validation=req.work_email_or_phone_validation,
+            dedicated_thank_you_conversion_tag=req.dedicated_thank_you_conversion_tag,
+            mobile_autofill_and_thumb_cta=req.mobile_autofill_and_thumb_cta,
+            multi_step_micro_commitment=req.multi_step_micro_commitment,
+            crm_instant_autoresponder_sms=req.crm_instant_autoresponder_sms,
+            qualified_lead_crm_sync=req.qualified_lead_crm_sync,
+            privacy_consent_banner_clean=req.privacy_consent_banner_clean,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            landing_page_name=req.landing_page_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_lead_form_cro_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_lead_form_cro_audit_csv(report)
+    slug = safe_export_slug(report.get("landing_page_name") or "lead-form-cro")
+    filename = f"{slug}-lead-form-cro-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-lead-form-cro-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "lead_form_cro_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_lead_form_cro_audit_post(request: Request) -> Response:
+    """116th OpenAPI Route (1,040 CI Tests): secret-free Google Ads Lead-Form CRO & Spam-Lead Shield Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceLeadFormCroAuditRequest(**body)
+        report = run_workspace_lead_form_cro_audit(
+            workspace_id=wid,
+            form_fields_count=req.form_fields_count,
+            spam_protection_mode=req.spam_protection_mode,
+            junk_spam_lead_rate_pct=req.junk_spam_lead_rate_pct,
+            speed_to_lead_minutes=req.speed_to_lead_minutes,
+            above_fold_cta_and_trust_proof=req.above_fold_cta_and_trust_proof,
+            work_email_or_phone_validation=req.work_email_or_phone_validation,
+            dedicated_thank_you_conversion_tag=req.dedicated_thank_you_conversion_tag,
+            mobile_autofill_and_thumb_cta=req.mobile_autofill_and_thumb_cta,
+            multi_step_micro_commitment=req.multi_step_micro_commitment,
+            crm_instant_autoresponder_sms=req.crm_instant_autoresponder_sms,
+            qualified_lead_crm_sync=req.qualified_lead_crm_sync,
+            privacy_consent_banner_clean=req.privacy_consent_banner_clean,
+            landing_page_name=req.landing_page_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_lead_form_cro_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_lead_form_cro_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-lead-form-cro-audit.html"
+    log_activity(
+        "WORKSPACE_LEAD_FORM_CRO_AUDIT",
+        {
+            "workspace_id": wid,
+            "lead_cro_score": report["lead_cro_score"],
+            "lead_cro_grade": report["lead_cro_grade"],
+            "lead_cro_tier": report["lead_cro_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-lead-form-cro-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "lead_form_cro_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -7049,6 +7227,7 @@ routes = [
     Route("/tools/seasonality-surge-auditor", public_seasonality_surge_auditor_post, methods=["POST"]),
     Route("/tools/agency-command-auditor", public_agency_command_auditor_post, methods=["POST"]),
     Route("/tools/instagram-funnel-auditor", public_instagram_funnel_auditor_post, methods=["POST"]),
+    Route("/tools/lead-form-cro-auditor", public_lead_form_cro_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -7135,6 +7314,7 @@ routes = [
     Route("/workspaces/{workspace_id}/seasonality-surge-audit", workspace_seasonality_surge_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/agency-command-audit", workspace_agency_command_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/instagram-funnel-audit", workspace_instagram_funnel_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/lead-form-cro-audit", workspace_lead_form_cro_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

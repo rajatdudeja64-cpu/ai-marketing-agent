@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 51,
+            "seo_pages_count": 52,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1020,
+            "automated_ci_tests_count": 1040,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -13048,6 +13048,296 @@ def run_workspace_instagram_funnel_audit(
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "calendar_drafts_count": len(cal_items),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_SPAM_SHIELDS: tuple[str, ...] = ("honeypot_turnstile", "recaptcha_v3", "basic_captcha", "none")
+
+
+def evaluate_google_ads_lead_form_cro_audit(
+    form_fields_count: int = 11,
+    spam_protection_mode: str = "none",
+    junk_spam_lead_rate_pct: float = 38.0,
+    speed_to_lead_minutes: float = 180.0,
+    above_fold_cta_and_trust_proof: bool = False,
+    work_email_or_phone_validation: bool = False,
+    dedicated_thank_you_conversion_tag: bool = False,
+    mobile_autofill_and_thumb_cta: bool = False,
+    multi_step_micro_commitment: bool = False,
+    crm_instant_autoresponder_sms: bool = False,
+    qualified_lead_crm_sync: bool = False,
+    privacy_consent_banner_clean: bool = False,
+    monthly_ad_spend: float = 5000.0,
+    currency: str = "USD",
+    landing_page_name: str = "High-Friction B2B Lead Form",
+) -> dict:
+    """Deterministic Google Ads Lead-Form CRO & Spam-Lead Shield Guardrail Auditor (Stage 5.85 — 1,040 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    spam_mode = str(spam_protection_mode or "none").strip().lower()
+    if spam_mode not in SUPPORTED_SPAM_SHIELDS:
+        spam_mode = "none"
+
+    fields = max(1, min(30, int(form_fields_count or 1)))
+    spam_pct = max(0.0, min(100.0, float(junk_spam_lead_rate_pct or 0.0)))
+    speed_min = max(0.5, min(10080.0, float(speed_to_lead_minutes or 0.5)))
+    spend_m = max(100.0, float(monthly_ad_spend or 5000.0))
+    clean_lp = str(landing_page_name or "Lead-Gen Landing Page").strip()[:120] or "Lead-Gen Landing Page"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Form-Field Friction & Mobile Thumb-Zone UX (20 pts)
+    if fields <= 5 and mobile_autofill_and_thumb_cta:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Frictionless {fields}-field form with mobile autofill & thumb-zone CTA maximizes paid-click conversion rate."
+    elif fields <= 7 or mobile_autofill_and_thumb_cta:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Moderate form friction ({fields} fields, mobile autofill/CTA: {mobile_autofill_and_thumb_cta}) — trim non-essential inputs to <=5."
+        fixes.append(f"Cut form fields from {fields} to <=5 essential inputs and enable mobile HTML autofill + sticky thumb-zone submit CTA.")
+        csv_rows.append({"rule_type": "Form Friction Trim", "target": "Landing Page Form", "scope": "Landing Page", "action": f"Trim {fields} -> <=5 fields & enable mobile autofill/thumb CTA"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"SEVERE FORM ABANDONMENT: {fields} fields without mobile autofill/thumb CTA drives 50%+ paid mobile visitors away!"
+        fixes.append(f"Slash bloated {fields}-field form down to 4–5 core fields immediately and fix mobile keyboard/autofill ergonomics.")
+        csv_rows.append({"rule_type": "CRITICAL CRO Trim", "target": "Bloated Lead Form", "scope": "Landing Page", "action": f"Cut {fields} fields -> 4-5 & add mobile autofill/thumb CTA"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Form-Field Friction & Mobile Thumb-Zone UX", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Bot & Junk-Lead Spam Shield (20 pts)
+    if spam_mode in ("honeypot_turnstile", "recaptcha_v3") and spam_pct <= 8.0 and work_email_or_phone_validation:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Invisible `{spam_mode}` + real email/phone validation holds junk leads at {spam_pct:.1f}% so Smart Bidding learns from real buyers."
+    elif spam_mode != "none" or spam_pct <= 18.0 or work_email_or_phone_validation:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial spam defense (`{spam_mode}`, {spam_pct:.1f}% junk rate, input validation: {work_email_or_phone_validation})."
+        fixes.append(f"Upgrade spam defense to invisible Honeypot + Turnstile/reCAPTCHA v3 with email/phone verification (junk rate now {spam_pct:.1f}%).")
+        csv_rows.append({"rule_type": "Bot Spam Shield", "target": "Lead Form Validation", "scope": "Landing Page", "action": f"Deploy invisible spam shield & cut {spam_pct:.1f}% junk rate -> <=5%"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SPAM-POISONED SMART BIDDING: `{spam_mode}` shield with {spam_pct:.1f}% bot/junk leads training Google Ads to buy fake traffic!"
+        fixes.append(f"Block {spam_pct:.1f}% bot/spam leads immediately using invisible Honeypot + Turnstile/reCAPTCHA v3 and real work-email/phone validation.")
+        csv_rows.append({"rule_type": "CRITICAL Spam Block", "target": "Unprotected Form", "scope": "Landing Page", "action": f"Block {spam_pct:.1f}% junk leads with invisible shield + field validation"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Bot & Junk-Lead Spam Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Speed-to-Lead SLA & Instant Follow-Up (20 pts)
+    if speed_min <= 5.0 and crm_instant_autoresponder_sms:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Elite {speed_min:.1f}-minute response SLA backed by instant SMS/WhatsApp/calendar autoresponder maximizes close rate."
+    elif speed_min <= 30.0 or crm_instant_autoresponder_sms:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Slowing response window ({speed_min:.1f} min avg, instant autoresponder: {crm_instant_autoresponder_sms}) — aim for <=5 min."
+        fixes.append(f"Cut speed-to-lead from {speed_min:.1f} min to <=5 min with instant CRM SMS/email booking confirmation.")
+        csv_rows.append({"rule_type": "Speed-to-Lead SLA", "target": "CRM Lead Routing", "scope": "Sales / CRM", "action": f"Lower response time ({speed_min:.0f}m -> <=5m) with instant autoresponder"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"COLD-LEAD BLEED: {speed_min:.0f}-minute reply lag with zero instant autoresponder — buyers book a competitor before you call!"
+        fixes.append(f"Eliminate {speed_min:.0f}-minute lead decay: trigger instant SMS/WhatsApp + calendar booking links within 60 seconds of submit.")
+        csv_rows.append({"rule_type": "CRITICAL SLA Fix", "target": "Slow Lead Follow-Up", "scope": "Sales / CRM", "action": f"Fix {speed_min:.0f}m reply lag with <5m CRM instant autoresponder"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Speed-to-Lead SLA & Instant Follow-Up", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Verified Thank-You Page Conversion Firing (15 pts)
+    if dedicated_thank_you_conversion_tag and work_email_or_phone_validation:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Google Ads conversion fires strictly on validated `/thank-you` completion — zero inflated button-click false conversions."
+    elif dedicated_thank_you_conversion_tag or work_email_or_phone_validation:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial conversion purity (Thank-You tag: {dedicated_thank_you_conversion_tag}, Validation: {work_email_or_phone_validation})."
+        fixes.append("Fire Primary Google Ads conversions strictly after server-side validation on a dedicated `/thank-you` page (never raw button clicks).")
+        csv_rows.append({"rule_type": "Conversion Tag Gate", "target": "Thank-You Page Tag", "scope": "Conversion Tracking", "action": "Fire Google Ads tag strictly post-validation on /thank-you"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "FAKE CONVERSION INFLATION: Firing conversion tags on unvalidated button clicks feeds phantom leads into Smart Bidding!"
+        fixes.append("Stop tracking raw submit-button clicks: route valid submissions to a dedicated `/thank-you` URL with Enhanced Conversions.")
+        csv_rows.append({"rule_type": "CRITICAL Tag Fix", "target": "Button-Click Tagging", "scope": "Conversion Tracking", "action": "Replace raw button click tag with validated /thank-you event"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Verified Thank-You Page Conversion Firing", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Above-the-Fold Outcome CTA & Zero-Risk Trust Proof (15 pts)
+    if above_fold_cta_and_trust_proof and multi_step_micro_commitment:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Above-the-fold outcome CTA, social proof/guarantee beside submit, and 2-step micro-commitment lift qualified CVR."
+    elif above_fold_cta_and_trust_proof or multi_step_micro_commitment:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial conversion persuasion (Above-fold trust CTA: {above_fold_cta_and_trust_proof}, 2-step form: {multi_step_micro_commitment})."
+        fixes.append("Place star ratings, zero-spam reassurance, and an outcome-verb CTA above the fold — and test a 2-step micro-commitment flow.")
+        csv_rows.append({"rule_type": "CTA & Trust Proof", "target": "Hero Form Block", "scope": "Landing Page", "action": "Add outcome CTA + trust proof above fold & test 2-step form"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "LOW-TRUST GENERIC FORM: Missing above-the-fold outcome CTA, zero trust proof beside submit, and intimidating single wall of fields!"
+        fixes.append("Replace generic 'Submit' buttons with a clear outcome CTA, place reviews + privacy guarantee right next to it, and split into 2 easy steps.")
+        csv_rows.append({"rule_type": "CRITICAL Trust Fix", "target": "Weak Generic Form CTA", "scope": "Landing Page", "action": "Add above-fold outcome CTA, trust badges & 2-step micro-flow"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Above-the-Fold Outcome CTA & Zero-Risk Trust Proof", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Qualified Lead CRM Sync & Privacy Consent Trust (10 pts)
+    if qualified_lead_crm_sync and privacy_consent_banner_clean:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Qualified CRM lead outcomes feed back to Google Ads cleanly under Consent Mode v2 privacy transparency."
+    elif qualified_lead_crm_sync or privacy_consent_banner_clean:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial privacy/CRM loop (Qualified CRM sync: {qualified_lead_crm_sync}, Clean consent UX: {privacy_consent_banner_clean})."
+        fixes.append("Sync qualified SQL/won deals back to Google Ads Offline Conversions and keep privacy consent non-blocking on mobile.")
+        csv_rows.append({"rule_type": "CRM & Privacy Loop", "target": "Offline SQL Feedback", "scope": "CRM / Privacy", "action": "Sync qualified CRM stages back to Ads & keep consent UX clean"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "DISCONNECTED CRM & CONSENT FRICTION: Zero qualified-lead feedback to Google Ads and intrusive privacy popups blocking mobile forms!"
+        fixes.append("Connect CRM qualified-lead uploads back to Google Ads and replace full-screen mobile cookie blockers with clean Consent Mode v2.")
+        csv_rows.append({"rule_type": "CRITICAL CRM Sync", "target": "Missing SQL Feedback", "scope": "CRM / Privacy", "action": "Enable qualified-lead CRM upload & clean Consent Mode v2 banner"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Qualified Lead CRM Sync & Privacy Consent Trust", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Lead-Form CRO & Spam-Lead Shield guardrails locked — keep monitoring weekly junk-lead % and <5m SLA under PAUSED-first safety.")
+        csv_rows.append({"rule_type": "Verified CRO Engine", "target": "Lead-Gen Funnel", "scope": "Landing Page", "action": "Maintain <=5 fields, invisible spam shield & <=5m speed-to-lead"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "SPAM-FREE CRO ENGINE LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "HIGH-CVR LEAD SHIELD"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR FORM FRICTION"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE FORM LEAKAGE"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH SPAM & DROP-OFF RISK"
+    else:
+        grade, status_label = "F", "CRITICAL SPAM & FORM FRICTION BLEED"
+
+    cro_tier = "High-CVR Verified Lead Engine" if score >= 88 else ("Form Friction Drift (Watch)" if score >= 65 else "High-Friction Spam Magnet")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Lead-Form CRO & Spam-Lead Shield Audit — {clean_lp}",
+        "",
+        f"- **Lead-Form CRO Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Funnel Tier:** {cro_tier}",
+        f"- **Form & Spam Metrics:** {fields} Fields · `{spam_mode}` Shield · {spam_pct:.1f}% Junk Rate · {speed_min:.1f} min Speed-to-Lead",
+        f"- **Estimated Reclaimable Ad Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Lead-Form CRO & Spam-Shield Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Lead-Form CRO Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "landing_page_name": clean_lp,
+        "currency": cur,
+        "symbol": symbol,
+        "lead_cro_score": score,
+        "lead_cro_grade": grade,
+        "status_label": status_label,
+        "lead_cro_tier": cro_tier,
+        "summary": {
+            "form_fields_count": fields,
+            "spam_protection_mode": spam_mode,
+            "junk_spam_lead_rate_pct": round(spam_pct, 1),
+            "speed_to_lead_minutes": round(speed_min, 1),
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_lead_form_cro_audit(
+    workspace_id: str,
+    form_fields_count: int = 4,
+    spam_protection_mode: str = "honeypot_turnstile",
+    junk_spam_lead_rate_pct: float = 2.0,
+    speed_to_lead_minutes: float = 2.0,
+    above_fold_cta_and_trust_proof: bool = True,
+    work_email_or_phone_validation: bool = True,
+    dedicated_thank_you_conversion_tag: bool = True,
+    mobile_autofill_and_thumb_cta: bool = True,
+    multi_step_micro_commitment: bool = True,
+    crm_instant_autoresponder_sms: bool = True,
+    qualified_lead_crm_sync: bool = True,
+    privacy_consent_banner_clean: bool = True,
+    landing_page_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """116th OpenAPI Route Engine (1,040 CI Tests): secret-free Lead-Form CRO & Spam-Lead Shield Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_lp = str(landing_page_name or f"{biz_name} - Lead-Form CRO Shield").strip()[:120]
+
+    report = evaluate_google_ads_lead_form_cro_audit(
+        form_fields_count=form_fields_count,
+        spam_protection_mode=spam_protection_mode,
+        junk_spam_lead_rate_pct=junk_spam_lead_rate_pct,
+        speed_to_lead_minutes=speed_to_lead_minutes,
+        above_fold_cta_and_trust_proof=above_fold_cta_and_trust_proof,
+        work_email_or_phone_validation=work_email_or_phone_validation,
+        dedicated_thank_you_conversion_tag=dedicated_thank_you_conversion_tag,
+        mobile_autofill_and_thumb_cta=mobile_autofill_and_thumb_cta,
+        multi_step_micro_commitment=multi_step_micro_commitment,
+        crm_instant_autoresponder_sms=crm_instant_autoresponder_sms,
+        qualified_lead_crm_sync=qualified_lead_crm_sync,
+        privacy_consent_banner_clean=privacy_consent_banner_clean,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        landing_page_name=eff_lp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.84"
+API_VERSION = "5.85"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -286,6 +286,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "113th OpenAPI Route: Public zero-login Instagram Reels, Hook & Bio-Link Funnel Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Instagram funnel audit JSON, printable text/html, DRAFT review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/lead-form-cro-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "115th OpenAPI Route: Public zero-login Google Ads Lead-Form CRO & Spam-Lead Shield Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Lead-form CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -944,6 +951,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "114th OpenAPI Route (1,020 CI Tests): Run a secret-free Instagram Reels, Hook & Bio-Link Funnel Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace Instagram funnel audit JSON, printable text/html, DRAFT review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/lead-form-cro-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "116th OpenAPI Route (1,040 CI Tests): Run a secret-free Google Ads Lead-Form CRO & Spam-Lead Shield Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace lead-form CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

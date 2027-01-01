@@ -106,6 +106,7 @@ from database.db import (
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
     run_workspace_instagram_funnel_audit,
+    run_workspace_lead_form_cro_audit,
     run_workspace_local_call_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
@@ -208,11 +209,13 @@ from utils.exports import (
     build_agency_command_audit_html,
     build_instagram_funnel_audit_csv,
     build_instagram_funnel_audit_html,
+    build_lead_form_cro_audit_csv,
+    build_lead_form_cro_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.84")
+init_sentry_telemetry(release="stratamark-ai@5.85")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -720,7 +723,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (53 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (55 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1231,6 +1234,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-instagram-funnel-draft.csv",
                     mime="text/csv",
                     key=f"dl_instagram_funnel_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _lfc_doc = run_workspace_lead_form_cro_audit(active_workspace_id, db_path=_db_path)
+                _lfc_html = build_lead_form_cro_audit_html(_lfc_doc, agency_name="StrataMark AI")
+                _lfc_csv = build_lead_form_cro_audit_csv(_lfc_doc)
+                st.download_button(
+                    "Download Lead-Form CRO & Spam Shield Audit (HTML/PDF)",
+                    data=_lfc_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-lead-form-cro-audit.html",
+                    mime="text/html",
+                    key=f"dl_lead_form_cro_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Lead-Form CRO Guardrails CSV",
+                    data=_lfc_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-lead-form-cro-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_lead_form_cro_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
