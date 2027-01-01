@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.78"
+API_VERSION = "5.79"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -244,6 +244,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "101st OpenAPI Route: Public zero-login Google Ads Competitor Auction Insights & Impression Share Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Auction insights & impression share audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/device-speed-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "103rd OpenAPI Route: Public zero-login Google Ads Mobile vs. Desktop Device & Landing-Page Speed CRO Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Device & mobile speed CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -854,6 +861,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "102nd OpenAPI Route (900 CI Tests Milestone): Run a secret-free Google Ads Competitor Auction Insights & Impression Share Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace auction insights & impression share audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/device-speed-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "104th OpenAPI Route (920 CI Tests): Run a secret-free Mobile vs. Desktop Device & Landing-Page Speed CRO Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace device & mobile speed CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

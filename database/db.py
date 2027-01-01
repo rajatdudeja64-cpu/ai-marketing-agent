@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 45,
+            "seo_pages_count": 46,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 900,
+            "automated_ci_tests_count": 920,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -11238,6 +11238,303 @@ def run_workspace_auction_insights_audit(
         avg_quality_score=avg_quality_score,
         weekly_auction_insights_review=weekly_auction_insights_review,
         exact_match_high_intent_share_pct=exact_match_high_intent_share_pct,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+def evaluate_google_ads_device_speed_audit(
+    mobile_lcp_seconds: float = 5.4,
+    mobile_page_speed_score: int = 38,
+    mobile_cvr_pct: float = 1.4,
+    desktop_cvr_pct: float = 4.8,
+    tablet_spend_pct: float = 18.0,
+    tablet_bid_capped: bool = False,
+    device_bid_adjustments_set: bool = False,
+    cta_visible_mobile_fold: bool = False,
+    form_fields_count: int = 9,
+    sticky_call_or_cta_enabled: bool = False,
+    click_to_call_tracked: bool = False,
+    mobile_friendly_tap_targets: bool = False,
+    ga4_device_funnel_tracked: bool = False,
+    monthly_cwv_check_active: bool = False,
+    monthly_ad_spend: float = 7000.0,
+    currency: str = "USD",
+    campaign_name: str = "ApexDental Mobile Search",
+) -> dict:
+    """Deterministic Google Ads Mobile vs. Desktop Device & Landing-Page Speed CRO Guardrail Auditor (Stage 5.79 — 920 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    lcp_s = max(0.3, min(30.0, float(mobile_lcp_seconds or 3.0)))
+    psi_score = max(0, min(100, int(mobile_page_speed_score or 0)))
+    mob_cvr = max(0.0, min(100.0, float(mobile_cvr_pct or 0.0)))
+    desk_cvr = max(0.1, min(100.0, float(desktop_cvr_pct or 0.1)))
+    tab_pct = max(0.0, min(100.0, float(tablet_spend_pct or 0.0)))
+    fields_cnt = max(1, min(40, int(form_fields_count or 1)))
+    spend_m = max(100.0, float(monthly_ad_spend or 7000.0))
+    clean_camp = str(campaign_name or "Core Mobile & Desktop Search").strip()[:120] or "Core Mobile & Desktop Search"
+
+    parity_ratio = round(mob_cvr / desk_cvr, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Mobile Core Web Vitals & LCP Speed Shield (20 pts)
+    if lcp_s <= 2.5 and psi_score >= 80:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Fast mobile experience ({lcp_s:.1f}s LCP, PageSpeed {psi_score}/100) prevents paid click bounce before the hero loads."
+    elif lcp_s <= 3.8 and psi_score >= 60:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Moderate mobile lag ({lcp_s:.1f}s LCP, PageSpeed {psi_score}/100) — trimming hero scripts/images can cut bounce 15%–25%."
+        fixes.append(f"Compress hero WebP images and defer third-party tags to bring Mobile LCP from {lcp_s:.1f}s down under 2.5s (PSI {psi_score} -> 80+).")
+        csv_rows.append({"rule_type": "Mobile Speed Lift", "target": "Mobile LCP & Core Web Vitals", "scope": "Landing Pages", "action": f"Drop Mobile LCP {lcp_s:.1f}s -> <=2.5s & PSI {psi_score} -> 80+"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL MOBILE BOUNCE BLEED: {lcp_s:.1f}s LCP (PageSpeed {psi_score}/100) — over half of paid mobile clicks leave before seeing your offer!"
+        fixes.append(f"Fix slow mobile landing page immediately ({lcp_s:.1f}s LCP, PSI {psi_score}/100): strip render-blocking JS, compress hero assets, and preconnect fonts.")
+        csv_rows.append({"rule_type": "CRITICAL LCP Fix", "target": "Slow Mobile Landing Page", "scope": "Landing Pages", "action": f"Cut Mobile LCP from {lcp_s:.1f}s to <=2.5s before scaling mobile spend"})
+        raw_waste_ratio += 0.14
+    pillars.append({"pillar": "Mobile Core Web Vitals & LCP Speed Shield", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Mobile vs. Desktop Conversion-Rate Parity (20 pts)
+    if parity_ratio >= 0.75:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Healthy Mobile/Desktop CVR parity ({mob_cvr:.1f}% mobile vs. {desk_cvr:.1f}% desktop, {parity_ratio:.2f}x ratio)."
+    elif parity_ratio >= 0.50:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Mobile CVR trails desktop ({mob_cvr:.1f}% vs. {desk_cvr:.1f}%, {parity_ratio:.2f}x ratio) — audit mobile UX or apply cautious mobile bid cap."
+        fixes.append(f"Close the Mobile/Desktop CVR gap ({mob_cvr:.1f}% vs. {desk_cvr:.1f}%) with simplified mobile layouts or -15% to -25% mobile bid adjustments.")
+        csv_rows.append({"rule_type": "Device CVR Parity", "target": "Mobile Conversion Gap", "scope": "Campaign / UX", "action": f"Lift Mobile CVR ({mob_cvr:.1f}% vs. {desk_cvr:.1f}%) or cap mobile bids"})
+        raw_waste_ratio += 0.06
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SEVERE MOBILE CONVERSION GAP: Mobile converts at only {mob_cvr:.1f}% vs. {desk_cvr:.1f}% desktop ({parity_ratio:.2f}x) while paying full CPC!"
+        fixes.append(f"Mobile converts at under half of desktop ({mob_cvr:.1f}% vs. {desk_cvr:.1f}%): apply a protective mobile bid reduction under PAUSED review until mobile CRO is fixed.")
+        csv_rows.append({"rule_type": "CRITICAL Mobile Gap", "target": "Low Mobile CVR Parity", "scope": "Campaign Devices", "action": f"Apply protective mobile bid cap ({mob_cvr:.1f}% vs. {desk_cvr:.1f}% CVR)"})
+        raw_waste_ratio += 0.14
+    pillars.append({"pillar": "Mobile vs. Desktop Conversion-Rate Parity", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Device Bid Adjustments & Tablet Bleed Guard (20 pts)
+    if tablet_bid_capped and device_bid_adjustments_set and tab_pct <= 5.0:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Device bid governance active with Tablet spend safely contained at {tab_pct:.1f}%."
+    elif (tablet_bid_capped or device_bid_adjustments_set) and tab_pct <= 12.0:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial device controls (Tablet capped: {tablet_bid_capped}, Device bids set: {device_bid_adjustments_set}, Tablet spend: {tab_pct:.1f}%)."
+        fixes.append(f"Set explicit Tablet bid modifiers (-50% to -100% if non-converting) and review device CPA splits monthly (Tablet currently {tab_pct:.1f}%).")
+        csv_rows.append({"rule_type": "Tablet & Device Cap", "target": "Tablet / Device Bids", "scope": "Campaign Devices", "action": f"Cap Tablet spend ({tab_pct:.1f}% -> <=5%) & tune device bids"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"TABLET & DEVICE BLEED: {tab_pct:.1f}% spend draining on unguarded Tablet/device traffic with zero bid adjustments!"
+        fixes.append(f"Add -100% or conservative Tablet bid adjustment immediately (reclaiming {tab_pct:.1f}% low-intent spend) and segment device reporting.")
+        csv_rows.append({"rule_type": "CRITICAL Tablet Stop", "target": "Uncapped Tablet Traffic", "scope": "Campaign Devices", "action": f"Apply Tablet bid cap immediately ({tab_pct:.1f}% spend bleed)"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Device Bid Adjustments & Tablet Bleed Guard", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Above-the-Fold Mobile CTA & Form Friction Shield (15 pts)
+    if cta_visible_mobile_fold and fields_cnt <= 4 and sticky_call_or_cta_enabled:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Frictionless mobile conversion path: above-the-fold CTA, sticky action bar, and concise {fields_cnt}-field form."
+    elif cta_visible_mobile_fold and fields_cnt <= 6:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"CTA visible above fold, but {fields_cnt} form fields or missing sticky CTA adds mobile drop-off."
+        fixes.append(f"Trim mobile form from {fields_cnt} fields to <=4 essential fields and add a sticky bottom mobile CTA/call bar.")
+        csv_rows.append({"rule_type": "Mobile Form Trim", "target": "Mobile Hero & Form", "scope": "Landing Pages", "action": f"Reduce form {fields_cnt} -> <=4 fields & enable sticky CTA"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"HIGH MOBILE FRICTION: {fields_cnt}-field form" + (" with primary CTA buried below mobile fold!" if not cta_visible_mobile_fold else "!")
+        fixes.append(f"Move primary outcome CTA above the 390px mobile fold, cut form fields from {fields_cnt} to <=4, and enable a sticky mobile button.")
+        csv_rows.append({"rule_type": "CRITICAL Mobile CRO", "target": "Buried CTA & Long Form", "scope": "Landing Pages", "action": f"Place CTA above fold & trim {fields_cnt} fields -> <=4"})
+        raw_waste_ratio += 0.10
+    pillars.append({"pillar": "Above-the-Fold Mobile CTA & Form Friction", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Click-to-Call, Tap Targets & Mobile Ad Extensions (15 pts)
+    if click_to_call_tracked and mobile_friendly_tap_targets:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Click-to-call conversions tracked cleanly and mobile buttons/links pass >=48px thumb-tap ergonomics."
+    elif click_to_call_tracked or mobile_friendly_tap_targets:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial mobile ergonomics (Click-to-call tracked: {click_to_call_tracked}, Tap targets OK: {mobile_friendly_tap_targets})."
+        fixes.append("Track tel: click-to-call events as Google Ads conversions AND ensure all mobile CTA buttons meet >=48px tap targets.")
+        csv_rows.append({"rule_type": "Mobile UX & Calls", "target": "Click-to-Call + Tap Targets", "scope": "Landing Pages / Ads", "action": "Verify call tracking & >=48px mobile tap ergonomics"})
+        raw_waste_ratio += 0.03
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "Untracked mobile phone clicks and cramped tap targets — losing high-intent mobile leads and blinding Smart Bidding."
+        fixes.append("Enable call-extension + tel: click tracking in Google Ads/GA4 and enlarge mobile tap buttons to >=48px.")
+        csv_rows.append({"rule_type": "CRITICAL Call Tracking", "target": "Missing Mobile Call Tracking", "scope": "Tag / Extensions", "action": "Track mobile tel: clicks & fix tap target sizing"})
+        raw_waste_ratio += 0.08
+    pillars.append({"pillar": "Click-to-Call Tracking & Mobile Tap Ergonomics", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: GA4 Device Funnel Reporting & Monthly Speed Monitoring (10 pts)
+    if ga4_device_funnel_tracked and monthly_cwv_check_active:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "GA4 device funnel comparisons and monthly Core Web Vitals checks catch regressions before CPA spikes."
+    elif ga4_device_funnel_tracked or monthly_cwv_check_active:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial device telemetry (GA4 device split: {ga4_device_funnel_tracked}, Monthly CWV check: {monthly_cwv_check_active})."
+        fixes.append("Pair GA4 Mobile vs. Desktop funnel tracking with a recurring monthly PageSpeed/CWV regression check.")
+        csv_rows.append({"rule_type": "Speed Telemetry", "target": "GA4 Device Split + CWV", "scope": "Analytics", "action": "Enable GA4 device funnel & monthly PageSpeed monitoring"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "Zero GA4 device funnel visibility or Core Web Vitals monitoring — speed regressions silently erode ROAS."
+        fixes.append("Configure a GA4 Device Category conversion report and run monthly PageSpeed checks on every paid landing URL.")
+        csv_rows.append({"rule_type": "CRITICAL Speed Monitor", "target": "Missing CWV & Device Telemetry", "scope": "Analytics", "action": "Track GA4 device CVR & run monthly CWV checks"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "GA4 Device Reporting & Monthly CWV Checks", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Mobile vs. Desktop Device & Landing-Page Speed CRO guardrails pass — keep monitoring monthly Core Web Vitals under PAUSED-first governance.")
+        csv_rows.append({"rule_type": "Monthly CRO Check", "target": "Mobile Speed & Device Parity", "scope": "Account", "action": "Maintain <=2.5s LCP, >=0.75x parity & Tablet caps"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "MOBILE CRO & SPEED LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "CONVERSION-READY EXPERIENCE"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR DEVICE FRICTION"
+    elif score >= 60:
+        grade, status_label = "C", "MOBILE CONVERSION DRAG"
+    elif score >= 45:
+        grade, status_label = "D", "HEAVY MOBILE BOUNCE BLEED"
+    else:
+        grade, status_label = "F", "CRITICAL MOBILE CRO LEAK"
+
+    cro_tier = "Fast & Parity-Locked" if score >= 88 else ("Moderate Mobile Drag (Watch)" if score >= 65 else "Severe Mobile Bounce Bleed")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Mobile vs. Desktop Device & Speed CRO Audit — {clean_camp}",
+        "",
+        f"- **Device & Speed CRO Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Mobile CRO Tier:** {cro_tier}",
+        f"- **Mobile Speed:** {lcp_s:.1f}s LCP · PageSpeed {psi_score}/100",
+        f"- **Device CVR Parity:** {mob_cvr:.1f}% Mobile vs. {desk_cvr:.1f}% Desktop ({parity_ratio:.2f}x) · Tablet Spend {tab_pct:.1f}%",
+        f"- **Estimated Reclaimable CRO Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Device & Landing-Page Speed Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Mobile CRO Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "device_cro_score": score,
+        "device_cro_grade": grade,
+        "status_label": status_label,
+        "device_cro_tier": cro_tier,
+        "summary": {
+            "mobile_lcp_seconds": round(lcp_s, 1),
+            "mobile_page_speed_score": psi_score,
+            "mobile_cvr_pct": round(mob_cvr, 1),
+            "desktop_cvr_pct": round(desk_cvr, 1),
+            "mobile_to_desktop_parity_ratio": parity_ratio,
+            "tablet_spend_pct": round(tab_pct, 1),
+            "form_fields_count": fields_cnt,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_device_speed_audit(
+    workspace_id: str,
+    mobile_lcp_seconds: float = 1.9,
+    mobile_page_speed_score: int = 90,
+    mobile_cvr_pct: float = 4.2,
+    desktop_cvr_pct: float = 5.0,
+    tablet_spend_pct: float = 2.0,
+    tablet_bid_capped: bool = True,
+    device_bid_adjustments_set: bool = True,
+    cta_visible_mobile_fold: bool = True,
+    form_fields_count: int = 3,
+    sticky_call_or_cta_enabled: bool = True,
+    click_to_call_tracked: bool = True,
+    mobile_friendly_tap_targets: bool = True,
+    ga4_device_funnel_tracked: bool = True,
+    monthly_cwv_check_active: bool = True,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """104th OpenAPI Route Engine: secret-free Mobile vs. Desktop Device & Landing-Page Speed CRO Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Mobile & Speed CRO").strip()[:120]
+
+    report = evaluate_google_ads_device_speed_audit(
+        mobile_lcp_seconds=mobile_lcp_seconds,
+        mobile_page_speed_score=mobile_page_speed_score,
+        mobile_cvr_pct=mobile_cvr_pct,
+        desktop_cvr_pct=desktop_cvr_pct,
+        tablet_spend_pct=tablet_spend_pct,
+        tablet_bid_capped=tablet_bid_capped,
+        device_bid_adjustments_set=device_bid_adjustments_set,
+        cta_visible_mobile_fold=cta_visible_mobile_fold,
+        form_fields_count=form_fields_count,
+        sticky_call_or_cta_enabled=sticky_call_or_cta_enabled,
+        click_to_call_tracked=click_to_call_tracked,
+        mobile_friendly_tap_targets=mobile_friendly_tap_targets,
+        ga4_device_funnel_tracked=ga4_device_funnel_tracked,
+        monthly_cwv_check_active=monthly_cwv_check_active,
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,

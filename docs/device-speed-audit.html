@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Mobile vs. Desktop Device &amp; Speed CRO Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop losing 50%+ of paid Google Ads mobile clicks to slow Core Web Vitals, buried mobile CTAs, and Tablet spend bleed. Audit Mobile LCP speed, Mobile vs. Desktop CVR parity, Tablet bid caps, form friction, and call tracking free across USD, GBP, EUR, and INR with PAUSED CSV + PDF export." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/device-speed-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/device-speed-audit.html" />
+  <meta property="og:title" content="Google Ads Mobile vs. Desktop Device &amp; Speed CRO Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit Mobile LCP Core Web Vitals, Mobile/Desktop conversion parity, Tablet spend caps, and mobile form friction free in 30 seconds." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Mobile vs. Desktop Device & Landing-Page Speed CRO Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/device-speed-audit.html",
+        "description": "Free zero-login Google Ads Mobile vs. Desktop Device and Landing-Page Speed CRO auditor scoring Mobile LCP Core Web Vitals, Mobile/Desktop CVR parity, Tablet bid bleed, above-the-fold CTA & form friction, click-to-call tracking, and GA4 device monitoring with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much paid Google Ads traffic bounces on a slow mobile landing page?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When mobile Largest Contentful Paint (LCP) exceeds 3.0 to 4.0 seconds, over half of paid mobile search clickers abandon before the hero section finishes rendering — wasting ad spend and dragging down Quality Score."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should you cap Tablet bids in Google Ads Search campaigns?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In many B2B SaaS and local service accounts, Tablet clicks convert poorly compared to Mobile and Desktop. Auditing Tablet spend share and applying a protective bid adjustment prevents silent budget bleed."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ds-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .ds-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ds-field input, .ds-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .ds-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .ds-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .ds-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ds-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ds-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ds-banner.ds-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ds-banner.ds-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ds-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .ds-table th, .ds-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ds-table th { color:#94a3b8; background:#091120; }
+    .ds-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .ds-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .ds-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="device-speed-audit.html" class="active">Mobile &amp; Speed CRO</a>
+        <a href="auction-insights.html">Auction Insights Auditor</a>
+        <a href="account-health.html">Account Health Scorecard</a>
+        <a href="broad-match-audit.html">Broad Match Auditor</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">46th Free SEO Page · 920 CI Tests · 104 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Mobile vs. Desktop Device &amp; Speed CRO Auditor</h1>
+      <p class="hero-sub">
+        Stop burning 50%+ of mobile Search clicks on <strong>slow Core Web Vitals</strong>, <strong>buried mobile CTAs</strong>, and
+        <strong>Tablet spend bleed</strong>. Audit <strong>Mobile LCP speed</strong>, <strong>Mobile/Desktop CVR parity</strong>,
+        <strong>device bid adjustments</strong>, and <strong>click-to-call tracking</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + printable PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Device CRO presets">
+        <button type="button" class="ds-preset-btn active" data-ds-preset="slow_mobile_bleed_us">Preset: Slow Mobile Bounce Bleed (USD)</button>
+        <button type="button" class="ds-preset-btn" data-ds-preset="uk_parity_watch">Preset: UK Mobile Parity Watch (GBP)</button>
+        <button type="button" class="ds-preset-btn" data-ds-preset="fast_parity_in">Preset: Fast &amp; Parity-Locked (A+ · INR)</button>
+      </div>
+
+      <div class="ds-grid">
+        <div class="ds-field">
+          <label for="dsCampaign">Campaign Name</label>
+          <input id="dsCampaign" type="text" value="ApexDental Mobile Search" maxlength="120" />
+        </div>
+        <div class="ds-field">
+          <label for="dsAgency">Agency / Prepared By</label>
+          <input id="dsAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ds-field">
+          <label for="dsCurrency">Currency</label>
+          <select id="dsCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ds-field">
+          <label for="dsSpend">Monthly Ad Spend</label>
+          <input id="dsSpend" type="number" min="100" step="100" value="7000" />
+        </div>
+        <div class="ds-field">
+          <label for="dsLcp">Mobile LCP Load Time (sec)</label>
+          <input id="dsLcp" type="number" min="0.3" max="30" step="0.1" value="5.4" />
+        </div>
+        <div class="ds-field">
+          <label for="dsPsi">Mobile PageSpeed Score (0–100)</label>
+          <input id="dsPsi" type="number" min="0" max="100" step="1" value="38" />
+        </div>
+        <div class="ds-field">
+          <label for="dsMobCvr">Mobile Conversion Rate (%)</label>
+          <input id="dsMobCvr" type="number" min="0" max="100" step="0.1" value="1.4" />
+        </div>
+        <div class="ds-field">
+          <label for="dsDeskCvr">Desktop Conversion Rate (%)</label>
+          <input id="dsDeskCvr" type="number" min="0.1" max="100" step="0.1" value="4.8" />
+        </div>
+        <div class="ds-field">
+          <label for="dsTabletSpend">Tablet Spend Share (%)</label>
+          <input id="dsTabletSpend" type="number" min="0" max="100" step="1" value="18" />
+        </div>
+        <div class="ds-field">
+          <label for="dsFields">Mobile Form Fields Count</label>
+          <input id="dsFields" type="number" min="1" max="40" step="1" value="9" />
+        </div>
+      </div>
+
+      <div class="ds-checks">
+        <label><input id="dsTabCap" type="checkbox" /> Tablet Bids Capped / Excluded</label>
+        <label><input id="dsDevAdj" type="checkbox" /> Device Bid Adjustments Audited</label>
+        <label><input id="dsCtaFold" type="checkbox" /> Primary CTA Visible Above Mobile Fold</label>
+        <label><input id="dsStickyCta" type="checkbox" /> Sticky Mobile Call / CTA Bar Active</label>
+        <label><input id="dsCallTrack" type="checkbox" /> Click-to-Call Conversions Tracked</label>
+        <label><input id="dsTapTargets" type="checkbox" /> Mobile Tap Targets &gt;= 48px Ergonomic</label>
+        <label><input id="dsGa4Dev" type="checkbox" /> GA4 Device Conversion Split Monitored</label>
+        <label><input id="dsCwvMon" type="checkbox" /> Monthly Core Web Vitals Check Active</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="dsRunBtn">Run 6-Pillar Mobile &amp; Speed CRO Audit</button>
+        <button type="button" class="btn-outline" id="dsCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="dsPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="dsCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="dsApiVerifyBtn">Verify via Live 104-Route REST API</button>
+      </div>
+      <div id="dsStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="dsResultsCard">
+      <div id="dsBanner" class="ds-banner">
+        <div>
+          <strong id="dsGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL MOBILE CRO LEAK</strong>
+          <div id="dsSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Mobile CRO Guardrails Locked</div>
+        </div>
+        <div id="dsTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">CRO Tier: Severe Mobile Bounce Bleed</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Mobile Speed &amp; Parity</span><strong id="dsKpiSpeed" class="roi-cyan">5.4s LCP · 0.29x CVR</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="dsKpiWaste" class="roi-green">$4,060/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="dsKpiAnnual" class="roi-cyan">$48,720/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="dsKpiCap" class="roi-green">$230.26/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Mobile vs. Desktop Device &amp; Speed Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="ds-table">
+          <thead><tr><th>CRO Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="dsPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Mobile CRO Fixes</h2>
+      <ul id="dsFixesList" class="ds-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="dsMdBox" class="ds-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Pair Fast Mobile Landing Pages With Hard Spend Caps Across 104 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 46 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="auction-insights.html" class="btn-outline">Audit Auction Insights</a>
+        <a href="account-health.html" class="btn-outline">Run 100-Pt Account Health</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 104 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DS_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const DS_PRESETS = {
+      slow_mobile_bleed_us: {
+        campaign_name: "ApexDental Mobile Search",
+        currency: "USD",
+        monthly_ad_spend: 7000,
+        mobile_lcp_seconds: 5.4,
+        mobile_page_speed_score: 38,
+        mobile_cvr_pct: 1.4,
+        desktop_cvr_pct: 4.8,
+        tablet_spend_pct: 18,
+        form_fields_count: 9,
+        tablet_bid_capped: false,
+        device_bid_adjustments_set: false,
+        cta_visible_mobile_fold: false,
+        sticky_call_or_cta_enabled: false,
+        click_to_call_tracked: false,
+        mobile_friendly_tap_targets: false,
+        ga4_device_funnel_tracked: false,
+        monthly_cwv_check_active: false
+      },
+      uk_parity_watch: {
+        campaign_name: "LondonClinic Mobile Core",
+        currency: "GBP",
+        monthly_ad_spend: 4200,
+        mobile_lcp_seconds: 3.1,
+        mobile_page_speed_score: 68,
+        mobile_cvr_pct: 2.8,
+        desktop_cvr_pct: 4.5,
+        tablet_spend_pct: 8,
+        form_fields_count: 4,
+        tablet_bid_capped: true,
+        device_bid_adjustments_set: false,
+        cta_visible_mobile_fold: true,
+        sticky_call_or_cta_enabled: true,
+        click_to_call_tracked: true,
+        mobile_friendly_tap_targets: false,
+        ga4_device_funnel_tracked: true,
+        monthly_cwv_check_active: true
+      },
+      fast_parity_in: {
+        campaign_name: "CloudOps Fast Mobile",
+        currency: "INR",
+        monthly_ad_spend: 304000,
+        mobile_lcp_seconds: 1.8,
+        mobile_page_speed_score: 92,
+        mobile_cvr_pct: 4.4,
+        desktop_cvr_pct: 5.0,
+        tablet_spend_pct: 2,
+        form_fields_count: 3,
+        tablet_bid_capped: true,
+        device_bid_adjustments_set: true,
+        cta_visible_mobile_fold: true,
+        sticky_call_or_cta_enabled: true,
+        click_to_call_tracked: true,
+        mobile_friendly_tap_targets: true,
+        ga4_device_funnel_tracked: true,
+        monthly_cwv_check_active: true
+      }
+    };
+
+    function dsEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function dsSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateDeviceSpeedAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!DS_SYMS[cur]) cur = "USD";
+      const sym = DS_SYMS[cur];
+
+      const lcpS = Math.max(0.3, Math.min(30, Number(cfg.mobile_lcp_seconds || 3.0)));
+      const psiScore = Math.max(0, Math.min(100, Math.round(Number(cfg.mobile_page_speed_score || 0))));
+      const mobCvr = Math.max(0, Math.min(100, Number(cfg.mobile_cvr_pct || 0)));
+      const deskCvr = Math.max(0.1, Math.min(100, Number(cfg.desktop_cvr_pct || 0.1)));
+      const tabPct = Math.max(0, Math.min(100, Number(cfg.tablet_spend_pct || 0)));
+      const fieldsCnt = Math.max(1, Math.min(40, Math.round(Number(cfg.form_fields_count || 1))));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 7000));
+
+      const tabCap = Boolean(cfg.tablet_bid_capped);
+      const devAdj = Boolean(cfg.device_bid_adjustments_set);
+      const ctaFold = Boolean(cfg.cta_visible_mobile_fold);
+      const stickyCta = Boolean(cfg.sticky_call_or_cta_enabled);
+      const callTrack = Boolean(cfg.click_to_call_tracked);
+      const tapOk = Boolean(cfg.mobile_friendly_tap_targets);
+      const ga4Dev = Boolean(cfg.ga4_device_funnel_tracked);
+      const cwvMon = Boolean(cfg.monthly_cwv_check_active);
+      const campName = String(cfg.campaign_name || "Core Mobile & Desktop Search").trim().slice(0, 120) || "Core Mobile & Desktop Search";
+
+      const parityRatio = Math.round((mobCvr / deskCvr) * 100) / 100;
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Mobile LCP Speed (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (lcpS <= 2.5 && psiScore >= 80) {
+        p1Detail = "Fast mobile experience (" + lcpS.toFixed(1) + "s LCP, PageSpeed " + psiScore + "/100) prevents paid click bounce before the hero loads.";
+      } else if (lcpS <= 3.8 && psiScore >= 60) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Moderate mobile lag (" + lcpS.toFixed(1) + "s LCP, PageSpeed " + psiScore + "/100) — trimming hero scripts/images can cut bounce 15%-25%.";
+        fixes.push("Compress hero WebP images and defer third-party tags to bring Mobile LCP from " + lcpS.toFixed(1) + "s down under 2.5s (PSI " + psiScore + " -> 80+).");
+        csvRows.push({ rule_type: "Mobile Speed Lift", target: "Mobile LCP & Core Web Vitals", scope: "Landing Pages", action: "Drop Mobile LCP " + lcpS.toFixed(1) + "s -> <=2.5s & PSI " + psiScore + " -> 80+" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL MOBILE BOUNCE BLEED: " + lcpS.toFixed(1) + "s LCP (PageSpeed " + psiScore + "/100) — over half of paid mobile clicks leave before seeing your offer!";
+        fixes.push("Fix slow mobile landing page immediately (" + lcpS.toFixed(1) + "s LCP, PSI " + psiScore + "/100): strip render-blocking JS, compress hero assets, and preconnect fonts.");
+        csvRows.push({ rule_type: "CRITICAL LCP Fix", target: "Slow Mobile Landing Page", scope: "Landing Pages", action: "Cut Mobile LCP from " + lcpS.toFixed(1) + "s to <=2.5s before scaling mobile spend" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Mobile Core Web Vitals & LCP Speed Shield", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Mobile vs. Desktop CVR Parity (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (parityRatio >= 0.75) {
+        p2Detail = "Healthy Mobile/Desktop CVR parity (" + mobCvr.toFixed(1) + "% mobile vs. " + deskCvr.toFixed(1) + "% desktop, " + parityRatio.toFixed(2) + "x ratio).";
+      } else if (parityRatio >= 0.50) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Mobile CVR trails desktop (" + mobCvr.toFixed(1) + "% vs. " + deskCvr.toFixed(1) + "%, " + parityRatio.toFixed(2) + "x ratio) — audit mobile UX or apply cautious mobile bid cap.";
+        fixes.push("Close the Mobile/Desktop CVR gap (" + mobCvr.toFixed(1) + "% vs. " + deskCvr.toFixed(1) + "%) with simplified mobile layouts or -15% to -25% mobile bid adjustments.");
+        csvRows.push({ rule_type: "Device CVR Parity", target: "Mobile Conversion Gap", scope: "Campaign / UX", action: "Lift Mobile CVR (" + mobCvr.toFixed(1) + "% vs. " + deskCvr.toFixed(1) + "%) or cap mobile bids" });
+        rawWaste += 0.06;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SEVERE MOBILE CONVERSION GAP: Mobile converts at only " + mobCvr.toFixed(1) + "% vs. " + deskCvr.toFixed(1) + "% desktop (" + parityRatio.toFixed(2) + "x) while paying full CPC!";
+        fixes.push("Mobile converts at under half of desktop (" + mobCvr.toFixed(1) + "% vs. " + deskCvr.toFixed(1) + "%): apply a protective mobile bid reduction under PAUSED review until mobile CRO is fixed.");
+        csvRows.push({ rule_type: "CRITICAL Mobile Gap", target: "Low Mobile CVR Parity", scope: "Campaign Devices", action: "Apply protective mobile bid cap (" + mobCvr.toFixed(1) + "% vs. " + deskCvr.toFixed(1) + "% CVR)" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Mobile vs. Desktop Conversion-Rate Parity", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Device Bid Adjustments & Tablet Bleed Guard (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (tabCap && devAdj && tabPct <= 5) {
+        p3Detail = "Device bid governance active with Tablet spend safely contained at " + tabPct.toFixed(1) + "%.";
+      } else if ((tabCap || devAdj) && tabPct <= 12) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial device controls (Tablet capped: " + tabCap + ", Device bids set: " + devAdj + ", Tablet spend: " + tabPct.toFixed(1) + "%).";
+        fixes.push("Set explicit Tablet bid modifiers (-50% to -100% if non-converting) and review device CPA splits monthly (Tablet currently " + tabPct.toFixed(1) + "%).");
+        csvRows.push({ rule_type: "Tablet & Device Cap", target: "Tablet / Device Bids", scope: "Campaign Devices", action: "Cap Tablet spend (" + tabPct.toFixed(1) + "% -> <=5%) & tune device bids" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "TABLET & DEVICE BLEED: " + tabPct.toFixed(1) + "% spend draining on unguarded Tablet/device traffic with zero bid adjustments!";
+        fixes.push("Add -100% or conservative Tablet bid adjustment immediately (reclaiming " + tabPct.toFixed(1) + "% low-intent spend) and segment device reporting.");
+        csvRows.push({ rule_type: "CRITICAL Tablet Stop", target: "Uncapped Tablet Traffic", scope: "Campaign Devices", action: "Apply Tablet bid cap immediately (" + tabPct.toFixed(1) + "% spend bleed)" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Device Bid Adjustments & Tablet Bleed Guard", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Above-the-Fold CTA & Form Friction (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (ctaFold && fieldsCnt <= 4 && stickyCta) {
+        p4Detail = "Frictionless mobile conversion path: above-the-fold CTA, sticky action bar, and concise " + fieldsCnt + "-field form.";
+      } else if (ctaFold && fieldsCnt <= 6) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "CTA visible above fold, but " + fieldsCnt + " form fields or missing sticky CTA adds mobile drop-off.";
+        fixes.push("Trim mobile form from " + fieldsCnt + " fields to <=4 essential fields and add a sticky bottom mobile CTA/call bar.");
+        csvRows.push({ rule_type: "Mobile Form Trim", target: "Mobile Hero & Form", scope: "Landing Pages", action: "Reduce form " + fieldsCnt + " -> <=4 fields & enable sticky CTA" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "HIGH MOBILE FRICTION: " + fieldsCnt + "-field form" + (!ctaFold ? " with primary CTA buried below mobile fold!" : "!");
+        fixes.push("Move primary outcome CTA above the 390px mobile fold, cut form fields from " + fieldsCnt + " to <=4, and enable a sticky mobile button.");
+        csvRows.push({ rule_type: "CRITICAL Mobile CRO", target: "Buried CTA & Long Form", scope: "Landing Pages", action: "Place CTA above fold & trim " + fieldsCnt + " fields -> <=4" });
+        rawWaste += 0.10;
+      }
+      pillars.push({ pillar: "Above-the-Fold Mobile CTA & Form Friction", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Click-to-Call & Tap Ergonomics (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (callTrack && tapOk) {
+        p5Detail = "Click-to-call conversions tracked cleanly and mobile buttons/links pass >=48px thumb-tap ergonomics.";
+      } else if (callTrack || tapOk) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial mobile ergonomics (Click-to-call tracked: " + callTrack + ", Tap targets OK: " + tapOk + ").";
+        fixes.push("Track tel: click-to-call events as Google Ads conversions AND ensure all mobile CTA buttons meet >=48px tap targets.");
+        csvRows.push({ rule_type: "Mobile UX & Calls", target: "Click-to-Call + Tap Targets", scope: "Landing Pages / Ads", action: "Verify call tracking & >=48px mobile tap ergonomics" });
+        rawWaste += 0.03;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "Untracked mobile phone clicks and cramped tap targets — losing high-intent mobile leads and blinding Smart Bidding.";
+        fixes.push("Enable call-extension + tel: click tracking in Google Ads/GA4 and enlarge mobile tap buttons to >=48px.");
+        csvRows.push({ rule_type: "CRITICAL Call Tracking", target: "Missing Mobile Call Tracking", scope: "Tag / Extensions", action: "Track mobile tel: clicks & fix tap target sizing" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Click-to-Call Tracking & Mobile Tap Ergonomics", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. GA4 Device Reporting & CWV Checks (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (ga4Dev && cwvMon) {
+        p6Detail = "GA4 device funnel comparisons and monthly Core Web Vitals checks catch regressions before CPA spikes.";
+      } else if (ga4Dev || cwvMon) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial device telemetry (GA4 device split: " + ga4Dev + ", Monthly CWV check: " + cwvMon + ").";
+        fixes.push("Pair GA4 Mobile vs. Desktop funnel tracking with a recurring monthly PageSpeed/CWV regression check.");
+        csvRows.push({ rule_type: "Speed Telemetry", target: "GA4 Device Split + CWV", scope: "Analytics", action: "Enable GA4 device funnel & monthly PageSpeed monitoring" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "Zero GA4 device funnel visibility or Core Web Vitals monitoring — speed regressions silently erode ROAS.";
+        fixes.push("Configure a GA4 Device Category conversion report and run monthly PageSpeed checks on every paid landing URL.");
+        csvRows.push({ rule_type: "CRITICAL Speed Monitor", target: "Missing CWV & Device Telemetry", scope: "Analytics", action: "Track GA4 device CVR & run monthly CWV checks" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "GA4 Device Reporting & Monthly CWV Checks", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Mobile vs. Desktop Device & Landing-Page Speed CRO guardrails pass — keep monitoring monthly Core Web Vitals under PAUSED-first governance.");
+        csvRows.push({ rule_type: "Monthly CRO Check", target: "Mobile Speed & Device Parity", scope: "Account", action: "Maintain <=2.5s LCP, >=0.75x parity & Tablet caps" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL MOBILE CRO LEAK";
+      if (score >= 95) { grade = "A+"; statusLabel = "MOBILE CRO & SPEED LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "CONVERSION-READY EXPERIENCE"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR DEVICE FRICTION"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MOBILE CONVERSION DRAG"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HEAVY MOBILE BOUNCE BLEED"; }
+
+      const croTier = score >= 88 ? "Fast & Parity-Locked" : (score >= 65 ? "Moderate Mobile Drag (Watch)" : "Severe Mobile Bounce Bleed");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        device_cro_score: score,
+        device_cro_grade: grade,
+        status_label: statusLabel,
+        device_cro_tier: croTier,
+        summary: {
+          mobile_lcp_seconds: lcpS,
+          mobile_page_speed_score: psiScore,
+          mobile_cvr_pct: mobCvr,
+          desktop_cvr_pct: deskCvr,
+          mobile_to_desktop_parity_ratio: parityRatio,
+          tablet_spend_pct: tabPct,
+          form_fields_count: fieldsCnt,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildDeviceSpeedCsv(report) {
+      const lines = ["Campaign,Rule Type,Device / CRO Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          dsSafeCsvCell(report.campaign_name),
+          dsSafeCsvCell(r.rule_type),
+          dsSafeCsvCell(r.target),
+          dsSafeCsvCell(r.scope),
+          dsSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildDeviceSpeedMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Mobile vs. Desktop Device & Speed CRO Audit — " + report.campaign_name,
+        "",
+        "- **Device & Speed CRO Score:** " + report.device_cro_score + "/100 (Grade **" + report.device_cro_grade + "** — " + report.status_label + ")",
+        "- **Mobile CRO Tier:** " + report.device_cro_tier,
+        "- **Mobile Speed:** " + s.mobile_lcp_seconds.toFixed(1) + "s LCP · PageSpeed " + s.mobile_page_speed_score + "/100",
+        "- **Device CVR Parity:** " + s.mobile_cvr_pct.toFixed(1) + "% Mobile vs. " + s.desktop_cvr_pct.toFixed(1) + "% Desktop (" + s.mobile_to_desktop_parity_ratio.toFixed(2) + "x) · Tablet Spend " + s.tablet_spend_pct.toFixed(1) + "%",
+        "- **Estimated Reclaimable CRO Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Device & Landing-Page Speed Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Mobile CRO Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildDeviceSpeedPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = dsEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + dsEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + dsEscHtml(p.status) + "</strong></td><td>" + dsEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + dsEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Device &amp; Speed CRO Audit — " + dsEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Mobile vs. Desktop Device &amp; Speed CRO Audit</h1><p><strong>Campaign:</strong> " + dsEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + dsEscHtml(report.device_cro_grade) + " (" + report.device_cro_score + "/100) · <strong>Tier:</strong> " + dsEscHtml(report.device_cro_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Mobile Speed & Parity</div><strong>" + s.mobile_lcp_seconds.toFixed(1) + "s · " + s.mobile_to_desktop_parity_ratio.toFixed(2) + "x</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + dsEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + dsEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + dsEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Mobile CRO Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Mobile CRO Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("dsCampaign").value,
+        agency_name: document.getElementById("dsAgency").value || "StrataMark AI",
+        currency: document.getElementById("dsCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("dsSpend").value || 7000),
+        mobile_lcp_seconds: Number(document.getElementById("dsLcp").value || 3.0),
+        mobile_page_speed_score: Number(document.getElementById("dsPsi").value || 50),
+        mobile_cvr_pct: Number(document.getElementById("dsMobCvr").value || 0),
+        desktop_cvr_pct: Number(document.getElementById("dsDeskCvr").value || 1),
+        tablet_spend_pct: Number(document.getElementById("dsTabletSpend").value || 0),
+        form_fields_count: Number(document.getElementById("dsFields").value || 4),
+        tablet_bid_capped: document.getElementById("dsTabCap").checked,
+        device_bid_adjustments_set: document.getElementById("dsDevAdj").checked,
+        cta_visible_mobile_fold: document.getElementById("dsCtaFold").checked,
+        sticky_call_or_cta_enabled: document.getElementById("dsStickyCta").checked,
+        click_to_call_tracked: document.getElementById("dsCallTrack").checked,
+        mobile_friendly_tap_targets: document.getElementById("dsTapTargets").checked,
+        ga4_device_funnel_tracked: document.getElementById("dsGa4Dev").checked,
+        monthly_cwv_check_active: document.getElementById("dsCwvMon").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateDeviceSpeedAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("dsBanner");
+        banner.className = "ds-banner" + (latestReport.device_cro_score >= 88 ? "" : (latestReport.device_cro_score >= 65 ? " ds-warn" : " ds-crit"));
+        document.getElementById("dsGradeText").textContent = "Grade: " + latestReport.device_cro_grade + " (" + latestReport.device_cro_score + "/100) — " + latestReport.status_label;
+        document.getElementById("dsSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Mobile CRO Guardrails Locked";
+        const tierEl = document.getElementById("dsTierPill");
+        tierEl.textContent = "CRO Tier: " + latestReport.device_cro_tier;
+        tierEl.style.color = latestReport.device_cro_score >= 88 ? "#6ee7b7" : (latestReport.device_cro_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("dsKpiSpeed").textContent = s.mobile_lcp_seconds.toFixed(1) + "s LCP · " + s.mobile_to_desktop_parity_ratio.toFixed(2) + "x CVR";
+        document.getElementById("dsKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("dsKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("dsKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("dsPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + dsEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + dsEscHtml(p.status) + "</td><td>" + dsEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("dsFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + dsEscHtml(fx) + "</li>").join("");
+        document.getElementById("dsMdBox").value = buildDeviceSpeedMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = DS_PRESETS[key];
+        if (!p) return;
+        document.getElementById("dsCampaign").value = p.campaign_name;
+        document.getElementById("dsCurrency").value = p.currency;
+        document.getElementById("dsSpend").value = p.monthly_ad_spend;
+        document.getElementById("dsLcp").value = p.mobile_lcp_seconds;
+        document.getElementById("dsPsi").value = p.mobile_page_speed_score;
+        document.getElementById("dsMobCvr").value = p.mobile_cvr_pct;
+        document.getElementById("dsDeskCvr").value = p.desktop_cvr_pct;
+        document.getElementById("dsTabletSpend").value = p.tablet_spend_pct;
+        document.getElementById("dsFields").value = p.form_fields_count;
+        document.getElementById("dsTabCap").checked = p.tablet_bid_capped;
+        document.getElementById("dsDevAdj").checked = p.device_bid_adjustments_set;
+        document.getElementById("dsCtaFold").checked = p.cta_visible_mobile_fold;
+        document.getElementById("dsStickyCta").checked = p.sticky_call_or_cta_enabled;
+        document.getElementById("dsCallTrack").checked = p.click_to_call_tracked;
+        document.getElementById("dsTapTargets").checked = p.mobile_friendly_tap_targets;
+        document.getElementById("dsGa4Dev").checked = p.ga4_device_funnel_tracked;
+        document.getElementById("dsCwvMon").checked = p.monthly_cwv_check_active;
+        document.querySelectorAll("[data-ds-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-ds-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-ds-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-ds-preset")));
+      });
+      document.getElementById("dsRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("dsCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildDeviceSpeedCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "device-speed-cro-paused.csv";
+        a.click();
+      });
+      document.getElementById("dsPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildDeviceSpeedPrintHtml(latestReport, document.getElementById("dsAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("dsCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("dsMdBox").value);
+          document.getElementById("dsStatusMsg").textContent = "Copied Markdown Device & Speed CRO Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("dsStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("dsApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("dsStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/device-speed-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/device-speed-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.device_speed_audit) {
+            msg.textContent = "Live 104-Route API v" + data.version + " verified: Grade " + data.device_speed_audit.device_cro_grade + " (" + data.device_speed_audit.device_cro_score + "/100) · Tier: " + data.device_speed_audit.device_cro_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("slow_mobile_bleed_us");
+    }
+  </script>
+</body>
+</html>

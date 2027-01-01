@@ -91,6 +91,7 @@ from database.db import (
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_broad_match_audit,
     evaluate_google_ads_conversion_health,
+    evaluate_google_ads_device_speed_audit,
     evaluate_google_ads_offline_crm_audit,
     evaluate_google_ads_pmax_audit,
     evaluate_google_ads_quality_score,
@@ -139,6 +140,7 @@ from database.db import (
     run_workspace_bid_strategy_audit,
     run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
+    run_workspace_device_speed_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
     run_workspace_pmax_audit,
@@ -216,6 +218,8 @@ from utils.exports import (
     build_account_health_html,
     build_auction_insights_csv,
     build_auction_insights_html,
+    build_device_speed_audit_csv,
+    build_device_speed_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -874,6 +878,46 @@ class WorkspaceAuctionInsightsRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicDeviceSpeedAuditRequest(BaseModel):
+    mobile_lcp_seconds: float = Field(default=5.4, ge=0.3, le=30.0)
+    mobile_page_speed_score: int = Field(default=38, ge=0, le=100)
+    mobile_cvr_pct: float = Field(default=1.4, ge=0.0, le=100.0)
+    desktop_cvr_pct: float = Field(default=4.8, ge=0.1, le=100.0)
+    tablet_spend_pct: float = Field(default=18.0, ge=0.0, le=100.0)
+    tablet_bid_capped: bool = Field(default=False)
+    device_bid_adjustments_set: bool = Field(default=False)
+    cta_visible_mobile_fold: bool = Field(default=False)
+    form_fields_count: int = Field(default=9, ge=1, le=40)
+    sticky_call_or_cta_enabled: bool = Field(default=False)
+    click_to_call_tracked: bool = Field(default=False)
+    mobile_friendly_tap_targets: bool = Field(default=False)
+    ga4_device_funnel_tracked: bool = Field(default=False)
+    monthly_cwv_check_active: bool = Field(default=False)
+    monthly_ad_spend: float = Field(default=7000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="ApexDental Mobile Search", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceDeviceSpeedAuditRequest(BaseModel):
+    mobile_lcp_seconds: float = Field(default=1.9, ge=0.3, le=30.0)
+    mobile_page_speed_score: int = Field(default=90, ge=0, le=100)
+    mobile_cvr_pct: float = Field(default=4.2, ge=0.0, le=100.0)
+    desktop_cvr_pct: float = Field(default=5.0, ge=0.1, le=100.0)
+    tablet_spend_pct: float = Field(default=2.0, ge=0.0, le=100.0)
+    tablet_bid_capped: bool = Field(default=True)
+    device_bid_adjustments_set: bool = Field(default=True)
+    cta_visible_mobile_fold: bool = Field(default=True)
+    form_fields_count: int = Field(default=3, ge=1, le=40)
+    sticky_call_or_cta_enabled: bool = Field(default=True)
+    click_to_call_tracked: bool = Field(default=True)
+    mobile_friendly_tap_targets: bool = Field(default=True)
+    ga4_device_funnel_tracked: bool = Field(default=True)
+    monthly_cwv_check_active: bool = Field(default=True)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1318,6 +1362,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "broad_match_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html",
                 "account_health_scorecard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-health.html",
                 "auction_insights_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auction-insights.html",
+                "device_speed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/device-speed-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -3794,6 +3839,147 @@ async def workspace_auction_insights_audit_post(request: Request) -> Response:
     )
 
 
+async def public_device_speed_auditor_post(request: Request) -> Response:
+    """103rd OpenAPI Route: Public CORS-enabled zero-login Google Ads Mobile vs. Desktop Device & Speed CRO Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicDeviceSpeedAuditRequest(**body)
+        report = evaluate_google_ads_device_speed_audit(
+            mobile_lcp_seconds=req.mobile_lcp_seconds,
+            mobile_page_speed_score=req.mobile_page_speed_score,
+            mobile_cvr_pct=req.mobile_cvr_pct,
+            desktop_cvr_pct=req.desktop_cvr_pct,
+            tablet_spend_pct=req.tablet_spend_pct,
+            tablet_bid_capped=req.tablet_bid_capped,
+            device_bid_adjustments_set=req.device_bid_adjustments_set,
+            cta_visible_mobile_fold=req.cta_visible_mobile_fold,
+            form_fields_count=req.form_fields_count,
+            sticky_call_or_cta_enabled=req.sticky_call_or_cta_enabled,
+            click_to_call_tracked=req.click_to_call_tracked,
+            mobile_friendly_tap_targets=req.mobile_friendly_tap_targets,
+            ga4_device_funnel_tracked=req.ga4_device_funnel_tracked,
+            monthly_cwv_check_active=req.monthly_cwv_check_active,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_device_speed_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_device_speed_audit_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "device-speed-cro")
+    filename = f"{slug}-device-speed-cro-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-device-speed-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "device_speed_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_device_speed_audit_post(request: Request) -> Response:
+    """104th OpenAPI Route (920 CI Tests): secret-free Mobile vs. Desktop Device & Landing-Page Speed CRO Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceDeviceSpeedAuditRequest(**body)
+        report = run_workspace_device_speed_audit(
+            workspace_id=wid,
+            mobile_lcp_seconds=req.mobile_lcp_seconds,
+            mobile_page_speed_score=req.mobile_page_speed_score,
+            mobile_cvr_pct=req.mobile_cvr_pct,
+            desktop_cvr_pct=req.desktop_cvr_pct,
+            tablet_spend_pct=req.tablet_spend_pct,
+            tablet_bid_capped=req.tablet_bid_capped,
+            device_bid_adjustments_set=req.device_bid_adjustments_set,
+            cta_visible_mobile_fold=req.cta_visible_mobile_fold,
+            form_fields_count=req.form_fields_count,
+            sticky_call_or_cta_enabled=req.sticky_call_or_cta_enabled,
+            click_to_call_tracked=req.click_to_call_tracked,
+            mobile_friendly_tap_targets=req.mobile_friendly_tap_targets,
+            ga4_device_funnel_tracked=req.ga4_device_funnel_tracked,
+            monthly_cwv_check_active=req.monthly_cwv_check_active,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_device_speed_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_device_speed_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-device-speed-cro-audit.html"
+    log_activity(
+        "WORKSPACE_DEVICE_SPEED_AUDIT",
+        {
+            "workspace_id": wid,
+            "device_cro_score": report["device_cro_score"],
+            "device_cro_grade": report["device_cro_grade"],
+            "device_cro_tier": report["device_cro_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-device-speed-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "device_speed_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -5953,6 +6139,7 @@ routes = [
     Route("/tools/broad-match-auditor", public_broad_match_auditor_post, methods=["POST"]),
     Route("/tools/account-health-scorecard", public_account_health_scorecard_post, methods=["POST"]),
     Route("/tools/auction-insights-auditor", public_auction_insights_auditor_post, methods=["POST"]),
+    Route("/tools/device-speed-auditor", public_device_speed_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -6033,6 +6220,7 @@ routes = [
     Route("/workspaces/{workspace_id}/broad-match-audit", workspace_broad_match_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/account-health-scorecard", workspace_account_health_scorecard_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/auction-insights-audit", workspace_auction_insights_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/device-speed-audit", workspace_device_speed_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
