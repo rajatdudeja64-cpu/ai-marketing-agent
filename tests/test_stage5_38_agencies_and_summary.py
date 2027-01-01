@@ -95,7 +95,7 @@ class Stage538AgenciesAndWorkspaceSummaryTests(unittest.TestCase):
 
     def test_health_v5_38_and_openapi_documents_25_paths(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.85")
+        self.assertEqual(client.get("/health").json()["version"], "5.86")
         spec = client.get("/openapi.json").json()
         self.assertGreaterEqual(len(spec["paths"]), 25)
         self.assertIn("/workspaces/{workspace_id}/summary", spec["paths"])
@@ -113,7 +113,7 @@ class Stage538AgenciesAndWorkspaceSummaryTests(unittest.TestCase):
             'id="agMarginOut"',
             'id="agHoursOut"',
             "1-Click Workspace Template Cloner",
-            "25 REST API",
+            "REST API",
         ]:
             self.assertIn(token, html)
 

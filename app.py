@@ -102,6 +102,7 @@ from database.db import (
     run_workspace_auction_insights_audit,
     run_workspace_audience_audit,
     run_workspace_bid_strategy_audit,
+    run_workspace_brand_defense_audit,
     run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
@@ -211,11 +212,13 @@ from utils.exports import (
     build_instagram_funnel_audit_html,
     build_lead_form_cro_audit_csv,
     build_lead_form_cro_audit_html,
+    build_brand_defense_audit_csv,
+    build_brand_defense_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.85")
+init_sentry_telemetry(release="stratamark-ai@5.86")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -235,42 +238,13 @@ def _get_configured_passcode() -> str:
 
 _required_passcode = _get_configured_passcode()
 if _required_passcode and not st.session_state.get("admin_authenticated"):
-    st.title("StrataMark AI — Admin Sign-In")
-    st.caption("Sign in as Admin (full API controls) or register/login as a Customer into your own isolated workspace.")
-    auth_tab1, auth_tab2 = st.tabs(["Admin Passcode", "Customer Account (Login / Sign Up)"])
-    with auth_tab1:
-        with st.form("admin_login_form"):
-            entered = st.text_input("Admin Passcode", type="password")
-            unlock = st.form_submit_button("Unlock Control Center", type="primary")
-        if unlock:
-            if hmac.compare_digest(entered.strip(), _required_passcode):
-                st.session_state["admin_authenticated"] = True
-                st.session_state["auth_role"] = "ADMIN"
-                st.session_state["auth_user"] = None
-                st.rerun()
-            else:
-                st.error("Incorrect passcode. Please try again.")
-    with auth_tab2:
-        c_login, c_signup = st.columns(2)
-        with c_login:
-            st.subheader("Customer Sign In")
-            with st.form("customer_login_form"):
-                c_email = st.text_input("Email", key="cust_login_email")
-                c_pass = st.text_input("Password", type="password", key="cust_login_pass")
-                do_login = st.form_submit_button("Sign In")
-            if do_login:
-                user = authenticate_user(c_email, c_pass, db_path=get_default_db_path())
-                if user:
-                    st.session_state["admin_authenticated"] = True
-                    st.session_state["auth_role"] = "CUSTOMER"
-                    st.session_state["auth_user"] = user
-                    st.session_state["active_workspace_id"] = user["workspace_id"]
-                    ws_info = get_workspace_usage(user["workspace_id"], db_path=get_default_db_path())
-                    if ws_info.get("workspace_name"):
-                        st.session_state["biz_name"] = ws_info["workspace_name"]
-                    st.rerun()
-                else:
-                    st.error("Invalid email or password.")
+    st.title("StrataMark AI — Launch Your Free Cloud Workspace ($0 Beta)")
+    st.caption(
+        "Create your isolated workspace in 15 seconds (zero credit card · 10 free AI runs/mo · hard spend caps · PAUSED Google Ads · DRAFT Instagram)."
+    )
+    auth_tab_cust, auth_tab_admin = st.tabs(["Create Free Account / Sign In", "Admin Passcode"])
+    with auth_tab_cust:
+        c_signup, c_login = st.columns(2)
         with c_signup:
             st.subheader("Create Free Workspace Account")
             with st.form("customer_signup_form"):
@@ -278,7 +252,7 @@ if _required_passcode and not st.session_state.get("admin_authenticated"):
                 s_biz = st.text_input("Business Name", key="cust_reg_biz")
                 s_email = st.text_input("Work Email", key="cust_reg_email")
                 s_pass = st.text_input("Password (min 8 chars)", type="password", key="cust_reg_pass")
-                do_signup = st.form_submit_button("Create Free Account")
+                do_signup = st.form_submit_button("Create Free Account ($0 Beta)", type="primary")
             if do_signup:
                 try:
                     new_user = register_user(
@@ -298,6 +272,37 @@ if _required_passcode and not st.session_state.get("admin_authenticated"):
                     st.rerun()
                 except ValueError as err:
                     st.error(str(err))
+        with c_login:
+            st.subheader("Existing Customer Sign In")
+            with st.form("customer_login_form"):
+                c_email = st.text_input("Email", key="cust_login_email")
+                c_pass = st.text_input("Password", type="password", key="cust_login_pass")
+                do_login = st.form_submit_button("Sign In")
+            if do_login:
+                user = authenticate_user(c_email, c_pass, db_path=get_default_db_path())
+                if user:
+                    st.session_state["admin_authenticated"] = True
+                    st.session_state["auth_role"] = "CUSTOMER"
+                    st.session_state["auth_user"] = user
+                    st.session_state["active_workspace_id"] = user["workspace_id"]
+                    ws_info = get_workspace_usage(user["workspace_id"], db_path=get_default_db_path())
+                    if ws_info.get("workspace_name"):
+                        st.session_state["biz_name"] = ws_info["workspace_name"]
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
+    with auth_tab_admin:
+        with st.form("admin_login_form"):
+            entered = st.text_input("Admin Passcode", type="password", key="admin_passcode_input")
+            unlock = st.form_submit_button("Unlock Control Center", type="primary")
+        if unlock:
+            if hmac.compare_digest(entered.strip(), _required_passcode):
+                st.session_state["admin_authenticated"] = True
+                st.session_state["auth_role"] = "ADMIN"
+                st.session_state["auth_user"] = None
+                st.rerun()
+            else:
+                st.error("Incorrect passcode. Please try again.")
     st.stop()
 
 is_admin_session = (not _required_passcode) or (st.session_state.get("auth_role", "ADMIN") == "ADMIN")
@@ -514,7 +519,9 @@ with st.sidebar:
                         width="stretch",
                     )
                 if not global_link and not india_link:
-                    st.caption(f"DM `@stratamark.ai` with workspace ID `{active_workspace_id}` to activate {tier_key}.")
+                    st.caption(
+                        f"Visit pricing.html or the link in `@stratamark.ai` bio with workspace ID `{active_workspace_id}` to activate {tier_key}."
+                    )
         if st.checkbox("Load Receipts & Billing Statements", value=False, key=f"load_bill_{active_workspace_id}"):
             receipts = list_billing_events(workspace_id=active_workspace_id, limit=5, db_path=_db_path)
             if receipts:
@@ -723,7 +730,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (55 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (57 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1253,6 +1260,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-lead-form-cro-paused.csv",
                     mime="text/csv",
                     key=f"dl_lead_form_cro_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _bd_doc = run_workspace_brand_defense_audit(active_workspace_id, db_path=_db_path)
+                _bd_html = build_brand_defense_audit_html(_bd_doc, agency_name="StrataMark AI")
+                _bd_csv = build_brand_defense_audit_csv(_bd_doc)
+                st.download_button(
+                    "Download Brand-Bidding & Trademark Defense Audit (HTML/PDF)",
+                    data=_bd_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-brand-defense-audit.html",
+                    mime="text/html",
+                    key=f"dl_brand_defense_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Brand Defense Guardrails CSV",
+                    data=_bd_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-brand-defense-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_brand_defense_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

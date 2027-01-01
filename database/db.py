@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 52,
+            "seo_pages_count": 53,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1040,
+            "automated_ci_tests_count": 1060,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -13331,6 +13331,290 @@ def run_workspace_lead_form_cro_audit(
         monthly_ad_spend=spend_m,
         currency=cur,
         landing_page_name=eff_lp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_BRAND_MATCH_MODES: tuple[str, ...] = ("exact_only", "exact_phrase", "broad_mixed", "unsegmented")
+
+
+def evaluate_google_ads_brand_defense_audit(
+    competitors_bidding_on_brand_count: int = 4,
+    organic_rank_one_with_sitelinks: bool = False,
+    brand_match_isolation_mode: str = "broad_mixed",
+    brand_excluded_from_nonbrand_and_pmax: bool = False,
+    brand_impression_share_pct: float = 54.0,
+    brand_cpc_to_nonbrand_ratio_pct: float = 48.0,
+    manual_cpc_or_target_is_cap_locked: bool = False,
+    trademark_registered_and_monitoring: bool = False,
+    brand_support_login_negatives_added: bool = False,
+    incrementality_holdout_tested: bool = False,
+    monthly_brand_ad_spend: float = 2400.0,
+    currency: str = "USD",
+    brand_name: str = "AcmeCloud SaaS",
+) -> dict:
+    """Deterministic Google Ads Brand-Bidding & Competitor Trademark Defense Guardrail Auditor (Stage 5.86 — 1,060 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    match_mode = str(brand_match_isolation_mode or "unsegmented").strip().lower()
+    if match_mode not in SUPPORTED_BRAND_MATCH_MODES:
+        match_mode = "unsegmented"
+
+    comp_cnt = max(0, min(25, int(competitors_bidding_on_brand_count or 0)))
+    brand_is = max(0.0, min(100.0, float(brand_impression_share_pct or 0.0)))
+    cpc_ratio = max(1.0, min(150.0, float(brand_cpc_to_nonbrand_ratio_pct or 1.0)))
+    spend_m = max(100.0, float(monthly_brand_ad_spend or 2400.0))
+    clean_brand = str(brand_name or "Core Brand Terms").strip()[:120] or "Core Brand Terms"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Brand Campaign Isolation & PMax/Non-Brand Exclusion (20 pts)
+    if match_mode == "exact_only" and brand_excluded_from_nonbrand_and_pmax:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = "Brand searches isolated in dedicated Exact-Match campaign and excluded from Non-Brand & PMax for clean ROAS math."
+    elif match_mode in ("exact_only", "exact_phrase") or brand_excluded_from_nonbrand_and_pmax:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial brand isolation (`{match_mode}`, Non-Brand/PMax excluded: {brand_excluded_from_nonbrand_and_pmax}) — tighten to Exact-Only."
+        fixes.append(f"Restrict Brand campaign to Exact-Match (`exact_only`) and add Account Brand Exclusions on PMax & Non-Brand campaigns.")
+        csv_rows.append({"rule_type": "Brand Isolation", "target": "Brand Campaign / PMax", "scope": "Account", "action": f"Switch `{match_mode}` -> exact_only & exclude brand from PMax/Non-Brand"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"BLENDED BRAND INFLATION: `{match_mode}` without PMax/Non-Brand exclusions lets Smart Bidding pad ROAS on easy brand clicks!"
+        fixes.append("Split Brand terms into a dedicated PAUSED Exact-Match campaign and apply Brand Exclusions to every PMax & Non-Brand campaign.")
+        csv_rows.append({"rule_type": "CRITICAL Isolation Fix", "target": "Blended Brand / Non-Brand", "scope": "Account", "action": "Isolate Exact-Match Brand & exclude from PMax/Non-Brand"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Brand Campaign Isolation & PMax/Non-Brand Exclusion", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Brand CPC Inflation & Max-CPC Cap Ceiling (20 pts)
+    if manual_cpc_or_target_is_cap_locked and cpc_ratio <= 15.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Max-CPC / Target-IS cap locked keeping Brand CPCs lean at {cpc_ratio:.0f}% of Non-Brand CPC."
+    elif manual_cpc_or_target_is_cap_locked or cpc_ratio <= 25.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Creeping Brand CPC ({cpc_ratio:.0f}% of Non-Brand CPC, CPC cap locked: {manual_cpc_or_target_is_cap_locked}) — tighten max-CPC cap."
+        fixes.append(f"Lock a Manual CPC or Target Impression Share max-CPC cap to pull Brand CPC from {cpc_ratio:.0f}% down below 15% of Non-Brand CPC.")
+        csv_rows.append({"rule_type": "Brand CPC Ceiling", "target": "Brand Bid Strategy", "scope": "Brand Campaign", "action": f"Attach max-CPC ceiling to cut Brand CPC ratio ({cpc_ratio:.0f}% -> <=15%)"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SEVERE BRAND CPC INFLATION: Paying {cpc_ratio:.0f}% of Non-Brand CPC with ZERO max-CPC cap — uncapped Smart Bidding is overpaying for your own name!"
+        fixes.append(f"Switch Brand bidding to Manual CPC or Target Impression Share WITH a hard max-CPC ceiling immediately (Brand CPC is inflated to {cpc_ratio:.0f}% of Non-Brand).")
+        csv_rows.append({"rule_type": "CRITICAL Brand CPC Cap", "target": "Uncapped Brand Bids", "scope": "Brand Campaign", "action": f"Lock Manual/Target-IS max-CPC cap (now {cpc_ratio:.0f}% of Non-Brand)"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Brand CPC Inflation & Max-CPC Cap Ceiling", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Competitor Conquesting & Top Impression-Share Defense (20 pts)
+    if (comp_cnt == 0 and organic_rank_one_with_sitelinks) or (comp_cnt > 0 and brand_is >= 90.0):
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Strong top-of-page brand defense ({brand_is:.0f}% Brand IS against {comp_cnt} bidding competitor(s))."
+    elif brand_is >= 75.0 or organic_rank_one_with_sitelinks:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial SERP ownership ({brand_is:.0f}% Brand IS vs {comp_cnt} competitor(s)) — push top-of-page defense above 90% when rivals bid."
+        fixes.append(f"Raise Brand Exact Impression Share from {brand_is:.0f}% to >=90% while {comp_cnt} competitor(s) actively conquest your brand name.")
+        csv_rows.append({"rule_type": "Brand SERP Defense", "target": "Competitor Conquesting", "scope": "Brand Campaign", "action": f"Lift Brand IS ({brand_is:.0f}% -> >=90%) against {comp_cnt} rival(s)"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"CONQUESTING HIJACK: {comp_cnt} competitor(s) bidding on your name while you hold only {brand_is:.0f}% Brand IS — rivals are stealing warm buyers!"
+        fixes.append(f"Defend your own branded SERP immediately: {comp_cnt} rivals are intercepting high-intent prospects while your Brand IS sits at {brand_is:.0f}%.")
+        csv_rows.append({"rule_type": "CRITICAL Conquest Shield", "target": "Low Brand IS", "scope": "Brand Campaign", "action": f"Reclaim >=90% Brand IS (now {brand_is:.0f}%) vs {comp_cnt} rivals"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Competitor Conquesting & Top Impression-Share Defense", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Existing-Customer Login & Support Negative Shield (15 pts)
+    if brand_support_login_negatives_added and brand_excluded_from_nonbrand_and_pmax:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Login, customer-support, cancel, and careers negatives active — zero ad spend wasted on existing users."
+    elif brand_support_login_negatives_added or brand_excluded_from_nonbrand_and_pmax:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial support-query shielding (Login/support negatives: {brand_support_login_negatives_added}, Brand excluded: {brand_excluded_from_nonbrand_and_pmax})."
+        fixes.append("Attach campaign-level negative keywords (`login`, `sign in`, `support`, `cancel`, `refund`, `careers`, `jobs`) to your Brand campaign.")
+        csv_rows.append({"rule_type": "Support Negative Pack", "target": "Existing-Customer Clicks", "scope": "Brand Campaign", "action": "Add negative terms: login, support, cancel, refund, jobs"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "PAYING FOR LOGINS & SUPPORT: Missing `login`/`support`/`cancel` negatives — existing customers are burning your brand ad budget!"
+        fixes.append("Block existing-customer brand queries (`login`, `dashboard`, `support`, `billing`, `cancel`, `careers`) as PAUSED-reviewed negatives immediately.")
+        csv_rows.append({"rule_type": "CRITICAL Support Negatives", "target": "Login / Support Queries", "scope": "Brand Campaign", "action": "Block login, dashboard, support, cancel & careers queries"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Existing-Customer Login & Support Negative Shield", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Trademark Monitoring & Competitor Copy Complaint Readiness (15 pts)
+    if trademark_registered_and_monitoring and (comp_cnt <= 1 or brand_is >= 90.0):
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Registered trademark monitoring armed — ready to file Google Ads Trademark Complaints against infringing rival headlines."
+    elif trademark_registered_and_monitoring or comp_cnt <= 2:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial trademark readiness (TM monitoring: {trademark_registered_and_monitoring}, {comp_cnt} bidding competitor(s))."
+        fixes.append("Audit competitor ad headlines monthly and submit Google Ads Trademark Policy complaints if rivals use your trademarked name in ad text.")
+        csv_rows.append({"rule_type": "Trademark Policy Audit", "target": "Competitor Ad Copy", "scope": "Legal / PPC", "action": "Check rival headlines for trademark misuse & file Google complaint"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"UNMONITORED TRADEMARK RISK: {comp_cnt} active rivals with zero trademark monitoring — competitors may be using your brand name in ad copy!"
+        fixes.append("Register your brand trademark with Google Ads Trademark Enforcement and monitor Auction Insights weekly for unauthorized rival ad copy.")
+        csv_rows.append({"rule_type": "CRITICAL Trademark Shield", "target": "Rival Brand Ad Copy", "scope": "Legal / PPC", "action": f"Audit {comp_cnt} rivals for trademark infringement & register TM"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Trademark Monitoring & Competitor Copy Complaint Readiness", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Organic Cannibalization & Incrementality Holdout Discipline (10 pts)
+    if incrementality_holdout_tested and organic_rank_one_with_sitelinks:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Geo/pause incrementality test completed alongside #1 organic SERP ownership — zero blind organic cannibalization."
+    elif incrementality_holdout_tested or organic_rank_one_with_sitelinks:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial incrementality proof (Holdout tested: {incrementality_holdout_tested}, #1 organic w/ sitelinks: {organic_rank_one_with_sitelinks})."
+        fixes.append("Run a clean 14-day geo-holdout test to verify incremental brand conversions vs. free #1 organic SEO clicks.")
+        csv_rows.append({"rule_type": "Incrementality Test", "target": "Brand vs. Organic SEO", "scope": "Account", "action": "Run 14-day geo holdout test to prove incremental brand lift"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "BLIND ORGANIC CANNIBALIZATION: Never tested brand incrementality and missing clean #1 organic sitelink ownership!"
+        fixes.append("Verify #1 organic ranking + branded sitelinks AND schedule a controlled 14-day holdout test before scaling brand spend.")
+        csv_rows.append({"rule_type": "CRITICAL Incrementality", "target": "Untested Brand Spend", "scope": "Account", "action": "Run 14-day geo holdout & audit #1 organic brand SERP"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Organic Cannibalization & Incrementality Holdout Discipline", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Brand-Bidding & Competitor Trademark Defense guardrails locked — keep monitoring Auction Insights weekly under PAUSED-first safety.")
+        csv_rows.append({"rule_type": "Brand Fortress Check", "target": "Brand Exact Campaign", "scope": "Brand Campaign", "action": "Maintain Exact-Only isolation, <=15% CPC ratio & >=90% Brand IS"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "BRAND FORTRESS LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "EFFICIENT BRAND DEFENSE"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR BRAND LEAKAGE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE BRAND DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH BRAND CPC OVERPAY"
+    else:
+        grade, status_label = "F", "CRITICAL BRAND CPC & CONQUEST BLEED"
+
+    defense_tier = "Low-CPC Brand Fortress" if score >= 88 else ("Brand CPC Drift (Watch)" if score >= 65 else "Overpaying & Unprotected Brand")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Brand-Bidding & Competitor Trademark Defense Audit — {clean_brand}",
+        "",
+        f"- **Brand Defense Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Defense Tier:** {defense_tier}",
+        f"- **SERP & CPC Signals:** {comp_cnt} Competitor(s) · {brand_is:.0f}% Brand IS · {cpc_ratio:.0f}% Brand/Non-Brand CPC Ratio · `{match_mode}` Isolation",
+        f"- **Estimated Reclaimable Brand Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Brand Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Brand Defense & Trademark Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Brand Defense Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "brand_name": clean_brand,
+        "currency": cur,
+        "symbol": symbol,
+        "brand_defense_score": score,
+        "brand_defense_grade": grade,
+        "status_label": status_label,
+        "brand_defense_tier": defense_tier,
+        "summary": {
+            "competitors_bidding_on_brand_count": comp_cnt,
+            "brand_match_isolation_mode": match_mode,
+            "brand_impression_share_pct": round(brand_is, 1),
+            "brand_cpc_to_nonbrand_ratio_pct": round(cpc_ratio, 1),
+            "monthly_brand_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_brand_defense_audit(
+    workspace_id: str,
+    competitors_bidding_on_brand_count: int = 2,
+    organic_rank_one_with_sitelinks: bool = True,
+    brand_match_isolation_mode: str = "exact_only",
+    brand_excluded_from_nonbrand_and_pmax: bool = True,
+    brand_impression_share_pct: float = 96.0,
+    brand_cpc_to_nonbrand_ratio_pct: float = 8.0,
+    manual_cpc_or_target_is_cap_locked: bool = True,
+    trademark_registered_and_monitoring: bool = True,
+    brand_support_login_negatives_added: bool = True,
+    incrementality_holdout_tested: bool = True,
+    brand_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """118th OpenAPI Route Engine (1,060 CI Tests): secret-free Brand-Bidding & Trademark Defense Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0) * 0.2, 2))
+    eff_brand = str(brand_name or f"{biz_name} - Brand Exact").strip()[:120]
+
+    report = evaluate_google_ads_brand_defense_audit(
+        competitors_bidding_on_brand_count=competitors_bidding_on_brand_count,
+        organic_rank_one_with_sitelinks=organic_rank_one_with_sitelinks,
+        brand_match_isolation_mode=brand_match_isolation_mode,
+        brand_excluded_from_nonbrand_and_pmax=brand_excluded_from_nonbrand_and_pmax,
+        brand_impression_share_pct=brand_impression_share_pct,
+        brand_cpc_to_nonbrand_ratio_pct=brand_cpc_to_nonbrand_ratio_pct,
+        manual_cpc_or_target_is_cap_locked=manual_cpc_or_target_is_cap_locked,
+        trademark_registered_and_monitoring=trademark_registered_and_monitoring,
+        brand_support_login_negatives_added=brand_support_login_negatives_added,
+        incrementality_holdout_tested=incrementality_holdout_tested,
+        monthly_brand_ad_spend=spend_m,
+        currency=cur,
+        brand_name=eff_brand,
     )
     report.update(
         {

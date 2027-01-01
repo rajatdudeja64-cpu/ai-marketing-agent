@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Brand-Bidding &amp; Competitor Trademark Defense Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop overpaying Smart Bidding for your own brand name or letting competitors hijack warm brand searches. Audit Exact-Match brand isolation, PMax exclusions, max-CPC ceilings, Brand Impression Share, login/support negatives, trademark monitoring, and holdout incrementality free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html" />
+  <meta property="og:title" content="Google Ads Brand-Bidding &amp; Competitor Trademark Defense Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit brand campaign isolation, brand CPC inflation, competitor conquesting, support negatives, and trademark defense free in 30 seconds — zero login required." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Brand-Bidding & Competitor Trademark Defense Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html",
+        "description": "Free zero-login Google Ads Brand-Bidding and Competitor Trademark Defense auditor scoring brand isolation, max-CPC ceilings, Brand Impression Share defense, login/support negatives, trademark monitoring, and incrementality holdouts with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should you bid on your own brand name in Google Ads?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes when competitors are actively bidding on your brand keywords — but isolate Brand in an Exact-Match campaign, exclude brand terms from Performance Max and Non-Brand campaigns, cap your max-CPC so brand clicks stay under 15% of non-brand CPC, and block login/support queries."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do Google Ads Brand CPCs inflate under Smart Bidding?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Automated strategies like Maximize Conversions or uncapped tCPA bid aggressively for high-converting brand traffic, often inflating brand CPCs 3x to 5x. Use Manual CPC or Target Impression Share with a strict max-CPC ceiling."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .bd-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .bd-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .bd-field input, .bd-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .bd-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .bd-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .bd-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .bd-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .bd-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .bd-banner.bd-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .bd-banner.bd-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .bd-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .bd-table th, .bd-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .bd-table th { color:#94a3b8; background:#091120; }
+    .bd-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .bd-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .bd-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="brand-defense-audit.html" class="active">Brand Defense</a>
+        <a href="lead-form-cro-audit.html">Lead-Form CRO</a>
+        <a href="instagram-funnel-audit.html">Instagram Funnel</a>
+        <a href="agency-command.html">Agency Command</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">53rd Free SEO Page · 1,060 CI Tests · 118 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Brand-Bidding &amp; Competitor Trademark Defense Auditor</h1>
+      <p class="hero-sub">
+        Stop overpaying Smart Bidding for <strong>your own brand name</strong> or letting competitors hijack warm prospects. Audit
+        <strong>Exact-Match brand isolation</strong>, <strong>PMax exclusions</strong>, <strong>max-CPC ceilings</strong>,
+        <strong>Brand Impression Share</strong>, <strong>login/support negatives</strong>, and <strong>trademark complaint readiness</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Brand defense presets">
+        <button type="button" class="bd-preset-btn active" data-bd-preset="bleeding_brand_us">Preset: Overpaying &amp; Unprotected Brand (USD)</button>
+        <button type="button" class="bd-preset-btn" data-bd-preset="uk_brand_watch">Preset: UK Brand CPC Watch (GBP)</button>
+        <button type="button" class="bd-preset-btn" data-bd-preset="fortress_brand_in">Preset: Low-CPC Brand Fortress (A+ · INR)</button>
+      </div>
+
+      <div class="bd-grid">
+        <div class="bd-field">
+          <label for="bdBrand">Brand / Campaign Name</label>
+          <input id="bdBrand" type="text" value="AcmeCloud SaaS" maxlength="120" />
+        </div>
+        <div class="bd-field">
+          <label for="bdAgency">Agency / Prepared By</label>
+          <input id="bdAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="bd-field">
+          <label for="bdCurrency">Currency</label>
+          <select id="bdCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="bd-field">
+          <label for="bdSpend">Monthly Brand Ad Spend</label>
+          <input id="bdSpend" type="number" min="100" step="100" value="2400" />
+        </div>
+        <div class="bd-field">
+          <label for="bdComps">Competitors Bidding on Brand</label>
+          <input id="bdComps" type="number" min="0" max="25" step="1" value="4" />
+        </div>
+        <div class="bd-field">
+          <label for="bdMatch">Brand Match Isolation Mode</label>
+          <select id="bdMatch">
+            <option value="unsegmented">Unsegmented / Mixed</option>
+            <option value="broad_mixed">Broad + Phrase Mixed</option>
+            <option value="exact_phrase">Exact + Phrase Isolated</option>
+            <option value="exact_only">Exact-Match Only</option>
+          </select>
+        </div>
+        <div class="bd-field">
+          <label for="bdIs">Brand Impression Share (%)</label>
+          <input id="bdIs" type="number" min="0" max="100" step="2" value="54" />
+        </div>
+        <div class="bd-field">
+          <label for="bdCpcRatio">Brand / Non-Brand CPC Ratio (%)</label>
+          <input id="bdCpcRatio" type="number" min="1" max="150" step="2" value="48" />
+        </div>
+      </div>
+
+      <div class="bd-checks">
+        <label><input id="bdExcluded" type="checkbox" /> Brand Excluded from PMax &amp; Non-Brand</label>
+        <label><input id="bdCpcCap" type="checkbox" /> Manual CPC / Target-IS Max-CPC Cap Locked</label>
+        <label><input id="bdOrgRank1" type="checkbox" /> #1 Organic Rank + Branded Sitelinks Owned</label>
+        <label><input id="bdSupportNegs" type="checkbox" /> Login / Support / Cancel Negatives Added</label>
+        <label><input id="bdTrademark" type="checkbox" /> Registered Trademark &amp; Rival Copy Monitored</label>
+        <label><input id="bdHoldout" type="checkbox" /> 14-Day Geo/Pause Incrementality Tested</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="bdRunBtn">Run 6-Pillar Brand Defense Audit</button>
+        <button type="button" class="btn-outline" id="bdCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="bdPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="bdCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="bdApiVerifyBtn">Verify via Live 118-Route REST API</button>
+      </div>
+      <div id="bdStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="bdResultsCard">
+      <div id="bdBanner" class="bd-banner">
+        <div>
+          <strong id="bdGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL BRAND CPC &amp; CONQUEST BLEED</strong>
+          <div id="bdSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Brand Defense Guardrails Locked</div>
+        </div>
+        <div id="bdTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Defense Tier: Overpaying &amp; Unprotected Brand</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Brand IS &amp; CPC Ratio</span><strong id="bdKpiIs" class="roi-cyan">54% IS · 48% ratio</strong></div>
+        <div class="roi-stat"><span>Reclaimable Brand Spend</span><strong id="bdKpiWaste" class="roi-green">$1,392/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="bdKpiAnnual" class="roi-cyan">$16,704/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Brand Cap</span><strong id="bdKpiCap" class="roi-green">$78.95/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Brand Defense &amp; Trademark Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="bd-table">
+          <thead><tr><th>Brand Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="bdPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Brand Defense Fixes</h2>
+      <ul id="bdFixesList" class="bd-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="bdMdBox" class="bd-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Defend Brand Terms &amp; Cap Every Click Across 118 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 53 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="lead-form-cro-audit.html" class="btn-outline">Audit Lead-Form CRO</a>
+        <a href="auction-insights.html" class="btn-outline">Audit Auction Insights</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 118 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BD_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const BD_PRESETS = {
+      bleeding_brand_us: {
+        brand_name: "AcmeCloud SaaS",
+        currency: "USD",
+        monthly_brand_ad_spend: 2400,
+        competitors_bidding_on_brand_count: 4,
+        organic_rank_one_with_sitelinks: false,
+        brand_match_isolation_mode: "broad_mixed",
+        brand_excluded_from_nonbrand_and_pmax: false,
+        brand_impression_share_pct: 54,
+        brand_cpc_to_nonbrand_ratio_pct: 48,
+        manual_cpc_or_target_is_cap_locked: false,
+        trademark_registered_and_monitoring: false,
+        brand_support_login_negatives_added: false,
+        incrementality_holdout_tested: false
+      },
+      uk_brand_watch: {
+        brand_name: "ThamesFinTech UK",
+        currency: "GBP",
+        monthly_brand_ad_spend: 1824,
+        competitors_bidding_on_brand_count: 1,
+        organic_rank_one_with_sitelinks: true,
+        brand_match_isolation_mode: "exact_phrase",
+        brand_excluded_from_nonbrand_and_pmax: true,
+        brand_impression_share_pct: 82,
+        brand_cpc_to_nonbrand_ratio_pct: 22,
+        manual_cpc_or_target_is_cap_locked: true,
+        trademark_registered_and_monitoring: true,
+        brand_support_login_negatives_added: false,
+        incrementality_holdout_tested: true
+      },
+      fortress_brand_in: {
+        brand_name: "StrataMark Brand Exact",
+        currency: "INR",
+        monthly_brand_ad_spend: 152000,
+        competitors_bidding_on_brand_count: 2,
+        organic_rank_one_with_sitelinks: true,
+        brand_match_isolation_mode: "exact_only",
+        brand_excluded_from_nonbrand_and_pmax: true,
+        brand_impression_share_pct: 96,
+        brand_cpc_to_nonbrand_ratio_pct: 8,
+        manual_cpc_or_target_is_cap_locked: true,
+        trademark_registered_and_monitoring: true,
+        brand_support_login_negatives_added: true,
+        incrementality_holdout_tested: true
+      }
+    };
+
+    function bdEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function bdSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateBrandDefenseAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!BD_SYMS[cur]) cur = "USD";
+      const sym = BD_SYMS[cur];
+
+      const allowedModes = ["exact_only", "exact_phrase", "broad_mixed", "unsegmented"];
+      let matchMode = String(cfg.brand_match_isolation_mode || "unsegmented").trim().toLowerCase();
+      if (allowedModes.indexOf(matchMode) === -1) matchMode = "unsegmented";
+
+      const compCnt = Math.max(0, Math.min(25, Math.round(Number(cfg.competitors_bidding_on_brand_count || 0))));
+      const brandIs = Math.max(0, Math.min(100, Number(cfg.brand_impression_share_pct || 0)));
+      const cpcRatio = Math.max(1, Math.min(150, Number(cfg.brand_cpc_to_nonbrand_ratio_pct || 1)));
+      const spendM = Math.max(100, Number(cfg.monthly_brand_ad_spend || 2400));
+
+      const orgRank1 = Boolean(cfg.organic_rank_one_with_sitelinks);
+      const brandExcl = Boolean(cfg.brand_excluded_from_nonbrand_and_pmax);
+      const cpcCap = Boolean(cfg.manual_cpc_or_target_is_cap_locked);
+      const tmReady = Boolean(cfg.trademark_registered_and_monitoring);
+      const supportNegs = Boolean(cfg.brand_support_login_negatives_added);
+      const holdoutOk = Boolean(cfg.incrementality_holdout_tested);
+      const brandName = String(cfg.brand_name || "Core Brand Terms").trim().slice(0, 120) || "Core Brand Terms";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Isolation (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (matchMode === "exact_only" && brandExcl) {
+        p1Detail = "Brand searches isolated in dedicated Exact-Match campaign and excluded from Non-Brand & PMax for clean ROAS math.";
+      } else if (matchMode === "exact_only" || matchMode === "exact_phrase" || brandExcl) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial brand isolation (`" + matchMode + "`, Non-Brand/PMax excluded: " + brandExcl + ") — tighten to Exact-Only.";
+        fixes.push("Restrict Brand campaign to Exact-Match (`exact_only`) and add Account Brand Exclusions on PMax & Non-Brand campaigns.");
+        csvRows.push({ rule_type: "Brand Isolation", target: "Brand Campaign / PMax", scope: "Account", action: "Switch `" + matchMode + "` -> exact_only & exclude brand from PMax/Non-Brand" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "BLENDED BRAND INFLATION: `" + matchMode + "` without PMax/Non-Brand exclusions lets Smart Bidding pad ROAS on easy brand clicks!";
+        fixes.push("Split Brand terms into a dedicated PAUSED Exact-Match campaign and apply Brand Exclusions to every PMax & Non-Brand campaign.");
+        csvRows.push({ rule_type: "CRITICAL Isolation Fix", target: "Blended Brand / Non-Brand", scope: "Account", action: "Isolate Exact-Match Brand & exclude from PMax/Non-Brand" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Brand Campaign Isolation & PMax/Non-Brand Exclusion", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. CPC Inflation (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (cpcCap && cpcRatio <= 15) {
+        p2Detail = "Max-CPC / Target-IS cap locked keeping Brand CPCs lean at " + Math.round(cpcRatio) + "% of Non-Brand CPC.";
+      } else if (cpcCap || cpcRatio <= 25) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Creeping Brand CPC (" + Math.round(cpcRatio) + "% of Non-Brand CPC, CPC cap locked: " + cpcCap + ") — tighten max-CPC cap.";
+        fixes.push("Lock a Manual CPC or Target Impression Share max-CPC cap to pull Brand CPC from " + Math.round(cpcRatio) + "% down below 15% of Non-Brand CPC.");
+        csvRows.push({ rule_type: "Brand CPC Ceiling", target: "Brand Bid Strategy", scope: "Brand Campaign", action: "Attach max-CPC ceiling to cut Brand CPC ratio (" + Math.round(cpcRatio) + "% -> <=15%)" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SEVERE BRAND CPC INFLATION: Paying " + Math.round(cpcRatio) + "% of Non-Brand CPC with ZERO max-CPC cap — uncapped Smart Bidding is overpaying for your own name!";
+        fixes.push("Switch Brand bidding to Manual CPC or Target Impression Share WITH a hard max-CPC ceiling immediately (Brand CPC is inflated to " + Math.round(cpcRatio) + "% of Non-Brand).");
+        csvRows.push({ rule_type: "CRITICAL Brand CPC Cap", target: "Uncapped Brand Bids", scope: "Brand Campaign", action: "Lock Manual/Target-IS max-CPC cap (now " + Math.round(cpcRatio) + "% of Non-Brand)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Brand CPC Inflation & Max-CPC Cap Ceiling", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Conquesting Defense (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if ((compCnt === 0 && orgRank1) || (compCnt > 0 && brandIs >= 90)) {
+        p3Detail = "Strong top-of-page brand defense (" + Math.round(brandIs) + "% Brand IS against " + compCnt + " bidding competitor(s)).";
+      } else if (brandIs >= 75 || orgRank1) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial SERP ownership (" + Math.round(brandIs) + "% Brand IS vs " + compCnt + " competitor(s)) — push top-of-page defense above 90% when rivals bid.";
+        fixes.push("Raise Brand Exact Impression Share from " + Math.round(brandIs) + "% to >=90% while " + compCnt + " competitor(s) actively conquest your brand name.");
+        csvRows.push({ rule_type: "Brand SERP Defense", target: "Competitor Conquesting", scope: "Brand Campaign", action: "Lift Brand IS (" + Math.round(brandIs) + "% -> >=90%) against " + compCnt + " rival(s)" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "CONQUESTING HIJACK: " + compCnt + " competitor(s) bidding on your name while you hold only " + Math.round(brandIs) + "% Brand IS — rivals are stealing warm buyers!";
+        fixes.push("Defend your own branded SERP immediately: " + compCnt + " rivals are intercepting high-intent prospects while your Brand IS sits at " + Math.round(brandIs) + "%.");
+        csvRows.push({ rule_type: "CRITICAL Conquest Shield", target: "Low Brand IS", scope: "Brand Campaign", action: "Reclaim >=90% Brand IS (now " + Math.round(brandIs) + "%) vs " + compCnt + " rivals" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Competitor Conquesting & Top Impression-Share Defense", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Support & Login Negatives (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (supportNegs && brandExcl) {
+        p4Detail = "Login, customer-support, cancel, and careers negatives active — zero ad spend wasted on existing users.";
+      } else if (supportNegs || brandExcl) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial support-query shielding (Login/support negatives: " + supportNegs + ", Brand excluded: " + brandExcl + ").";
+        fixes.push("Attach campaign-level negative keywords (`login`, `sign in`, `support`, `cancel`, `refund`, `careers`, `jobs`) to your Brand campaign.");
+        csvRows.push({ rule_type: "Support Negative Pack", target: "Existing-Customer Clicks", scope: "Brand Campaign", action: "Add negative terms: login, support, cancel, refund, jobs" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "PAYING FOR LOGINS & SUPPORT: Missing `login`/`support`/`cancel` negatives — existing customers are burning your brand ad budget!";
+        fixes.push("Block existing-customer brand queries (`login`, `dashboard`, `support`, `billing`, `cancel`, `careers`) as PAUSED-reviewed negatives immediately.");
+        csvRows.push({ rule_type: "CRITICAL Support Negatives", target: "Login / Support Queries", scope: "Brand Campaign", action: "Block login, dashboard, support, cancel & careers queries" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Existing-Customer Login & Support Negative Shield", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Trademark Monitoring (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (tmReady && (compCnt <= 1 || brandIs >= 90)) {
+        p5Detail = "Registered trademark monitoring armed — ready to file Google Ads Trademark Complaints against infringing rival headlines.";
+      } else if (tmReady || compCnt <= 2) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial trademark readiness (TM monitoring: " + tmReady + ", " + compCnt + " bidding competitor(s)).";
+        fixes.push("Audit competitor ad headlines monthly and submit Google Ads Trademark Policy complaints if rivals use your trademarked name in ad text.");
+        csvRows.push({ rule_type: "Trademark Policy Audit", target: "Competitor Ad Copy", scope: "Legal / PPC", action: "Check rival headlines for trademark misuse & file Google complaint" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "UNMONITORED TRADEMARK RISK: " + compCnt + " active rivals with zero trademark monitoring — competitors may be using your brand name in ad copy!";
+        fixes.push("Register your brand trademark with Google Ads Trademark Enforcement and monitor Auction Insights weekly for unauthorized rival ad copy.");
+        csvRows.push({ rule_type: "CRITICAL Trademark Shield", target: "Rival Brand Ad Copy", scope: "Legal / PPC", action: "Audit " + compCnt + " rivals for trademark infringement & register TM" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Trademark Monitoring & Competitor Copy Complaint Readiness", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Incrementality Holdout (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (holdoutOk && orgRank1) {
+        p6Detail = "Geo/pause incrementality test completed alongside #1 organic SERP ownership — zero blind organic cannibalization.";
+      } else if (holdoutOk || orgRank1) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial incrementality proof (Holdout tested: " + holdoutOk + ", #1 organic w/ sitelinks: " + orgRank1 + ").";
+        fixes.push("Run a clean 14-day geo-holdout test to verify incremental brand conversions vs. free #1 organic SEO clicks.");
+        csvRows.push({ rule_type: "Incrementality Test", target: "Brand vs. Organic SEO", scope: "Account", action: "Run 14-day geo holdout test to prove incremental brand lift" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "BLIND ORGANIC CANNIBALIZATION: Never tested brand incrementality and missing clean #1 organic sitelink ownership!";
+        fixes.push("Verify #1 organic ranking + branded sitelinks AND schedule a controlled 14-day holdout test before scaling brand spend.");
+        csvRows.push({ rule_type: "CRITICAL Incrementality", target: "Untested Brand Spend", scope: "Account", action: "Run 14-day geo holdout & audit #1 organic brand SERP" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Organic Cannibalization & Incrementality Holdout Discipline", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Brand-Bidding & Competitor Trademark Defense guardrails locked — keep monitoring Auction Insights weekly under PAUSED-first safety.");
+        csvRows.push({ rule_type: "Brand Fortress Check", target: "Brand Exact Campaign", scope: "Brand Campaign", action: "Maintain Exact-Only isolation, <=15% CPC ratio & >=90% Brand IS" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL BRAND CPC & CONQUEST BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "BRAND FORTRESS LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "EFFICIENT BRAND DEFENSE"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR BRAND LEAKAGE"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE BRAND DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH BRAND CPC OVERPAY"; }
+
+      const defenseTier = score >= 88 ? "Low-CPC Brand Fortress" : (score >= 65 ? "Brand CPC Drift (Watch)" : "Overpaying & Unprotected Brand");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        brand_name: brandName,
+        currency: cur,
+        symbol: sym,
+        brand_defense_score: score,
+        brand_defense_grade: grade,
+        status_label: statusLabel,
+        brand_defense_tier: defenseTier,
+        summary: {
+          competitors_bidding_on_brand_count: compCnt,
+          brand_match_isolation_mode: matchMode,
+          brand_impression_share_pct: brandIs,
+          brand_cpc_to_nonbrand_ratio_pct: cpcRatio,
+          monthly_brand_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildBrandDefenseCsv(report) {
+      const lines = ["Brand,Rule Type,Brand Defense Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          bdSafeCsvCell(report.brand_name),
+          bdSafeCsvCell(r.rule_type),
+          bdSafeCsvCell(r.target),
+          bdSafeCsvCell(r.scope),
+          bdSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildBrandDefenseMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Brand-Bidding & Competitor Trademark Defense Audit — " + report.brand_name,
+        "",
+        "- **Brand Defense Score:** " + report.brand_defense_score + "/100 (Grade **" + report.brand_defense_grade + "** — " + report.status_label + ")",
+        "- **Defense Tier:** " + report.brand_defense_tier,
+        "- **SERP & CPC Signals:** " + s.competitors_bidding_on_brand_count + " Competitor(s) · " + Math.round(s.brand_impression_share_pct) + "% Brand IS · " + Math.round(s.brand_cpc_to_nonbrand_ratio_pct) + "% Brand/Non-Brand CPC Ratio · `" + s.brand_match_isolation_mode + "` Isolation",
+        "- **Estimated Reclaimable Brand Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Brand Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Brand Defense & Trademark Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Brand Defense Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildBrandDefensePrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = bdEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + bdEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + bdEscHtml(p.status) + "</strong></td><td>" + bdEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + bdEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Brand Defense Audit — " + bdEscHtml(report.brand_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Brand-Bidding &amp; Trademark Defense Audit</h1><p><strong>Brand:</strong> " + bdEscHtml(report.brand_name) + " · <strong>Grade:</strong> " + bdEscHtml(report.brand_defense_grade) + " (" + report.brand_defense_score + "/100) · <strong>Tier:</strong> " + bdEscHtml(report.brand_defense_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Brand IS & CPC Ratio</div><strong>" + Math.round(s.brand_impression_share_pct) + "% · " + Math.round(s.brand_cpc_to_nonbrand_ratio_pct) + "%</strong></div><div class='kpi'><div>Reclaimable Spend</div><strong>" + bdEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + bdEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + bdEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Brand Defense Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Brand Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        brand_name: document.getElementById("bdBrand").value,
+        agency_name: document.getElementById("bdAgency").value || "StrataMark AI",
+        currency: document.getElementById("bdCurrency").value,
+        monthly_brand_ad_spend: Number(document.getElementById("bdSpend").value || 2400),
+        competitors_bidding_on_brand_count: Number(document.getElementById("bdComps").value || 0),
+        brand_match_isolation_mode: document.getElementById("bdMatch").value,
+        brand_impression_share_pct: Number(document.getElementById("bdIs").value || 0),
+        brand_cpc_to_nonbrand_ratio_pct: Number(document.getElementById("bdCpcRatio").value || 1),
+        brand_excluded_from_nonbrand_and_pmax: document.getElementById("bdExcluded").checked,
+        manual_cpc_or_target_is_cap_locked: document.getElementById("bdCpcCap").checked,
+        organic_rank_one_with_sitelinks: document.getElementById("bdOrgRank1").checked,
+        brand_support_login_negatives_added: document.getElementById("bdSupportNegs").checked,
+        trademark_registered_and_monitoring: document.getElementById("bdTrademark").checked,
+        incrementality_holdout_tested: document.getElementById("bdHoldout").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateBrandDefenseAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("bdBanner");
+        banner.className = "bd-banner" + (latestReport.brand_defense_score >= 88 ? "" : (latestReport.brand_defense_score >= 65 ? " bd-warn" : " bd-crit"));
+        document.getElementById("bdGradeText").textContent = "Grade: " + latestReport.brand_defense_grade + " (" + latestReport.brand_defense_score + "/100) — " + latestReport.status_label;
+        document.getElementById("bdSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Brand Defense Guardrails Locked";
+        const tierEl = document.getElementById("bdTierPill");
+        tierEl.textContent = "Defense Tier: " + latestReport.brand_defense_tier;
+        tierEl.style.color = latestReport.brand_defense_score >= 88 ? "#6ee7b7" : (latestReport.brand_defense_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("bdKpiIs").textContent = Math.round(s.brand_impression_share_pct) + "% IS · " + Math.round(s.brand_cpc_to_nonbrand_ratio_pct) + "% ratio";
+        document.getElementById("bdKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("bdKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("bdKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("bdPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + bdEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + bdEscHtml(p.status) + "</td><td>" + bdEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("bdFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + bdEscHtml(fx) + "</li>").join("");
+        document.getElementById("bdMdBox").value = buildBrandDefenseMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = BD_PRESETS[key];
+        if (!p) return;
+        document.getElementById("bdBrand").value = p.brand_name;
+        document.getElementById("bdCurrency").value = p.currency;
+        document.getElementById("bdSpend").value = p.monthly_brand_ad_spend;
+        document.getElementById("bdComps").value = p.competitors_bidding_on_brand_count;
+        document.getElementById("bdMatch").value = p.brand_match_isolation_mode;
+        document.getElementById("bdIs").value = p.brand_impression_share_pct;
+        document.getElementById("bdCpcRatio").value = p.brand_cpc_to_nonbrand_ratio_pct;
+        document.getElementById("bdExcluded").checked = p.brand_excluded_from_nonbrand_and_pmax;
+        document.getElementById("bdCpcCap").checked = p.manual_cpc_or_target_is_cap_locked;
+        document.getElementById("bdOrgRank1").checked = p.organic_rank_one_with_sitelinks;
+        document.getElementById("bdSupportNegs").checked = p.brand_support_login_negatives_added;
+        document.getElementById("bdTrademark").checked = p.trademark_registered_and_monitoring;
+        document.getElementById("bdHoldout").checked = p.incrementality_holdout_tested;
+        document.querySelectorAll("[data-bd-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-bd-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-bd-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-bd-preset")));
+      });
+      document.getElementById("bdRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("bdCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildBrandDefenseCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "brand-defense-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("bdPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildBrandDefensePrintHtml(latestReport, document.getElementById("bdAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("bdCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("bdMdBox").value);
+          document.getElementById("bdStatusMsg").textContent = "Copied Markdown Brand Defense Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("bdStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("bdApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("bdStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/brand-defense-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/brand-defense-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.brand_defense_audit) {
+            msg.textContent = "Live 118-Route API v" + data.version + " verified: Grade " + data.brand_defense_audit.brand_defense_grade + " (" + data.brand_defense_audit.brand_defense_score + "/100) · Tier: " + data.brand_defense_audit.brand_defense_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("bleeding_brand_us");
+    }
+  </script>
+</body>
+</html>

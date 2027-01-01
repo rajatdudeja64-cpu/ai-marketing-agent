@@ -90,6 +90,7 @@ from database.db import (
     evaluate_google_ads_audience_audit,
     evaluate_google_ads_agency_command_audit,
     evaluate_google_ads_bid_strategy,
+    evaluate_google_ads_brand_defense_audit,
     evaluate_google_ads_broad_match_audit,
     evaluate_google_ads_conversion_health,
     evaluate_google_ads_device_speed_audit,
@@ -145,6 +146,7 @@ from database.db import (
     run_workspace_auction_insights_audit,
     run_workspace_audience_audit,
     run_workspace_bid_strategy_audit,
+    run_workspace_brand_defense_audit,
     run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
@@ -244,6 +246,8 @@ from utils.exports import (
     build_instagram_funnel_audit_html,
     build_lead_form_cro_audit_csv,
     build_lead_form_cro_audit_html,
+    build_brand_defense_audit_csv,
+    build_brand_defense_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1165,6 +1169,38 @@ class WorkspaceLeadFormCroAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicBrandDefenseAuditRequest(BaseModel):
+    competitors_bidding_on_brand_count: int = Field(default=4, ge=0, le=25)
+    organic_rank_one_with_sitelinks: bool = Field(default=False)
+    brand_match_isolation_mode: str = Field(default="broad_mixed", max_length=24)
+    brand_excluded_from_nonbrand_and_pmax: bool = Field(default=False)
+    brand_impression_share_pct: float = Field(default=54.0, ge=0.0, le=100.0)
+    brand_cpc_to_nonbrand_ratio_pct: float = Field(default=48.0, ge=1.0, le=150.0)
+    manual_cpc_or_target_is_cap_locked: bool = Field(default=False)
+    trademark_registered_and_monitoring: bool = Field(default=False)
+    brand_support_login_negatives_added: bool = Field(default=False)
+    incrementality_holdout_tested: bool = Field(default=False)
+    monthly_brand_ad_spend: float = Field(default=2400.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    brand_name: str = Field(default="AcmeCloud SaaS", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceBrandDefenseAuditRequest(BaseModel):
+    competitors_bidding_on_brand_count: int = Field(default=2, ge=0, le=25)
+    organic_rank_one_with_sitelinks: bool = Field(default=True)
+    brand_match_isolation_mode: str = Field(default="exact_only", max_length=24)
+    brand_excluded_from_nonbrand_and_pmax: bool = Field(default=True)
+    brand_impression_share_pct: float = Field(default=96.0, ge=0.0, le=100.0)
+    brand_cpc_to_nonbrand_ratio_pct: float = Field(default=8.0, ge=1.0, le=150.0)
+    manual_cpc_or_target_is_cap_locked: bool = Field(default=True)
+    trademark_registered_and_monitoring: bool = Field(default=True)
+    brand_support_login_negatives_added: bool = Field(default=True)
+    incrementality_holdout_tested: bool = Field(default=True)
+    brand_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1616,6 +1652,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "agency_command_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html",
                 "instagram_funnel_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/instagram-funnel-audit.html",
                 "lead_form_cro_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/lead-form-cro-audit.html",
+                "brand_defense_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -5062,6 +5099,139 @@ async def workspace_lead_form_cro_audit_post(request: Request) -> Response:
     )
 
 
+async def public_brand_defense_auditor_post(request: Request) -> Response:
+    """117th OpenAPI Route: Public CORS-enabled zero-login Google Ads Brand-Bidding & Competitor Trademark Defense Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicBrandDefenseAuditRequest(**body)
+        report = evaluate_google_ads_brand_defense_audit(
+            competitors_bidding_on_brand_count=req.competitors_bidding_on_brand_count,
+            organic_rank_one_with_sitelinks=req.organic_rank_one_with_sitelinks,
+            brand_match_isolation_mode=req.brand_match_isolation_mode,
+            brand_excluded_from_nonbrand_and_pmax=req.brand_excluded_from_nonbrand_and_pmax,
+            brand_impression_share_pct=req.brand_impression_share_pct,
+            brand_cpc_to_nonbrand_ratio_pct=req.brand_cpc_to_nonbrand_ratio_pct,
+            manual_cpc_or_target_is_cap_locked=req.manual_cpc_or_target_is_cap_locked,
+            trademark_registered_and_monitoring=req.trademark_registered_and_monitoring,
+            brand_support_login_negatives_added=req.brand_support_login_negatives_added,
+            incrementality_holdout_tested=req.incrementality_holdout_tested,
+            monthly_brand_ad_spend=req.monthly_brand_ad_spend,
+            currency=req.currency,
+            brand_name=req.brand_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_brand_defense_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_brand_defense_audit_csv(report)
+    slug = safe_export_slug(report.get("brand_name") or "brand-defense")
+    filename = f"{slug}-brand-defense-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-brand-defense-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "brand_defense_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_brand_defense_audit_post(request: Request) -> Response:
+    """118th OpenAPI Route (1,060 CI Tests): secret-free Google Ads Brand-Bidding & Competitor Trademark Defense Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceBrandDefenseAuditRequest(**body)
+        report = run_workspace_brand_defense_audit(
+            workspace_id=wid,
+            competitors_bidding_on_brand_count=req.competitors_bidding_on_brand_count,
+            organic_rank_one_with_sitelinks=req.organic_rank_one_with_sitelinks,
+            brand_match_isolation_mode=req.brand_match_isolation_mode,
+            brand_excluded_from_nonbrand_and_pmax=req.brand_excluded_from_nonbrand_and_pmax,
+            brand_impression_share_pct=req.brand_impression_share_pct,
+            brand_cpc_to_nonbrand_ratio_pct=req.brand_cpc_to_nonbrand_ratio_pct,
+            manual_cpc_or_target_is_cap_locked=req.manual_cpc_or_target_is_cap_locked,
+            trademark_registered_and_monitoring=req.trademark_registered_and_monitoring,
+            brand_support_login_negatives_added=req.brand_support_login_negatives_added,
+            incrementality_holdout_tested=req.incrementality_holdout_tested,
+            brand_name=req.brand_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_brand_defense_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_brand_defense_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-brand-defense-audit.html"
+    log_activity(
+        "WORKSPACE_BRAND_DEFENSE_AUDIT",
+        {
+            "workspace_id": wid,
+            "brand_defense_score": report["brand_defense_score"],
+            "brand_defense_grade": report["brand_defense_grade"],
+            "brand_defense_tier": report["brand_defense_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-brand-defense-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "brand_defense_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -7228,6 +7398,7 @@ routes = [
     Route("/tools/agency-command-auditor", public_agency_command_auditor_post, methods=["POST"]),
     Route("/tools/instagram-funnel-auditor", public_instagram_funnel_auditor_post, methods=["POST"]),
     Route("/tools/lead-form-cro-auditor", public_lead_form_cro_auditor_post, methods=["POST"]),
+    Route("/tools/brand-defense-auditor", public_brand_defense_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -7315,6 +7486,7 @@ routes = [
     Route("/workspaces/{workspace_id}/agency-command-audit", workspace_agency_command_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/instagram-funnel-audit", workspace_instagram_funnel_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/lead-form-cro-audit", workspace_lead_form_cro_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/brand-defense-audit", workspace_brand_defense_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

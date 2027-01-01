@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.85"
+API_VERSION = "5.86"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -293,6 +293,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "115th OpenAPI Route: Public zero-login Google Ads Lead-Form CRO & Spam-Lead Shield Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Lead-form CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/brand-defense-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "117th OpenAPI Route: Public zero-login Google Ads Brand-Bidding & Competitor Trademark Defense Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Brand defense audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -959,6 +966,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "116th OpenAPI Route (1,040 CI Tests): Run a secret-free Google Ads Lead-Form CRO & Spam-Lead Shield Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace lead-form CRO audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/brand-defense-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "118th OpenAPI Route (1,060 CI Tests): Run a secret-free Google Ads Brand-Bidding & Competitor Trademark Defense Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace brand defense audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

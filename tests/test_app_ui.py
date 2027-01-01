@@ -195,19 +195,19 @@ class StreamlitAppTests(unittest.TestCase):
             at = AppTest.from_file(APP_PATH, default_timeout=10)
             at.run()
             self.assertEqual(len(at.exception), 0)
-            # Locked: sidebar controls must not render yet
+            # Locked: sidebar controls must not render yet, and customer signup welcomes visitors first
             self.assertEqual(len(at.sidebar.radio), 0)
-            self.assertTrue(any("Admin Sign-In" in t.value for t in at.title))
+            self.assertTrue(any("Launch Your Free Cloud Workspace" in t.value for t in at.title))
 
-            # Wrong passcode shows error and stays locked
-            at.text_input[0].set_value("wrong")
-            at.button[0].click().run()
+            # Wrong passcode shows error and stays locked (button 2 = Admin Unlock)
+            at.text_input(key="admin_passcode_input").set_value("wrong")
+            at.button[2].click().run()
             self.assertTrue(any("Incorrect passcode" in e.value for e in at.error))
             self.assertEqual(len(at.sidebar.radio), 0)
 
             # Correct passcode unlocks full Control Center
-            at.text_input[0].set_value("secret-123")
-            at.button[0].click().run()
+            at.text_input(key="admin_passcode_input").set_value("secret-123")
+            at.button[2].click().run()
             self.assertEqual(len(at.exception), 0)
             self.assertGreaterEqual(len(at.sidebar.radio), 1)
             self.assertEqual(at.session_state["auth_role"], "ADMIN")
@@ -222,8 +222,8 @@ class StreamlitAppTests(unittest.TestCase):
             at.text_input(key="cust_reg_biz").set_value("Bloom Florals")
             at.text_input(key="cust_reg_email").set_value("priya@bloomflorals.in")
             at.text_input(key="cust_reg_pass").set_value("StrongPass!99")
-            # Submit the third form button (0=Admin Unlock, 1=Customer Sign In, 2=Create Free Account)
-            at.button[2].click().run()
+            # Submit the first form button (0=Create Free Account, 1=Customer Sign In, 2=Admin Unlock)
+            at.button[0].click().run()
 
             self.assertEqual(len(at.exception), 0)
             self.assertEqual(at.session_state["auth_role"], "CUSTOMER")
@@ -259,7 +259,8 @@ class StreamlitAppTests(unittest.TestCase):
             at.text_input(key="cust_reg_biz").set_value("Apex SaaS UK")
             at.text_input(key="cust_reg_email").set_value("alex@apexsaas.co.uk")
             at.text_input(key="cust_reg_pass").set_value("StrongPass!99")
-            at.button[2].click().run()
+            # Submit Create Free Account button (Tab 1, left column)
+            at.button[0].click().run()
             self.assertEqual(len(at.exception), 0)
             self.assertEqual(at.session_state["auth_role"], "CUSTOMER")
 
