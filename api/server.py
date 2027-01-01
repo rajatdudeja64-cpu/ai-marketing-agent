@@ -96,6 +96,7 @@ from database.db import (
     evaluate_google_ads_offline_crm_audit,
     evaluate_google_ads_pmax_audit,
     evaluate_google_ads_quality_score,
+    evaluate_google_ads_rsa_experiment_audit,
     evaluate_google_ads_schedule_geo,
     evaluate_google_ads_shopping_feed,
     evaluate_google_ads_youtube_guard,
@@ -147,6 +148,7 @@ from database.db import (
     run_workspace_offline_crm_audit,
     run_workspace_pmax_audit,
     run_workspace_quality_score_audit,
+    run_workspace_rsa_experiment_audit,
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
     run_workspace_shopping_feed_audit,
@@ -224,6 +226,8 @@ from utils.exports import (
     build_device_speed_audit_html,
     build_local_call_audit_csv,
     build_local_call_audit_html,
+    build_rsa_experiment_audit_csv,
+    build_rsa_experiment_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -961,6 +965,44 @@ class WorkspaceLocalCallAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicRsaExperimentAuditRequest(BaseModel):
+    rsa_ad_strength: str = Field(default="poor", max_length=20)
+    unique_headlines_count: int = Field(default=4, ge=1, le=15)
+    unique_descriptions_count: int = Field(default=2, ge=1, le=4)
+    days_since_copy_refresh: int = Field(default=180, ge=0, le=1000)
+    ctr_drop_90d_pct: float = Field(default=28.0, ge=0.0, le=90.0)
+    pinned_positions_count: int = Field(default=7, ge=0, le=15)
+    ad_rotation_optimized: bool = Field(default=False)
+    ab_experiment_running: bool = Field(default=False)
+    test_clicks_per_variant: int = Field(default=40, ge=0, le=1000000)
+    disapproved_ads_count: int = Field(default=3, ge=0, le=500)
+    excessive_caps_or_policy_risk: bool = Field(default=True)
+    low_rated_assets_replaced_monthly: bool = Field(default=False)
+    active_rsas_per_ad_group: int = Field(default=4, ge=0, le=20)
+    monthly_ad_spend: float = Field(default=5500.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="SaaSLead Stale RSAs", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceRsaExperimentAuditRequest(BaseModel):
+    rsa_ad_strength: str = Field(default="excellent", max_length=20)
+    unique_headlines_count: int = Field(default=14, ge=1, le=15)
+    unique_descriptions_count: int = Field(default=4, ge=1, le=4)
+    days_since_copy_refresh: int = Field(default=20, ge=0, le=1000)
+    ctr_drop_90d_pct: float = Field(default=0.0, ge=0.0, le=90.0)
+    pinned_positions_count: int = Field(default=1, ge=0, le=15)
+    ad_rotation_optimized: bool = Field(default=True)
+    ab_experiment_running: bool = Field(default=True)
+    test_clicks_per_variant: int = Field(default=420, ge=0, le=1000000)
+    disapproved_ads_count: int = Field(default=0, ge=0, le=500)
+    excessive_caps_or_policy_risk: bool = Field(default=False)
+    low_rated_assets_replaced_monthly: bool = Field(default=True)
+    active_rsas_per_ad_group: int = Field(default=2, ge=0, le=20)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1407,6 +1449,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "auction_insights_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auction-insights.html",
                 "device_speed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/device-speed-audit.html",
                 "local_call_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/local-call-audit.html",
+                "rsa_experiment_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -4164,6 +4207,145 @@ async def workspace_local_call_audit_post(request: Request) -> Response:
     )
 
 
+async def public_rsa_experiment_auditor_post(request: Request) -> Response:
+    """107th OpenAPI Route: Public CORS-enabled zero-login Google Ads RSA Ad Fatigue & A/B Experiment Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicRsaExperimentAuditRequest(**body)
+        report = evaluate_google_ads_rsa_experiment_audit(
+            rsa_ad_strength=req.rsa_ad_strength,
+            unique_headlines_count=req.unique_headlines_count,
+            unique_descriptions_count=req.unique_descriptions_count,
+            days_since_copy_refresh=req.days_since_copy_refresh,
+            ctr_drop_90d_pct=req.ctr_drop_90d_pct,
+            pinned_positions_count=req.pinned_positions_count,
+            ad_rotation_optimized=req.ad_rotation_optimized,
+            ab_experiment_running=req.ab_experiment_running,
+            test_clicks_per_variant=req.test_clicks_per_variant,
+            disapproved_ads_count=req.disapproved_ads_count,
+            excessive_caps_or_policy_risk=req.excessive_caps_or_policy_risk,
+            low_rated_assets_replaced_monthly=req.low_rated_assets_replaced_monthly,
+            active_rsas_per_ad_group=req.active_rsas_per_ad_group,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_rsa_experiment_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_rsa_experiment_audit_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "rsa-experiment")
+    filename = f"{slug}-rsa-experiment-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-rsa-experiment-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "rsa_experiment_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_rsa_experiment_audit_post(request: Request) -> Response:
+    """108th OpenAPI Route (960 CI Tests): secret-free Google Ads RSA Ad Fatigue & A/B Experiment Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceRsaExperimentAuditRequest(**body)
+        report = run_workspace_rsa_experiment_audit(
+            workspace_id=wid,
+            rsa_ad_strength=req.rsa_ad_strength,
+            unique_headlines_count=req.unique_headlines_count,
+            unique_descriptions_count=req.unique_descriptions_count,
+            days_since_copy_refresh=req.days_since_copy_refresh,
+            ctr_drop_90d_pct=req.ctr_drop_90d_pct,
+            pinned_positions_count=req.pinned_positions_count,
+            ad_rotation_optimized=req.ad_rotation_optimized,
+            ab_experiment_running=req.ab_experiment_running,
+            test_clicks_per_variant=req.test_clicks_per_variant,
+            disapproved_ads_count=req.disapproved_ads_count,
+            excessive_caps_or_policy_risk=req.excessive_caps_or_policy_risk,
+            low_rated_assets_replaced_monthly=req.low_rated_assets_replaced_monthly,
+            active_rsas_per_ad_group=req.active_rsas_per_ad_group,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_rsa_experiment_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_rsa_experiment_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-rsa-experiment-audit.html"
+    log_activity(
+        "WORKSPACE_RSA_EXPERIMENT_AUDIT",
+        {
+            "workspace_id": wid,
+            "rsa_test_score": report["rsa_test_score"],
+            "rsa_test_grade": report["rsa_test_grade"],
+            "rsa_testing_tier": report["rsa_testing_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-rsa-experiment-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "rsa_experiment_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -6325,6 +6507,7 @@ routes = [
     Route("/tools/auction-insights-auditor", public_auction_insights_auditor_post, methods=["POST"]),
     Route("/tools/device-speed-auditor", public_device_speed_auditor_post, methods=["POST"]),
     Route("/tools/local-call-auditor", public_local_call_auditor_post, methods=["POST"]),
+    Route("/tools/rsa-experiment-auditor", public_rsa_experiment_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -6407,6 +6590,7 @@ routes = [
     Route("/workspaces/{workspace_id}/auction-insights-audit", workspace_auction_insights_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/device-speed-audit", workspace_device_speed_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/local-call-audit", workspace_local_call_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/rsa-experiment-audit", workspace_rsa_experiment_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

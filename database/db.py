@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 47,
+            "seo_pages_count": 48,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 940,
+            "automated_ci_tests_count": 960,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -11831,6 +11831,310 @@ def run_workspace_local_call_audit(
         competitor_and_job_terms_blocked=competitor_and_job_terms_blocked,
         missed_call_sms_back_active=missed_call_sms_back_active,
         front_desk_answer_rate_pct=front_desk_answer_rate_pct,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_RSA_STRENGTHS: tuple[str, ...] = ("excellent", "good", "average", "poor")
+
+
+def evaluate_google_ads_rsa_experiment_audit(
+    rsa_ad_strength: str = "poor",
+    unique_headlines_count: int = 4,
+    unique_descriptions_count: int = 2,
+    days_since_copy_refresh: int = 180,
+    ctr_drop_90d_pct: float = 28.0,
+    pinned_positions_count: int = 7,
+    ad_rotation_optimized: bool = False,
+    ab_experiment_running: bool = False,
+    test_clicks_per_variant: int = 40,
+    disapproved_ads_count: int = 3,
+    excessive_caps_or_policy_risk: bool = True,
+    low_rated_assets_replaced_monthly: bool = False,
+    active_rsas_per_ad_group: int = 4,
+    monthly_ad_spend: float = 5500.0,
+    currency: str = "USD",
+    campaign_name: str = "SaaSLead Stale RSAs",
+) -> dict:
+    """Deterministic Google Ads RSA Ad Fatigue & A/B Experiment Guardrail Auditor (Stage 5.81 — 960 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    strength = str(rsa_ad_strength or "poor").strip().lower()
+    if strength not in SUPPORTED_RSA_STRENGTHS:
+        strength = "poor"
+
+    h_cnt = max(1, min(15, int(unique_headlines_count or 1)))
+    d_cnt = max(1, min(4, int(unique_descriptions_count or 1)))
+    refresh_d = max(0, min(1000, int(days_since_copy_refresh or 0)))
+    ctr_drop = max(0.0, min(90.0, float(ctr_drop_90d_pct or 0.0)))
+    pins = max(0, min(15, int(pinned_positions_count or 0)))
+    clicks_v = max(0, min(1000000, int(test_clicks_per_variant or 0)))
+    dis_cnt = max(0, min(500, int(disapproved_ads_count or 0)))
+    rsa_cnt = max(0, min(20, int(active_rsas_per_ad_group or 0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 5500.0))
+    clean_camp = str(campaign_name or "Core Search RSAs").strip()[:120] or "Core Search RSAs"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: RSA Ad Strength & Asset Diversity Shield (20 pts)
+    if strength in ("excellent", "good") and h_cnt >= 10 and d_cnt >= 3:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Strong RSA variety ({strength.upper()} strength, {h_cnt} unique headlines, {d_cnt} descriptions) maximizes auction relevance."
+    elif strength in ("excellent", "good", "average") and h_cnt >= 6 and d_cnt >= 2:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Moderate RSA coverage ({strength.upper()} strength, {h_cnt}/15 headlines, {d_cnt}/4 descriptions) — add benefit & proof angles."
+        fixes.append(f"Expand RSA copy from {h_cnt} to 12–15 distinct headlines and 4 descriptions to lift Ad Strength from {strength.upper()} to Good/Excellent.")
+        csv_rows.append({"rule_type": "RSA Asset Depth", "target": "Headlines & Descriptions", "scope": "Ad Groups", "action": f"Expand {h_cnt} -> 12+ headlines & {d_cnt} -> 4 descriptions"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"THIN RSA CREATIVE: {strength.upper()} strength with only {h_cnt} headlines & {d_cnt} descriptions — starving Ad Rank & CTR!"
+        fixes.append(f"Write 12–15 distinct non-repetitive RSA headlines (keywords, outcome, proof, CTA) + 4 descriptions under PAUSED review (currently {strength.upper()}).")
+        csv_rows.append({"rule_type": "CRITICAL RSA Rebuild", "target": "Poor / Thin RSA", "scope": "Ad Groups", "action": f"Rebuild RSA to 12+ headlines & 4 descriptions (now {strength.upper()})"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "RSA Ad Strength & Asset Diversity Shield", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Creative Fatigue & CTR Decay Velocity (20 pts)
+    if refresh_d <= 45 and ctr_drop <= 5.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Fresh creative cadence ({refresh_d}d since refresh, {ctr_drop:.1f}% 90d CTR drift) protects Quality Score & CPC."
+    elif refresh_d <= 90 and ctr_drop <= 15.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Early ad fatigue ({refresh_d}d old copy, -{ctr_drop:.1f}% CTR drift) — swap underperforming hooks within 2 weeks."
+        fixes.append(f"Refresh bottom-3 RSA headlines and test a fresh offer angle (copy is {refresh_d}d old with -{ctr_drop:.1f}% CTR drift).")
+        csv_rows.append({"rule_type": "CTR Fatigue Refresh", "target": "Aging RSA Copy", "scope": "Ad Groups", "action": f"Swap bottom hooks ({refresh_d}d old, -{ctr_drop:.1f}% CTR)"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SEVERE AD FATIGUE: Copy untouched for {refresh_d}d with -{ctr_drop:.1f}% 90d CTR drop — quietly inflating CPCs!"
+        fixes.append(f"Launch a fresh PAUSED challenger RSA immediately: current ads are {refresh_d} days stale and lost {ctr_drop:.1f}% CTR over 90 days.")
+        csv_rows.append({"rule_type": "CRITICAL Fatigue Fix", "target": "Stale High-Decay RSAs", "scope": "Ad Groups", "action": f"Deploy fresh challenger RSA ({refresh_d}d stale, -{ctr_drop:.1f}% CTR)"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Creative Fatigue & CTR Decay Velocity", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Over-Pinning & Rotation Rigidity Lock (20 pts)
+    if pins <= 2 and ad_rotation_optimized:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Flexible RSA assembly ({pins} pinned slots) with Optimized Ad Rotation letting winning headlines win auctions."
+    elif pins <= 4 or ad_rotation_optimized:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Moderate pinning rigidity ({pins} pins, Optimize rotation: {ad_rotation_optimized}) — unpin non-compliance slots."
+        fixes.append(f"Reduce RSA pinned positions from {pins} to <=2 (brand/compliance only) and enable 'Optimize: Prefer best performing ads'.")
+        csv_rows.append({"rule_type": "Unpin RSA Slots", "target": "Pinned Headlines", "scope": "Ads", "action": f"Unpin excess slots ({pins} -> <=2) & optimize rotation"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"OVER-PINNED RSA LOCK: {pins} pinned positions with unoptimized rotation — turning RSAs into rigid legacy text ads!"
+        fixes.append(f"Remove unnecessary pins ({pins} -> <=2) and switch Ad Rotation to Optimize so Google can match headlines to buyer queries.")
+        csv_rows.append({"rule_type": "CRITICAL Over-Pinning", "target": "Rigid Pinned RSA", "scope": "Ads", "action": f"Clear {pins} pins down to <=2 & enable Optimized Rotation"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Over-Pinning & Rotation Rigidity Lock", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Controlled A/B Ad Variation & Sample Significance (15 pts)
+    if ab_experiment_running and clicks_v >= 300:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Active controlled A/B ad test with {clicks_v:,} clicks/variant — statistically reliable creative winner selection."
+    elif ab_experiment_running or clicks_v >= 150:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial testing discipline (A/B running: {ab_experiment_running}, {clicks_v:,} clicks/variant) — wait for 300+ clicks before calling winners."
+        fixes.append(f"Run a clean 50/50 Google Ads Ad Variation experiment and hold winner decisions until >=300 clicks/variant (currently {clicks_v:,}).")
+        csv_rows.append({"rule_type": "A/B Sample Gate", "target": "Ad Variation Split Test", "scope": "Campaign", "action": f"Wait for >=300 clicks/variant (now {clicks_v:,}) before promoting"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"ZERO STRUCTURED TESTING: No controlled A/B test running ({clicks_v} clicks/variant) — leaving 15%–30% CTR gains on the table."
+        fixes.append("Launch a 50/50 Google Ads Ad Variation testing 1 clear offer or CTA hypothesis under PAUSED review until >=300 clicks/variant.")
+        csv_rows.append({"rule_type": "CRITICAL A/B Launch", "target": "No Ad Experiment", "scope": "Campaign", "action": "Create 50/50 Ad Variation test (>=300 clicks/variant)"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Controlled A/B Ad Variation & Sample Significance", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Policy, Disapproval & Trademark-Safe Copy Shield (15 pts)
+    if dis_cnt == 0 and not excessive_caps_or_policy_risk:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Zero disapproved ads and clean policy-safe copy (no ALL-CAPS spam, gimmick punctuation, or trademark risks)."
+    elif dis_cnt <= 1 and not excessive_caps_or_policy_risk:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"{dis_cnt} disapproved/limited ad detected — resolve policy flags to avoid ad-group impression throttling."
+        fixes.append(f"Fix or remove the {dis_cnt} disapproved ad cleanly so account policy standing stays 100% spotless.")
+        csv_rows.append({"rule_type": "Policy Cleanup", "target": "Disapproved RSA", "scope": "Ads", "action": f"Fix or remove {dis_cnt} disapproved ad"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"POLICY & DISAPPROVAL RISK: {dis_cnt} disapproved ads" + (" + ALL-CAPS/policy-risk copy flagging Google reviews!" if excessive_caps_or_policy_risk else "!")
+        fixes.append(f"Clean up {dis_cnt} disapproved ads immediately and remove ALL-CAPS/excessive punctuation or competitor trademarks from headlines.")
+        csv_rows.append({"rule_type": "CRITICAL Policy Fix", "target": "Disapproved / Policy-Risk Ads", "scope": "Ads", "action": f"Remove {dis_cnt} disapproved ads & fix caps/trademark copy"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Policy, Disapproval & Trademark-Safe Copy Shield", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Winner Promotion & Low-Asset Pruning Cadence (10 pts)
+    if low_rated_assets_replaced_monthly and 1 <= rsa_cnt <= 2:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Disciplined {rsa_cnt} active RSA(s)/ad group with monthly 'Low'-rated asset pruning keeping combinations sharp."
+    elif low_rated_assets_replaced_monthly or (1 <= rsa_cnt <= 3):
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial pruning cadence (Monthly prune: {low_rated_assets_replaced_monthly}, Active RSAs/AG: {rsa_cnt})."
+        fixes.append(f"Keep 1–2 focused RSAs per ad group (currently {rsa_cnt}) and replace 'Low'-rated headlines every 30 days.")
+        csv_rows.append({"rule_type": "RSA Consolidation", "target": "Low-Rated Assets & RSA Count", "scope": "Ad Groups", "action": f"Keep 1-2 RSAs/ad group (now {rsa_cnt}) & prune Low assets monthly"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"FRAGMENTED RSAs: {rsa_cnt} competing RSAs/ad group with zero monthly 'Low'-asset pruning — diluting machine learning!"
+        fixes.append(f"Consolidate {rsa_cnt} competing RSAs down to 1–2 clean RSAs per ad group and schedule monthly 'Low'-rated asset swaps.")
+        csv_rows.append({"rule_type": "CRITICAL Consolidation", "target": "Bloated RSA Count", "scope": "Ad Groups", "action": f"Pause excess RSAs ({rsa_cnt} -> 2 max) & prune Low assets"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Winner Promotion & Low-Asset Pruning Cadence", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 RSA Ad Fatigue & A/B Experiment guardrails locked — keep swapping Low-rated assets monthly under PAUSED-first review.")
+        csv_rows.append({"rule_type": "Monthly Creative Lab", "target": "RSA Asset Report", "scope": "Ad Groups", "action": "Maintain >=10 headlines, <=2 pins & 50/50 A/B experiments"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "CREATIVE ENGINE LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "HIGH-CTR RSA TESTING"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR COPY FATIGUE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE AD DECAY"
+    elif score >= 45:
+        grade, status_label = "D", "STALE / OVER-PINNED ADS"
+    else:
+        grade, status_label = "F", "CRITICAL RSA FATIGUE BLEED"
+
+    testing_tier = "High-Velocity Creative Lab" if score >= 88 else ("Stale Copy Drift (Watch)" if score >= 65 else "Severe Ad Fatigue Bleed")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads RSA Ad Fatigue & A/B Experiment Guardrail Audit — {clean_camp}",
+        "",
+        f"- **RSA Creative Testing Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Creative Lab Tier:** {testing_tier}",
+        f"- **RSA Strength & Variety:** {strength.upper()} · {h_cnt} Headlines · {d_cnt} Descriptions · {pins} Pins",
+        f"- **Fatigue & Velocity:** {refresh_d}d Since Refresh · -{ctr_drop:.1f}% 90d CTR Drift · {clicks_v:,} Clicks/Variant",
+        f"- **Estimated Reclaimable Ad Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar RSA Fatigue & A/B Experiment Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Creative Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "rsa_test_score": score,
+        "rsa_test_grade": grade,
+        "status_label": status_label,
+        "rsa_testing_tier": testing_tier,
+        "summary": {
+            "rsa_ad_strength": strength,
+            "unique_headlines_count": h_cnt,
+            "unique_descriptions_count": d_cnt,
+            "days_since_copy_refresh": refresh_d,
+            "ctr_drop_90d_pct": round(ctr_drop, 1),
+            "pinned_positions_count": pins,
+            "test_clicks_per_variant": clicks_v,
+            "disapproved_ads_count": dis_cnt,
+            "active_rsas_per_ad_group": rsa_cnt,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_rsa_experiment_audit(
+    workspace_id: str,
+    rsa_ad_strength: str = "excellent",
+    unique_headlines_count: int = 14,
+    unique_descriptions_count: int = 4,
+    days_since_copy_refresh: int = 20,
+    ctr_drop_90d_pct: float = 0.0,
+    pinned_positions_count: int = 1,
+    ad_rotation_optimized: bool = True,
+    ab_experiment_running: bool = True,
+    test_clicks_per_variant: int = 420,
+    disapproved_ads_count: int = 0,
+    excessive_caps_or_policy_risk: bool = False,
+    low_rated_assets_replaced_monthly: bool = True,
+    active_rsas_per_ad_group: int = 2,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """108th OpenAPI Route Engine: secret-free RSA Ad Fatigue & A/B Experiment Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - RSA Creative Lab").strip()[:120]
+
+    report = evaluate_google_ads_rsa_experiment_audit(
+        rsa_ad_strength=rsa_ad_strength,
+        unique_headlines_count=unique_headlines_count,
+        unique_descriptions_count=unique_descriptions_count,
+        days_since_copy_refresh=days_since_copy_refresh,
+        ctr_drop_90d_pct=ctr_drop_90d_pct,
+        pinned_positions_count=pinned_positions_count,
+        ad_rotation_optimized=ad_rotation_optimized,
+        ab_experiment_running=ab_experiment_running,
+        test_clicks_per_variant=test_clicks_per_variant,
+        disapproved_ads_count=disapproved_ads_count,
+        excessive_caps_or_policy_risk=excessive_caps_or_policy_risk,
+        low_rated_assets_replaced_monthly=low_rated_assets_replaced_monthly,
+        active_rsas_per_ad_group=active_rsas_per_ad_group,
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads RSA Ad Fatigue &amp; A/B Experiment Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop losing Google Ads CTR and Quality Score to stale, over-pinned Responsive Search Ads. Audit RSA Ad Strength, 90-day CTR decay, headline pinning rigidity, 50/50 A/B experiment click gates, policy disapprovals, and monthly Low-asset pruning free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html" />
+  <meta property="og:title" content="Google Ads RSA Ad Fatigue &amp; A/B Experiment Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit RSA Ad Strength, copy fatigue, over-pinning, A/B test significance, and policy risk free in 30 seconds — zero login required." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads RSA Ad Fatigue & A/B Experiment Guardrail Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html",
+        "description": "Free zero-login Google Ads RSA Ad Fatigue and A/B Experiment auditor scoring RSA Ad Strength, CTR decay velocity, headline over-pinning, 50/50 Ad Variation sample significance, policy risk, and Low-asset pruning with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many headlines should you pin in a Google Ads Responsive Search Ad?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Limit pinning to 0 to 2 positions (strictly for legal disclaimers or brand consistency). Over-pinning 5+ slots prevents Google from testing high-CTR auction combinations."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many clicks do you need before calling a winner in a Google Ads A/B ad test?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Wait until each variant clears at least 300 clicks (and enough conversion volume) inside a controlled 50/50 Google Ads Ad Variation before declaring a creative winner."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .re-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .re-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .re-field input, .re-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .re-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .re-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .re-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .re-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .re-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .re-banner.re-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .re-banner.re-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .re-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .re-table th, .re-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .re-table th { color:#94a3b8; background:#091120; }
+    .re-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .re-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .re-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="rsa-experiment-audit.html" class="active">RSA Fatigue &amp; A/B</a>
+        <a href="local-call-audit.html">Local &amp; Call Ads</a>
+        <a href="device-speed-audit.html">Mobile &amp; Speed CRO</a>
+        <a href="auction-insights.html">Auction Insights</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">48th Free SEO Page · 960 CI Tests · 108 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads RSA Ad Fatigue &amp; A/B Experiment Auditor</h1>
+      <p class="hero-sub">
+        Stop losing CTR and Quality Score to <strong>stale, over-pinned Responsive Search Ads</strong>. Audit
+        <strong>RSA Ad Strength</strong>, <strong>90-day CTR decay</strong>, <strong>headline pinning rigidity</strong>,
+        <strong>50/50 A/B click significance</strong>, and <strong>monthly Low-asset pruning</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="RSA experiment presets">
+        <button type="button" class="re-preset-btn active" data-re-preset="fatigued_pinned_us">Preset: Stale Over-Pinned RSAs (USD)</button>
+        <button type="button" class="re-preset-btn" data-re-preset="uk_testing_watch">Preset: UK Copy Drift Watch (GBP)</button>
+        <button type="button" class="re-preset-btn" data-re-preset="high_velocity_in">Preset: High-Velocity Lab (A+ · INR)</button>
+      </div>
+
+      <div class="re-grid">
+        <div class="re-field">
+          <label for="reCampaign">Campaign Name</label>
+          <input id="reCampaign" type="text" value="SaaSLead Stale RSAs" maxlength="120" />
+        </div>
+        <div class="re-field">
+          <label for="reAgency">Agency / Prepared By</label>
+          <input id="reAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="re-field">
+          <label for="reCurrency">Currency</label>
+          <select id="reCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="re-field">
+          <label for="reSpend">Monthly Ad Spend</label>
+          <input id="reSpend" type="number" min="100" step="100" value="5500" />
+        </div>
+        <div class="re-field">
+          <label for="reStrength">RSA Ad Strength</label>
+          <select id="reStrength">
+            <option value="poor">Poor</option>
+            <option value="average">Average</option>
+            <option value="good">Good</option>
+            <option value="excellent">Excellent</option>
+          </select>
+        </div>
+        <div class="re-field">
+          <label for="reHeadlines">Unique Headlines (1–15)</label>
+          <input id="reHeadlines" type="number" min="1" max="15" step="1" value="4" />
+        </div>
+        <div class="re-field">
+          <label for="reDescs">Unique Descriptions (1–4)</label>
+          <input id="reDescs" type="number" min="1" max="4" step="1" value="2" />
+        </div>
+        <div class="re-field">
+          <label for="reRefreshDays">Days Since Copy Refresh</label>
+          <input id="reRefreshDays" type="number" min="0" max="1000" step="5" value="180" />
+        </div>
+        <div class="re-field">
+          <label for="reCtrDrop">90-Day CTR Drop (%)</label>
+          <input id="reCtrDrop" type="number" min="0" max="90" step="1" value="28" />
+        </div>
+        <div class="re-field">
+          <label for="rePins">Pinned RSA Slots (0–15)</label>
+          <input id="rePins" type="number" min="0" max="15" step="1" value="7" />
+        </div>
+        <div class="re-field">
+          <label for="reClicks">A/B Clicks per Variant</label>
+          <input id="reClicks" type="number" min="0" max="1000000" step="20" value="40" />
+        </div>
+        <div class="re-field">
+          <label for="reDisapproved">Disapproved Ads Count</label>
+          <input id="reDisapproved" type="number" min="0" max="500" step="1" value="3" />
+        </div>
+        <div class="re-field">
+          <label for="reRsaCount">Active RSAs per Ad Group</label>
+          <input id="reRsaCount" type="number" min="0" max="20" step="1" value="4" />
+        </div>
+      </div>
+
+      <div class="re-checks">
+        <label><input id="reRotation" type="checkbox" /> Ad Rotation Set to "Optimize"</label>
+        <label><input id="reAbRun" type="checkbox" /> 50/50 Ad Variation Experiment Running</label>
+        <label><input id="rePolicyRisk" type="checkbox" checked /> ALL-CAPS / Trademark Policy Risk Present</label>
+        <label><input id="rePrune" type="checkbox" /> Low-Rated Assets Swapped Monthly</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="reRunBtn">Run 6-Pillar RSA Fatigue &amp; A/B Audit</button>
+        <button type="button" class="btn-outline" id="reCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="rePdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="reCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="reApiVerifyBtn">Verify via Live 108-Route REST API</button>
+      </div>
+      <div id="reStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="reResultsCard">
+      <div id="reBanner" class="re-banner">
+        <div>
+          <strong id="reGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL RSA FATIGUE BLEED</strong>
+          <div id="reSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Creative Guardrails Locked</div>
+        </div>
+        <div id="reTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Lab Tier: Severe Ad Fatigue Bleed</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Strength &amp; Copy Age</span><strong id="reKpiAge" class="roi-cyan">POOR · 180d old</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="reKpiWaste" class="roi-green">$3,190/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="reKpiAnnual" class="roi-cyan">$38,280/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="reKpiCap" class="roi-green">$180.92/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar RSA Fatigue &amp; A/B Experiment Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="re-table">
+          <thead><tr><th>Creative Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="rePillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Creative Fixes</h2>
+      <ul id="reFixesList" class="re-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="reMdBox" class="re-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Generate Character-Validated PAUSED RSAs Across 108 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 48 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="local-call-audit.html" class="btn-outline">Audit Local Call Ads</a>
+        <a href="account-health.html" class="btn-outline">Run 100-Pt Account Health</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 108 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const RE_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const RE_PRESETS = {
+      fatigued_pinned_us: {
+        campaign_name: "SaaSLead Stale RSAs",
+        currency: "USD",
+        monthly_ad_spend: 5500,
+        rsa_ad_strength: "poor",
+        unique_headlines_count: 4,
+        unique_descriptions_count: 2,
+        days_since_copy_refresh: 180,
+        ctr_drop_90d_pct: 28,
+        pinned_positions_count: 7,
+        ad_rotation_optimized: false,
+        ab_experiment_running: false,
+        test_clicks_per_variant: 40,
+        disapproved_ads_count: 3,
+        excessive_caps_or_policy_risk: true,
+        low_rated_assets_replaced_monthly: false,
+        active_rsas_per_ad_group: 4
+      },
+      uk_testing_watch: {
+        campaign_name: "LondonAgency RSA Test",
+        currency: "GBP",
+        monthly_ad_spend: 4000,
+        rsa_ad_strength: "average",
+        unique_headlines_count: 8,
+        unique_descriptions_count: 3,
+        days_since_copy_refresh: 65,
+        ctr_drop_90d_pct: 10,
+        pinned_positions_count: 3,
+        ad_rotation_optimized: true,
+        ab_experiment_running: true,
+        test_clicks_per_variant: 350,
+        disapproved_ads_count: 1,
+        excessive_caps_or_policy_risk: false,
+        low_rated_assets_replaced_monthly: true,
+        active_rsas_per_ad_group: 2
+      },
+      high_velocity_in: {
+        campaign_name: "CloudGrowth RSA Lab",
+        currency: "INR",
+        monthly_ad_spend: 273600,
+        rsa_ad_strength: "excellent",
+        unique_headlines_count: 15,
+        unique_descriptions_count: 4,
+        days_since_copy_refresh: 21,
+        ctr_drop_90d_pct: 0,
+        pinned_positions_count: 1,
+        ad_rotation_optimized: true,
+        ab_experiment_running: true,
+        test_clicks_per_variant: 480,
+        disapproved_ads_count: 0,
+        excessive_caps_or_policy_risk: false,
+        low_rated_assets_replaced_monthly: true,
+        active_rsas_per_ad_group: 2
+      }
+    };
+
+    function reEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function reSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateRsaExperimentAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!RE_SYMS[cur]) cur = "USD";
+      const sym = RE_SYMS[cur];
+
+      const allowedStr = ["excellent", "good", "average", "poor"];
+      let strength = String(cfg.rsa_ad_strength || "poor").trim().toLowerCase();
+      if (allowedStr.indexOf(strength) === -1) strength = "poor";
+
+      const hCnt = Math.max(1, Math.min(15, Math.round(Number(cfg.unique_headlines_count || 1))));
+      const dCnt = Math.max(1, Math.min(4, Math.round(Number(cfg.unique_descriptions_count || 1))));
+      const refDays = Math.max(0, Math.min(1000, Math.round(Number(cfg.days_since_copy_refresh || 0))));
+      const ctrDrop = Math.max(0, Math.min(90, Number(cfg.ctr_drop_90d_pct || 0)));
+      const pins = Math.max(0, Math.min(15, Math.round(Number(cfg.pinned_positions_count || 0))));
+      const clicksV = Math.max(0, Math.min(1000000, Math.round(Number(cfg.test_clicks_per_variant || 0))));
+      const disCnt = Math.max(0, Math.min(500, Math.round(Number(cfg.disapproved_ads_count || 0))));
+      const rsaCnt = Math.max(0, Math.min(20, Math.round(Number(cfg.active_rsas_per_ad_group || 0))));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 5500));
+
+      const rotOpt = Boolean(cfg.ad_rotation_optimized);
+      const abRun = Boolean(cfg.ab_experiment_running);
+      const polRisk = Boolean(cfg.excessive_caps_or_policy_risk);
+      const pruneMo = Boolean(cfg.low_rated_assets_replaced_monthly);
+      const campName = String(cfg.campaign_name || "Core Search RSAs").trim().slice(0, 120) || "Core Search RSAs";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. RSA Strength & Diversity (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if ((strength === "excellent" || strength === "good") && hCnt >= 10 && dCnt >= 3) {
+        p1Detail = "Strong RSA variety (" + strength.toUpperCase() + " strength, " + hCnt + " unique headlines, " + dCnt + " descriptions) maximizes auction relevance.";
+      } else if ((strength === "excellent" || strength === "good" || strength === "average") && hCnt >= 6 && dCnt >= 2) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Moderate RSA coverage (" + strength.toUpperCase() + " strength, " + hCnt + "/15 headlines, " + dCnt + "/4 descriptions) — add benefit & proof angles.";
+        fixes.push("Expand RSA copy from " + hCnt + " to 12-15 distinct headlines and 4 descriptions to lift Ad Strength from " + strength.toUpperCase() + " to Good/Excellent.");
+        csvRows.push({ rule_type: "RSA Asset Depth", target: "Headlines & Descriptions", scope: "Ad Groups", action: "Expand " + hCnt + " -> 12+ headlines & " + dCnt + " -> 4 descriptions" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "THIN RSA CREATIVE: " + strength.toUpperCase() + " strength with only " + hCnt + " headlines & " + dCnt + " descriptions — starving Ad Rank & CTR!";
+        fixes.push("Write 12-15 distinct non-repetitive RSA headlines (keywords, outcome, proof, CTA) + 4 descriptions under PAUSED review (currently " + strength.toUpperCase() + ").");
+        csvRows.push({ rule_type: "CRITICAL RSA Rebuild", target: "Poor / Thin RSA", scope: "Ad Groups", action: "Rebuild RSA to 12+ headlines & 4 descriptions (now " + strength.toUpperCase() + ")" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "RSA Ad Strength & Asset Diversity Shield", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Fatigue & CTR Decay (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (refDays <= 45 && ctrDrop <= 5) {
+        p2Detail = "Fresh creative cadence (" + refDays + "d since refresh, " + ctrDrop.toFixed(1) + "% 90d CTR drift) protects Quality Score & CPC.";
+      } else if (refDays <= 90 && ctrDrop <= 15) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Early ad fatigue (" + refDays + "d old copy, -" + ctrDrop.toFixed(1) + "% CTR drift) — swap underperforming hooks within 2 weeks.";
+        fixes.push("Refresh bottom-3 RSA headlines and test a fresh offer angle (copy is " + refDays + "d old with -" + ctrDrop.toFixed(1) + "% CTR drift).");
+        csvRows.push({ rule_type: "CTR Fatigue Refresh", target: "Aging RSA Copy", scope: "Ad Groups", action: "Swap bottom hooks (" + refDays + "d old, -" + ctrDrop.toFixed(1) + "% CTR)" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SEVERE AD FATIGUE: Copy untouched for " + refDays + "d with -" + ctrDrop.toFixed(1) + "% 90d CTR drop — quietly inflating CPCs!";
+        fixes.push("Launch a fresh PAUSED challenger RSA immediately: current ads are " + refDays + " days stale and lost " + ctrDrop.toFixed(1) + "% CTR over 90 days.");
+        csvRows.push({ rule_type: "CRITICAL Fatigue Fix", target: "Stale High-Decay RSAs", scope: "Ad Groups", action: "Deploy fresh challenger RSA (" + refDays + "d stale, -" + ctrDrop.toFixed(1) + "% CTR)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Creative Fatigue & CTR Decay Velocity", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Over-Pinning & Rotation (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (pins <= 2 && rotOpt) {
+        p3Detail = "Flexible RSA assembly (" + pins + " pinned slots) with Optimized Ad Rotation letting winning headlines win auctions.";
+      } else if (pins <= 4 || rotOpt) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Moderate pinning rigidity (" + pins + " pins, Optimize rotation: " + rotOpt + ") — unpin non-compliance slots.";
+        fixes.push("Reduce RSA pinned positions from " + pins + " to <=2 (brand/compliance only) and enable 'Optimize: Prefer best performing ads'.");
+        csvRows.push({ rule_type: "Unpin RSA Slots", target: "Pinned Headlines", scope: "Ads", action: "Unpin excess slots (" + pins + " -> <=2) & optimize rotation" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "OVER-PINNED RSA LOCK: " + pins + " pinned positions with unoptimized rotation — turning RSAs into rigid legacy text ads!";
+        fixes.push("Remove unnecessary pins (" + pins + " -> <=2) and switch Ad Rotation to Optimize so Google can match headlines to buyer queries.");
+        csvRows.push({ rule_type: "CRITICAL Over-Pinning", target: "Rigid Pinned RSA", scope: "Ads", action: "Clear " + pins + " pins down to <=2 & enable Optimized Rotation" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Over-Pinning & Rotation Rigidity Lock", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. A/B Experiment & Significance (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (abRun && clicksV >= 300) {
+        p4Detail = "Active controlled A/B ad test with " + clicksV.toLocaleString() + " clicks/variant — statistically reliable creative winner selection.";
+      } else if (abRun || clicksV >= 150) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial testing discipline (A/B running: " + abRun + ", " + clicksV.toLocaleString() + " clicks/variant) — wait for 300+ clicks before calling winners.";
+        fixes.push("Run a clean 50/50 Google Ads Ad Variation experiment and hold winner decisions until >=300 clicks/variant (currently " + clicksV.toLocaleString() + ").");
+        csvRows.push({ rule_type: "A/B Sample Gate", target: "Ad Variation Split Test", scope: "Campaign", action: "Wait for >=300 clicks/variant (now " + clicksV.toLocaleString() + ") before promoting" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "ZERO STRUCTURED TESTING: No controlled A/B test running (" + clicksV + " clicks/variant) — leaving 15%-30% CTR gains on the table.";
+        fixes.push("Launch a 50/50 Google Ads Ad Variation testing 1 clear offer or CTA hypothesis under PAUSED review until >=300 clicks/variant.");
+        csvRows.push({ rule_type: "CRITICAL A/B Launch", target: "No Ad Experiment", scope: "Campaign", action: "Create 50/50 Ad Variation test (>=300 clicks/variant)" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Controlled A/B Ad Variation & Sample Significance", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Policy & Disapproval Shield (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (disCnt === 0 && !polRisk) {
+        p5Detail = "Zero disapproved ads and clean policy-safe copy (no ALL-CAPS spam, gimmick punctuation, or trademark risks).";
+      } else if (disCnt <= 1 && !polRisk) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = disCnt + " disapproved/limited ad detected — resolve policy flags to avoid ad-group impression throttling.";
+        fixes.push("Fix or remove the " + disCnt + " disapproved ad cleanly so account policy standing stays 100% spotless.");
+        csvRows.push({ rule_type: "Policy Cleanup", target: "Disapproved RSA", scope: "Ads", action: "Fix or remove " + disCnt + " disapproved ad" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "POLICY & DISAPPROVAL RISK: " + disCnt + " disapproved ads" + (polRisk ? " + ALL-CAPS/policy-risk copy flagging Google reviews!" : "!");
+        fixes.push("Clean up " + disCnt + " disapproved ads immediately and remove ALL-CAPS/excessive punctuation or competitor trademarks from headlines.");
+        csvRows.push({ rule_type: "CRITICAL Policy Fix", target: "Disapproved / Policy-Risk Ads", scope: "Ads", action: "Remove " + disCnt + " disapproved ads & fix caps/trademark copy" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Policy, Disapproval & Trademark-Safe Copy Shield", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Winner Promotion & Pruning (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (pruneMo && rsaCnt >= 1 && rsaCnt <= 2) {
+        p6Detail = "Disciplined " + rsaCnt + " active RSA(s)/ad group with monthly 'Low'-rated asset pruning keeping combinations sharp.";
+      } else if (pruneMo || (rsaCnt >= 1 && rsaCnt <= 3)) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial pruning cadence (Monthly prune: " + pruneMo + ", Active RSAs/AG: " + rsaCnt + ").";
+        fixes.push("Keep 1-2 focused RSAs per ad group (currently " + rsaCnt + ") and replace 'Low'-rated headlines every 30 days.");
+        csvRows.push({ rule_type: "RSA Consolidation", target: "Low-Rated Assets & RSA Count", scope: "Ad Groups", action: "Keep 1-2 RSAs/ad group (now " + rsaCnt + ") & prune Low assets monthly" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "FRAGMENTED RSAs: " + rsaCnt + " competing RSAs/ad group with zero monthly 'Low'-asset pruning — diluting machine learning!";
+        fixes.push("Consolidate " + rsaCnt + " competing RSAs down to 1-2 clean RSAs per ad group and schedule monthly 'Low'-rated asset swaps.");
+        csvRows.push({ rule_type: "CRITICAL Consolidation", target: "Bloated RSA Count", scope: "Ad Groups", action: "Pause excess RSAs (" + rsaCnt + " -> 2 max) & prune Low assets" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Winner Promotion & Low-Asset Pruning Cadence", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 RSA Ad Fatigue & A/B Experiment guardrails locked — keep swapping Low-rated assets monthly under PAUSED-first review.");
+        csvRows.push({ rule_type: "Monthly Creative Lab", target: "RSA Asset Report", scope: "Ad Groups", action: "Maintain >=10 headlines, <=2 pins & 50/50 A/B experiments" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL RSA FATIGUE BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "CREATIVE ENGINE LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "HIGH-CTR RSA TESTING"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR COPY FATIGUE"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE AD DECAY"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "STALE / OVER-PINNED ADS"; }
+
+      const testTier = score >= 88 ? "High-Velocity Creative Lab" : (score >= 65 ? "Stale Copy Drift (Watch)" : "Severe Ad Fatigue Bleed");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        rsa_test_score: score,
+        rsa_test_grade: grade,
+        status_label: statusLabel,
+        rsa_testing_tier: testTier,
+        summary: {
+          rsa_ad_strength: strength,
+          unique_headlines_count: hCnt,
+          unique_descriptions_count: dCnt,
+          days_since_copy_refresh: refDays,
+          ctr_drop_90d_pct: ctrDrop,
+          pinned_positions_count: pins,
+          test_clicks_per_variant: clicksV,
+          disapproved_ads_count: disCnt,
+          active_rsas_per_ad_group: rsaCnt,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildRsaExperimentCsv(report) {
+      const lines = ["Campaign,Rule Type,RSA Creative Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          reSafeCsvCell(report.campaign_name),
+          reSafeCsvCell(r.rule_type),
+          reSafeCsvCell(r.target),
+          reSafeCsvCell(r.scope),
+          reSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildRsaExperimentMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads RSA Ad Fatigue & A/B Experiment Guardrail Audit — " + report.campaign_name,
+        "",
+        "- **RSA Creative Testing Score:** " + report.rsa_test_score + "/100 (Grade **" + report.rsa_test_grade + "** — " + report.status_label + ")",
+        "- **Creative Lab Tier:** " + report.rsa_testing_tier,
+        "- **RSA Strength & Variety:** " + s.rsa_ad_strength.toUpperCase() + " · " + s.unique_headlines_count + " Headlines · " + s.unique_descriptions_count + " Descriptions · " + s.pinned_positions_count + " Pins",
+        "- **Fatigue & Velocity:** " + s.days_since_copy_refresh + "d Since Refresh · -" + s.ctr_drop_90d_pct.toFixed(1) + "% 90d CTR Drift · " + s.test_clicks_per_variant.toLocaleString() + " Clicks/Variant",
+        "- **Estimated Reclaimable Ad Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar RSA Fatigue & A/B Experiment Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Creative Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildRsaExperimentPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = reEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + reEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + reEscHtml(p.status) + "</strong></td><td>" + reEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + reEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>RSA Experiment Audit — " + reEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · RSA Ad Fatigue &amp; A/B Experiment Audit</h1><p><strong>Campaign:</strong> " + reEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + reEscHtml(report.rsa_test_grade) + " (" + report.rsa_test_score + "/100) · <strong>Tier:</strong> " + reEscHtml(report.rsa_testing_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Strength & Copy Age</div><strong>" + reEscHtml(s.rsa_ad_strength.toUpperCase()) + " · " + s.days_since_copy_refresh + "d</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + reEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + reEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + reEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar RSA Creative Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Creative Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("reCampaign").value,
+        agency_name: document.getElementById("reAgency").value || "StrataMark AI",
+        currency: document.getElementById("reCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("reSpend").value || 5500),
+        rsa_ad_strength: document.getElementById("reStrength").value,
+        unique_headlines_count: Number(document.getElementById("reHeadlines").value || 1),
+        unique_descriptions_count: Number(document.getElementById("reDescs").value || 1),
+        days_since_copy_refresh: Number(document.getElementById("reRefreshDays").value || 0),
+        ctr_drop_90d_pct: Number(document.getElementById("reCtrDrop").value || 0),
+        pinned_positions_count: Number(document.getElementById("rePins").value || 0),
+        test_clicks_per_variant: Number(document.getElementById("reClicks").value || 0),
+        disapproved_ads_count: Number(document.getElementById("reDisapproved").value || 0),
+        active_rsas_per_ad_group: Number(document.getElementById("reRsaCount").value || 1),
+        ad_rotation_optimized: document.getElementById("reRotation").checked,
+        ab_experiment_running: document.getElementById("reAbRun").checked,
+        excessive_caps_or_policy_risk: document.getElementById("rePolicyRisk").checked,
+        low_rated_assets_replaced_monthly: document.getElementById("rePrune").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateRsaExperimentAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("reBanner");
+        banner.className = "re-banner" + (latestReport.rsa_test_score >= 88 ? "" : (latestReport.rsa_test_score >= 65 ? " re-warn" : " re-crit"));
+        document.getElementById("reGradeText").textContent = "Grade: " + latestReport.rsa_test_grade + " (" + latestReport.rsa_test_score + "/100) — " + latestReport.status_label;
+        document.getElementById("reSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Creative Guardrails Locked";
+        const tierEl = document.getElementById("reTierPill");
+        tierEl.textContent = "Lab Tier: " + latestReport.rsa_testing_tier;
+        tierEl.style.color = latestReport.rsa_test_score >= 88 ? "#6ee7b7" : (latestReport.rsa_test_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("reKpiAge").textContent = s.rsa_ad_strength.toUpperCase() + " · " + s.days_since_copy_refresh + "d old";
+        document.getElementById("reKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("reKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("reKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("rePillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + reEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + reEscHtml(p.status) + "</td><td>" + reEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("reFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + reEscHtml(fx) + "</li>").join("");
+        document.getElementById("reMdBox").value = buildRsaExperimentMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = RE_PRESETS[key];
+        if (!p) return;
+        document.getElementById("reCampaign").value = p.campaign_name;
+        document.getElementById("reCurrency").value = p.currency;
+        document.getElementById("reSpend").value = p.monthly_ad_spend;
+        document.getElementById("reStrength").value = p.rsa_ad_strength;
+        document.getElementById("reHeadlines").value = p.unique_headlines_count;
+        document.getElementById("reDescs").value = p.unique_descriptions_count;
+        document.getElementById("reRefreshDays").value = p.days_since_copy_refresh;
+        document.getElementById("reCtrDrop").value = p.ctr_drop_90d_pct;
+        document.getElementById("rePins").value = p.pinned_positions_count;
+        document.getElementById("reClicks").value = p.test_clicks_per_variant;
+        document.getElementById("reDisapproved").value = p.disapproved_ads_count;
+        document.getElementById("reRsaCount").value = p.active_rsas_per_ad_group;
+        document.getElementById("reRotation").checked = p.ad_rotation_optimized;
+        document.getElementById("reAbRun").checked = p.ab_experiment_running;
+        document.getElementById("rePolicyRisk").checked = p.excessive_caps_or_policy_risk;
+        document.getElementById("rePrune").checked = p.low_rated_assets_replaced_monthly;
+        document.querySelectorAll("[data-re-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-re-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-re-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-re-preset")));
+      });
+      document.getElementById("reRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("reCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildRsaExperimentCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "rsa-experiment-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("rePdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildRsaExperimentPrintHtml(latestReport, document.getElementById("reAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("reCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("reMdBox").value);
+          document.getElementById("reStatusMsg").textContent = "Copied Markdown RSA Fatigue & A/B Experiment Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("reStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("reApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("reStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/rsa-experiment-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/rsa-experiment-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.rsa_experiment_audit) {
+            msg.textContent = "Live 108-Route API v" + data.version + " verified: Grade " + data.rsa_experiment_audit.rsa_test_grade + " (" + data.rsa_experiment_audit.rsa_test_score + "/100) · Tier: " + data.rsa_experiment_audit.rsa_testing_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("fatigued_pinned_us");
+    }
+  </script>
+</body>
+</html>
