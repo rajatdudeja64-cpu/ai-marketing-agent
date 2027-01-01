@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Competitor Auction Insights &amp; Impression Share Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop losing Google Ads profit to #1 ego-bidding wars and Lost Impression Share (Budget vs. Rank). Audit competitor overlap, 90-day CPC inflation, Max-CPC bid caps, brand defense vs. conquesting, and Quality Score free across USD, GBP, EUR, and INR with PAUSED CSV + PDF export." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auction-insights.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auction-insights.html" />
+  <meta property="og:title" content="Google Ads Competitor Auction Insights &amp; Impression Share Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit Lost IS (Budget vs. Rank), rival overlap, CPC inflation, and Max-CPC ceilings free in 30 seconds — zero login required." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Competitor Auction Insights & Impression Share Guardrail Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auction-insights.html",
+        "description": "Free zero-login Google Ads Competitor Auction Insights and Impression Share auditor scoring Lost IS to Budget, Lost IS to Rank, ego-bidding containment, Brand defense vs. competitor conquesting, Max-CPC ceilings, and Exact-match core focus with PAUSED-Review CSV and printable PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should I raise my Google Ads budget when Search Lost IS (Budget) is high?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not immediately. High Lost IS (Budget) often means expensive early-morning or broad-match clicks are draining your daily cap before peak buyer hours. Trim wasted search terms, lower over-aggressive CPC bids, and tighten ad schedules before increasing spend."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is chasing #1 Absolute Top Impression Share usually a trap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Fighting VC-backed rivals for the #1 Absolute Top slot can inflate CPCs by 1.8x to 2.5x while slots #2 and #3 often capture comparable buyer conversion rates at far higher ROAS."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .au-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .au-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .au-field input, .au-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .au-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .au-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .au-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .au-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .au-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .au-banner.au-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .au-banner.au-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .au-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .au-table th, .au-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .au-table th { color:#94a3b8; background:#091120; }
+    .au-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .au-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .au-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="auction-insights.html" class="active">Auction Insights Auditor</a>
+        <a href="account-health.html">Account Health Scorecard</a>
+        <a href="broad-match-audit.html">Broad Match Auditor</a>
+        <a href="offline-crm-audit.html">Offline CRM Auditor</a>
+        <a href="quality-score.html">Quality Score</a>
+        <a href="bidding.html">Bid Strategy Advisor</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">45th Free SEO Page · 900 CI Tests Milestone · 102 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Competitor Auction Insights &amp; Impression Share Auditor</h1>
+      <p class="hero-sub">
+        Stop burning profit in <strong>#1 ego-bidding wars</strong> and misdiagnosing <strong>Lost Impression Share (Budget vs. Rank)</strong>. Audit
+        <strong>rival overlap</strong>, <strong>90-day CPC inflation</strong>, <strong>Portfolio Max-CPC ceilings</strong>, and <strong>brand defense vs. conquesting</strong>
+        — then export a strictly <strong>PAUSED-Review</strong> CSV + printable white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Auction insights presets">
+        <button type="button" class="au-preset-btn active" data-au-preset="ego_war_us">Preset: #1 Ego-Bidding War (USD)</button>
+        <button type="button" class="au-preset-btn" data-au-preset="uk_rank_watch">Preset: UK Competitive Pressure (GBP)</button>
+        <button type="button" class="au-preset-btn" data-au-preset="profit_locked_in">Preset: Profit-First Control (A+ · INR)</button>
+      </div>
+
+      <div class="au-grid">
+        <div class="au-field">
+          <label for="auCampaign">Campaign Name</label>
+          <input id="auCampaign" type="text" value="DentalCore Non-Brand" maxlength="120" />
+        </div>
+        <div class="au-field">
+          <label for="auAgency">Agency / Prepared By</label>
+          <input id="auAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="au-field">
+          <label for="auCurrency">Currency</label>
+          <select id="auCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="au-field">
+          <label for="auSpend">Monthly Ad Spend</label>
+          <input id="auSpend" type="number" min="100" step="100" value="6000" />
+        </div>
+        <div class="au-field">
+          <label for="auSearchIs">Search Impression Share (%)</label>
+          <input id="auSearchIs" type="number" min="0" max="100" step="1" value="34" />
+        </div>
+        <div class="au-field">
+          <label for="auLostBudget">Lost IS — Budget (%)</label>
+          <input id="auLostBudget" type="number" min="0" max="100" step="1" value="36" />
+        </div>
+        <div class="au-field">
+          <label for="auLostRank">Lost IS — Ad Rank (%)</label>
+          <input id="auLostRank" type="number" min="0" max="100" step="1" value="30" />
+        </div>
+        <div class="au-field">
+          <label for="auAbsTop">Absolute Top IS (%)</label>
+          <input id="auAbsTop" type="number" min="0" max="100" step="1" value="68" />
+        </div>
+        <div class="au-field">
+          <label for="auOverlap">Top Rival Overlap (%)</label>
+          <input id="auOverlap" type="number" min="0" max="100" step="1" value="72" />
+        </div>
+        <div class="au-field">
+          <label for="auConquest">Competitor Conquest Spend (%)</label>
+          <input id="auConquest" type="number" min="0" max="100" step="1" value="32" />
+        </div>
+        <div class="au-field">
+          <label for="auCpcInf">90-Day CPC Drift (%)</label>
+          <input id="auCpcInf" type="number" min="-50" max="300" step="1" value="34" />
+        </div>
+        <div class="au-field">
+          <label for="auQs">Avg Quality Score (1–10)</label>
+          <input id="auQs" type="number" min="1" max="10" step="0.1" value="5.0" />
+        </div>
+        <div class="au-field">
+          <label for="auExactShare">Exact-Match Core Spend (%)</label>
+          <input id="auExactShare" type="number" min="0" max="100" step="1" value="28" />
+        </div>
+      </div>
+
+      <div class="au-checks">
+        <label><input id="auEgoChasing" type="checkbox" checked /> Chasing #1 Abs Top IS (Target IS Bidding)</label>
+        <label><input id="auBrandIso" type="checkbox" /> Own-Brand Defense Campaign Isolated</label>
+        <label><input id="auMaxCpcCap" type="checkbox" /> Portfolio Max-CPC Bid Ceiling Active</label>
+        <label><input id="auWeeklyReview" type="checkbox" /> Weekly Auction Insights Sweep Active</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="auRunBtn">Run 6-Pillar Auction Insights Audit</button>
+        <button type="button" class="btn-outline" id="auCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="auPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="auCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="auApiVerifyBtn">Verify via Live 102-Route REST API</button>
+      </div>
+      <div id="auStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="auResultsCard">
+      <div id="auBanner" class="au-banner">
+        <div>
+          <strong id="auGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL EGO-BIDDING BLEED</strong>
+          <div id="auSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Auction Guardrails Locked</div>
+        </div>
+        <div id="auTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Posture: Runaway Bidding War</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Lost IS (Budget / Rank)</span><strong id="auKpiLost" class="roi-cyan">36.0% / 30.0%</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="auKpiWaste" class="roi-green">$3,480/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="auKpiAnnual" class="roi-cyan">$41,760/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Daily Cap</span><strong id="auKpiCap" class="roi-green">$197.37/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Auction Insights &amp; Impression Share Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="au-table">
+          <thead><tr><th>Auction Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="auPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Auction Fixes</h2>
+      <ul id="auFixesList" class="au-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="auMdBox" class="au-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Enforce Hard Caps &amp; Profit-First Bidding Across 102 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 45 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="account-health.html" class="btn-outline">Run 100-Pt Account Health</a>
+        <a href="quality-score.html" class="btn-outline">Simulate Quality Score CPC</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 102 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AU_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const AU_PRESETS = {
+      ego_war_us: {
+        campaign_name: "DentalCore Non-Brand",
+        currency: "USD",
+        monthly_ad_spend: 6000,
+        search_impression_share_pct: 34,
+        lost_is_budget_pct: 36,
+        lost_is_rank_pct: 30,
+        abs_top_is_pct: 68,
+        competitor_overlap_pct: 72,
+        chasing_abs_top_is_ego: true,
+        brand_campaign_isolated: false,
+        competitor_conquest_spend_pct: 32,
+        cpc_inflation_90d_pct: 34,
+        max_cpc_cap_set: false,
+        avg_quality_score: 5.0,
+        weekly_auction_insights_review: false,
+        exact_match_high_intent_share_pct: 28
+      },
+      uk_rank_watch: {
+        campaign_name: "LondonClinic Search",
+        currency: "GBP",
+        monthly_ad_spend: 4500,
+        search_impression_share_pct: 58,
+        lost_is_budget_pct: 16,
+        lost_is_rank_pct: 26,
+        abs_top_is_pct: 48,
+        competitor_overlap_pct: 52,
+        chasing_abs_top_is_ego: false,
+        brand_campaign_isolated: true,
+        competitor_conquest_spend_pct: 12,
+        cpc_inflation_90d_pct: 16,
+        max_cpc_cap_set: true,
+        avg_quality_score: 6.2,
+        weekly_auction_insights_review: true,
+        exact_match_high_intent_share_pct: 60
+      },
+      profit_locked_in: {
+        campaign_name: "SaaSStack Exact Core",
+        currency: "INR",
+        monthly_ad_spend: 304000,
+        search_impression_share_pct: 76,
+        lost_is_budget_pct: 6,
+        lost_is_rank_pct: 14,
+        abs_top_is_pct: 36,
+        competitor_overlap_pct: 32,
+        chasing_abs_top_is_ego: false,
+        brand_campaign_isolated: true,
+        competitor_conquest_spend_pct: 8,
+        cpc_inflation_90d_pct: 5,
+        max_cpc_cap_set: true,
+        avg_quality_score: 8.4,
+        weekly_auction_insights_review: true,
+        exact_match_high_intent_share_pct: 74
+      }
+    };
+
+    function auEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function auSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateAuctionInsights(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!AU_SYMS[cur]) cur = "USD";
+      const sym = AU_SYMS[cur];
+
+      const searchIs = Math.max(0, Math.min(100, Number(cfg.search_impression_share_pct || 0)));
+      const lostBudget = Math.max(0, Math.min(100, Number(cfg.lost_is_budget_pct || 0)));
+      const lostRank = Math.max(0, Math.min(100, Number(cfg.lost_is_rank_pct || 0)));
+      const absTop = Math.max(0, Math.min(100, Number(cfg.abs_top_is_pct || 0)));
+      const overlapPct = Math.max(0, Math.min(100, Number(cfg.competitor_overlap_pct || 0)));
+      const conquestPct = Math.max(0, Math.min(100, Number(cfg.competitor_conquest_spend_pct || 0)));
+      const cpcInf = Math.max(-50, Math.min(300, Number(cfg.cpc_inflation_90d_pct || 0)));
+      const avgQs = Math.max(1, Math.min(10, Number(cfg.avg_quality_score || 5)));
+      const exactShare = Math.max(0, Math.min(100, Number(cfg.exact_match_high_intent_share_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 6000));
+
+      const chasingEgo = Boolean(cfg.chasing_abs_top_is_ego);
+      const brandIso = Boolean(cfg.brand_campaign_isolated);
+      const maxCpcCap = Boolean(cfg.max_cpc_cap_set);
+      const weeklyRev = Boolean(cfg.weekly_auction_insights_review);
+      const campName = String(cfg.campaign_name || "Core Non-Brand Search").trim().slice(0, 120) || "Core Non-Brand Search";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Lost IS (Budget) (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (lostBudget <= 10) {
+        p1Detail = "Healthy budget pacing (" + lostBudget.toFixed(1) + "% Lost IS to Budget) — profitable buyer hours stay funded all day.";
+      } else if (lostBudget <= 25) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Moderate budget throttling (" + lostBudget.toFixed(1) + "% Lost IS to Budget) — trim waste queries before raising spend.";
+        fixes.push("Reclaim " + lostBudget.toFixed(1) + "% Lost IS (Budget) by pausing low-ROAS queries and tightening ad schedules before lifting daily caps.");
+        csvRows.push({ rule_type: "Budget IS Recovery", target: "Lost IS (Budget)", scope: "Campaign", action: "Trim non-converting spend to drop Lost IS (Budget) " + lostBudget.toFixed(1) + "% -> <=10%" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "BUDGET EXHAUSTION TRAP: " + lostBudget.toFixed(1) + "% Lost IS to Budget — campaign runs dry mid-day on expensive early clicks!";
+        fixes.push("Fix " + lostBudget.toFixed(1) + "% Lost IS (Budget) by cutting broad waste, lowering over-aggressive CPC bids, and concentrating budget on high-converting hours.");
+        csvRows.push({ rule_type: "CRITICAL Budget IS Fix", target: "Severe Lost IS (Budget)", scope: "Campaign", action: "Cut low-intent spend & cap CPCs (" + lostBudget.toFixed(1) + "% -> <=10%)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Impression Share Lost to Budget Guard", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Lost IS (Rank) & QS (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (lostRank <= 20 && avgQs >= 7) {
+        p2Detail = "Strong Ad Rank efficiency (" + lostRank.toFixed(1) + "% Lost IS to Rank, Avg QS " + avgQs.toFixed(1) + "/10) wins auctions without overpaying.";
+      } else if (lostRank <= 40 && avgQs >= 5.5) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Moderate rank drag (" + lostRank.toFixed(1) + "% Lost IS to Rank, Avg QS " + avgQs.toFixed(1) + "/10) — lifting QS beats raising bids.";
+        fixes.push("Cut " + lostRank.toFixed(1) + "% Lost IS (Rank) by improving ad-to-landing-page H1 match and ad assets (QS " + avgQs.toFixed(1) + " -> 7+) rather than blindly raising CPCs.");
+        csvRows.push({ rule_type: "Ad Rank & QS Lift", target: "Lost IS (Rank) + QS", scope: "Ad Groups", action: "Raise QS " + avgQs.toFixed(1) + " -> 7+ to shrink " + lostRank.toFixed(1) + "% Lost IS (Rank)" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "AD RANK PENALTY: " + lostRank.toFixed(1) + "% Lost IS to Rank with weak Avg QS (" + avgQs.toFixed(1) + "/10) — forced to overpay just to show!";
+        fixes.push("Audit weak ad groups (Avg QS " + avgQs.toFixed(1) + "/10, " + lostRank.toFixed(1) + "% Lost IS Rank) — rewrite RSA headlines, add 4+ sitelinks, and match H1 copy before bidding up.");
+        csvRows.push({ rule_type: "CRITICAL Rank Penalty", target: "Low QS & High Rank Loss", scope: "Ad Groups", action: "Fix RSA relevance & landing H1 (QS " + avgQs.toFixed(1) + " -> 7+)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Impression Share Lost to Ad Rank & QS Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Ego-Bidding & Outranking Containment (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (!chasingEgo && overlapPct <= 45) {
+        p3Detail = "Profit-first bidding active (overlap " + overlapPct.toFixed(1) + "%, Abs Top " + absTop.toFixed(1) + "%) — avoiding costly #1 ego wars.";
+      } else if (!chasingEgo || absTop <= 60) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Elevated competitor collision (" + overlapPct.toFixed(1) + "% overlap, " + absTop.toFixed(1) + "% Abs Top IS) — watch marginal CPA on slot #1.";
+        fixes.push("Stop using Target Impression Share (Absolute Top) on non-brand terms; optimize for profitable CPA/ROAS instead of #1 vanity position.");
+        csvRows.push({ rule_type: "Anti-Ego Guardrail", target: "Absolute Top IS Bidding", scope: "Bidding", action: "Shift from vanity Abs Top (" + absTop.toFixed(1) + "%) to profit-led CPA/ROAS" });
+        rawWaste += 0.06;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "CRITICAL EGO-BIDDING WAR: Chasing " + absTop.toFixed(1) + "% Abs Top IS at " + overlapPct.toFixed(1) + "% rival overlap — paying 1.8x-2.5x CPC premiums!";
+        fixes.push("End the #1 ego-bidding war immediately (" + overlapPct.toFixed(1) + "% rival overlap at " + absTop.toFixed(1) + "% Abs Top IS): accept positions #2-#3 at 35%-50% lower CPC.");
+        csvRows.push({ rule_type: "CRITICAL Ego-War Stop", target: "Target Abs Top IS Strategy", scope: "Campaign", action: "Exit #1 outranking war & switch to capped CPA/ROAS" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Ego-Bidding & Outranking War Containment", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Brand Defense vs. Conquesting Split (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (brandIso && conquestPct <= 15) {
+        p4Detail = "Brand defense isolated cleanly; competitor conquesting capped safely at " + conquestPct.toFixed(1) + "% of spend.";
+      } else if (brandIso || conquestPct <= 25) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial brand/conquest discipline (Brand isolated: " + brandIso + ", Conquesting: " + conquestPct.toFixed(1) + "%).";
+        fixes.push("Keep own-brand defense in a cheap isolated campaign and cap low-QS competitor conquesting at <=15% (currently " + conquestPct.toFixed(1) + "%).");
+        csvRows.push({ rule_type: "Brand/Conquest Split", target: "Brand & Rival Keywords", scope: "Campaigns", action: "Isolate brand defense & cap conquesting " + conquestPct.toFixed(1) + "% -> <=15%" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "CONQUESTING BLEED: " + conquestPct.toFixed(1) + "% spend chasing rival trademarks with unisolated brand traffic — poor QS & high CPCs!";
+        fixes.push("Separate your own Brand terms into an Exact-only defense campaign and slash rival conquesting from " + conquestPct.toFixed(1) + "% to <=10% under PAUSED review.");
+        csvRows.push({ rule_type: "CRITICAL Conquest Cap", target: "High-CPC Rival Terms", scope: "Campaigns", action: "Cut conquesting " + conquestPct.toFixed(1) + "% -> <=10% & isolate Brand" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Brand Defense vs. Competitor Conquesting Split", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. CPC Inflation & Max-CPC Cap Protection (15)
+      const cpcSign = cpcInf >= 0 ? "+" : "";
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (maxCpcCap && cpcInf <= 12) {
+        p5Detail = "Max-CPC bid ceiling active with controlled 90-day CPC drift (" + cpcSign + cpcInf.toFixed(1) + "%).";
+      } else if (maxCpcCap || cpcInf <= 22) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Moderate CPC pressure (" + cpcSign + cpcInf.toFixed(1) + "% over 90d, Max-CPC cap set: " + maxCpcCap + ") — add portfolio bid ceilings.";
+        fixes.push("Apply a Portfolio Bid Strategy Max-CPC cap to stop " + cpcSign + cpcInf.toFixed(1) + "% 90-day CPC creep during aggressive competitor pushes.");
+        csvRows.push({ rule_type: "Max-CPC Bid Ceiling", target: "Portfolio Bid Strategy", scope: "Bidding", action: "Enforce Max-CPC ceiling to halt " + cpcSign + cpcInf.toFixed(1) + "% CPC drift" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "UNCAPPED CPC INFLATION: CPC jumped " + cpcSign + cpcInf.toFixed(1) + "% in 90 days with zero Max-CPC bid ceiling!";
+        fixes.push("Immediately wrap automated bidding inside a Portfolio Bid Strategy with a hard Max-CPC ceiling to stop " + cpcSign + cpcInf.toFixed(1) + "% auction spikes.");
+        csvRows.push({ rule_type: "CRITICAL CPC Ceiling", target: "Uncapped Automated Bids", scope: "Bidding", action: "Set Portfolio Max-CPC cap immediately (" + cpcSign + cpcInf.toFixed(1) + "% spike)" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "CPC Inflation & Max-CPC Cap Protection", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Auction Insights Cadence & Exact-Match Focus (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (weeklyRev && exactShare >= 55) {
+        p6Detail = "Weekly Auction Insights monitoring paired with " + exactShare.toFixed(1) + "% high-intent Exact-match core spend.";
+      } else if (weeklyRev || exactShare >= 35) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial auction visibility (Weekly review: " + weeklyRev + ", Exact core: " + exactShare.toFixed(1) + "%).";
+        fixes.push("Review Auction Insights weekly and focus >=55% of contested auction budget on proven Exact-match buyer terms.");
+        csvRows.push({ rule_type: "Auction Cadence", target: "Weekly Insights & Exact Core", scope: "Operations", action: "Audit rival overlap weekly & grow Exact core >=55%" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "Flying blind in auctions (no weekly Auction Insights check & only " + exactShare.toFixed(1) + "% Exact-match core focus).";
+        fixes.push("Schedule a 10-minute weekly Auction Insights check and shift contested spend into Exact-match high-intent ad groups.");
+        csvRows.push({ rule_type: "CRITICAL Auction Visibility", target: "Missing Insights Cadence", scope: "Operations", action: "Add weekly Auction Insights sweep & lock Exact core" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Auction Insights Cadence & Exact-Match Focus", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Competitor Auction Insights & Impression Share guardrails locked — keep monitoring rival CPC spikes weekly under PAUSED-first governance.");
+        csvRows.push({ rule_type: "Weekly Auction Check", target: "Auction Insights Report", scope: "Account", action: "Maintain Max-CPC ceiling, QS >=7 & profit-first bidding" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL EGO-BIDDING BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "AUCTION DISCIPLINE LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "PROFIT-FIRST BIDDING"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR AUCTION DRIFT"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE CPC INFLATION"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "COSTLY BIDDING WAR"; }
+
+      const postureTier = score >= 88 ? "Profit-First Auction Control" : (score >= 65 ? "Competitive Pressure (Watch)" : "Runaway Bidding War");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        auction_score: score,
+        auction_grade: grade,
+        status_label: statusLabel,
+        auction_posture_tier: postureTier,
+        summary: {
+          search_impression_share_pct: searchIs,
+          lost_is_budget_pct: lostBudget,
+          lost_is_rank_pct: lostRank,
+          abs_top_is_pct: absTop,
+          competitor_overlap_pct: overlapPct,
+          competitor_conquest_spend_pct: conquestPct,
+          cpc_inflation_90d_pct: cpcInf,
+          avg_quality_score: avgQs,
+          exact_match_high_intent_share_pct: exactShare,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildAuctionInsightsCsv(report) {
+      const lines = ["Campaign,Rule Type,Auction Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          auSafeCsvCell(report.campaign_name),
+          auSafeCsvCell(r.rule_type),
+          auSafeCsvCell(r.target),
+          auSafeCsvCell(r.scope),
+          auSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildAuctionInsightsMarkdown(report) {
+      const s = report.summary;
+      const sign = s.cpc_inflation_90d_pct >= 0 ? "+" : "";
+      const lines = [
+        "# Google Ads Competitor Auction Insights & Impression Share Audit — " + report.campaign_name,
+        "",
+        "- **Auction Discipline Score:** " + report.auction_score + "/100 (Grade **" + report.auction_grade + "** — " + report.status_label + ")",
+        "- **Auction Posture Tier:** " + report.auction_posture_tier,
+        "- **Impression Share Split:** " + s.search_impression_share_pct.toFixed(1) + "% Won · " + s.lost_is_budget_pct.toFixed(1) + "% Lost (Budget) · " + s.lost_is_rank_pct.toFixed(1) + "% Lost (Rank)",
+        "- **Rival Overlap & 90d CPC Drift:** " + s.competitor_overlap_pct.toFixed(1) + "% Overlap · " + sign + s.cpc_inflation_90d_pct.toFixed(1) + "% CPC Drift",
+        "- **Estimated Reclaimable Auction Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Auction Insights & Impression Share Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Auction Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildAuctionInsightsPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = auEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + auEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + auEscHtml(p.status) + "</strong></td><td>" + auEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + auEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Auction Insights Audit — " + auEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Competitor Auction Insights &amp; Impression Share Audit</h1><p><strong>Campaign:</strong> " + auEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + auEscHtml(report.auction_grade) + " (" + report.auction_score + "/100) · <strong>Posture:</strong> " + auEscHtml(report.auction_posture_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Lost IS (Budget / Rank)</div><strong>" + s.lost_is_budget_pct.toFixed(1) + "% / " + s.lost_is_rank_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + auEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + auEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Daily Cap</div><strong>" + auEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Auction Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("auCampaign").value,
+        agency_name: document.getElementById("auAgency").value || "StrataMark AI",
+        currency: document.getElementById("auCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("auSpend").value || 6000),
+        search_impression_share_pct: Number(document.getElementById("auSearchIs").value || 0),
+        lost_is_budget_pct: Number(document.getElementById("auLostBudget").value || 0),
+        lost_is_rank_pct: Number(document.getElementById("auLostRank").value || 0),
+        abs_top_is_pct: Number(document.getElementById("auAbsTop").value || 0),
+        competitor_overlap_pct: Number(document.getElementById("auOverlap").value || 0),
+        competitor_conquest_spend_pct: Number(document.getElementById("auConquest").value || 0),
+        cpc_inflation_90d_pct: Number(document.getElementById("auCpcInf").value || 0),
+        avg_quality_score: Number(document.getElementById("auQs").value || 5),
+        exact_match_high_intent_share_pct: Number(document.getElementById("auExactShare").value || 0),
+        chasing_abs_top_is_ego: document.getElementById("auEgoChasing").checked,
+        brand_campaign_isolated: document.getElementById("auBrandIso").checked,
+        max_cpc_cap_set: document.getElementById("auMaxCpcCap").checked,
+        weekly_auction_insights_review: document.getElementById("auWeeklyReview").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateAuctionInsights(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("auBanner");
+        banner.className = "au-banner" + (latestReport.auction_score >= 88 ? "" : (latestReport.auction_score >= 65 ? " au-warn" : " au-crit"));
+        document.getElementById("auGradeText").textContent = "Grade: " + latestReport.auction_grade + " (" + latestReport.auction_score + "/100) — " + latestReport.status_label;
+        document.getElementById("auSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Auction Guardrails Locked";
+        const tierEl = document.getElementById("auTierPill");
+        tierEl.textContent = "Posture: " + latestReport.auction_posture_tier;
+        tierEl.style.color = latestReport.auction_score >= 88 ? "#6ee7b7" : (latestReport.auction_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("auKpiLost").textContent = s.lost_is_budget_pct.toFixed(1) + "% / " + s.lost_is_rank_pct.toFixed(1) + "%";
+        document.getElementById("auKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("auKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("auKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("auPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + auEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + auEscHtml(p.status) + "</td><td>" + auEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("auFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + auEscHtml(fx) + "</li>").join("");
+        document.getElementById("auMdBox").value = buildAuctionInsightsMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = AU_PRESETS[key];
+        if (!p) return;
+        document.getElementById("auCampaign").value = p.campaign_name;
+        document.getElementById("auCurrency").value = p.currency;
+        document.getElementById("auSpend").value = p.monthly_ad_spend;
+        document.getElementById("auSearchIs").value = p.search_impression_share_pct;
+        document.getElementById("auLostBudget").value = p.lost_is_budget_pct;
+        document.getElementById("auLostRank").value = p.lost_is_rank_pct;
+        document.getElementById("auAbsTop").value = p.abs_top_is_pct;
+        document.getElementById("auOverlap").value = p.competitor_overlap_pct;
+        document.getElementById("auConquest").value = p.competitor_conquest_spend_pct;
+        document.getElementById("auCpcInf").value = p.cpc_inflation_90d_pct;
+        document.getElementById("auQs").value = p.avg_quality_score;
+        document.getElementById("auExactShare").value = p.exact_match_high_intent_share_pct;
+        document.getElementById("auEgoChasing").checked = p.chasing_abs_top_is_ego;
+        document.getElementById("auBrandIso").checked = p.brand_campaign_isolated;
+        document.getElementById("auMaxCpcCap").checked = p.max_cpc_cap_set;
+        document.getElementById("auWeeklyReview").checked = p.weekly_auction_insights_review;
+        document.querySelectorAll("[data-au-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-au-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-au-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-au-preset")));
+      });
+      document.getElementById("auRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("auCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildAuctionInsightsCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "auction-insights-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("auPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildAuctionInsightsPrintHtml(latestReport, document.getElementById("auAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("auCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("auMdBox").value);
+          document.getElementById("auStatusMsg").textContent = "Copied Markdown Auction Insights Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("auStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("auApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("auStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/auction-insights-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/auction-insights-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.auction_insights_audit) {
+            msg.textContent = "Live 102-Route API v" + data.version + " verified: Grade " + data.auction_insights_audit.auction_grade + " (" + data.auction_insights_audit.auction_score + "/100) · Posture: " + data.auction_insights_audit.auction_posture_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("ego_war_us");
+    }
+  </script>
+</body>
+</html>

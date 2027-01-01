@@ -86,6 +86,7 @@ from database.db import (
     evaluate_google_ads_account_health,
     evaluate_google_ads_ad_groups,
     evaluate_google_ads_assets,
+    evaluate_google_ads_auction_insights,
     evaluate_google_ads_audience_audit,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_broad_match_audit,
@@ -133,6 +134,7 @@ from database.db import (
     run_workspace_ad_groups_audit,
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
+    run_workspace_auction_insights_audit,
     run_workspace_audience_audit,
     run_workspace_bid_strategy_audit,
     run_workspace_broad_match_audit,
@@ -212,6 +214,8 @@ from utils.exports import (
     build_broad_match_audit_html,
     build_account_health_csv,
     build_account_health_html,
+    build_auction_insights_csv,
+    build_auction_insights_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -832,6 +836,44 @@ class WorkspaceAccountHealthRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAuctionInsightsRequest(BaseModel):
+    search_impression_share_pct: float = Field(default=34.0, ge=0.0, le=100.0)
+    lost_is_budget_pct: float = Field(default=36.0, ge=0.0, le=100.0)
+    lost_is_rank_pct: float = Field(default=30.0, ge=0.0, le=100.0)
+    abs_top_is_pct: float = Field(default=68.0, ge=0.0, le=100.0)
+    competitor_overlap_pct: float = Field(default=72.0, ge=0.0, le=100.0)
+    chasing_abs_top_is_ego: bool = Field(default=True)
+    brand_campaign_isolated: bool = Field(default=False)
+    competitor_conquest_spend_pct: float = Field(default=32.0, ge=0.0, le=100.0)
+    cpc_inflation_90d_pct: float = Field(default=34.0, ge=-50.0, le=300.0)
+    max_cpc_cap_set: bool = Field(default=False)
+    avg_quality_score: float = Field(default=5.0, ge=1.0, le=10.0)
+    weekly_auction_insights_review: bool = Field(default=False)
+    exact_match_high_intent_share_pct: float = Field(default=28.0, ge=0.0, le=100.0)
+    monthly_ad_spend: float = Field(default=6000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Core Non-Brand Search", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAuctionInsightsRequest(BaseModel):
+    search_impression_share_pct: float = Field(default=72.0, ge=0.0, le=100.0)
+    lost_is_budget_pct: float = Field(default=8.0, ge=0.0, le=100.0)
+    lost_is_rank_pct: float = Field(default=16.0, ge=0.0, le=100.0)
+    abs_top_is_pct: float = Field(default=38.0, ge=0.0, le=100.0)
+    competitor_overlap_pct: float = Field(default=34.0, ge=0.0, le=100.0)
+    chasing_abs_top_is_ego: bool = Field(default=False)
+    brand_campaign_isolated: bool = Field(default=True)
+    competitor_conquest_spend_pct: float = Field(default=8.0, ge=0.0, le=100.0)
+    cpc_inflation_90d_pct: float = Field(default=6.0, ge=-50.0, le=300.0)
+    max_cpc_cap_set: bool = Field(default=True)
+    avg_quality_score: float = Field(default=7.8, ge=1.0, le=10.0)
+    weekly_auction_insights_review: bool = Field(default=True)
+    exact_match_high_intent_share_pct: float = Field(default=68.0, ge=0.0, le=100.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1275,6 +1317,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "offline_crm_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/offline-crm-audit.html",
                 "broad_match_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/broad-match-audit.html",
                 "account_health_scorecard": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-health.html",
+                "auction_insights_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auction-insights.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -3612,6 +3655,145 @@ async def workspace_account_health_scorecard_post(request: Request) -> Response:
     )
 
 
+async def public_auction_insights_auditor_post(request: Request) -> Response:
+    """101st OpenAPI Route: Public CORS-enabled zero-login Google Ads Competitor Auction Insights & Impression Share Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAuctionInsightsRequest(**body)
+        report = evaluate_google_ads_auction_insights(
+            search_impression_share_pct=req.search_impression_share_pct,
+            lost_is_budget_pct=req.lost_is_budget_pct,
+            lost_is_rank_pct=req.lost_is_rank_pct,
+            abs_top_is_pct=req.abs_top_is_pct,
+            competitor_overlap_pct=req.competitor_overlap_pct,
+            chasing_abs_top_is_ego=req.chasing_abs_top_is_ego,
+            brand_campaign_isolated=req.brand_campaign_isolated,
+            competitor_conquest_spend_pct=req.competitor_conquest_spend_pct,
+            cpc_inflation_90d_pct=req.cpc_inflation_90d_pct,
+            max_cpc_cap_set=req.max_cpc_cap_set,
+            avg_quality_score=req.avg_quality_score,
+            weekly_auction_insights_review=req.weekly_auction_insights_review,
+            exact_match_high_intent_share_pct=req.exact_match_high_intent_share_pct,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_auction_insights_html(report, agency_name=req.agency_name)
+    csv_doc = build_auction_insights_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "auction-insights")
+    filename = f"{slug}-auction-insights-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-auction-insights-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "auction_insights_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_auction_insights_audit_post(request: Request) -> Response:
+    """102nd OpenAPI Route (900 CI Tests Milestone): secret-free Competitor Auction Insights & Impression Share Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAuctionInsightsRequest(**body)
+        report = run_workspace_auction_insights_audit(
+            workspace_id=wid,
+            search_impression_share_pct=req.search_impression_share_pct,
+            lost_is_budget_pct=req.lost_is_budget_pct,
+            lost_is_rank_pct=req.lost_is_rank_pct,
+            abs_top_is_pct=req.abs_top_is_pct,
+            competitor_overlap_pct=req.competitor_overlap_pct,
+            chasing_abs_top_is_ego=req.chasing_abs_top_is_ego,
+            brand_campaign_isolated=req.brand_campaign_isolated,
+            competitor_conquest_spend_pct=req.competitor_conquest_spend_pct,
+            cpc_inflation_90d_pct=req.cpc_inflation_90d_pct,
+            max_cpc_cap_set=req.max_cpc_cap_set,
+            avg_quality_score=req.avg_quality_score,
+            weekly_auction_insights_review=req.weekly_auction_insights_review,
+            exact_match_high_intent_share_pct=req.exact_match_high_intent_share_pct,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_auction_insights_html(report, agency_name=req.agency_name)
+    csv_doc = build_auction_insights_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-auction-insights-audit.html"
+    log_activity(
+        "WORKSPACE_AUCTION_INSIGHTS_AUDIT",
+        {
+            "workspace_id": wid,
+            "auction_score": report["auction_score"],
+            "auction_grade": report["auction_grade"],
+            "auction_posture_tier": report["auction_posture_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-auction-insights-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "auction_insights_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -5770,6 +5952,7 @@ routes = [
     Route("/tools/offline-crm-auditor", public_offline_crm_auditor_post, methods=["POST"]),
     Route("/tools/broad-match-auditor", public_broad_match_auditor_post, methods=["POST"]),
     Route("/tools/account-health-scorecard", public_account_health_scorecard_post, methods=["POST"]),
+    Route("/tools/auction-insights-auditor", public_auction_insights_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -5849,6 +6032,7 @@ routes = [
     Route("/workspaces/{workspace_id}/offline-crm-audit", workspace_offline_crm_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/broad-match-audit", workspace_broad_match_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/account-health-scorecard", workspace_account_health_scorecard_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/auction-insights-audit", workspace_auction_insights_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

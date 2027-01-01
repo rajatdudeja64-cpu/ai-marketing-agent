@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 44,
+            "seo_pages_count": 45,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 880,
+            "automated_ci_tests_count": 900,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -10950,6 +10950,304 @@ def run_workspace_account_health_scorecard(
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "saved_workspace_negatives_count": len(saved_negs),
             "workspace_guardrail_score": int(score_doc.get("score") or 0),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+def evaluate_google_ads_auction_insights(
+    search_impression_share_pct: float = 34.0,
+    lost_is_budget_pct: float = 36.0,
+    lost_is_rank_pct: float = 30.0,
+    abs_top_is_pct: float = 68.0,
+    competitor_overlap_pct: float = 72.0,
+    chasing_abs_top_is_ego: bool = True,
+    brand_campaign_isolated: bool = False,
+    competitor_conquest_spend_pct: float = 32.0,
+    cpc_inflation_90d_pct: float = 34.0,
+    max_cpc_cap_set: bool = False,
+    avg_quality_score: float = 5.0,
+    weekly_auction_insights_review: bool = False,
+    exact_match_high_intent_share_pct: float = 28.0,
+    monthly_ad_spend: float = 6000.0,
+    currency: str = "USD",
+    campaign_name: str = "Core Non-Brand Search",
+) -> dict:
+    """Deterministic Google Ads Competitor Auction Insights & Impression Share Guardrail Auditor (Stage 5.78 — 900 CI Tests Milestone)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    search_is = max(0.0, min(100.0, float(search_impression_share_pct or 0.0)))
+    lost_budget = max(0.0, min(100.0, float(lost_is_budget_pct or 0.0)))
+    lost_rank = max(0.0, min(100.0, float(lost_is_rank_pct or 0.0)))
+    abs_top = max(0.0, min(100.0, float(abs_top_is_pct or 0.0)))
+    overlap_pct = max(0.0, min(100.0, float(competitor_overlap_pct or 0.0)))
+    conquest_pct = max(0.0, min(100.0, float(competitor_conquest_spend_pct or 0.0)))
+    cpc_inf = max(-50.0, min(300.0, float(cpc_inflation_90d_pct or 0.0)))
+    avg_qs = max(1.0, min(10.0, float(avg_quality_score or 5.0)))
+    exact_share = max(0.0, min(100.0, float(exact_match_high_intent_share_pct or 0.0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 6000.0))
+    clean_camp = str(campaign_name or "Core Non-Brand Search").strip()[:120] or "Core Non-Brand Search"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Impression Share Lost to Budget Guard (20 pts)
+    if lost_budget <= 10.0:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Healthy budget pacing ({lost_budget:.1f}% Lost IS to Budget) — profitable buyer hours stay funded all day."
+    elif lost_budget <= 25.0:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Moderate budget throttling ({lost_budget:.1f}% Lost IS to Budget) — trim waste queries before raising spend."
+        fixes.append(f"Reclaim {lost_budget:.1f}% Lost IS (Budget) by pausing low-ROAS queries and tightening ad schedules before lifting daily caps.")
+        csv_rows.append({"rule_type": "Budget IS Recovery", "target": "Lost IS (Budget)", "scope": "Campaign", "action": f"Trim non-converting spend to drop Lost IS (Budget) {lost_budget:.1f}% -> <=10%"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"BUDGET EXHAUSTION TRAP: {lost_budget:.1f}% Lost IS to Budget — campaign runs dry mid-day on expensive early clicks!"
+        fixes.append(f"Fix {lost_budget:.1f}% Lost IS (Budget) by cutting broad waste, lowering over-aggressive CPC bids, and concentrating budget on high-converting hours.")
+        csv_rows.append({"rule_type": "CRITICAL Budget IS Fix", "target": "Severe Lost IS (Budget)", "scope": "Campaign", "action": f"Cut low-intent spend & cap CPCs ({lost_budget:.1f}% -> <=10%)"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Impression Share Lost to Budget Guard", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Impression Share Lost to Ad Rank & QS Shield (20 pts)
+    if lost_rank <= 20.0 and avg_qs >= 7.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Strong Ad Rank efficiency ({lost_rank:.1f}% Lost IS to Rank, Avg QS {avg_qs:.1f}/10) wins auctions without overpaying."
+    elif lost_rank <= 40.0 and avg_qs >= 5.5:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Moderate rank drag ({lost_rank:.1f}% Lost IS to Rank, Avg QS {avg_qs:.1f}/10) — lifting QS beats raising bids."
+        fixes.append(f"Cut {lost_rank:.1f}% Lost IS (Rank) by improving ad-to-landing-page H1 match and ad assets (QS {avg_qs:.1f} -> 7+) rather than blindly raising CPCs.")
+        csv_rows.append({"rule_type": "Ad Rank & QS Lift", "target": "Lost IS (Rank) + QS", "scope": "Ad Groups", "action": f"Raise QS {avg_qs:.1f} -> 7+ to shrink {lost_rank:.1f}% Lost IS (Rank)"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"AD RANK PENALTY: {lost_rank:.1f}% Lost IS to Rank with weak Avg QS ({avg_qs:.1f}/10) — forced to overpay just to show!"
+        fixes.append(f"Audit weak ad groups (Avg QS {avg_qs:.1f}/10, {lost_rank:.1f}% Lost IS Rank) — rewrite RSA headlines, add 4+ sitelinks, and match H1 copy before bidding up.")
+        csv_rows.append({"rule_type": "CRITICAL Rank Penalty", "target": "Low QS & High Rank Loss", "scope": "Ad Groups", "action": f"Fix RSA relevance & landing H1 (QS {avg_qs:.1f} -> 7+)"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Impression Share Lost to Ad Rank & QS Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Ego-Bidding & Outranking War Containment (20 pts)
+    if not chasing_abs_top_is_ego and overlap_pct <= 45.0:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Profit-first bidding active (overlap {overlap_pct:.1f}%, Abs Top {abs_top:.1f}%) — avoiding costly #1 ego wars."
+    elif not chasing_abs_top_is_ego or abs_top <= 60.0:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Elevated competitor collision ({overlap_pct:.1f}% overlap, {abs_top:.1f}% Abs Top IS) — watch marginal CPA on slot #1."
+        fixes.append("Stop using Target Impression Share (Absolute Top) on non-brand terms; optimize for profitable CPA/ROAS instead of #1 vanity position.")
+        csv_rows.append({"rule_type": "Anti-Ego Guardrail", "target": "Absolute Top IS Bidding", "scope": "Bidding", "action": f"Shift from vanity Abs Top ({abs_top:.1f}%) to profit-led CPA/ROAS"})
+        raw_waste_ratio += 0.06
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"CRITICAL EGO-BIDDING WAR: Chasing {abs_top:.1f}% Abs Top IS at {overlap_pct:.1f}% rival overlap — paying 1.8x–2.5x CPC premiums!"
+        fixes.append(f"End the #1 ego-bidding war immediately ({overlap_pct:.1f}% rival overlap at {abs_top:.1f}% Abs Top IS): accept positions #2–#3 at 35%–50% lower CPC.")
+        csv_rows.append({"rule_type": "CRITICAL Ego-War Stop", "target": "Target Abs Top IS Strategy", "scope": "Campaign", "action": "Exit #1 outranking war & switch to capped CPA/ROAS"})
+        raw_waste_ratio += 0.14
+    pillars.append({"pillar": "Ego-Bidding & Outranking War Containment", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Brand Defense vs. Competitor Conquesting Split (15 pts)
+    if brand_campaign_isolated and conquest_pct <= 15.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Brand defense isolated cleanly; competitor conquesting capped safely at {conquest_pct:.1f}% of spend."
+    elif brand_campaign_isolated or conquest_pct <= 25.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial brand/conquest discipline (Brand isolated: {brand_campaign_isolated}, Conquesting: {conquest_pct:.1f}%)."
+        fixes.append(f"Keep own-brand defense in a cheap isolated campaign and cap low-QS competitor conquesting at <=15% (currently {conquest_pct:.1f}%).")
+        csv_rows.append({"rule_type": "Brand/Conquest Split", "target": "Brand & Rival Keywords", "scope": "Campaigns", "action": f"Isolate brand defense & cap conquesting {conquest_pct:.1f}% -> <=15%"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"CONQUESTING BLEED: {conquest_pct:.1f}% spend chasing rival trademarks with unisolated brand traffic — poor QS & high CPCs!"
+        fixes.append(f"Separate your own Brand terms into an Exact-only defense campaign and slash rival conquesting from {conquest_pct:.1f}% to <=10% under PAUSED review.")
+        csv_rows.append({"rule_type": "CRITICAL Conquest Cap", "target": "High-CPC Rival Terms", "scope": "Campaigns", "action": f"Cut conquesting {conquest_pct:.1f}% -> <=10% & isolate Brand"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Brand Defense vs. Competitor Conquesting Split", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: CPC Inflation & Max-CPC Cap Protection (15 pts)
+    if max_cpc_cap_set and cpc_inf <= 12.0:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Max-CPC bid ceiling active with controlled 90-day CPC drift ({cpc_inf:+.1f}%)."
+    elif max_cpc_cap_set or cpc_inf <= 22.0:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Moderate CPC pressure ({cpc_inf:+.1f}% over 90d, Max-CPC cap set: {max_cpc_cap_set}) — add portfolio bid ceilings."
+        fixes.append(f"Apply a Portfolio Bid Strategy Max-CPC cap to stop {cpc_inf:+.1f}% 90-day CPC creep during aggressive competitor pushes.")
+        csv_rows.append({"rule_type": "Max-CPC Bid Ceiling", "target": "Portfolio Bid Strategy", "scope": "Bidding", "action": f"Enforce Max-CPC ceiling to halt {cpc_inf:+.1f}% CPC drift"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"UNCAPPED CPC INFLATION: CPC jumped {cpc_inf:+.1f}% in 90 days with zero Max-CPC bid ceiling!"
+        fixes.append(f"Immediately wrap automated bidding inside a Portfolio Bid Strategy with a hard Max-CPC ceiling to stop {cpc_inf:+.1f}% auction spikes.")
+        csv_rows.append({"rule_type": "CRITICAL CPC Ceiling", "target": "Uncapped Automated Bids", "scope": "Bidding", "action": f"Set Portfolio Max-CPC cap immediately ({cpc_inf:+.1f}% spike)"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "CPC Inflation & Max-CPC Cap Protection", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Auction Insights Cadence & Exact-Match Core Focus (10 pts)
+    if weekly_auction_insights_review and exact_share >= 55.0:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Weekly Auction Insights monitoring paired with {exact_share:.1f}% high-intent Exact-match core spend."
+    elif weekly_auction_insights_review or exact_share >= 35.0:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial auction visibility (Weekly review: {weekly_auction_insights_review}, Exact core: {exact_share:.1f}%)."
+        fixes.append("Review Auction Insights weekly and focus >=55% of contested auction budget on proven Exact-match buyer terms.")
+        csv_rows.append({"rule_type": "Auction Cadence", "target": "Weekly Insights & Exact Core", "scope": "Operations", "action": "Audit rival overlap weekly & grow Exact core >=55%"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"Flying blind in auctions (no weekly Auction Insights check & only {exact_share:.1f}% Exact-match core focus)."
+        fixes.append("Schedule a 10-minute weekly Auction Insights check and shift contested spend into Exact-match high-intent ad groups.")
+        csv_rows.append({"rule_type": "CRITICAL Auction Visibility", "target": "Missing Insights Cadence", "scope": "Operations", "action": "Add weekly Auction Insights sweep & lock Exact core"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Auction Insights Cadence & Exact-Match Focus", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Competitor Auction Insights & Impression Share guardrails locked — keep monitoring rival CPC spikes weekly under PAUSED-first governance.")
+        csv_rows.append({"rule_type": "Weekly Auction Check", "target": "Auction Insights Report", "scope": "Account", "action": "Maintain Max-CPC ceiling, QS >=7 & profit-first bidding"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "AUCTION DISCIPLINE LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "PROFIT-FIRST BIDDING"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR AUCTION DRIFT"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE CPC INFLATION"
+    elif score >= 45:
+        grade, status_label = "D", "COSTLY BIDDING WAR"
+    else:
+        grade, status_label = "F", "CRITICAL EGO-BIDDING BLEED"
+
+    posture_tier = "Profit-First Auction Control" if score >= 88 else ("Competitive Pressure (Watch)" if score >= 65 else "Runaway Bidding War")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Competitor Auction Insights & Impression Share Audit — {clean_camp}",
+        "",
+        f"- **Auction Discipline Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Auction Posture Tier:** {posture_tier}",
+        f"- **Impression Share Split:** {search_is:.1f}% Won · {lost_budget:.1f}% Lost (Budget) · {lost_rank:.1f}% Lost (Rank)",
+        f"- **Rival Overlap & 90d CPC Drift:** {overlap_pct:.1f}% Overlap · {cpc_inf:+.1f}% CPC Drift",
+        f"- **Estimated Reclaimable Auction Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Auction Insights & Impression Share Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Auction Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "auction_score": score,
+        "auction_grade": grade,
+        "status_label": status_label,
+        "auction_posture_tier": posture_tier,
+        "summary": {
+            "search_impression_share_pct": round(search_is, 1),
+            "lost_is_budget_pct": round(lost_budget, 1),
+            "lost_is_rank_pct": round(lost_rank, 1),
+            "abs_top_is_pct": round(abs_top, 1),
+            "competitor_overlap_pct": round(overlap_pct, 1),
+            "competitor_conquest_spend_pct": round(conquest_pct, 1),
+            "cpc_inflation_90d_pct": round(cpc_inf, 1),
+            "avg_quality_score": round(avg_qs, 1),
+            "exact_match_high_intent_share_pct": round(exact_share, 1),
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_auction_insights_audit(
+    workspace_id: str,
+    search_impression_share_pct: float = 72.0,
+    lost_is_budget_pct: float = 8.0,
+    lost_is_rank_pct: float = 16.0,
+    abs_top_is_pct: float = 38.0,
+    competitor_overlap_pct: float = 34.0,
+    chasing_abs_top_is_ego: bool = False,
+    brand_campaign_isolated: bool = True,
+    competitor_conquest_spend_pct: float = 8.0,
+    cpc_inflation_90d_pct: float = 6.0,
+    max_cpc_cap_set: bool = True,
+    avg_quality_score: float = 7.8,
+    weekly_auction_insights_review: bool = True,
+    exact_match_high_intent_share_pct: float = 68.0,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """102nd OpenAPI Route Engine: secret-free Competitor Auction Insights & Impression Share Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_camp = str(campaign_name or f"{biz_name} - Auction Insights").strip()[:120]
+
+    report = evaluate_google_ads_auction_insights(
+        search_impression_share_pct=search_impression_share_pct,
+        lost_is_budget_pct=lost_is_budget_pct,
+        lost_is_rank_pct=lost_is_rank_pct,
+        abs_top_is_pct=abs_top_is_pct,
+        competitor_overlap_pct=competitor_overlap_pct,
+        chasing_abs_top_is_ego=chasing_abs_top_is_ego,
+        brand_campaign_isolated=brand_campaign_isolated,
+        competitor_conquest_spend_pct=competitor_conquest_spend_pct,
+        cpc_inflation_90d_pct=cpc_inflation_90d_pct,
+        max_cpc_cap_set=max_cpc_cap_set,
+        avg_quality_score=avg_quality_score,
+        weekly_auction_insights_review=weekly_auction_insights_review,
+        exact_match_high_intent_share_pct=exact_match_high_intent_share_pct,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

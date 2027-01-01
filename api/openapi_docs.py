@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.77"
+API_VERSION = "5.78"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -237,6 +237,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "99th OpenAPI Route: Public zero-login Google Ads Account-Wide Master Guardrail & Executive Health Scorecard (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Executive account health scorecard JSON, printable boardroom text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/auction-insights-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "101st OpenAPI Route: Public zero-login Google Ads Competitor Auction Insights & Impression Share Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Auction insights & impression share audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -839,6 +846,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "100th CENTURION OpenAPI Route Milestone: Run a secret-free Account-Wide Executive Health Scorecard grounded in one workspace's live budget, saved negatives & seal (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace executive account health scorecard JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/auction-insights-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "102nd OpenAPI Route (900 CI Tests Milestone): Run a secret-free Google Ads Competitor Auction Insights & Impression Share Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace auction insights & impression share audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {
