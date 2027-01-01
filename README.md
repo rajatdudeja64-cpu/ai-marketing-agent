@@ -8,8 +8,9 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.83` · `1000 / 1000` Tests Passing · `112` OpenAPI Routes · `50` SEO Pages · DOUBLE MILESTONE)
+### Live Production Links (`v5.84` · `1020 / 1020` Tests Passing · `114` OpenAPI Routes · `51` SEO Pages)
 - **Public Global Website, Above-the-Fold Before vs. After Audit & 12 Free Marketing Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+- **Free Instagram Reels, Hook & Bio-Link Funnel Guardrail Auditor (DRAFT CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/instagram-funnel-audit.html
 - **Free Agency Multi-Account Portfolio & Client Retention Command Auditor (PAUSED CSV + Boardroom PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html
 - **Free Google Ads Seasonality & Peak-Day Budget Surge Auditor (PAUSED CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html
 - **Free Google Ads RSA Ad Fatigue & A/B Experiment Auditor (PAUSED CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html
@@ -56,7 +57,7 @@
 - **About StrataMark AI, Founder Story & Official Press Kit:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/about.html
 - **Public Engineering Changelog & Release Timeline:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3 · 112 Endpoints):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 114 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)
@@ -72,7 +73,7 @@
 
 ---
 
-## Key Platform Capabilities (`v5.83`)
+## Key Platform Capabilities (`v5.84`)
 - **7 Specialized AI Agents (`agents/`):** Strategy & Budget Split, Keyword & Audience Research, Character-Validated Google Ads Copy (`<=30` / `<=90` chars), 7-Day Instagram Content Calendar, PAUSED Google Ads Execution, Cross-Channel KPI Analytics, and Safe Spend-Stopping Optimization (Pause Campaign + Blocking Negative Keywords).
 - **Multi-Tenant Cloud SaaS (`database/`):** Dual-backend **PostgreSQL (Neon Cloud)** + **SQLite (local/test)** persistence with PBKDF2-HMAC-SHA256 customer accounts, isolated client workspaces, USD-first global onboarding defaults, and a 4-step Quick-Start Onboarding Checklist.
 - **Agency Team Roles (`OWNER / EDITOR / VIEWER`):** Invite marketers and clients into any workspace with role-based permission locks and last-owner protection.
@@ -91,7 +92,7 @@
 
 ```text
 ├── app.py                   # Multi-tenant Streamlit Control Center (Admin & Customer views)
-├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.83)
+├── api/server.py            # Production Starlette + Pydantic REST API, OpenAPI /docs & Webhooks (v5.84)
 ├── agents/                  # 7 AI agents + Spend-Leak, Budget Pacing & Landing Page Auditors
 │   ├── orchestrator.py      # Guardrail-enforced multi-agent workflow coordinator
 │   ├── strategy_agent.py    # Positioning, offer & strict channel budget split

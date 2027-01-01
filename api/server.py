@@ -102,6 +102,7 @@ from database.db import (
     evaluate_google_ads_seasonality_surge_audit,
     evaluate_google_ads_shopping_feed,
     evaluate_google_ads_youtube_guard,
+    evaluate_instagram_funnel_guardrail_audit,
     evaluate_public_launch_readiness,
     evaluate_workspace_alert_rules,
     export_workspace_guardrail_blueprint,
@@ -146,6 +147,7 @@ from database.db import (
     run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
+    run_workspace_instagram_funnel_audit,
     run_workspace_local_call_audit,
     run_workspace_negative_conflict_audit,
     run_workspace_offline_crm_audit,
@@ -236,6 +238,8 @@ from utils.exports import (
     build_seasonality_surge_audit_html,
     build_agency_command_audit_csv,
     build_agency_command_audit_html,
+    build_instagram_funnel_audit_csv,
+    build_instagram_funnel_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1087,6 +1091,40 @@ class WorkspaceAgencyCommandAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicInstagramFunnelAuditRequest(BaseModel):
+    posts_per_week: int = Field(default=12, ge=0, le=42)
+    min_hours_between_posts: int = Field(default=6, ge=0, le=168)
+    reel_3s_hook_retention_pct: float = Field(default=34.0, ge=0.0, le=100.0)
+    draft_approval_gate_enforced: bool = Field(default=False)
+    cta_funnel_mode: str = Field(default="none", max_length=24)
+    story_link_stickers_weekly: int = Field(default=0, ge=0, le=50)
+    carousel_save_rate_pct: float = Field(default=0.8, ge=0.0, le=50.0)
+    native_upload_no_watermarks: bool = Field(default=False)
+    utm_bio_tracking_enabled: bool = Field(default=False)
+    boosted_post_hard_cap_locked: bool = Field(default=False)
+    retargeting_audience_synced: bool = Field(default=False)
+    monthly_ig_boost_spend: float = Field(default=1500.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    account_handle: str = Field(default="@unstructured.brand", max_length=80)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceInstagramFunnelAuditRequest(BaseModel):
+    posts_per_week: int = Field(default=3, ge=0, le=42)
+    min_hours_between_posts: int = Field(default=48, ge=0, le=168)
+    reel_3s_hook_retention_pct: float = Field(default=72.0, ge=0.0, le=100.0)
+    draft_approval_gate_enforced: bool = Field(default=True)
+    cta_funnel_mode: str = Field(default="bio_link_sticker", max_length=24)
+    story_link_stickers_weekly: int = Field(default=4, ge=0, le=50)
+    carousel_save_rate_pct: float = Field(default=4.2, ge=0.0, le=50.0)
+    native_upload_no_watermarks: bool = Field(default=True)
+    utm_bio_tracking_enabled: bool = Field(default=True)
+    boosted_post_hard_cap_locked: bool = Field(default=True)
+    retargeting_audience_synced: bool = Field(default=True)
+    account_handle: str | None = Field(default=None, max_length=80)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1536,6 +1574,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "rsa_experiment_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html",
                 "seasonality_surge_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html",
                 "agency_command_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html",
+                "instagram_funnel_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/instagram-funnel-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -4710,6 +4749,141 @@ async def workspace_agency_command_audit_post(request: Request) -> Response:
     )
 
 
+async def public_instagram_funnel_auditor_post(request: Request) -> Response:
+    """113th OpenAPI Route: Public CORS-enabled zero-login Instagram Reels, Hook & Bio-Link Funnel Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicInstagramFunnelAuditRequest(**body)
+        report = evaluate_instagram_funnel_guardrail_audit(
+            posts_per_week=req.posts_per_week,
+            min_hours_between_posts=req.min_hours_between_posts,
+            reel_3s_hook_retention_pct=req.reel_3s_hook_retention_pct,
+            draft_approval_gate_enforced=req.draft_approval_gate_enforced,
+            cta_funnel_mode=req.cta_funnel_mode,
+            story_link_stickers_weekly=req.story_link_stickers_weekly,
+            carousel_save_rate_pct=req.carousel_save_rate_pct,
+            native_upload_no_watermarks=req.native_upload_no_watermarks,
+            utm_bio_tracking_enabled=req.utm_bio_tracking_enabled,
+            boosted_post_hard_cap_locked=req.boosted_post_hard_cap_locked,
+            retargeting_audience_synced=req.retargeting_audience_synced,
+            monthly_ig_boost_spend=req.monthly_ig_boost_spend,
+            currency=req.currency,
+            account_handle=req.account_handle,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_instagram_funnel_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_instagram_funnel_audit_csv(report)
+    slug = safe_export_slug(report.get("account_handle") or "instagram-funnel")
+    filename = f"{slug}-instagram-funnel-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-instagram-funnel-draft.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "instagram_funnel_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_instagram_funnel_audit_post(request: Request) -> Response:
+    """114th OpenAPI Route (1,020 CI Tests): secret-free Instagram Reels, Hook & Bio-Link Funnel Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceInstagramFunnelAuditRequest(**body)
+        report = run_workspace_instagram_funnel_audit(
+            workspace_id=wid,
+            posts_per_week=req.posts_per_week,
+            min_hours_between_posts=req.min_hours_between_posts,
+            reel_3s_hook_retention_pct=req.reel_3s_hook_retention_pct,
+            draft_approval_gate_enforced=req.draft_approval_gate_enforced,
+            cta_funnel_mode=req.cta_funnel_mode,
+            story_link_stickers_weekly=req.story_link_stickers_weekly,
+            carousel_save_rate_pct=req.carousel_save_rate_pct,
+            native_upload_no_watermarks=req.native_upload_no_watermarks,
+            utm_bio_tracking_enabled=req.utm_bio_tracking_enabled,
+            boosted_post_hard_cap_locked=req.boosted_post_hard_cap_locked,
+            retargeting_audience_synced=req.retargeting_audience_synced,
+            account_handle=req.account_handle,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_instagram_funnel_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_instagram_funnel_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-instagram-funnel-audit.html"
+    log_activity(
+        "WORKSPACE_INSTAGRAM_FUNNEL_AUDIT",
+        {
+            "workspace_id": wid,
+            "ig_funnel_score": report["ig_funnel_score"],
+            "ig_funnel_grade": report["ig_funnel_grade"],
+            "ig_funnel_tier": report["ig_funnel_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-instagram-funnel-draft.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "instagram_funnel_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -6874,6 +7048,7 @@ routes = [
     Route("/tools/rsa-experiment-auditor", public_rsa_experiment_auditor_post, methods=["POST"]),
     Route("/tools/seasonality-surge-auditor", public_seasonality_surge_auditor_post, methods=["POST"]),
     Route("/tools/agency-command-auditor", public_agency_command_auditor_post, methods=["POST"]),
+    Route("/tools/instagram-funnel-auditor", public_instagram_funnel_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -6959,6 +7134,7 @@ routes = [
     Route("/workspaces/{workspace_id}/rsa-experiment-audit", workspace_rsa_experiment_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/seasonality-surge-audit", workspace_seasonality_surge_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/agency-command-audit", workspace_agency_command_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/instagram-funnel-audit", workspace_instagram_funnel_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

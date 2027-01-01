@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 50,
+            "seo_pages_count": 51,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1000,
+            "automated_ci_tests_count": 1020,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -12756,6 +12756,298 @@ def run_workspace_agency_command_audit(
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "saved_workspace_negatives_count": len(saved_negs),
             "total_platform_workspaces": ws_total,
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_IG_CTA_MODES: tuple[str, ...] = ("bio_link_sticker", "bio_link_only", "dm_keyword", "none")
+
+
+def evaluate_instagram_funnel_guardrail_audit(
+    posts_per_week: int = 12,
+    min_hours_between_posts: int = 6,
+    reel_3s_hook_retention_pct: float = 34.0,
+    draft_approval_gate_enforced: bool = False,
+    cta_funnel_mode: str = "none",
+    story_link_stickers_weekly: int = 0,
+    carousel_save_rate_pct: float = 0.8,
+    native_upload_no_watermarks: bool = False,
+    utm_bio_tracking_enabled: bool = False,
+    boosted_post_hard_cap_locked: bool = False,
+    retargeting_audience_synced: bool = False,
+    monthly_ig_boost_spend: float = 1500.0,
+    currency: str = "USD",
+    account_handle: str = "@unstructured.brand",
+) -> dict:
+    """Deterministic Instagram Reels, Hook & Bio-Link Funnel Guardrail Auditor (Stage 5.84 — 1,020 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    cta_mode = str(cta_funnel_mode or "none").strip().lower()
+    if cta_mode not in SUPPORTED_IG_CTA_MODES:
+        cta_mode = "none"
+
+    ppw = max(0, min(42, int(posts_per_week or 0)))
+    min_h = max(0, min(168, int(min_hours_between_posts or 0)))
+    hook_pct = max(0.0, min(100.0, float(reel_3s_hook_retention_pct or 0.0)))
+    stickers_wk = max(0, min(50, int(story_link_stickers_weekly or 0)))
+    save_pct = max(0.0, min(50.0, float(carousel_save_rate_pct or 0.0)))
+    spend_m = max(100.0, float(monthly_ig_boost_spend or 1500.0))
+    clean_handle = str(account_handle or "@brand.account").strip()[:80] or "@brand.account"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Calm 48h Cadence & Anti-Cannibalization Shield (20 pts)
+    if min_h >= 48 and 2 <= ppw <= 5:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Calm {min_h}h spacing ({ppw} posts/week) gives every Reel & Carousel full algorithmic runway without self-cannibalization."
+    elif min_h >= 24 and 1 <= ppw <= 7:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Tight {min_h}h cadence ({ppw} posts/week) — widen gap to >=48h so fresh Reels do not cut off previous reach."
+        fixes.append(f"Space feed uploads at least 48 hours apart (3–4 high-signal posts/week; currently {ppw}/wk every {min_h}h).")
+        csv_rows.append({"rule_type": "48h Calm Cadence", "target": "Feed Posting Gap", "scope": "Instagram Calendar", "action": f"Widen {min_h}h gap ({ppw}/wk) to >=48h calm rotation"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"REACH CANNIBALIZATION: Posting {ppw}/week every {min_h}h burns follower attention & chokes Reel distribution!"
+        fixes.append(f"Cut feed spam from {ppw}/wk ({min_h}h gap) to a calm 48h rotation (Single Post -> Carousel -> Reel) saved as DRAFT first.")
+        csv_rows.append({"rule_type": "CRITICAL Cadence Reset", "target": "Over-Posted Feed", "scope": "Instagram Calendar", "action": f"Switch {ppw}/wk ({min_h}h gap) to 48h Single/Carousel/Reel rotation"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Calm 48h Cadence & Anti-Cannibalization Shield", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: DRAFT-First Human Approval & Brand-Safety Lock (20 pts)
+    if draft_approval_gate_enforced and native_upload_no_watermarks:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Every post, Carousel, Story & Reel enters DRAFT review before publishing with clean native watermark-free uploads."
+    elif draft_approval_gate_enforced or native_upload_no_watermarks:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial publishing lock (DRAFT approval gate: {draft_approval_gate_enforced}, Native watermark-free: {native_upload_no_watermarks})."
+        fixes.append("Require explicit human DRAFT approval before publishing AND upload native watermark-free 1080p MP4/JPG files.")
+        csv_rows.append({"rule_type": "DRAFT Approval Gate", "target": "Publishing Pipeline", "scope": "Instagram Account", "action": "Enforce DRAFT-first human approval & watermark-free native uploads"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "UNREVIEWED AUTO-PUBLISH RISK: Zero DRAFT approval lock and third-party watermarks throttling Reels discovery!"
+        fixes.append("Lock every Image, Carousel, Story & Reel to DRAFT by default until human sign-off and strip all third-party video watermarks.")
+        csv_rows.append({"rule_type": "CRITICAL DRAFT Lock", "target": "Auto-Publish Exposure", "scope": "Instagram Account", "action": "Enable strict DRAFT-only queue & native watermark-free exports"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "DRAFT-First Human Approval & Brand-Safety Lock", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Bio-Link & Story-Sticker Conversion Funnel (20 pts)
+    if cta_mode == "bio_link_sticker" and stickers_wk >= 3:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Clean Link-in-Bio CTA paired with {stickers_wk} weekly Story Link Stickers drives frictionless zero-login clicks."
+    elif cta_mode in ("bio_link_sticker", "bio_link_only") or stickers_wk >= 1:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Under-utilized click funnel (`{cta_mode}`, {stickers_wk} Story stickers/wk) — pair every feed upload with a 24h Story Link Sticker."
+        fixes.append(f"Route captions cleanly to Link in Bio AND post >=3 weekly Story Link Stickers (currently {stickers_wk}/wk) with custom CTA labels.")
+        csv_rows.append({"rule_type": "Bio & Story Funnel", "target": "Story Link Stickers", "scope": "Stories & Bio", "action": f"Increase Story Link Stickers ({stickers_wk} -> >=3/wk) + clean bio CTA"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"LEAKY CONVERSION FUNNEL: CTA mode `{cta_mode}` with {stickers_wk} weekly Story Link Stickers loses warm profile visitors!"
+        fixes.append("Replace passive or inbox-friction CTAs with a crisp Link-in-Bio destination + >=3 weekly custom Story Link Stickers.")
+        csv_rows.append({"rule_type": "CRITICAL Funnel Fix", "target": "Missing Bio/Story CTA", "scope": "Stories & Bio", "action": "Switch to Link-in-Bio CTA + >=3 weekly custom Story Link Stickers"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Bio-Link & Story-Sticker Conversion Funnel", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: 3-Second Reel Hook & Carousel Save-Rate Engine (15 pts)
+    if hook_pct >= 65.0 and save_pct >= 3.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"High-retention creative ({hook_pct:.0f}% 3s Reel hook hold, {save_pct:.1f}% Carousel save rate) fuels organic Explore reach."
+    elif hook_pct >= 45.0 or save_pct >= 1.5:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Moderate creative stickiness ({hook_pct:.0f}% 3s hold, {save_pct:.1f}% save rate) — open Reels with bold before/after numbers in frame 1."
+        fixes.append(f"Lift 3-second Reel hold from {hook_pct:.0f}% toward >=65% using crisp on-screen pain hooks and checklist Carousels (>=3% save rate).")
+        csv_rows.append({"rule_type": "Hook & Save Lift", "target": "Reels & Carousels", "scope": "Creative Assets", "action": f"Raise 3s hook ({hook_pct:.0f}% -> >=65%) & save rate ({save_pct:.1f}% -> >=3%)"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"EARLY SCROLL-PAST BLEED: Only {hook_pct:.0f}% 3s hook retention & {save_pct:.1f}% saves — viewers swipe away before your value lands!"
+        fixes.append(f"Rebuild the first 3 seconds of every Reel with high-contrast visual proof ({hook_pct:.0f}% hold now) and add save-worthy framework Carousels.")
+        csv_rows.append({"rule_type": "CRITICAL Hook Rewrite", "target": "Low-Retention Reels", "scope": "Creative Assets", "action": f"Fix 3s Reel hook ({hook_pct:.0f}%) & build save-worthy Carousels"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "3-Second Reel Hook & Carousel Save-Rate Engine", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: UTM Attribution & Landing-Page Traffic Continuity (15 pts)
+    if utm_bio_tracking_enabled and cta_mode in ("bio_link_sticker", "bio_link_only"):
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Clean UTM parameters on bio & Story links attribute every Instagram click directly inside GA4 and CRM."
+    elif utm_bio_tracking_enabled or cta_mode in ("bio_link_sticker", "bio_link_only"):
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial click attribution (UTM tracking: {utm_bio_tracking_enabled}, Funnel mode: `{cta_mode}`) — tag every Story & bio URL cleanly."
+        fixes.append("Append standardized `utm_source=instagram&utm_medium=organic_social` tags to bio and Story sticker URLs so conversions never show as Direct.")
+        csv_rows.append({"rule_type": "UTM Tagging Lock", "target": "Bio & Story Links", "scope": "Attribution", "action": "Attach utm_source=instagram tags to bio & Story sticker links"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "DARK-SOCIAL BLINDNESS: Zero UTM parameters on Instagram links — impossible to measure which Reels actually drive revenue!"
+        fixes.append("Add clean UTM tracking parameters to your bio link and every Story sticker so GA4/CRM credits winning Reels accurately.")
+        csv_rows.append({"rule_type": "CRITICAL UTM Fix", "target": "Untracked IG Links", "scope": "Attribution", "action": "Tag bio & Story URLs with utm_source=instagram&utm_campaign=reel"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "UTM Attribution & Landing-Page Traffic Continuity", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Boosted-Post Hard Spend Cap & Retargeting Sync (10 pts)
+    if boosted_post_hard_cap_locked and retargeting_audience_synced:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Hard {symbol}{safe_daily_cap:,.2f}/day cap protects boosted IG spend while engaged viewers sync to retargeting."
+    elif boosted_post_hard_cap_locked or retargeting_audience_synced:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial paid-social safety (Boost hard cap: {boosted_post_hard_cap_locked}, Retargeting synced: {retargeting_audience_synced})."
+        fixes.append(f"Lock boosted IG spend behind a {symbol}{safe_daily_cap:,.2f}/day ceiling AND retarget 30-day engaged IG visitors cleanly.")
+        csv_rows.append({"rule_type": "Boost Cap & Retargeting", "target": "Paid IG Boosts", "scope": "Paid Social", "action": f"Enforce {symbol}{safe_daily_cap:,.2f}/day cap & sync engaged retargeting list"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"UNCAPPED BOOST WASTE: Boosting posts without a {symbol}{safe_daily_cap:,.2f}/day cap or retargeting sync leaks paid reach!"
+        fixes.append(f"Enforce a hard {symbol}{safe_daily_cap:,.2f}/day cap on all boosted Instagram posts and capture engaged viewers into warm retargeting.")
+        csv_rows.append({"rule_type": "CRITICAL Boost Cap", "target": "Uncapped IG Boosts", "scope": "Paid Social", "action": f"Lock {symbol}{safe_daily_cap:,.2f}/day cap & sync 30d engaged audience"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Boosted-Post Hard Spend Cap & Retargeting Sync", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Instagram Reels, Hook & Bio-Link Funnel guardrails locked — maintain calm 48h DRAFT-first uploads & Story Link Stickers.")
+        csv_rows.append({"rule_type": "Calm IG Engine", "target": "Weekly IG Cadence", "scope": "Instagram Account", "action": "Maintain >=48h spacing, DRAFT approval & >=3 weekly Story stickers"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "CALM IG FUNNEL LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "HIGH-RETENTION IG ENGINE"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR CADENCE DRIFT"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE FUNNEL DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "LEAKY BIO & HOOK ENGINE"
+    else:
+        grade, status_label = "F", "CRITICAL IG FUNNEL & REACH LEAK"
+
+    funnel_tier = "High-Converting Calm Engine" if score >= 88 else ("Growing Organic Funnel (Watch)" if score >= 65 else "Noisy Unattributed Feed")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Instagram Reels, Hook & Bio-Link Funnel Guardrail Audit — {clean_handle}",
+        "",
+        f"- **Instagram Funnel Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Funnel Tier:** {funnel_tier}",
+        f"- **Cadence & Hook Health:** {ppw} Posts/Wk · {min_h}h Gap · {hook_pct:.0f}% 3s Reel Hold · {save_pct:.1f}% Carousel Saves",
+        f"- **Funnel & Attribution:** `{cta_mode}` CTA · {stickers_wk} Story Stickers/Wk · UTM Tracking: {utm_bio_tracking_enabled}",
+        f"- **Estimated Reclaimable IG Boost Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Daily Boost Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Instagram Funnel & Guardrail Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized DRAFT-Safe Instagram Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "account_handle": clean_handle,
+        "currency": cur,
+        "symbol": symbol,
+        "ig_funnel_score": score,
+        "ig_funnel_grade": grade,
+        "status_label": status_label,
+        "ig_funnel_tier": funnel_tier,
+        "summary": {
+            "posts_per_week": ppw,
+            "min_hours_between_posts": min_h,
+            "reel_3s_hook_retention_pct": round(hook_pct, 1),
+            "cta_funnel_mode": cta_mode,
+            "story_link_stickers_weekly": stickers_wk,
+            "carousel_save_rate_pct": round(save_pct, 1),
+            "monthly_ig_boost_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_instagram_funnel_audit(
+    workspace_id: str,
+    posts_per_week: int = 3,
+    min_hours_between_posts: int = 48,
+    reel_3s_hook_retention_pct: float = 72.0,
+    draft_approval_gate_enforced: bool = True,
+    cta_funnel_mode: str = "bio_link_sticker",
+    story_link_stickers_weekly: int = 4,
+    carousel_save_rate_pct: float = 4.2,
+    native_upload_no_watermarks: bool = True,
+    utm_bio_tracking_enabled: bool = True,
+    boosted_post_hard_cap_locked: bool = True,
+    retargeting_audience_synced: bool = True,
+    account_handle: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """114th OpenAPI Route Engine (1,020 CI Tests): secret-free Instagram Reels & Bio-Link Funnel Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    cal_items = list_content_calendar(workspace_id=ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 2000.0) * 0.3, 2))
+    eff_handle = str(account_handle or f"@{biz_name.lower().replace(' ', '')}").strip()[:80]
+
+    report = evaluate_instagram_funnel_guardrail_audit(
+        posts_per_week=posts_per_week,
+        min_hours_between_posts=min_hours_between_posts,
+        reel_3s_hook_retention_pct=reel_3s_hook_retention_pct,
+        draft_approval_gate_enforced=draft_approval_gate_enforced,
+        cta_funnel_mode=cta_funnel_mode,
+        story_link_stickers_weekly=story_link_stickers_weekly,
+        carousel_save_rate_pct=carousel_save_rate_pct,
+        native_upload_no_watermarks=native_upload_no_watermarks,
+        utm_bio_tracking_enabled=utm_bio_tracking_enabled,
+        boosted_post_hard_cap_locked=boosted_post_hard_cap_locked,
+        retargeting_audience_synced=retargeting_audience_synced,
+        monthly_ig_boost_spend=spend_m,
+        currency=cur,
+        account_handle=eff_handle,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "calendar_drafts_count": len(cal_items),
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

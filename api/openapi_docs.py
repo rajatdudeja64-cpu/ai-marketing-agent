@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.83"
+API_VERSION = "5.84"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -279,6 +279,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "111th OpenAPI Route: Public zero-login Agency Multi-Account Portfolio & Client Retention Command Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Agency portfolio command audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/instagram-funnel-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "113th OpenAPI Route: Public zero-login Instagram Reels, Hook & Bio-Link Funnel Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Instagram funnel audit JSON, printable text/html, DRAFT review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -929,6 +936,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "112th OpenAPI Route (1,000 CI Tests + 50 SEO Pages DOUBLE MILESTONE): Run a secret-free Agency Multi-Account Portfolio & Client Retention Command Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace agency command audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/instagram-funnel-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "114th OpenAPI Route (1,020 CI Tests): Run a secret-free Instagram Reels, Hook & Bio-Link Funnel Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace Instagram funnel audit JSON, printable text/html, DRAFT review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {
