@@ -98,6 +98,7 @@ from database.db import (
     evaluate_google_ads_quality_score,
     evaluate_google_ads_rsa_experiment_audit,
     evaluate_google_ads_schedule_geo,
+    evaluate_google_ads_seasonality_surge_audit,
     evaluate_google_ads_shopping_feed,
     evaluate_google_ads_youtube_guard,
     evaluate_public_launch_readiness,
@@ -151,6 +152,7 @@ from database.db import (
     run_workspace_rsa_experiment_audit,
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
+    run_workspace_seasonality_surge_audit,
     run_workspace_shopping_feed_audit,
     run_workspace_youtube_guard_audit,
     save_workspace_strategy_template,
@@ -228,6 +230,8 @@ from utils.exports import (
     build_local_call_audit_html,
     build_rsa_experiment_audit_csv,
     build_rsa_experiment_audit_html,
+    build_seasonality_surge_audit_csv,
+    build_seasonality_surge_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1003,6 +1007,44 @@ class WorkspaceRsaExperimentAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicSeasonalitySurgeAuditRequest(BaseModel):
+    promo_window_type: str = Field(default="short_1_to_7d", max_length=24)
+    seasonality_adjustment_configured: bool = Field(default=False)
+    expected_cvr_lift_pct: float = Field(default=45.0, ge=0.0, le=200.0)
+    daily_budget_hike_pct: float = Field(default=120.0, ge=0.0, le=500.0)
+    gradual_ramp_days_before: int = Field(default=0, ge=0, le=60)
+    hard_max_cpc_or_roas_floor: bool = Field(default=False)
+    post_event_rollback_scheduled: bool = Field(default=False)
+    promo_extensions_and_countdowns_ready: bool = Field(default=False)
+    inventory_and_lp_promo_verified: bool = Field(default=False)
+    inventory_buffer_days: int = Field(default=2, ge=0, le=365)
+    anomaly_hourly_spend_alert_enabled: bool = Field(default=False)
+    emergency_stop_tested: bool = Field(default=False)
+    peak_daily_budget: float = Field(default=650.0, gt=0.0, le=10000000.0)
+    monthly_ad_spend: float = Field(default=6000.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="BFCM Uncapped Surge", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceSeasonalitySurgeAuditRequest(BaseModel):
+    promo_window_type: str = Field(default="short_1_to_7d", max_length=24)
+    seasonality_adjustment_configured: bool = Field(default=True)
+    expected_cvr_lift_pct: float = Field(default=35.0, ge=0.0, le=200.0)
+    daily_budget_hike_pct: float = Field(default=20.0, ge=0.0, le=500.0)
+    gradual_ramp_days_before: int = Field(default=10, ge=0, le=60)
+    hard_max_cpc_or_roas_floor: bool = Field(default=True)
+    post_event_rollback_scheduled: bool = Field(default=True)
+    promo_extensions_and_countdowns_ready: bool = Field(default=True)
+    inventory_and_lp_promo_verified: bool = Field(default=True)
+    inventory_buffer_days: int = Field(default=28, ge=0, le=365)
+    anomaly_hourly_spend_alert_enabled: bool = Field(default=True)
+    emergency_stop_tested: bool = Field(default=True)
+    peak_daily_budget: float | None = Field(default=None, gt=0.0, le=10000000.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1450,6 +1492,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "device_speed_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/device-speed-audit.html",
                 "local_call_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/local-call-audit.html",
                 "rsa_experiment_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html",
+                "seasonality_surge_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -4346,6 +4389,145 @@ async def workspace_rsa_experiment_audit_post(request: Request) -> Response:
     )
 
 
+async def public_seasonality_surge_auditor_post(request: Request) -> Response:
+    """109th OpenAPI Route: Public CORS-enabled zero-login Google Ads Seasonality & Peak-Day Budget Surge Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicSeasonalitySurgeAuditRequest(**body)
+        report = evaluate_google_ads_seasonality_surge_audit(
+            promo_window_type=req.promo_window_type,
+            seasonality_adjustment_configured=req.seasonality_adjustment_configured,
+            expected_cvr_lift_pct=req.expected_cvr_lift_pct,
+            daily_budget_hike_pct=req.daily_budget_hike_pct,
+            gradual_ramp_days_before=req.gradual_ramp_days_before,
+            hard_max_cpc_or_roas_floor=req.hard_max_cpc_or_roas_floor,
+            post_event_rollback_scheduled=req.post_event_rollback_scheduled,
+            promo_extensions_and_countdowns_ready=req.promo_extensions_and_countdowns_ready,
+            inventory_and_lp_promo_verified=req.inventory_and_lp_promo_verified,
+            inventory_buffer_days=req.inventory_buffer_days,
+            anomaly_hourly_spend_alert_enabled=req.anomaly_hourly_spend_alert_enabled,
+            emergency_stop_tested=req.emergency_stop_tested,
+            peak_daily_budget=req.peak_daily_budget,
+            monthly_ad_spend=req.monthly_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_seasonality_surge_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_seasonality_surge_audit_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "seasonality-surge")
+    filename = f"{slug}-seasonality-surge-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-seasonality-surge-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "seasonality_surge_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_seasonality_surge_audit_post(request: Request) -> Response:
+    """110th OpenAPI Route (980 CI Tests): secret-free Google Ads Seasonality & Peak-Day Budget Surge Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceSeasonalitySurgeAuditRequest(**body)
+        report = run_workspace_seasonality_surge_audit(
+            workspace_id=wid,
+            promo_window_type=req.promo_window_type,
+            seasonality_adjustment_configured=req.seasonality_adjustment_configured,
+            expected_cvr_lift_pct=req.expected_cvr_lift_pct,
+            daily_budget_hike_pct=req.daily_budget_hike_pct,
+            gradual_ramp_days_before=req.gradual_ramp_days_before,
+            hard_max_cpc_or_roas_floor=req.hard_max_cpc_or_roas_floor,
+            post_event_rollback_scheduled=req.post_event_rollback_scheduled,
+            promo_extensions_and_countdowns_ready=req.promo_extensions_and_countdowns_ready,
+            inventory_and_lp_promo_verified=req.inventory_and_lp_promo_verified,
+            inventory_buffer_days=req.inventory_buffer_days,
+            anomaly_hourly_spend_alert_enabled=req.anomaly_hourly_spend_alert_enabled,
+            emergency_stop_tested=req.emergency_stop_tested,
+            peak_daily_budget=req.peak_daily_budget,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_seasonality_surge_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_seasonality_surge_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-seasonality-surge-audit.html"
+    log_activity(
+        "WORKSPACE_SEASONALITY_SURGE_AUDIT",
+        {
+            "workspace_id": wid,
+            "seasonality_score": report["seasonality_score"],
+            "seasonality_grade": report["seasonality_grade"],
+            "surge_readiness_tier": report["surge_readiness_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-seasonality-surge-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "seasonality_surge_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -6508,6 +6690,7 @@ routes = [
     Route("/tools/device-speed-auditor", public_device_speed_auditor_post, methods=["POST"]),
     Route("/tools/local-call-auditor", public_local_call_auditor_post, methods=["POST"]),
     Route("/tools/rsa-experiment-auditor", public_rsa_experiment_auditor_post, methods=["POST"]),
+    Route("/tools/seasonality-surge-auditor", public_seasonality_surge_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -6591,6 +6774,7 @@ routes = [
     Route("/workspaces/{workspace_id}/device-speed-audit", workspace_device_speed_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/local-call-audit", workspace_local_call_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/rsa-experiment-audit", workspace_rsa_experiment_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/seasonality-surge-audit", workspace_seasonality_surge_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

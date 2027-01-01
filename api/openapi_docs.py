@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.81"
+API_VERSION = "5.82"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -265,6 +265,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "107th OpenAPI Route: Public zero-login Google Ads RSA Ad Fatigue & A/B Experiment Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "RSA fatigue & A/B experiment audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/seasonality-surge-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "109th OpenAPI Route: Public zero-login Google Ads Seasonality & Peak-Day Budget Surge Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Seasonality & peak-day surge audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -899,6 +906,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "108th OpenAPI Route (960 CI Tests): Run a secret-free Google Ads RSA Ad Fatigue & A/B Experiment Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace RSA fatigue & A/B experiment audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/seasonality-surge-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "110th OpenAPI Route (980 CI Tests): Run a secret-free Google Ads Seasonality & Peak-Day Budget Surge Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace seasonality surge audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

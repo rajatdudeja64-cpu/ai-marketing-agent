@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 48,
+            "seo_pages_count": 49,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 960,
+            "automated_ci_tests_count": 980,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -12135,6 +12135,309 @@ def run_workspace_rsa_experiment_audit(
         excessive_caps_or_policy_risk=excessive_caps_or_policy_risk,
         low_rated_assets_replaced_monthly=low_rated_assets_replaced_monthly,
         active_rsas_per_ad_group=active_rsas_per_ad_group,
+        monthly_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_PROMO_WINDOWS: tuple[str, ...] = ("short_1_to_7d", "medium_8_to_14d", "long_15_plus_d", "none")
+
+
+def evaluate_google_ads_seasonality_surge_audit(
+    promo_window_type: str = "short_1_to_7d",
+    seasonality_adjustment_configured: bool = False,
+    expected_cvr_lift_pct: float = 45.0,
+    daily_budget_hike_pct: float = 120.0,
+    gradual_ramp_days_before: int = 0,
+    hard_max_cpc_or_roas_floor: bool = False,
+    post_event_rollback_scheduled: bool = False,
+    promo_extensions_and_countdowns_ready: bool = False,
+    inventory_and_lp_promo_verified: bool = False,
+    inventory_buffer_days: int = 2,
+    anomaly_hourly_spend_alert_enabled: bool = False,
+    emergency_stop_tested: bool = False,
+    peak_daily_budget: float = 650.0,
+    monthly_ad_spend: float = 6000.0,
+    currency: str = "USD",
+    campaign_name: str = "BFCM Uncapped Surge",
+) -> dict:
+    """Deterministic Google Ads Seasonality & Peak-Day Budget Surge Guardrail Auditor (Stage 5.82 — 980 CI Tests)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    win = str(promo_window_type or "short_1_to_7d").strip().lower()
+    if win not in SUPPORTED_PROMO_WINDOWS:
+        win = "short_1_to_7d"
+
+    cvr_lift = max(0.0, min(200.0, float(expected_cvr_lift_pct or 0.0)))
+    hike_pct = max(0.0, min(500.0, float(daily_budget_hike_pct or 0.0)))
+    ramp_days = max(0, min(60, int(gradual_ramp_days_before or 0)))
+    inv_days = max(0, min(365, int(inventory_buffer_days or 0)))
+    spend_m = max(100.0, float(monthly_ad_spend or 6000.0))
+    peak_daily = max(10.0, float(peak_daily_budget or 650.0))
+    clean_camp = str(campaign_name or "Peak Seasonality Campaign").strip()[:120] or "Peak Seasonality Campaign"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    worst_case_2x_day = round(peak_daily * 2.0, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Smart Bidding Seasonality Adjustment Scope (20 pts)
+    if (win == "short_1_to_7d" and seasonality_adjustment_configured and cvr_lift >= 15.0) or (
+        win in ("long_15_plus_d", "none") and not seasonality_adjustment_configured
+    ):
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Seasonality adjustment cleanly matched to `{win}` window (+{cvr_lift:.0f}% CVR shift) so Smart Bidding avoids post-promo overbidding."
+    elif win == "medium_8_to_14d" or (win == "short_1_to_7d" and seasonality_adjustment_configured):
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Borderline seasonality scope (`{win}`, adjustment: {seasonality_adjustment_configured}, +{cvr_lift:.0f}% CVR) — keep adjustments strictly 1–7 days."
+        fixes.append(f"Limit Google Ads Seasonality Adjustments to crisp 1–7 day flash windows with >=15% CVR lift (currently `{win}`).")
+        csv_rows.append({"rule_type": "Seasonality Scope", "target": "Smart Bidding Adjustment", "scope": "Account / Campaign", "action": f"Tighten `{win}` adjustment window strictly to peak promo days"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"SEASONALITY MISMATCH: `{win}` event (+{cvr_lift:.0f}% CVR) with adjustment={seasonality_adjustment_configured} — Smart Bidding will underbid peak or bleed post-sale!"
+        fixes.append(f"Configure a time-boxed PAUSED Seasonality Adjustment for short 1–7d sales (or remove adjustments on 15+ day promos so Smart Bidding learns naturally).")
+        csv_rows.append({"rule_type": "CRITICAL Seasonality Fix", "target": "Smart Bidding Lag", "scope": "Account / Campaign", "action": f"Fix `{win}` seasonality adjustment (expected +{cvr_lift:.0f}% CVR)"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Smart Bidding Seasonality Adjustment Scope", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Budget Ramp Velocity & Learning-Phase Shield (20 pts)
+    if hike_pct <= 25.0 and ramp_days >= 7:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Controlled +{hike_pct:.0f}% step ramp started {ramp_days}d before peak — preserves Smart Bidding learning stability."
+    elif hike_pct <= 50.0 and ramp_days >= 3:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Aggressive +{hike_pct:.0f}% hike with only {ramp_days}d ramp lead — split into <=20% steps 7–14 days pre-peak."
+        fixes.append(f"Step budget increases by <=20–25% every 3–4 days starting >=7d before peak (currently +{hike_pct:.0f}% over {ramp_days}d).")
+        csv_rows.append({"rule_type": "Gradual Budget Ramp", "target": "Daily Budget Schedule", "scope": "Campaign", "action": f"Smooth +{hike_pct:.0f}% surge into <=25% steps (>=7d pre-peak)"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"LEARNING-PHASE SHOCK: Sudden +{hike_pct:.0f}% budget spike ({ramp_days}d lead) resets Smart Bidding & inflates peak CPAs!"
+        fixes.append(f"Eliminate overnight +{hike_pct:.0f}% budget shocks: schedule stepped <=25% ramps starting 7–14 days prior under PAUSED review.")
+        csv_rows.append({"rule_type": "CRITICAL Ramp Guard", "target": "Sudden Budget Shock", "scope": "Campaign", "action": f"Replace +{hike_pct:.0f}% overnight jump ({ramp_days}d lead) with 7d+ stepped ramp"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Budget Ramp Velocity & Learning-Phase Shield", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Peak CPC Ceiling & 2x Overdelivery Cap Lock (20 pts)
+    if hard_max_cpc_or_roas_floor and peak_daily <= safe_daily_cap * 1.6:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Hard CPC/ROAS floor locked with {symbol}{peak_daily:,.0f}/day peak cap (2x worst-case {symbol}{worst_case_2x_day:,.0f}/day stays margin-safe)."
+    elif hard_max_cpc_or_roas_floor or peak_daily <= safe_daily_cap * 2.2:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Elevated peak exposure ({symbol}{peak_daily:,.0f}/day, 2x overdelivery up to {symbol}{worst_case_2x_day:,.0f}/day; CPC/ROAS floor: {hard_max_cpc_or_roas_floor})."
+        fixes.append(f"Lock a portfolio max-CPC cap or hard tROAS floor and keep peak daily cap <=1.6x baseline ({symbol}{safe_daily_cap * 1.6:,.0f}/day).")
+        csv_rows.append({"rule_type": "2x Overdelivery Lock", "target": "Peak Daily Budget & Max CPC", "scope": "Campaign / Portfolio", "action": f"Enforce max-CPC/tROAS floor & cap peak daily <=1.6x ({symbol}{safe_daily_cap * 1.6:,.0f})"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"UNCAPPED 2X SURGE EXPOSURE: {symbol}{peak_daily:,.0f}/day (up to {symbol}{worst_case_2x_day:,.0f} on a 2x Google day!) with zero CPC/ROAS floor!"
+        fixes.append(f"Cap peak daily budget immediately and attach a Portfolio Max-CPC ceiling / tROAS floor before Google's 2x overdelivery hits {symbol}{worst_case_2x_day:,.0f}/day.")
+        csv_rows.append({"rule_type": "CRITICAL Overdelivery Cap", "target": "Uncapped Peak Budget", "scope": "Campaign / Portfolio", "action": f"Attach max-CPC/tROAS floor & cut 2x exposure ({symbol}{worst_case_2x_day:,.0f}/day)"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Peak CPC Ceiling & 2x Overdelivery Cap Lock", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: Post-Event Auto-Rollback & Promo Asset Staging (15 pts)
+    if post_event_rollback_scheduled and promo_extensions_and_countdowns_ready:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Automated Day+1 budget/bid rollback scheduled and Promotion Assets + RSA countdowns pre-staged cleanly."
+    elif post_event_rollback_scheduled or promo_extensions_and_countdowns_ready:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial peak automation (Day+1 rollback: {post_event_rollback_scheduled}, Promo assets staged: {promo_extensions_and_countdowns_ready})."
+        fixes.append("Schedule an automated Day+1 budget rollback rule AND pre-upload PAUSED Promotion Extensions + RSA countdowns 48h early for ad approval.")
+        csv_rows.append({"rule_type": "Rollback & Promo Assets", "target": "Automated Rules + Extensions", "scope": "Campaign", "action": "Schedule Day+1 budget rollback & stage PAUSED Promo Assets 48h early"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "HANGOVER SPEND RISK: Zero Day+1 budget rollback rule and no Promotion/Countdown assets staged — burning surge budgets after the sale ends!"
+        fixes.append("Create a Day+1 automated budget revert rule back to baseline AND stage PAUSED Promotion Extensions + countdown RSAs at least 48h before launch.")
+        csv_rows.append({"rule_type": "CRITICAL Hangover Lock", "target": "Missing Rollback Rule", "scope": "Campaign", "action": "Add automated Day+1 budget revert & PAUSED Promotion Extensions"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Post-Event Auto-Rollback & Promo Asset Staging", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Inventory Stockout & Promo Landing-Page Readiness (15 pts)
+    if inventory_and_lp_promo_verified and inv_days >= 14:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Checkout promo codes verified live with {inv_days}d inventory buffer — zero peak CPC waste on out-of-stock pages."
+    elif inventory_and_lp_promo_verified or inv_days >= 7:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Thin peak fulfillment margin (LP/promo verified: {inventory_and_lp_promo_verified}, {inv_days}d stock buffer) — pause low-stock SKUs automatically."
+        fixes.append(f"Verify promo codes on mobile checkout and build >=14d stock buffer (currently {inv_days}d) with out-of-stock pause rules.")
+        csv_rows.append({"rule_type": "Stockout & LP Shield", "target": "Promo Landing Pages / SKUs", "scope": "Ad Groups / Feed", "action": f"Verify mobile promo checkout & guard {inv_days}d stock buffer"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"STOCKOUT & BROKEN PROMO RISK: Only {inv_days}d stock buffer and unverified promo checkout — paying peak CPCs for bounced carts!"
+        fixes.append(f"Test every discount code & mobile checkout page before scaling and pause SKUs with <14d peak stock (currently {inv_days}d).")
+        csv_rows.append({"rule_type": "CRITICAL Stockout Guard", "target": "Low-Stock / Unverified LP", "scope": "Ad Groups / Feed", "action": f"Pause <14d stock SKUs (now {inv_days}d) & QA promo checkout"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Inventory Stockout & Promo Landing-Page Readiness", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Hourly Surge Anomaly Alert & 1-Click Kill Switch (10 pts)
+    if anomaly_hourly_spend_alert_enabled and emergency_stop_tested:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Hourly spend-velocity alerts armed and 1-click Emergency Stop verified before peak traffic hits."
+    elif anomaly_hourly_spend_alert_enabled or emergency_stop_tested:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial real-time kill-switch coverage (Hourly alert: {anomaly_hourly_spend_alert_enabled}, Emergency Stop tested: {emergency_stop_tested})."
+        fixes.append("Enable hourly spend/CPC spike webhook alerts AND dry-run the 1-click Emergency Stop kill switch before peak day.")
+        csv_rows.append({"rule_type": "Real-Time Kill Switch", "target": "Hourly Spend Alerts", "scope": "Account", "action": "Arm hourly surge alerts & verify 1-click Emergency Stop"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "BLIND PEAK MONITORING: Zero hourly anomaly alerts and untested Emergency Stop — runaway CPCs will burn all day unnoticed!"
+        fixes.append("Activate hourly spend-spike Slack/email alerts and verify your 1-click Emergency Stop kill switch before turning peak budgets on.")
+        csv_rows.append({"rule_type": "CRITICAL Kill Switch", "target": "Blind Surge Monitoring", "scope": "Account", "action": "Enable hourly spend anomaly alerts & test Emergency Stop"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Hourly Surge Anomaly Alert & 1-Click Kill Switch", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Seasonality & Peak-Day Budget Surge guardrails locked — keep Day+1 auto-rollback armed and review hourly pacing under PAUSED-first safety.")
+        csv_rows.append({"rule_type": "Peak Surge Readiness", "target": "Seasonality Calendar", "scope": "Account", "action": "Maintain stepped <=25% ramps, max-CPC floor & Day+1 auto-rollback"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "PEAK SURGE SHIELD LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "DISCIPLINED PEAK RAMP"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR SURGE EXPOSURE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE SURGE DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH OVERDELIVERY RISK"
+    else:
+        grade, status_label = "F", "CRITICAL SURGE OVERSPEND RISK"
+
+    surge_tier = "Peak-Ready Surge Shield" if score >= 88 else ("Peak Pacing Drift (Watch)" if score >= 65 else "Uncapped Surge Blowup")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Seasonality & Peak-Day Budget Surge Guardrail Audit — {clean_camp}",
+        "",
+        f"- **Peak Surge Readiness Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Surge Tier:** {surge_tier}",
+        f"- **Promo Window & CVR Shift:** `{win}` · +{cvr_lift:.0f}% Expected CVR · +{hike_pct:.0f}% Budget Hike ({ramp_days}d Ramp Lead)",
+        f"- **Peak Cap & 2x Overdelivery Ceiling:** {symbol}{peak_daily:,.2f}/day (Worst-Case 2x Day: {symbol}{worst_case_2x_day:,.2f})",
+        f"- **Estimated Reclaimable Ad Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Baseline Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Seasonality & Peak-Day Surge Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Surge Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "seasonality_score": score,
+        "seasonality_grade": grade,
+        "status_label": status_label,
+        "surge_readiness_tier": surge_tier,
+        "summary": {
+            "promo_window_type": win,
+            "expected_cvr_lift_pct": round(cvr_lift, 1),
+            "daily_budget_hike_pct": round(hike_pct, 1),
+            "gradual_ramp_days_before": ramp_days,
+            "inventory_buffer_days": inv_days,
+            "peak_daily_budget": round(peak_daily, 2),
+            "worst_case_2x_day_spend": worst_case_2x_day,
+            "monthly_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_seasonality_surge_audit(
+    workspace_id: str,
+    promo_window_type: str = "short_1_to_7d",
+    seasonality_adjustment_configured: bool = True,
+    expected_cvr_lift_pct: float = 35.0,
+    daily_budget_hike_pct: float = 20.0,
+    gradual_ramp_days_before: int = 10,
+    hard_max_cpc_or_roas_floor: bool = True,
+    post_event_rollback_scheduled: bool = True,
+    promo_extensions_and_countdowns_ready: bool = True,
+    inventory_and_lp_promo_verified: bool = True,
+    inventory_buffer_days: int = 28,
+    anomaly_hourly_spend_alert_enabled: bool = True,
+    emergency_stop_tested: bool = True,
+    peak_daily_budget: float | None = None,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """110th OpenAPI Route Engine: secret-free Seasonality & Peak-Day Budget Surge Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3000.0))
+    eff_peak_daily = round((spend_m / 30.4) * 1.4, 2) if peak_daily_budget is None else max(10.0, float(peak_daily_budget))
+    eff_camp = str(campaign_name or f"{biz_name} - Peak Seasonality Guard").strip()[:120]
+
+    report = evaluate_google_ads_seasonality_surge_audit(
+        promo_window_type=promo_window_type,
+        seasonality_adjustment_configured=seasonality_adjustment_configured,
+        expected_cvr_lift_pct=expected_cvr_lift_pct,
+        daily_budget_hike_pct=daily_budget_hike_pct,
+        gradual_ramp_days_before=gradual_ramp_days_before,
+        hard_max_cpc_or_roas_floor=hard_max_cpc_or_roas_floor,
+        post_event_rollback_scheduled=post_event_rollback_scheduled,
+        promo_extensions_and_countdowns_ready=promo_extensions_and_countdowns_ready,
+        inventory_and_lp_promo_verified=inventory_and_lp_promo_verified,
+        inventory_buffer_days=inventory_buffer_days,
+        anomaly_hourly_spend_alert_enabled=anomaly_hourly_spend_alert_enabled,
+        emergency_stop_tested=emergency_stop_tested,
+        peak_daily_budget=eff_peak_daily,
         monthly_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,

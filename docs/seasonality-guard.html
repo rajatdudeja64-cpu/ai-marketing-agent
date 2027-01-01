@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Seasonality &amp; Peak-Day Budget Surge Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop Black Friday, Diwali, and flash-sale Google Ads campaigns from resetting Smart Bidding or blowing 2x daily overdelivery caps. Audit seasonality adjustments, gradual budget ramps, max-CPC ceilings, Day+1 rollback rules, stockout buffers, and hourly surge kill switches free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html" />
+  <meta property="og:title" content="Google Ads Seasonality &amp; Peak-Day Budget Surge Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit seasonality adjustments, stepped budget ramps, 2x overdelivery caps, Day+1 rollbacks, and stockout guards free in 30 seconds — zero login required." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Seasonality & Peak-Day Budget Surge Guardrail Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html",
+        "description": "Free zero-login Google Ads Seasonality and Peak-Day Budget Surge auditor scoring Smart Bidding seasonality scope, stepped budget ramps, 2x daily overdelivery ceilings, Day+1 auto-rollback rules, inventory stockout shields, and hourly surge kill switches with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When should you use Google Ads Seasonality Adjustments?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use Google Ads Seasonality Adjustments only for short 1 to 7 day promotions where you expect a sharp conversion-rate shift of 15% to 30% or more. For longer 15+ day seasonal trends, Smart Bidding adapts automatically."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much can Google Ads overspend a peak-day daily budget?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Ads can spend up to 2x your daily budget on a single high-traffic peak day. Always ramp budgets in 20% to 25% steps 7 to 14 days early, lock a portfolio max-CPC or tROAS floor, and schedule an automated Day+1 rollback."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ss-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .ss-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ss-field input, .ss-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .ss-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .ss-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .ss-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ss-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ss-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ss-banner.ss-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ss-banner.ss-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ss-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .ss-table th, .ss-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ss-table th { color:#94a3b8; background:#091120; }
+    .ss-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .ss-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .ss-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="seasonality-guard.html" class="active">Seasonality Surge</a>
+        <a href="rsa-experiment-audit.html">RSA Fatigue &amp; A/B</a>
+        <a href="local-call-audit.html">Local &amp; Call Ads</a>
+        <a href="device-speed-audit.html">Mobile &amp; Speed CRO</a>
+        <a href="auction-insights.html">Auction Insights</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">49th Free SEO Page · 980 CI Tests · 110 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Seasonality &amp; Peak-Day Budget Surge Auditor</h1>
+      <p class="hero-sub">
+        Stop Black Friday, holiday spikes, and flash-sale budgets from triggering <strong>Smart Bidding learning resets</strong> or
+        <strong>2x daily overdelivery blowups</strong>. Audit <strong>seasonality adjustment scope</strong>, <strong>stepped ramp velocity</strong>,
+        <strong>max-CPC ceilings</strong>, <strong>Day+1 auto-rollback rules</strong>, and <strong>stockout buffers</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Seasonality surge presets">
+        <button type="button" class="ss-preset-btn active" data-ss-preset="uncapped_surge_us">Preset: BFCM Uncapped Surge (USD)</button>
+        <button type="button" class="ss-preset-btn" data-ss-preset="uk_holiday_watch">Preset: UK Holiday Watch (GBP)</button>
+        <button type="button" class="ss-preset-btn" data-ss-preset="locked_peak_in">Preset: Festive Surge Shield (A+ · INR)</button>
+      </div>
+
+      <div class="ss-grid">
+        <div class="ss-field">
+          <label for="ssCampaign">Campaign Name</label>
+          <input id="ssCampaign" type="text" value="BFCM Uncapped Surge" maxlength="120" />
+        </div>
+        <div class="ss-field">
+          <label for="ssAgency">Agency / Prepared By</label>
+          <input id="ssAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ss-field">
+          <label for="ssCurrency">Currency</label>
+          <select id="ssCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ss-field">
+          <label for="ssSpend">Baseline Monthly Ad Spend</label>
+          <input id="ssSpend" type="number" min="100" step="100" value="6000" />
+        </div>
+        <div class="ss-field">
+          <label for="ssPeakDaily">Peak Daily Budget Cap</label>
+          <input id="ssPeakDaily" type="number" min="10" step="10" value="650" />
+        </div>
+        <div class="ss-field">
+          <label for="ssWindow">Promo Window Length</label>
+          <select id="ssWindow">
+            <option value="short_1_to_7d">Short Flash Sale (1–7 Days)</option>
+            <option value="medium_8_to_14d">Medium Promo (8–14 Days)</option>
+            <option value="long_15_plus_d">Long Season (15+ Days)</option>
+            <option value="none">No Promo Event (Evergreen)</option>
+          </select>
+        </div>
+        <div class="ss-field">
+          <label for="ssCvrLift">Expected Peak CVR Lift (%)</label>
+          <input id="ssCvrLift" type="number" min="0" max="200" step="5" value="45" />
+        </div>
+        <div class="ss-field">
+          <label for="ssHikePct">Daily Budget Hike Step (%)</label>
+          <input id="ssHikePct" type="number" min="0" max="500" step="5" value="120" />
+        </div>
+        <div class="ss-field">
+          <label for="ssRampDays">Gradual Ramp Lead (Days)</label>
+          <input id="ssRampDays" type="number" min="0" max="60" step="1" value="0" />
+        </div>
+        <div class="ss-field">
+          <label for="ssInvDays">Inventory Buffer (Days)</label>
+          <input id="ssInvDays" type="number" min="0" max="365" step="1" value="2" />
+        </div>
+      </div>
+
+      <div class="ss-checks">
+        <label><input id="ssAdj" type="checkbox" /> Google Ads Seasonality Adjustment Set</label>
+        <label><input id="ssFloor" type="checkbox" /> Portfolio Max-CPC Cap or tROAS Floor Locked</label>
+        <label><input id="ssRollback" type="checkbox" /> Automated Day+1 Budget Rollback Scheduled</label>
+        <label><input id="ssPromoAssets" type="checkbox" /> Promotion Extensions &amp; Countdowns Pre-Staged</label>
+        <label><input id="ssInvLp" type="checkbox" /> Promo Codes &amp; Mobile Checkout Verified Live</label>
+        <label><input id="ssHourlyAlert" type="checkbox" /> Hourly Spend-Spike Webhook Alert Armed</label>
+        <label><input id="ssKillSwitch" type="checkbox" /> 1-Click Emergency Stop Dry-Run Tested</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="ssRunBtn">Run 6-Pillar Seasonality Surge Audit</button>
+        <button type="button" class="btn-outline" id="ssCsvBtn">Download PAUSED Guardrails CSV</button>
+        <button type="button" class="btn-outline" id="ssPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="ssCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="ssApiVerifyBtn">Verify via Live 110-Route REST API</button>
+      </div>
+      <div id="ssStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="ssResultsCard">
+      <div id="ssBanner" class="ss-banner">
+        <div>
+          <strong id="ssGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL SURGE OVERSPEND RISK</strong>
+          <div id="ssSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Surge Guardrails Locked</div>
+        </div>
+        <div id="ssTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Surge Tier: Uncapped Surge Blowup</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Worst-Case 2x Peak Day</span><strong id="ssKpi2x" class="roi-cyan">$1,300/day</strong></div>
+        <div class="roi-stat"><span>Monthly Reclaimable Spend</span><strong id="ssKpiWaste" class="roi-green">$3,480/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="ssKpiAnnual" class="roi-cyan">$41,760/yr</strong></div>
+        <div class="roi-stat"><span>Baseline 30.4x Daily Cap</span><strong id="ssKpiCap" class="roi-green">$197.37/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Seasonality &amp; Peak-Day Surge Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="ss-table">
+          <thead><tr><th>Surge Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="ssPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Surge Fixes</h2>
+      <ul id="ssFixesList" class="ss-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="ssMdBox" class="ss-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Lock Peak-Day Spend Caps Across 110 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs 7 specialized AI marketing agents with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 49 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="rsa-experiment-audit.html" class="btn-outline">Audit RSA Fatigue &amp; A/B</a>
+        <a href="account-health.html" class="btn-outline">Run 100-Pt Account Health</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 110 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SS_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const SS_PRESETS = {
+      uncapped_surge_us: {
+        campaign_name: "BFCM Uncapped Surge",
+        currency: "USD",
+        monthly_ad_spend: 6000,
+        peak_daily_budget: 650,
+        promo_window_type: "short_1_to_7d",
+        seasonality_adjustment_configured: false,
+        expected_cvr_lift_pct: 45,
+        daily_budget_hike_pct: 120,
+        gradual_ramp_days_before: 0,
+        hard_max_cpc_or_roas_floor: false,
+        post_event_rollback_scheduled: false,
+        promo_extensions_and_countdowns_ready: false,
+        inventory_and_lp_promo_verified: false,
+        inventory_buffer_days: 2,
+        anomaly_hourly_spend_alert_enabled: false,
+        emergency_stop_tested: false
+      },
+      uk_holiday_watch: {
+        campaign_name: "LondonRetail Holiday Ramp",
+        currency: "GBP",
+        monthly_ad_spend: 4560,
+        peak_daily_budget: 280,
+        promo_window_type: "medium_8_to_14d",
+        seasonality_adjustment_configured: true,
+        expected_cvr_lift_pct: 25,
+        daily_budget_hike_pct: 40,
+        gradual_ramp_days_before: 4,
+        hard_max_cpc_or_roas_floor: true,
+        post_event_rollback_scheduled: true,
+        promo_extensions_and_countdowns_ready: false,
+        inventory_and_lp_promo_verified: true,
+        inventory_buffer_days: 21,
+        anomaly_hourly_spend_alert_enabled: true,
+        emergency_stop_tested: true
+      },
+      locked_peak_in: {
+        campaign_name: "Diwali Festive Surge Shield",
+        currency: "INR",
+        monthly_ad_spend: 304000,
+        peak_daily_budget: 14000,
+        promo_window_type: "short_1_to_7d",
+        seasonality_adjustment_configured: true,
+        expected_cvr_lift_pct: 35,
+        daily_budget_hike_pct: 20,
+        gradual_ramp_days_before: 10,
+        hard_max_cpc_or_roas_floor: true,
+        post_event_rollback_scheduled: true,
+        promo_extensions_and_countdowns_ready: true,
+        inventory_and_lp_promo_verified: true,
+        inventory_buffer_days: 30,
+        anomaly_hourly_spend_alert_enabled: true,
+        emergency_stop_tested: true
+      }
+    };
+
+    function ssEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function ssSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateSeasonalitySurgeAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!SS_SYMS[cur]) cur = "USD";
+      const sym = SS_SYMS[cur];
+
+      const allowedWin = ["short_1_to_7d", "medium_8_to_14d", "long_15_plus_d", "none"];
+      let win = String(cfg.promo_window_type || "short_1_to_7d").trim().toLowerCase();
+      if (allowedWin.indexOf(win) === -1) win = "short_1_to_7d";
+
+      const cvrLift = Math.max(0, Math.min(200, Number(cfg.expected_cvr_lift_pct || 0)));
+      const hikePct = Math.max(0, Math.min(500, Number(cfg.daily_budget_hike_pct || 0)));
+      const rampDays = Math.max(0, Math.min(60, Math.round(Number(cfg.gradual_ramp_days_before || 0))));
+      const invDays = Math.max(0, Math.min(365, Math.round(Number(cfg.inventory_buffer_days || 0))));
+      const spendM = Math.max(100, Number(cfg.monthly_ad_spend || 6000));
+      const peakDaily = Math.max(10, Number(cfg.peak_daily_budget || 650));
+
+      const adj = Boolean(cfg.seasonality_adjustment_configured);
+      const hardFloor = Boolean(cfg.hard_max_cpc_or_roas_floor);
+      const rollback = Boolean(cfg.post_event_rollback_scheduled);
+      const promoAssets = Boolean(cfg.promo_extensions_and_countdowns_ready);
+      const invLpOk = Boolean(cfg.inventory_and_lp_promo_verified);
+      const hourlyAlert = Boolean(cfg.anomaly_hourly_spend_alert_enabled);
+      const killSwitch = Boolean(cfg.emergency_stop_tested);
+      const campName = String(cfg.campaign_name || "Peak Seasonality Campaign").trim().slice(0, 120) || "Peak Seasonality Campaign";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const worstCase2x = Math.round(peakDaily * 2 * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Seasonality Adjustment Scope (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if ((win === "short_1_to_7d" && adj && cvrLift >= 15) || ((win === "long_15_plus_d" || win === "none") && !adj)) {
+        p1Detail = "Seasonality adjustment cleanly matched to `" + win + "` window (+" + Math.round(cvrLift) + "% CVR shift) so Smart Bidding avoids post-promo overbidding.";
+      } else if (win === "medium_8_to_14d" || (win === "short_1_to_7d" && adj)) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Borderline seasonality scope (`" + win + "`, adjustment: " + adj + ", +" + Math.round(cvrLift) + "% CVR) — keep adjustments strictly 1-7 days.";
+        fixes.push("Limit Google Ads Seasonality Adjustments to crisp 1-7 day flash windows with >=15% CVR lift (currently `" + win + "`).");
+        csvRows.push({ rule_type: "Seasonality Scope", target: "Smart Bidding Adjustment", scope: "Account / Campaign", action: "Tighten `" + win + "` adjustment window strictly to peak promo days" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "SEASONALITY MISMATCH: `" + win + "` event (+" + Math.round(cvrLift) + "% CVR) with adjustment=" + adj + " — Smart Bidding will underbid peak or bleed post-sale!";
+        fixes.push("Configure a time-boxed PAUSED Seasonality Adjustment for short 1-7d sales (or remove adjustments on 15+ day promos so Smart Bidding learns naturally).");
+        csvRows.push({ rule_type: "CRITICAL Seasonality Fix", target: "Smart Bidding Lag", scope: "Account / Campaign", action: "Fix `" + win + "` seasonality adjustment (expected +" + Math.round(cvrLift) + "% CVR)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Smart Bidding Seasonality Adjustment Scope", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Budget Ramp Velocity (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (hikePct <= 25 && rampDays >= 7) {
+        p2Detail = "Controlled +" + Math.round(hikePct) + "% step ramp started " + rampDays + "d before peak — preserves Smart Bidding learning stability.";
+      } else if (hikePct <= 50 && rampDays >= 3) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Aggressive +" + Math.round(hikePct) + "% hike with only " + rampDays + "d ramp lead — split into <=20% steps 7-14 days pre-peak.";
+        fixes.push("Step budget increases by <=20-25% every 3-4 days starting >=7d before peak (currently +" + Math.round(hikePct) + "% over " + rampDays + "d).");
+        csvRows.push({ rule_type: "Gradual Budget Ramp", target: "Daily Budget Schedule", scope: "Campaign", action: "Smooth +" + Math.round(hikePct) + "% surge into <=25% steps (>=7d pre-peak)" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "LEARNING-PHASE SHOCK: Sudden +" + Math.round(hikePct) + "% budget spike (" + rampDays + "d lead) resets Smart Bidding & inflates peak CPAs!";
+        fixes.push("Eliminate overnight +" + Math.round(hikePct) + "% budget shocks: schedule stepped <=25% ramps starting 7-14 days prior under PAUSED review.");
+        csvRows.push({ rule_type: "CRITICAL Ramp Guard", target: "Sudden Budget Shock", scope: "Campaign", action: "Replace +" + Math.round(hikePct) + "% overnight jump (" + rampDays + "d lead) with 7d+ stepped ramp" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Budget Ramp Velocity & Learning-Phase Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Peak CPC Ceiling & 2x Overdelivery (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (hardFloor && peakDaily <= safeDailyCap * 1.6) {
+        p3Detail = "Hard CPC/ROAS floor locked with " + sym + Math.round(peakDaily).toLocaleString() + "/day peak cap (2x worst-case " + sym + Math.round(worstCase2x).toLocaleString() + "/day stays margin-safe).";
+      } else if (hardFloor || peakDaily <= safeDailyCap * 2.2) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Elevated peak exposure (" + sym + Math.round(peakDaily).toLocaleString() + "/day, 2x overdelivery up to " + sym + Math.round(worstCase2x).toLocaleString() + "/day; CPC/ROAS floor: " + hardFloor + ").";
+        fixes.push("Lock a portfolio max-CPC cap or hard tROAS floor and keep peak daily cap <=1.6x baseline (" + sym + Math.round(safeDailyCap * 1.6).toLocaleString() + "/day).");
+        csvRows.push({ rule_type: "2x Overdelivery Lock", target: "Peak Daily Budget & Max CPC", scope: "Campaign / Portfolio", action: "Enforce max-CPC/tROAS floor & cap peak daily <=1.6x (" + sym + Math.round(safeDailyCap * 1.6).toLocaleString() + ")" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "UNCAPPED 2X SURGE EXPOSURE: " + sym + Math.round(peakDaily).toLocaleString() + "/day (up to " + sym + Math.round(worstCase2x).toLocaleString() + " on a 2x Google day!) with zero CPC/ROAS floor!";
+        fixes.push("Cap peak daily budget immediately and attach a Portfolio Max-CPC ceiling / tROAS floor before Google's 2x overdelivery hits " + sym + Math.round(worstCase2x).toLocaleString() + "/day.");
+        csvRows.push({ rule_type: "CRITICAL Overdelivery Cap", target: "Uncapped Peak Budget", scope: "Campaign / Portfolio", action: "Attach max-CPC/tROAS floor & cut 2x exposure (" + sym + Math.round(worstCase2x).toLocaleString() + "/day)" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Peak CPC Ceiling & 2x Overdelivery Cap Lock", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Post-Event Rollback & Promo Assets (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (rollback && promoAssets) {
+        p4Detail = "Automated Day+1 budget/bid rollback scheduled and Promotion Assets + RSA countdowns pre-staged cleanly.";
+      } else if (rollback || promoAssets) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial peak automation (Day+1 rollback: " + rollback + ", Promo assets staged: " + promoAssets + ").";
+        fixes.push("Schedule an automated Day+1 budget rollback rule AND pre-upload PAUSED Promotion Extensions + RSA countdowns 48h early for ad approval.");
+        csvRows.push({ rule_type: "Rollback & Promo Assets", target: "Automated Rules + Extensions", scope: "Campaign", action: "Schedule Day+1 budget rollback & stage PAUSED Promo Assets 48h early" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "HANGOVER SPEND RISK: Zero Day+1 budget rollback rule and no Promotion/Countdown assets staged — burning surge budgets after the sale ends!";
+        fixes.push("Create a Day+1 automated budget revert rule back to baseline AND stage PAUSED Promotion Extensions + countdown RSAs at least 48h before launch.");
+        csvRows.push({ rule_type: "CRITICAL Hangover Lock", target: "Missing Rollback Rule", scope: "Campaign", action: "Add automated Day+1 budget revert & PAUSED Promotion Extensions" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Post-Event Auto-Rollback & Promo Asset Staging", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Inventory Stockout & Promo LP (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (invLpOk && invDays >= 14) {
+        p5Detail = "Checkout promo codes verified live with " + invDays + "d inventory buffer — zero peak CPC waste on out-of-stock pages.";
+      } else if (invLpOk || invDays >= 7) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Thin peak fulfillment margin (LP/promo verified: " + invLpOk + ", " + invDays + "d stock buffer) — pause low-stock SKUs automatically.";
+        fixes.push("Verify promo codes on mobile checkout and build >=14d stock buffer (currently " + invDays + "d) with out-of-stock pause rules.");
+        csvRows.push({ rule_type: "Stockout & LP Shield", target: "Promo Landing Pages / SKUs", scope: "Ad Groups / Feed", action: "Verify mobile promo checkout & guard " + invDays + "d stock buffer" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "STOCKOUT & BROKEN PROMO RISK: Only " + invDays + "d stock buffer and unverified promo checkout — paying peak CPCs for bounced carts!";
+        fixes.push("Test every discount code & mobile checkout page before scaling and pause SKUs with <14d peak stock (currently " + invDays + "d).");
+        csvRows.push({ rule_type: "CRITICAL Stockout Guard", target: "Low-Stock / Unverified LP", scope: "Ad Groups / Feed", action: "Pause <14d stock SKUs (now " + invDays + "d) & QA promo checkout" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Inventory Stockout & Promo Landing-Page Readiness", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Hourly Surge Alert & Kill Switch (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (hourlyAlert && killSwitch) {
+        p6Detail = "Hourly spend-velocity alerts armed and 1-click Emergency Stop verified before peak traffic hits.";
+      } else if (hourlyAlert || killSwitch) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial real-time kill-switch coverage (Hourly alert: " + hourlyAlert + ", Emergency Stop tested: " + killSwitch + ").";
+        fixes.push("Enable hourly spend/CPC spike webhook alerts AND dry-run the 1-click Emergency Stop kill switch before peak day.");
+        csvRows.push({ rule_type: "Real-Time Kill Switch", target: "Hourly Spend Alerts", scope: "Account", action: "Arm hourly surge alerts & verify 1-click Emergency Stop" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "BLIND PEAK MONITORING: Zero hourly anomaly alerts and untested Emergency Stop — runaway CPCs will burn all day unnoticed!";
+        fixes.push("Activate hourly spend-spike Slack/email alerts and verify your 1-click Emergency Stop kill switch before turning peak budgets on.");
+        csvRows.push({ rule_type: "CRITICAL Kill Switch", target: "Blind Surge Monitoring", scope: "Account", action: "Enable hourly spend anomaly alerts & test Emergency Stop" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Hourly Surge Anomaly Alert & 1-Click Kill Switch", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Seasonality & Peak-Day Budget Surge guardrails locked — keep Day+1 auto-rollback armed and review hourly pacing under PAUSED-first safety.");
+        csvRows.push({ rule_type: "Peak Surge Readiness", target: "Seasonality Calendar", scope: "Account", action: "Maintain stepped <=25% ramps, max-CPC floor & Day+1 auto-rollback" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL SURGE OVERSPEND RISK";
+      if (score >= 95) { grade = "A+"; statusLabel = "PEAK SURGE SHIELD LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "DISCIPLINED PEAK RAMP"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR SURGE EXPOSURE"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE SURGE DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH OVERDELIVERY RISK"; }
+
+      const surgeTier = score >= 88 ? "Peak-Ready Surge Shield" : (score >= 65 ? "Peak Pacing Drift (Watch)" : "Uncapped Surge Blowup");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        campaign_name: campName,
+        currency: cur,
+        symbol: sym,
+        seasonality_score: score,
+        seasonality_grade: grade,
+        status_label: statusLabel,
+        surge_readiness_tier: surgeTier,
+        summary: {
+          promo_window_type: win,
+          expected_cvr_lift_pct: cvrLift,
+          daily_budget_hike_pct: hikePct,
+          gradual_ramp_days_before: rampDays,
+          inventory_buffer_days: invDays,
+          peak_daily_budget: peakDaily,
+          worst_case_2x_day_spend: worstCase2x,
+          monthly_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildSeasonalitySurgeCsv(report) {
+      const lines = ["Campaign,Rule Type,Seasonality Guardrail Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          ssSafeCsvCell(report.campaign_name),
+          ssSafeCsvCell(r.rule_type),
+          ssSafeCsvCell(r.target),
+          ssSafeCsvCell(r.scope),
+          ssSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildSeasonalitySurgeMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Seasonality & Peak-Day Budget Surge Guardrail Audit — " + report.campaign_name,
+        "",
+        "- **Peak Surge Readiness Score:** " + report.seasonality_score + "/100 (Grade **" + report.seasonality_grade + "** — " + report.status_label + ")",
+        "- **Surge Tier:** " + report.surge_readiness_tier,
+        "- **Promo Window & CVR Shift:** `" + s.promo_window_type + "` · +" + Math.round(s.expected_cvr_lift_pct) + "% Expected CVR · +" + Math.round(s.daily_budget_hike_pct) + "% Budget Hike (" + s.gradual_ramp_days_before + "d Ramp Lead)",
+        "- **Peak Cap & 2x Overdelivery Ceiling:** " + report.symbol + s.peak_daily_budget.toLocaleString() + "/day (Worst-Case 2x Day: " + report.symbol + s.worst_case_2x_day_spend.toLocaleString() + ")",
+        "- **Estimated Reclaimable Ad Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Baseline Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Seasonality & Peak-Day Surge Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Surge Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildSeasonalitySurgePrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = ssEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + ssEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + ssEscHtml(p.status) + "</strong></td><td>" + ssEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + ssEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Seasonality Surge Audit — " + ssEscHtml(report.campaign_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Seasonality &amp; Peak-Day Budget Surge Audit</h1><p><strong>Campaign:</strong> " + ssEscHtml(report.campaign_name) + " · <strong>Grade:</strong> " + ssEscHtml(report.seasonality_grade) + " (" + report.seasonality_score + "/100) · <strong>Tier:</strong> " + ssEscHtml(report.surge_readiness_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>2x Peak Day Ceiling</div><strong>" + ssEscHtml(report.symbol) + Math.round(s.worst_case_2x_day_spend).toLocaleString() + "/day</strong></div><div class='kpi'><div>Monthly Reclaimable</div><strong>" + ssEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + ssEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Baseline 30.4x Cap</div><strong>" + ssEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Seasonality Surge Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Surge Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        campaign_name: document.getElementById("ssCampaign").value,
+        agency_name: document.getElementById("ssAgency").value || "StrataMark AI",
+        currency: document.getElementById("ssCurrency").value,
+        monthly_ad_spend: Number(document.getElementById("ssSpend").value || 6000),
+        peak_daily_budget: Number(document.getElementById("ssPeakDaily").value || 650),
+        promo_window_type: document.getElementById("ssWindow").value,
+        expected_cvr_lift_pct: Number(document.getElementById("ssCvrLift").value || 0),
+        daily_budget_hike_pct: Number(document.getElementById("ssHikePct").value || 0),
+        gradual_ramp_days_before: Number(document.getElementById("ssRampDays").value || 0),
+        inventory_buffer_days: Number(document.getElementById("ssInvDays").value || 0),
+        seasonality_adjustment_configured: document.getElementById("ssAdj").checked,
+        hard_max_cpc_or_roas_floor: document.getElementById("ssFloor").checked,
+        post_event_rollback_scheduled: document.getElementById("ssRollback").checked,
+        promo_extensions_and_countdowns_ready: document.getElementById("ssPromoAssets").checked,
+        inventory_and_lp_promo_verified: document.getElementById("ssInvLp").checked,
+        anomaly_hourly_spend_alert_enabled: document.getElementById("ssHourlyAlert").checked,
+        emergency_stop_tested: document.getElementById("ssKillSwitch").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateSeasonalitySurgeAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("ssBanner");
+        banner.className = "ss-banner" + (latestReport.seasonality_score >= 88 ? "" : (latestReport.seasonality_score >= 65 ? " ss-warn" : " ss-crit"));
+        document.getElementById("ssGradeText").textContent = "Grade: " + latestReport.seasonality_grade + " (" + latestReport.seasonality_score + "/100) — " + latestReport.status_label;
+        document.getElementById("ssSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Surge Guardrails Locked";
+        const tierEl = document.getElementById("ssTierPill");
+        tierEl.textContent = "Surge Tier: " + latestReport.surge_readiness_tier;
+        tierEl.style.color = latestReport.seasonality_score >= 88 ? "#6ee7b7" : (latestReport.seasonality_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("ssKpi2x").textContent = latestReport.symbol + Math.round(s.worst_case_2x_day_spend).toLocaleString() + "/day";
+        document.getElementById("ssKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("ssKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("ssKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("ssPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + ssEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + ssEscHtml(p.status) + "</td><td>" + ssEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("ssFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + ssEscHtml(fx) + "</li>").join("");
+        document.getElementById("ssMdBox").value = buildSeasonalitySurgeMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = SS_PRESETS[key];
+        if (!p) return;
+        document.getElementById("ssCampaign").value = p.campaign_name;
+        document.getElementById("ssCurrency").value = p.currency;
+        document.getElementById("ssSpend").value = p.monthly_ad_spend;
+        document.getElementById("ssPeakDaily").value = p.peak_daily_budget;
+        document.getElementById("ssWindow").value = p.promo_window_type;
+        document.getElementById("ssCvrLift").value = p.expected_cvr_lift_pct;
+        document.getElementById("ssHikePct").value = p.daily_budget_hike_pct;
+        document.getElementById("ssRampDays").value = p.gradual_ramp_days_before;
+        document.getElementById("ssInvDays").value = p.inventory_buffer_days;
+        document.getElementById("ssAdj").checked = p.seasonality_adjustment_configured;
+        document.getElementById("ssFloor").checked = p.hard_max_cpc_or_roas_floor;
+        document.getElementById("ssRollback").checked = p.post_event_rollback_scheduled;
+        document.getElementById("ssPromoAssets").checked = p.promo_extensions_and_countdowns_ready;
+        document.getElementById("ssInvLp").checked = p.inventory_and_lp_promo_verified;
+        document.getElementById("ssHourlyAlert").checked = p.anomaly_hourly_spend_alert_enabled;
+        document.getElementById("ssKillSwitch").checked = p.emergency_stop_tested;
+        document.querySelectorAll("[data-ss-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-ss-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-ss-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-ss-preset")));
+      });
+      document.getElementById("ssRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("ssCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildSeasonalitySurgeCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "seasonality-surge-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("ssPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildSeasonalitySurgePrintHtml(latestReport, document.getElementById("ssAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("ssCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("ssMdBox").value);
+          document.getElementById("ssStatusMsg").textContent = "Copied Markdown Seasonality & Peak-Day Surge Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("ssStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("ssApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("ssStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/seasonality-surge-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/seasonality-surge-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.seasonality_surge_audit) {
+            msg.textContent = "Live 110-Route API v" + data.version + " verified: Grade " + data.seasonality_surge_audit.seasonality_grade + " (" + data.seasonality_surge_audit.seasonality_score + "/100) · Tier: " + data.seasonality_surge_audit.surge_readiness_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("uncapped_surge_us");
+    }
+  </script>
+</body>
+</html>

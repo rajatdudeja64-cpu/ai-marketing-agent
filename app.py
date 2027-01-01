@@ -112,6 +112,7 @@ from database.db import (
     run_workspace_rsa_experiment_audit,
     run_workspace_schedule_geo_audit,
     run_workspace_search_terms_audit,
+    run_workspace_seasonality_surge_audit,
     run_workspace_shopping_feed_audit,
     run_workspace_youtube_guard_audit,
     save_content_calendar_drafts,
@@ -199,11 +200,13 @@ from utils.exports import (
     build_local_call_audit_html,
     build_rsa_experiment_audit_csv,
     build_rsa_experiment_audit_html,
+    build_seasonality_surge_audit_csv,
+    build_seasonality_surge_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.81")
+init_sentry_telemetry(release="stratamark-ai@5.82")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -711,7 +714,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (47 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (49 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1165,6 +1168,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-rsa-experiment-paused.csv",
                     mime="text/csv",
                     key=f"dl_rsa_experiment_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _ss_doc = run_workspace_seasonality_surge_audit(active_workspace_id, db_path=_db_path)
+                _ss_html = build_seasonality_surge_audit_html(_ss_doc, agency_name="StrataMark AI")
+                _ss_csv = build_seasonality_surge_audit_csv(_ss_doc)
+                st.download_button(
+                    "Download Seasonality & Peak Surge Audit (HTML/PDF)",
+                    data=_ss_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-seasonality-surge-audit.html",
+                    mime="text/html",
+                    key=f"dl_seasonality_surge_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Peak Surge Guardrails CSV",
+                    data=_ss_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-seasonality-surge-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_seasonality_surge_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
