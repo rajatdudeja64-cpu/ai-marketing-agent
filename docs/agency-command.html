@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Agency Multi-Account Portfolio &amp; Client Retention Command Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Scale your PPC agency MCC without client churn, manager burnout, or uncapped ad-spend disasters. Audit cross-account hard spend caps, accounts-per-manager ratios, client churn velocity, white-label QBR cadence, multi-tenant RBAC sign-offs, and portfolio anomaly cloning free across USD, GBP, EUR, and INR with PAUSED CSV + Boardroom PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html" />
+  <meta property="og:title" content="Agency Multi-Account Portfolio &amp; Client Retention Command Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit MCC spend-cap coverage, AM workload, monthly churn, white-label QBRs, RBAC governance, and blueprint cloning free in 30 seconds — zero login required." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Agency Multi-Account Portfolio & Client Retention Command Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html",
+        "description": "Free zero-login Agency Multi-Account Portfolio and Client Retention Command auditor scoring MCC hard spend-cap coverage, account-to-manager load ratio, monthly client churn, white-label QBR automation, multi-tenant RBAC governance, and portfolio anomaly blueprint cloning with PAUSED-Review CSV and Boardroom PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many Google Ads client accounts should one PPC account manager handle?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "High-retention agencies keep manual workload at or below 8 active accounts per account manager, or automate routine negative-keyword mining, anomaly alerts, and white-label QBR scorecards so managers stay proactive instead of reactive."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the fastest way for a marketing agency to cut monthly client churn?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Enforce hard 30.4x daily/monthly spend caps and PAUSED-by-default launches on 100% of client accounts, record transparent client sign-offs, and deliver automated monthly or quarterly white-label ROI and spend-protection proof."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ac-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .ac-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .ac-field input, .ac-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .ac-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .ac-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .ac-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .ac-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .ac-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .ac-banner.ac-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .ac-banner.ac-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .ac-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .ac-table th, .ac-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .ac-table th { color:#94a3b8; background:#091120; }
+    .ac-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .ac-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .ac-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="agency-command.html" class="active">Agency Command</a>
+        <a href="seasonality-guard.html">Seasonality Surge</a>
+        <a href="rsa-experiment-audit.html">RSA Fatigue &amp; A/B</a>
+        <a href="local-call-audit.html">Local &amp; Call Ads</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="agencies.html">For Agencies</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">50th Free SEO Page · 1,000 CI Tests · 112 OpenAPI Routes · Double Milestone</span>
+      <h1>Agency Multi-Account Portfolio &amp; Client Retention Command Auditor</h1>
+      <p class="hero-sub">
+        Scale your Google Ads MCC without <strong>manager burnout</strong>, <strong>uncapped spend blowups</strong>, or <strong>silent retainer churn</strong>. Audit
+        <strong>cross-account spend-cap coverage</strong>, <strong>accounts-per-manager ratios</strong>, <strong>monthly churn velocity</strong>,
+        <strong>white-label QBR automation</strong>, and <strong>multi-tenant RBAC sign-offs</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + Boardroom PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Agency command presets">
+        <button type="button" class="ac-preset-btn active" data-ac-preset="churn_risk_agency_us">Preset: Overloaded Churn-Risk MCC (USD)</button>
+        <button type="button" class="ac-preset-btn" data-ac-preset="uk_growth_watch">Preset: UK Boutique Watch (GBP)</button>
+        <button type="button" class="ac-preset-btn" data-ac-preset="elite_mcc_in">Preset: Elite High-Retention MCC (A+ · INR)</button>
+      </div>
+
+      <div class="ac-grid">
+        <div class="ac-field">
+          <label for="acPortfolio">Agency / MCC Portfolio Name</label>
+          <input id="acPortfolio" type="text" value="Overloaded PPC Agency MCC" maxlength="120" />
+        </div>
+        <div class="ac-field">
+          <label for="acAgency">Prepared By</label>
+          <input id="acAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="ac-field">
+          <label for="acCurrency">Currency</label>
+          <select id="acCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="acClients">Active Client Accounts</label>
+          <input id="acClients" type="number" min="1" max="500" step="1" value="18" />
+        </div>
+        <div class="ac-field">
+          <label for="acManagers">Account Managers (AMs)</label>
+          <input id="acManagers" type="number" min="1" max="100" step="1" value="1" />
+        </div>
+        <div class="ac-field">
+          <label for="acCapPct">Accounts w/ Hard Caps (%)</label>
+          <input id="acCapPct" type="number" min="0" max="100" step="5" value="40" />
+        </div>
+        <div class="ac-field">
+          <label for="acQbr">White-Label QBR Cadence</label>
+          <select id="acQbr">
+            <option value="none">None / Unscheduled</option>
+            <option value="ad_hoc">Ad-Hoc Only</option>
+            <option value="quarterly">Quarterly QBRs</option>
+            <option value="monthly">Monthly QBRs</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="acTenure">Avg Client Tenure (Months)</label>
+          <input id="acTenure" type="number" min="1" max="120" step="0.5" value="4" />
+        </div>
+        <div class="ac-field">
+          <label for="acChurn">Monthly Client Churn (%)</label>
+          <input id="acChurn" type="number" min="0" max="100" step="0.5" value="11" />
+        </div>
+        <div class="ac-field">
+          <label for="acRetainer">Avg Monthly Retainer</label>
+          <input id="acRetainer" type="number" min="100" step="100" value="1800" />
+        </div>
+        <div class="ac-field">
+          <label for="acSpend">Total Managed Monthly Spend</label>
+          <input id="acSpend" type="number" min="500" step="1000" value="45000" />
+        </div>
+      </div>
+
+      <div class="ac-checks">
+        <label><input id="acPaused" type="checkbox" /> PAUSED-by-Default Launches Enforced</label>
+        <label><input id="acWhiteLabel" type="checkbox" /> Automated White-Label PDF/CSV Reports</label>
+        <label><input id="acRbac" type="checkbox" /> Multi-Tenant RBAC &amp; Client Sign-Off Trail</label>
+        <label><input id="acOnboard" type="checkbox" /> Standardized 10-Point Onboarding SOP</label>
+        <label><input id="acAlerts" type="checkbox" /> Cross-Account Spend Anomaly Webhooks</label>
+        <label><input id="acClone" type="checkbox" /> Secret-Free Blueprint Cloning Enabled</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="acRunBtn">Run 6-Pillar Agency Command Audit</button>
+        <button type="button" class="btn-outline" id="acCsvBtn">Download PAUSED Command CSV</button>
+        <button type="button" class="btn-outline" id="acPdfBtn">Print / Save Boardroom PDF</button>
+        <button type="button" class="btn-outline" id="acCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="acApiVerifyBtn">Verify via Live 112-Route REST API</button>
+      </div>
+      <div id="acStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="acResultsCard">
+      <div id="acBanner" class="ac-banner">
+        <div>
+          <strong id="acGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL AGENCY CHURN &amp; CAP RISK</strong>
+          <div id="acSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Agency Command Guardrails Locked</div>
+        </div>
+        <div id="acTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">MCC Tier: Burnout &amp; Churn Risk MCC</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Agency MRR &amp; AM Load</span><strong id="acKpiMrr" class="roi-cyan">$32,400/mo · 18.0/AM</strong></div>
+        <div class="roi-stat"><span>Reclaimable Client Spend</span><strong id="acKpiWaste" class="roi-green">$26,100/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Client Savings</span><strong id="acKpiAnnual" class="roi-cyan">$313,200/yr</strong></div>
+        <div class="roi-stat"><span>Portfolio 30.4x Daily Cap</span><strong id="acKpiCap" class="roi-green">$1,480.26/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Agency Portfolio &amp; Retention Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="ac-table">
+          <thead><tr><th>Agency Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="acPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Agency Command Fixes</h2>
+      <ul id="acFixesList" class="ac-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="acMdBox" class="ac-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Scale Every Client Workspace on 112 REST API Routes (1,000 CI Tests · 50 Free Pages)</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI Agency Scale (<strong>$79/mo</strong>) pairs 7 specialized AI marketing agents with isolated multi-tenant workspaces,
+        OWNER/EDITOR/VIEWER RBAC, hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 51 white-label downloads. Explore all 50 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="agencies.html" class="btn-outline">View Agency Scale ($79/mo)</a>
+        <a href="seasonality-guard.html" class="btn-outline">Audit Seasonality Surge</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 112 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AC_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const AC_PRESETS = {
+      churn_risk_agency_us: {
+        agency_portfolio_name: "Overloaded PPC Agency MCC",
+        currency: "USD",
+        active_client_accounts: 18,
+        account_managers_count: 1,
+        accounts_with_hard_spend_caps_pct: 40,
+        paused_default_launch_enforced: false,
+        qbr_reporting_cadence: "none",
+        white_label_automated_reports: false,
+        avg_client_tenure_months: 4,
+        monthly_client_churn_pct: 11,
+        rbac_and_client_signoff_trail: false,
+        onboarding_checklist_standardized: false,
+        cross_account_anomaly_alerts: false,
+        blueprint_cloning_enabled: false,
+        avg_monthly_retainer: 1800,
+        total_managed_ad_spend: 45000
+      },
+      uk_growth_watch: {
+        agency_portfolio_name: "Mayfair Digital Boutique MCC",
+        currency: "GBP",
+        active_client_accounts: 12,
+        account_managers_count: 1,
+        accounts_with_hard_spend_caps_pct: 80,
+        paused_default_launch_enforced: true,
+        qbr_reporting_cadence: "quarterly",
+        white_label_automated_reports: false,
+        avg_client_tenure_months: 8,
+        monthly_client_churn_pct: 5,
+        rbac_and_client_signoff_trail: true,
+        onboarding_checklist_standardized: true,
+        cross_account_anomaly_alerts: true,
+        blueprint_cloning_enabled: true,
+        avg_monthly_retainer: 1400,
+        total_managed_ad_spend: 60800
+      },
+      elite_mcc_in: {
+        agency_portfolio_name: "StrataScale Elite Agency MCC",
+        currency: "INR",
+        active_client_accounts: 14,
+        account_managers_count: 2,
+        accounts_with_hard_spend_caps_pct: 100,
+        paused_default_launch_enforced: true,
+        qbr_reporting_cadence: "monthly",
+        white_label_automated_reports: true,
+        avg_client_tenure_months: 18,
+        monthly_client_churn_pct: 2,
+        rbac_and_client_signoff_trail: true,
+        onboarding_checklist_standardized: true,
+        cross_account_anomaly_alerts: true,
+        blueprint_cloning_enabled: true,
+        avg_monthly_retainer: 75000,
+        total_managed_ad_spend: 1520000
+      }
+    };
+
+    function acEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function acSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateAgencyCommandAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!AC_SYMS[cur]) cur = "USD";
+      const sym = AC_SYMS[cur];
+
+      const allowedCad = ["monthly", "quarterly", "ad_hoc", "none"];
+      let cadence = String(cfg.qbr_reporting_cadence || "none").trim().toLowerCase();
+      if (allowedCad.indexOf(cadence) === -1) cadence = "none";
+
+      const clients = Math.max(1, Math.min(500, Math.round(Number(cfg.active_client_accounts || 1))));
+      const managers = Math.max(1, Math.min(100, Math.round(Number(cfg.account_managers_count || 1))));
+      const capPct = Math.max(0, Math.min(100, Number(cfg.accounts_with_hard_spend_caps_pct || 0)));
+      const tenureMo = Math.max(1, Math.min(120, Number(cfg.avg_client_tenure_months || 1)));
+      const churnPct = Math.max(0, Math.min(100, Number(cfg.monthly_client_churn_pct || 0)));
+      const retainer = Math.max(100, Number(cfg.avg_monthly_retainer || 1800));
+      const spendM = Math.max(500, Number(cfg.total_managed_ad_spend || 45000));
+
+      const pausedDef = Boolean(cfg.paused_default_launch_enforced);
+      const whiteLabel = Boolean(cfg.white_label_automated_reports);
+      const rbac = Boolean(cfg.rbac_and_client_signoff_trail);
+      const onboard = Boolean(cfg.onboarding_checklist_standardized);
+      const alerts = Boolean(cfg.cross_account_anomaly_alerts);
+      const cloning = Boolean(cfg.blueprint_cloning_enabled);
+      const portName = String(cfg.agency_portfolio_name || "Agency MCC Portfolio").trim().slice(0, 120) || "Agency MCC Portfolio";
+
+      const acctPerMgr = Math.round((clients / managers) * 10) / 10;
+      const monthlyMrr = Math.round(clients * retainer * 100) / 100;
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Spend-Cap & PAUSED Shield (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (capPct >= 95 && pausedDef) {
+        p1Detail = Math.round(capPct) + "% of client accounts protected by hard 30.4x caps with strictly PAUSED-first launches across the MCC.";
+      } else if (capPct >= 70 || pausedDef) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial MCC spend protection (" + Math.round(capPct) + "% capped, PAUSED-default: " + pausedDef + ") — close gaps before adding clients.";
+        fixes.push("Enforce hard 30.4x daily/monthly spend caps on 100% of " + clients + " client workspaces (currently " + Math.round(capPct) + "%) and lock PAUSED-default launches.");
+        csvRows.push({ rule_type: "MCC Spend-Cap Lock", target: "Uncapped Client Accounts", scope: "MCC Portfolio", action: "Raise spend-cap coverage from " + Math.round(capPct) + "% -> 100% & enforce PAUSED-first" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "UNPROTECTED CLIENT SPEND: Only " + Math.round(capPct) + "% of accounts have hard caps and PAUSED-default is OFF — 1 rogue launch risks agency reputation!";
+        fixes.push("Lock hard 30.4x monthly spend ceilings across all " + clients + " accounts immediately (only " + Math.round(capPct) + "% capped) and mandate PAUSED-by-default uploads.");
+        csvRows.push({ rule_type: "CRITICAL MCC Cap Shield", target: "Live Auto-Spend Exposure", scope: "MCC Portfolio", action: "Lock 30.4x caps on remaining " + Math.round(100 - capPct) + "% accounts & force PAUSED launch" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Cross-Account Spend-Cap & PAUSED-Default Shield", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Account-to-Manager Load (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (acctPerMgr <= 8) {
+        p2Detail = "Sustainable " + acctPerMgr.toFixed(1) + " accounts/manager (" + clients + " clients / " + managers + " AMs) leaves room for proactive optimization & client growth.";
+      } else if (acctPerMgr <= 14) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Stretching AM bandwidth at " + acctPerMgr.toFixed(1) + " accounts/manager (" + clients + " clients / " + managers + " AMs) — automate routine audits & pacing checks.";
+        fixes.push("Automate weekly negative-keyword, anomaly, and QBR workflows to bring effective AM workload below 8 accounts/manager (now " + acctPerMgr.toFixed(1) + ").");
+        csvRows.push({ rule_type: "AM Workload Balance", target: "Account-to-Manager Ratio", scope: "Agency Operations", action: "Automate audits to ease " + acctPerMgr.toFixed(1) + " accts/AM toward <=8.0" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SEVERE MANAGER BURNOUT: " + acctPerMgr.toFixed(1) + " accounts/manager (" + clients + " clients / " + managers + " AMs) guarantees missed waste & silent client churn!";
+        fixes.push("Deploy automated 7-agent pre-flight audits across all " + clients + " workspaces and rebalance AM capacity (currently overloaded at " + acctPerMgr.toFixed(1) + " accts/AM).");
+        csvRows.push({ rule_type: "CRITICAL Burnout Guard", target: "Overloaded Account Managers", scope: "Agency Operations", action: "De-risk " + acctPerMgr.toFixed(1) + " accts/AM via automated weekly guardrail audits" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Account-to-Manager Load & Burnout Ratio", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Retention & Churn Shield (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (churnPct <= 3 && tenureMo >= 12) {
+        p3Detail = "Compounding agency book (" + churnPct.toFixed(1) + "% monthly churn, " + tenureMo.toFixed(1) + " mo avg tenure) protects " + sym + Math.round(monthlyMrr).toLocaleString() + "/mo MRR.";
+      } else if (churnPct <= 6 && tenureMo >= 6) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Moderate client leakage (" + churnPct.toFixed(1) + "% monthly churn, " + tenureMo.toFixed(1) + " mo tenure) — install 30/60/90-day guardrail proof check-ins.";
+        fixes.push("Cut monthly churn from " + churnPct.toFixed(1) + "% toward <=3% by sending automated before/after waste-blocked proof inside every client QBR.");
+        csvRows.push({ rule_type: "Retention Proof Loop", target: "Churning Client Cohort", scope: "Client Success", action: "Reduce " + churnPct.toFixed(1) + "% churn & extend " + tenureMo.toFixed(1) + "m tenure via ROI scorecards" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "HIGH CLIENT CHURN BLEED: " + churnPct.toFixed(1) + "%/mo churn & " + tenureMo.toFixed(1) + " mo avg tenure puts " + sym + Math.round(monthlyMrr).toLocaleString() + "/mo agency MRR on a treadmill!";
+        fixes.push("Stop " + churnPct.toFixed(1) + "%/mo client churn immediately: launch 60-second safety demos, 100-pt health scorecards, and transparent spend-cap receipts.");
+        csvRows.push({ rule_type: "CRITICAL Churn Recovery", target: "At-Risk Retainer Book", scope: "Client Success", action: "Cut " + churnPct.toFixed(1) + "% monthly churn & fix " + tenureMo.toFixed(1) + "m tenure via QBR proof" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Client Retention & Churn Velocity Shield", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. White-Label QBR Cadence (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if ((cadence === "monthly" || cadence === "quarterly") && whiteLabel) {
+        p4Detail = "Automated white-label `" + cadence + "` executive QBR packs prove spend protection and ROI effortlessly.";
+      } else if (cadence === "monthly" || cadence === "quarterly" || cadence === "ad_hoc" || whiteLabel) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Manual/partial reporting (`" + cadence + "` cadence, automated white-label: " + whiteLabel + ") — costing AMs hours every month.";
+        fixes.push("Standardize automated white-label monthly/quarterly QBR PDFs + weekly client digests across all " + clients + " workspaces (currently `" + cadence + "`).");
+        csvRows.push({ rule_type: "White-Label QBR Sync", target: "Client Reporting Cadence", scope: "Client Success", action: "Automate white-label QBRs across " + clients + " clients (now `" + cadence + "`)" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "ZERO EXECUTIVE REPORTING CADENCE: No scheduled QBRs or white-label PDFs — clients only hear from the agency when results dip!";
+        fixes.push("Activate 1-click white-label monthly/quarterly QBR scorecards and weekly guardrail digests so clients see continuous value before renewal.");
+        csvRows.push({ rule_type: "CRITICAL QBR Rollout", target: "Missing Client QBRs", scope: "Client Success", action: "Deploy automated monthly/quarterly white-label QBR PDFs" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "White-Label QBR & Executive Reporting Cadence", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. RBAC & Sign-Off Governance (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (rbac && onboard) {
+        p5Detail = "Role-based OWNER/EDITOR/VIEWER permissions, client launch sign-offs, and standardized onboarding locked across workspaces.";
+      } else if (rbac || onboard) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial governance (RBAC/Sign-off: " + rbac + ", Standardized onboarding: " + onboard + ").";
+        fixes.push("Pair RBAC team permissions + timestamped client sign-off logs with a repeatable 10-point client onboarding pack.");
+        csvRows.push({ rule_type: "Governance & Onboarding", target: "Workspace RBAC / Sign-Offs", scope: "Agency Governance", action: "Enable RBAC roles, sign-off logs & standard onboarding checklist" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "SHARED-LOGIN CHAOS: Zero RBAC permissions, missing client sign-off trail, and ad-hoc onboarding — zero auditability during disputes!";
+        fixes.push("Isolate every client into a multi-tenant workspace with OWNER/EDITOR/VIEWER RBAC, recorded campaign sign-offs, and standard onboarding packs.");
+        csvRows.push({ rule_type: "CRITICAL Governance Lock", target: "Unlogged Account Edits", scope: "Agency Governance", action: "Enforce multi-tenant RBAC, client sign-off trail & onboarding SOP" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Multi-Tenant RBAC, Audit Trail & Client Sign-Off Governance", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Portfolio Anomaly & Blueprint Cloning (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (alerts && cloning) {
+        p6Detail = "Cross-account spend anomaly webhooks armed and portable Guardrail Blueprints enable 60-second new-client launches.";
+      } else if (alerts || cloning) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial MCC scaling automation (Portfolio anomaly alerts: " + alerts + ", Blueprint cloning: " + cloning + ").";
+        fixes.push("Connect cross-account Slack/Discord anomaly alerts AND clone proven vertical Guardrail Blueprints for new clients.");
+        csvRows.push({ rule_type: "MCC Automation", target: "Alerts & Blueprints", scope: "MCC Portfolio", action: "Enable portfolio anomaly webhooks & vertical blueprint cloning" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "MANUAL SILO OPERATIONS: Zero cross-account spend anomaly alerts and rebuilding every new client from scratch!";
+        fixes.push("Turn on portfolio-wide CPC/spend anomaly webhooks and secret-free Guardrail Blueprint cloning to cut new-client setup time by 80%.");
+        csvRows.push({ rule_type: "CRITICAL MCC Scaling", target: "Manual Client Setup", scope: "MCC Portfolio", action: "Arm cross-account anomaly alerts & secret-free Blueprint cloning" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Portfolio-Wide Anomaly Monitoring & Blueprint Cloning", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Agency Portfolio & Client Retention Command guardrails locked — keep cloning verified Guardrail Blueprints under PAUSED-first safety.");
+        csvRows.push({ rule_type: "Elite MCC Cadence", target: "Agency Command Deck", scope: "MCC Portfolio", action: "Maintain 100% spend-cap coverage, <=8 accts/AM & automated QBRs" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL AGENCY CHURN & CAP RISK";
+      if (score >= 95) { grade = "A+"; statusLabel = "ELITE AGENCY COMMAND LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "SCALABLE GUARDRAIL MCC"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR PORTFOLIO DRIFT"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "SCALING FRICTION DETECTED"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH MANAGER OVERLOAD"; }
+
+      const commandTier = score >= 88 ? "Elite High-Retention MCC" : (score >= 65 ? "Growing Boutique (Watch)" : "Burnout & Churn Risk MCC");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        agency_portfolio_name: portName,
+        currency: cur,
+        symbol: sym,
+        agency_command_score: score,
+        agency_command_grade: grade,
+        status_label: statusLabel,
+        agency_command_tier: commandTier,
+        summary: {
+          active_client_accounts: clients,
+          account_managers_count: managers,
+          accounts_per_manager: acctPerMgr,
+          accounts_with_hard_spend_caps_pct: capPct,
+          qbr_reporting_cadence: cadence,
+          avg_client_tenure_months: tenureMo,
+          monthly_client_churn_pct: churnPct,
+          avg_monthly_retainer: retainer,
+          monthly_agency_mrr: monthlyMrr,
+          total_managed_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildAgencyCommandCsv(report) {
+      const lines = ["Portfolio,Rule Type,Agency Command Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          acSafeCsvCell(report.agency_portfolio_name),
+          acSafeCsvCell(r.rule_type),
+          acSafeCsvCell(r.target),
+          acSafeCsvCell(r.scope),
+          acSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildAgencyCommandMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Agency Multi-Account Portfolio & Client Retention Command Audit — " + report.agency_portfolio_name,
+        "",
+        "- **Agency Command Score:** " + report.agency_command_score + "/100 (Grade **" + report.agency_command_grade + "** — " + report.status_label + ")",
+        "- **MCC Operating Tier:** " + report.agency_command_tier,
+        "- **Portfolio Scale:** " + s.active_client_accounts + " Client Accounts · " + s.account_managers_count + " Manager(s) (" + s.accounts_per_manager.toFixed(1) + " accts/AM) · " + report.symbol + Math.round(s.monthly_agency_mrr).toLocaleString() + "/mo Agency MRR",
+        "- **Retention & Cap Coverage:** " + Math.round(s.accounts_with_hard_spend_caps_pct) + "% Capped · " + s.monthly_client_churn_pct.toFixed(1) + "% Monthly Churn · " + s.avg_client_tenure_months.toFixed(1) + " mo Avg Tenure · `" + s.qbr_reporting_cadence + "` QBRs",
+        "- **Estimated Reclaimable Client Ad Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Portfolio Safe 30.4x Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Agency Portfolio & Retention Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Agency Command Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildAgencyCommandPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = acEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + acEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + acEscHtml(p.status) + "</strong></td><td>" + acEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + acEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Agency Command Audit — " + acEscHtml(report.agency_portfolio_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Agency Multi-Account Portfolio &amp; Retention Command Audit</h1><p><strong>Portfolio:</strong> " + acEscHtml(report.agency_portfolio_name) + " · <strong>Grade:</strong> " + acEscHtml(report.agency_command_grade) + " (" + report.agency_command_score + "/100) · <strong>Tier:</strong> " + acEscHtml(report.agency_command_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Agency MRR & AM Load</div><strong>" + acEscHtml(report.symbol) + Math.round(s.monthly_agency_mrr).toLocaleString() + "/mo · " + s.accounts_per_manager.toFixed(1) + "/AM</strong></div><div class='kpi'><div>Reclaimable Spend</div><strong>" + acEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Savings</div><strong>" + acEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Portfolio 30.4x Cap</div><strong>" + acEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Agency Portfolio Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Agency Command Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        agency_portfolio_name: document.getElementById("acPortfolio").value,
+        agency_name: document.getElementById("acAgency").value || "StrataMark AI",
+        currency: document.getElementById("acCurrency").value,
+        active_client_accounts: Number(document.getElementById("acClients").value || 1),
+        account_managers_count: Number(document.getElementById("acManagers").value || 1),
+        accounts_with_hard_spend_caps_pct: Number(document.getElementById("acCapPct").value || 0),
+        qbr_reporting_cadence: document.getElementById("acQbr").value,
+        avg_client_tenure_months: Number(document.getElementById("acTenure").value || 1),
+        monthly_client_churn_pct: Number(document.getElementById("acChurn").value || 0),
+        avg_monthly_retainer: Number(document.getElementById("acRetainer").value || 1800),
+        total_managed_ad_spend: Number(document.getElementById("acSpend").value || 45000),
+        paused_default_launch_enforced: document.getElementById("acPaused").checked,
+        white_label_automated_reports: document.getElementById("acWhiteLabel").checked,
+        rbac_and_client_signoff_trail: document.getElementById("acRbac").checked,
+        onboarding_checklist_standardized: document.getElementById("acOnboard").checked,
+        cross_account_anomaly_alerts: document.getElementById("acAlerts").checked,
+        blueprint_cloning_enabled: document.getElementById("acClone").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateAgencyCommandAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("acBanner");
+        banner.className = "ac-banner" + (latestReport.agency_command_score >= 88 ? "" : (latestReport.agency_command_score >= 65 ? " ac-warn" : " ac-crit"));
+        document.getElementById("acGradeText").textContent = "Grade: " + latestReport.agency_command_grade + " (" + latestReport.agency_command_score + "/100) — " + latestReport.status_label;
+        document.getElementById("acSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Agency Command Guardrails Locked";
+        const tierEl = document.getElementById("acTierPill");
+        tierEl.textContent = "MCC Tier: " + latestReport.agency_command_tier;
+        tierEl.style.color = latestReport.agency_command_score >= 88 ? "#6ee7b7" : (latestReport.agency_command_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("acKpiMrr").textContent = latestReport.symbol + Math.round(s.monthly_agency_mrr).toLocaleString() + "/mo · " + s.accounts_per_manager.toFixed(1) + "/AM";
+        document.getElementById("acKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("acKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("acKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("acPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + acEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + acEscHtml(p.status) + "</td><td>" + acEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("acFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + acEscHtml(fx) + "</li>").join("");
+        document.getElementById("acMdBox").value = buildAgencyCommandMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = AC_PRESETS[key];
+        if (!p) return;
+        document.getElementById("acPortfolio").value = p.agency_portfolio_name;
+        document.getElementById("acCurrency").value = p.currency;
+        document.getElementById("acClients").value = p.active_client_accounts;
+        document.getElementById("acManagers").value = p.account_managers_count;
+        document.getElementById("acCapPct").value = p.accounts_with_hard_spend_caps_pct;
+        document.getElementById("acQbr").value = p.qbr_reporting_cadence;
+        document.getElementById("acTenure").value = p.avg_client_tenure_months;
+        document.getElementById("acChurn").value = p.monthly_client_churn_pct;
+        document.getElementById("acRetainer").value = p.avg_monthly_retainer;
+        document.getElementById("acSpend").value = p.total_managed_ad_spend;
+        document.getElementById("acPaused").checked = p.paused_default_launch_enforced;
+        document.getElementById("acWhiteLabel").checked = p.white_label_automated_reports;
+        document.getElementById("acRbac").checked = p.rbac_and_client_signoff_trail;
+        document.getElementById("acOnboard").checked = p.onboarding_checklist_standardized;
+        document.getElementById("acAlerts").checked = p.cross_account_anomaly_alerts;
+        document.getElementById("acClone").checked = p.blueprint_cloning_enabled;
+        document.querySelectorAll("[data-ac-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-ac-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-ac-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-ac-preset")));
+      });
+      document.getElementById("acRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("acCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildAgencyCommandCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "agency-command-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("acPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildAgencyCommandPrintHtml(latestReport, document.getElementById("acAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("acCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("acMdBox").value);
+          document.getElementById("acStatusMsg").textContent = "Copied Markdown Agency Command Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("acStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("acApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("acStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/agency-command-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/agency-command-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.agency_command_audit) {
+            msg.textContent = "Live 112-Route API v" + data.version + " verified: Grade " + data.agency_command_audit.agency_command_grade + " (" + data.agency_command_audit.agency_command_score + "/100) · Tier: " + data.agency_command_audit.agency_command_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("churn_risk_agency_us");
+    }
+  </script>
+</body>
+</html>

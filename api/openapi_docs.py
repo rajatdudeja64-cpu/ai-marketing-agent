@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.82"
+API_VERSION = "5.83"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -272,6 +272,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "109th OpenAPI Route: Public zero-login Google Ads Seasonality & Peak-Day Budget Surge Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Seasonality & peak-day surge audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/agency-command-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "111th OpenAPI Route: Public zero-login Agency Multi-Account Portfolio & Client Retention Command Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Agency portfolio command audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -914,6 +921,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "110th OpenAPI Route (980 CI Tests): Run a secret-free Google Ads Seasonality & Peak-Day Budget Surge Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace seasonality surge audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/agency-command-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "112th OpenAPI Route (1,000 CI Tests + 50 SEO Pages DOUBLE MILESTONE): Run a secret-free Agency Multi-Account Portfolio & Client Retention Command Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace agency command audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

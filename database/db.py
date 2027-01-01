@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 49,
+            "seo_pages_count": 50,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 980,
+            "automated_ci_tests_count": 1000,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -12448,6 +12448,314 @@ def run_workspace_seasonality_surge_audit(
             "workspace_name": biz_name,
             "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
             "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_QBR_CADENCES: tuple[str, ...] = ("monthly", "quarterly", "ad_hoc", "none")
+
+
+def evaluate_google_ads_agency_command_audit(
+    active_client_accounts: int = 18,
+    account_managers_count: int = 1,
+    accounts_with_hard_spend_caps_pct: float = 40.0,
+    paused_default_launch_enforced: bool = False,
+    qbr_reporting_cadence: str = "none",
+    white_label_automated_reports: bool = False,
+    avg_client_tenure_months: float = 4.0,
+    monthly_client_churn_pct: float = 11.0,
+    rbac_and_client_signoff_trail: bool = False,
+    onboarding_checklist_standardized: bool = False,
+    cross_account_anomaly_alerts: bool = False,
+    blueprint_cloning_enabled: bool = False,
+    avg_monthly_retainer: float = 1800.0,
+    total_managed_ad_spend: float = 45000.0,
+    currency: str = "USD",
+    agency_portfolio_name: str = "Overloaded PPC Agency MCC",
+) -> dict:
+    """Deterministic Agency Multi-Account Portfolio & Client Retention Command Auditor (Stage 5.83 — 1,000 CI Tests + 50 SEO Pages DOUBLE MILESTONE)."""
+    cur = str(currency or "USD").strip().upper()
+    if cur not in ("USD", "GBP", "EUR", "INR"):
+        cur = "USD"
+    sym_map = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    symbol = sym_map[cur]
+
+    cadence = str(qbr_reporting_cadence or "none").strip().lower()
+    if cadence not in SUPPORTED_QBR_CADENCES:
+        cadence = "none"
+
+    clients = max(1, min(500, int(active_client_accounts or 1)))
+    managers = max(1, min(100, int(account_managers_count or 1)))
+    cap_pct = max(0.0, min(100.0, float(accounts_with_hard_spend_caps_pct or 0.0)))
+    tenure_mo = max(1.0, min(120.0, float(avg_client_tenure_months or 1.0)))
+    churn_pct = max(0.0, min(100.0, float(monthly_client_churn_pct or 0.0)))
+    retainer = max(100.0, float(avg_monthly_retainer or 1800.0))
+    spend_m = max(500.0, float(total_managed_ad_spend or 45000.0))
+    clean_name = str(agency_portfolio_name or "Agency MCC Portfolio").strip()[:120] or "Agency MCC Portfolio"
+
+    acct_per_mgr = round(clients / float(managers), 1)
+    monthly_mrr = round(clients * retainer, 2)
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste_ratio = 0.0
+
+    # Pillar 1: Cross-Account Spend-Cap & PAUSED-Default Shield (20 pts)
+    if cap_pct >= 95.0 and paused_default_launch_enforced:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"{cap_pct:.0f}% of client accounts protected by hard 30.4x caps with strictly PAUSED-first launches across the MCC."
+    elif cap_pct >= 70.0 or paused_default_launch_enforced:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial MCC spend protection ({cap_pct:.0f}% capped, PAUSED-default: {paused_default_launch_enforced}) — close gaps before adding clients."
+        fixes.append(f"Enforce hard 30.4x daily/monthly spend caps on 100% of {clients} client workspaces (currently {cap_pct:.0f}%) and lock PAUSED-default launches.")
+        csv_rows.append({"rule_type": "MCC Spend-Cap Lock", "target": "Uncapped Client Accounts", "scope": "MCC Portfolio", "action": f"Raise spend-cap coverage from {cap_pct:.0f}% -> 100% & enforce PAUSED-first"})
+        raw_waste_ratio += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"UNPROTECTED CLIENT SPEND: Only {cap_pct:.0f}% of accounts have hard caps and PAUSED-default is OFF — 1 rogue launch risks agency reputation!"
+        fixes.append(f"Lock hard 30.4x monthly spend ceilings across all {clients} accounts immediately (only {cap_pct:.0f}% capped) and mandate PAUSED-by-default uploads.")
+        csv_rows.append({"rule_type": "CRITICAL MCC Cap Shield", "target": "Live Auto-Spend Exposure", "scope": "MCC Portfolio", "action": f"Lock 30.4x caps on remaining {100.0 - cap_pct:.0f}% accounts & force PAUSED launch"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Cross-Account Spend-Cap & PAUSED-Default Shield", "score": p1_score, "max_score": 20, "status": p1_status, "detail": p1_detail})
+
+    # Pillar 2: Account-to-Manager Load & Burnout Ratio (20 pts)
+    if acct_per_mgr <= 8.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Sustainable {acct_per_mgr:.1f} accounts/manager ({clients} clients / {managers} AMs) leaves room for proactive optimization & client growth."
+    elif acct_per_mgr <= 14.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Stretching AM bandwidth at {acct_per_mgr:.1f} accounts/manager ({clients} clients / {managers} AMs) — automate routine audits & pacing checks."
+        fixes.append(f"Automate weekly negative-keyword, anomaly, and QBR workflows to bring effective AM workload below 8 accounts/manager (now {acct_per_mgr:.1f}).")
+        csv_rows.append({"rule_type": "AM Workload Balance", "target": "Account-to-Manager Ratio", "scope": "Agency Operations", "action": f"Automate audits to ease {acct_per_mgr:.1f} accts/AM toward <=8.0"})
+        raw_waste_ratio += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SEVERE MANAGER BURNOUT: {acct_per_mgr:.1f} accounts/manager ({clients} clients / {managers} AMs) guarantees missed waste & silent client churn!"
+        fixes.append(f"Deploy automated 7-agent pre-flight audits across all {clients} workspaces and rebalance AM capacity (currently overloaded at {acct_per_mgr:.1f} accts/AM).")
+        csv_rows.append({"rule_type": "CRITICAL Burnout Guard", "target": "Overloaded Account Managers", "scope": "Agency Operations", "action": f"De-risk {acct_per_mgr:.1f} accts/AM via automated weekly guardrail audits"})
+        raw_waste_ratio += 0.13
+    pillars.append({"pillar": "Account-to-Manager Load & Burnout Ratio", "score": p2_score, "max_score": 20, "status": p2_status, "detail": p2_detail})
+
+    # Pillar 3: Client Retention & Churn Velocity Shield (20 pts)
+    if churn_pct <= 3.0 and tenure_mo >= 12.0:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Compounding agency book ({churn_pct:.1f}% monthly churn, {tenure_mo:.1f} mo avg tenure) protects {symbol}{monthly_mrr:,.0f}/mo MRR."
+    elif churn_pct <= 6.0 and tenure_mo >= 6.0:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Moderate client leakage ({churn_pct:.1f}% monthly churn, {tenure_mo:.1f} mo tenure) — install 30/60/90-day guardrail proof check-ins."
+        fixes.append(f"Cut monthly churn from {churn_pct:.1f}% toward <=3% by sending automated before/after waste-blocked proof inside every client QBR.")
+        csv_rows.append({"rule_type": "Retention Proof Loop", "target": "Churning Client Cohort", "scope": "Client Success", "action": f"Reduce {churn_pct:.1f}% churn & extend {tenure_mo:.1f}m tenure via ROI scorecards"})
+        raw_waste_ratio += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"HIGH CLIENT CHURN BLEED: {churn_pct:.1f}%/mo churn & {tenure_mo:.1f} mo avg tenure puts {symbol}{monthly_mrr:,.0f}/mo agency MRR on a treadmill!"
+        fixes.append(f"Stop {churn_pct:.1f}%/mo client churn immediately: launch 60-second safety demos, 100-pt health scorecards, and transparent spend-cap receipts.")
+        csv_rows.append({"rule_type": "CRITICAL Churn Recovery", "target": "At-Risk Retainer Book", "scope": "Client Success", "action": f"Cut {churn_pct:.1f}% monthly churn & fix {tenure_mo:.1f}m tenure via QBR proof"})
+        raw_waste_ratio += 0.12
+    pillars.append({"pillar": "Client Retention & Churn Velocity Shield", "score": p3_score, "max_score": 20, "status": p3_status, "detail": p3_detail})
+
+    # Pillar 4: White-Label QBR & Executive Reporting Cadence (15 pts)
+    if cadence in ("monthly", "quarterly") and white_label_automated_reports:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Automated white-label `{cadence}` executive QBR packs prove spend protection and ROI effortlessly."
+    elif cadence in ("monthly", "quarterly", "ad_hoc") or white_label_automated_reports:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Manual/partial reporting (`{cadence}` cadence, automated white-label: {white_label_automated_reports}) — costing AMs hours every month."
+        fixes.append(f"Standardize automated white-label monthly/quarterly QBR PDFs + weekly client digests across all {clients} workspaces (currently `{cadence}`).")
+        csv_rows.append({"rule_type": "White-Label QBR Sync", "target": "Client Reporting Cadence", "scope": "Client Success", "action": f"Automate white-label QBRs across {clients} clients (now `{cadence}`)"})
+        raw_waste_ratio += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "ZERO EXECUTIVE REPORTING CADENCE: No scheduled QBRs or white-label PDFs — clients only hear from the agency when results dip!"
+        fixes.append("Activate 1-click white-label monthly/quarterly QBR scorecards and weekly guardrail digests so clients see continuous value before renewal.")
+        csv_rows.append({"rule_type": "CRITICAL QBR Rollout", "target": "Missing Client QBRs", "scope": "Client Success", "action": "Deploy automated monthly/quarterly white-label QBR PDFs"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "White-Label QBR & Executive Reporting Cadence", "score": p4_score, "max_score": 15, "status": p4_status, "detail": p4_detail})
+
+    # Pillar 5: Multi-Tenant RBAC, Audit Trail & Client Sign-Off Governance (15 pts)
+    if rbac_and_client_signoff_trail and onboarding_checklist_standardized:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Role-based OWNER/EDITOR/VIEWER permissions, client launch sign-offs, and standardized onboarding locked across workspaces."
+    elif rbac_and_client_signoff_trail or onboarding_checklist_standardized:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial governance (RBAC/Sign-off: {rbac_and_client_signoff_trail}, Standardized onboarding: {onboarding_checklist_standardized})."
+        fixes.append("Pair RBAC team permissions + timestamped client sign-off logs with a repeatable 10-point client onboarding pack.")
+        csv_rows.append({"rule_type": "Governance & Onboarding", "target": "Workspace RBAC / Sign-Offs", "scope": "Agency Governance", "action": "Enable RBAC roles, sign-off logs & standard onboarding checklist"})
+        raw_waste_ratio += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "SHARED-LOGIN CHAOS: Zero RBAC permissions, missing client sign-off trail, and ad-hoc onboarding — zero auditability during disputes!"
+        fixes.append("Isolate every client into a multi-tenant workspace with OWNER/EDITOR/VIEWER RBAC, recorded campaign sign-offs, and standard onboarding packs.")
+        csv_rows.append({"rule_type": "CRITICAL Governance Lock", "target": "Unlogged Account Edits", "scope": "Agency Governance", "action": "Enforce multi-tenant RBAC, client sign-off trail & onboarding SOP"})
+        raw_waste_ratio += 0.09
+    pillars.append({"pillar": "Multi-Tenant RBAC, Audit Trail & Client Sign-Off Governance", "score": p5_score, "max_score": 15, "status": p5_status, "detail": p5_detail})
+
+    # Pillar 6: Portfolio-Wide Anomaly Monitoring & Blueprint Cloning (10 pts)
+    if cross_account_anomaly_alerts and blueprint_cloning_enabled:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Cross-account spend anomaly webhooks armed and portable Guardrail Blueprints enable 60-second new-client launches."
+    elif cross_account_anomaly_alerts or blueprint_cloning_enabled:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial MCC scaling automation (Portfolio anomaly alerts: {cross_account_anomaly_alerts}, Blueprint cloning: {blueprint_cloning_enabled})."
+        fixes.append("Connect cross-account Slack/Discord anomaly alerts AND clone proven vertical Guardrail Blueprints for new clients.")
+        csv_rows.append({"rule_type": "MCC Automation", "target": "Alerts & Blueprints", "scope": "MCC Portfolio", "action": "Enable portfolio anomaly webhooks & vertical blueprint cloning"})
+        raw_waste_ratio += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "MANUAL SILO OPERATIONS: Zero cross-account spend anomaly alerts and rebuilding every new client from scratch!"
+        fixes.append("Turn on portfolio-wide CPC/spend anomaly webhooks and secret-free Guardrail Blueprint cloning to cut new-client setup time by 80%.")
+        csv_rows.append({"rule_type": "CRITICAL MCC Scaling", "target": "Manual Client Setup", "scope": "MCC Portfolio", "action": "Arm cross-account anomaly alerts & secret-free Blueprint cloning"})
+        raw_waste_ratio += 0.05
+    pillars.append({"pillar": "Portfolio-Wide Anomaly Monitoring & Blueprint Cloning", "score": p6_score, "max_score": 10, "status": p6_status, "detail": p6_detail})
+
+    if not fixes:
+        fixes.append("All 6 Agency Portfolio & Client Retention Command guardrails locked — keep cloning verified Guardrail Blueprints under PAUSED-first safety.")
+        csv_rows.append({"rule_type": "Elite MCC Cadence", "target": "Agency Command Deck", "scope": "MCC Portfolio", "action": "Maintain 100% spend-cap coverage, <=8 accts/AM & automated QBRs"})
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "ELITE AGENCY COMMAND LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "SCALABLE GUARDRAIL MCC"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR PORTFOLIO DRIFT"
+    elif score >= 60:
+        grade, status_label = "C", "SCALING FRICTION DETECTED"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH MANAGER OVERLOAD"
+    else:
+        grade, status_label = "F", "CRITICAL AGENCY CHURN & CAP RISK"
+
+    command_tier = "Elite High-Retention MCC" if score >= 88 else ("Growing Boutique (Watch)" if score >= 65 else "Burnout & Churn Risk MCC")
+    waste_pct = min(58.0, round(raw_waste_ratio * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Agency Multi-Account Portfolio & Client Retention Command Audit — {clean_name}",
+        "",
+        f"- **Agency Command Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **MCC Operating Tier:** {command_tier}",
+        f"- **Portfolio Scale:** {clients} Client Accounts · {managers} Manager(s) ({acct_per_mgr:.1f} accts/AM) · {symbol}{monthly_mrr:,.0f}/mo Agency MRR",
+        f"- **Retention & Cap Coverage:** {cap_pct:.0f}% Capped · {churn_pct:.1f}% Monthly Churn · {tenure_mo:.1f} mo Avg Tenure · `{cadence}` QBRs",
+        f"- **Estimated Reclaimable Client Ad Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Portfolio Safe 30.4x Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Agency Portfolio & Retention Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Agency Command Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "agency_portfolio_name": clean_name,
+        "currency": cur,
+        "symbol": symbol,
+        "agency_command_score": score,
+        "agency_command_grade": grade,
+        "status_label": status_label,
+        "agency_command_tier": command_tier,
+        "summary": {
+            "active_client_accounts": clients,
+            "account_managers_count": managers,
+            "accounts_per_manager": acct_per_mgr,
+            "accounts_with_hard_spend_caps_pct": round(cap_pct, 1),
+            "qbr_reporting_cadence": cadence,
+            "avg_client_tenure_months": round(tenure_mo, 1),
+            "monthly_client_churn_pct": round(churn_pct, 1),
+            "avg_monthly_retainer": round(retainer, 2),
+            "monthly_agency_mrr": monthly_mrr,
+            "total_managed_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_agency_command_audit(
+    workspace_id: str,
+    active_client_accounts: int | None = None,
+    account_managers_count: int = 2,
+    accounts_with_hard_spend_caps_pct: float = 100.0,
+    paused_default_launch_enforced: bool = True,
+    qbr_reporting_cadence: str = "monthly",
+    white_label_automated_reports: bool = True,
+    avg_client_tenure_months: float = 18.0,
+    monthly_client_churn_pct: float = 2.0,
+    rbac_and_client_signoff_trail: bool = True,
+    onboarding_checklist_standardized: bool = True,
+    cross_account_anomaly_alerts: bool = True,
+    blueprint_cloning_enabled: bool = True,
+    avg_monthly_retainer: float = 2000.0,
+    agency_portfolio_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """112th OpenAPI Route Engine (1,000 CI Tests + 50 SEO Pages DOUBLE MILESTONE): secret-free Agency Command Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+        ws_cnt_row = conn.execute("SELECT COUNT(*) AS cnt FROM workspaces").fetchone()
+        ws_total = int((ws_cnt_row["cnt"] if ws_cnt_row else 1) or 1)
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(500.0, float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 6000.0))
+    eff_clients = max(1, min(16, ws_total)) if active_client_accounts is None else max(1, int(active_client_accounts))
+    eff_name = str(agency_portfolio_name or f"{biz_name} - Agency Command MCC").strip()[:120]
+
+    report = evaluate_google_ads_agency_command_audit(
+        active_client_accounts=eff_clients,
+        account_managers_count=account_managers_count,
+        accounts_with_hard_spend_caps_pct=accounts_with_hard_spend_caps_pct,
+        paused_default_launch_enforced=paused_default_launch_enforced,
+        qbr_reporting_cadence=qbr_reporting_cadence,
+        white_label_automated_reports=white_label_automated_reports,
+        avg_client_tenure_months=avg_client_tenure_months,
+        monthly_client_churn_pct=monthly_client_churn_pct,
+        rbac_and_client_signoff_trail=rbac_and_client_signoff_trail,
+        onboarding_checklist_standardized=onboarding_checklist_standardized,
+        cross_account_anomaly_alerts=cross_account_anomaly_alerts,
+        blueprint_cloning_enabled=blueprint_cloning_enabled,
+        avg_monthly_retainer=avg_monthly_retainer,
+        total_managed_ad_spend=spend_m,
+        currency=cur,
+        agency_portfolio_name=eff_name,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "total_platform_workspaces": ws_total,
             "certificate_id": str(score_doc.get("certificate_id") or ""),
             "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
         }

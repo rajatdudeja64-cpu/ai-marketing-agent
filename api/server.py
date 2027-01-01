@@ -88,6 +88,7 @@ from database.db import (
     evaluate_google_ads_assets,
     evaluate_google_ads_auction_insights,
     evaluate_google_ads_audience_audit,
+    evaluate_google_ads_agency_command_audit,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_broad_match_audit,
     evaluate_google_ads_conversion_health,
@@ -136,6 +137,7 @@ from database.db import (
     revoke_workspace_api_key,
     run_workspace_account_health_scorecard,
     run_workspace_ad_groups_audit,
+    run_workspace_agency_command_audit,
     run_workspace_anomaly_audit,
     run_workspace_assets_audit,
     run_workspace_auction_insights_audit,
@@ -232,6 +234,8 @@ from utils.exports import (
     build_rsa_experiment_audit_html,
     build_seasonality_surge_audit_csv,
     build_seasonality_surge_audit_html,
+    build_agency_command_audit_csv,
+    build_agency_command_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1045,6 +1049,44 @@ class WorkspaceSeasonalitySurgeAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAgencyCommandAuditRequest(BaseModel):
+    active_client_accounts: int = Field(default=18, ge=1, le=500)
+    account_managers_count: int = Field(default=1, ge=1, le=100)
+    accounts_with_hard_spend_caps_pct: float = Field(default=40.0, ge=0.0, le=100.0)
+    paused_default_launch_enforced: bool = Field(default=False)
+    qbr_reporting_cadence: str = Field(default="none", max_length=20)
+    white_label_automated_reports: bool = Field(default=False)
+    avg_client_tenure_months: float = Field(default=4.0, ge=1.0, le=120.0)
+    monthly_client_churn_pct: float = Field(default=11.0, ge=0.0, le=100.0)
+    rbac_and_client_signoff_trail: bool = Field(default=False)
+    onboarding_checklist_standardized: bool = Field(default=False)
+    cross_account_anomaly_alerts: bool = Field(default=False)
+    blueprint_cloning_enabled: bool = Field(default=False)
+    avg_monthly_retainer: float = Field(default=1800.0, gt=0.0, le=10000000.0)
+    total_managed_ad_spend: float = Field(default=45000.0, gt=0.0, le=500000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    agency_portfolio_name: str = Field(default="Overloaded PPC Agency MCC", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAgencyCommandAuditRequest(BaseModel):
+    active_client_accounts: int | None = Field(default=None, ge=1, le=500)
+    account_managers_count: int = Field(default=2, ge=1, le=100)
+    accounts_with_hard_spend_caps_pct: float = Field(default=100.0, ge=0.0, le=100.0)
+    paused_default_launch_enforced: bool = Field(default=True)
+    qbr_reporting_cadence: str = Field(default="monthly", max_length=20)
+    white_label_automated_reports: bool = Field(default=True)
+    avg_client_tenure_months: float = Field(default=18.0, ge=1.0, le=120.0)
+    monthly_client_churn_pct: float = Field(default=2.0, ge=0.0, le=100.0)
+    rbac_and_client_signoff_trail: bool = Field(default=True)
+    onboarding_checklist_standardized: bool = Field(default=True)
+    cross_account_anomaly_alerts: bool = Field(default=True)
+    blueprint_cloning_enabled: bool = Field(default=True)
+    avg_monthly_retainer: float = Field(default=2000.0, gt=0.0, le=10000000.0)
+    agency_portfolio_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1493,6 +1535,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "local_call_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/local-call-audit.html",
                 "rsa_experiment_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/rsa-experiment-audit.html",
                 "seasonality_surge_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/seasonality-guard.html",
+                "agency_command_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/agency-command.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -4528,6 +4571,145 @@ async def workspace_seasonality_surge_audit_post(request: Request) -> Response:
     )
 
 
+async def public_agency_command_auditor_post(request: Request) -> Response:
+    """111th OpenAPI Route: Public CORS-enabled zero-login Agency Multi-Account Portfolio & Client Retention Command Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAgencyCommandAuditRequest(**body)
+        report = evaluate_google_ads_agency_command_audit(
+            active_client_accounts=req.active_client_accounts,
+            account_managers_count=req.account_managers_count,
+            accounts_with_hard_spend_caps_pct=req.accounts_with_hard_spend_caps_pct,
+            paused_default_launch_enforced=req.paused_default_launch_enforced,
+            qbr_reporting_cadence=req.qbr_reporting_cadence,
+            white_label_automated_reports=req.white_label_automated_reports,
+            avg_client_tenure_months=req.avg_client_tenure_months,
+            monthly_client_churn_pct=req.monthly_client_churn_pct,
+            rbac_and_client_signoff_trail=req.rbac_and_client_signoff_trail,
+            onboarding_checklist_standardized=req.onboarding_checklist_standardized,
+            cross_account_anomaly_alerts=req.cross_account_anomaly_alerts,
+            blueprint_cloning_enabled=req.blueprint_cloning_enabled,
+            avg_monthly_retainer=req.avg_monthly_retainer,
+            total_managed_ad_spend=req.total_managed_ad_spend,
+            currency=req.currency,
+            agency_portfolio_name=req.agency_portfolio_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_agency_command_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_agency_command_audit_csv(report)
+    slug = safe_export_slug(report.get("agency_portfolio_name") or "agency-command")
+    filename = f"{slug}-agency-command-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-agency-command-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "agency_command_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_agency_command_audit_post(request: Request) -> Response:
+    """112th OpenAPI Route (1,000 CI Tests + 50 SEO Pages DOUBLE MILESTONE): secret-free Agency Command Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAgencyCommandAuditRequest(**body)
+        report = run_workspace_agency_command_audit(
+            workspace_id=wid,
+            active_client_accounts=req.active_client_accounts,
+            account_managers_count=req.account_managers_count,
+            accounts_with_hard_spend_caps_pct=req.accounts_with_hard_spend_caps_pct,
+            paused_default_launch_enforced=req.paused_default_launch_enforced,
+            qbr_reporting_cadence=req.qbr_reporting_cadence,
+            white_label_automated_reports=req.white_label_automated_reports,
+            avg_client_tenure_months=req.avg_client_tenure_months,
+            monthly_client_churn_pct=req.monthly_client_churn_pct,
+            rbac_and_client_signoff_trail=req.rbac_and_client_signoff_trail,
+            onboarding_checklist_standardized=req.onboarding_checklist_standardized,
+            cross_account_anomaly_alerts=req.cross_account_anomaly_alerts,
+            blueprint_cloning_enabled=req.blueprint_cloning_enabled,
+            avg_monthly_retainer=req.avg_monthly_retainer,
+            agency_portfolio_name=req.agency_portfolio_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_agency_command_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_agency_command_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-agency-command-audit.html"
+    log_activity(
+        "WORKSPACE_AGENCY_COMMAND_AUDIT",
+        {
+            "workspace_id": wid,
+            "agency_command_score": report["agency_command_score"],
+            "agency_command_grade": report["agency_command_grade"],
+            "agency_command_tier": report["agency_command_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-agency-command-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "agency_command_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -6691,6 +6873,7 @@ routes = [
     Route("/tools/local-call-auditor", public_local_call_auditor_post, methods=["POST"]),
     Route("/tools/rsa-experiment-auditor", public_rsa_experiment_auditor_post, methods=["POST"]),
     Route("/tools/seasonality-surge-auditor", public_seasonality_surge_auditor_post, methods=["POST"]),
+    Route("/tools/agency-command-auditor", public_agency_command_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -6775,6 +6958,7 @@ routes = [
     Route("/workspaces/{workspace_id}/local-call-audit", workspace_local_call_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/rsa-experiment-audit", workspace_rsa_experiment_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/seasonality-surge-audit", workspace_seasonality_surge_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/agency-command-audit", workspace_agency_command_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
