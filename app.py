@@ -122,6 +122,7 @@ from database.db import (
     run_workspace_search_terms_audit,
     run_workspace_seasonality_surge_audit,
     run_workspace_shopping_feed_audit,
+    run_workspace_tracking_template_audit,
     run_workspace_youtube_guard_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
@@ -226,11 +227,13 @@ from utils.exports import (
     build_auto_apply_guard_html,
     build_dsa_url_guard_csv,
     build_dsa_url_guard_html,
+    build_tracking_template_audit_csv,
+    build_tracking_template_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.90")
+init_sentry_telemetry(release="stratamark-ai@5.91")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -742,7 +745,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (65 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (67 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1367,6 +1370,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-dsa-url-guard-paused.csv",
                     mime="text/csv",
                     key=f"dl_dsa_url_guard_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _trk_doc = run_workspace_tracking_template_audit(active_workspace_id, db_path=_db_path)
+                _trk_html = build_tracking_template_audit_html(_trk_doc, agency_name="StrataMark AI")
+                _trk_csv = build_tracking_template_audit_csv(_trk_doc)
+                st.download_button(
+                    "Download Tracking Template & GA4 Attribution Audit (HTML/PDF)",
+                    data=_trk_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-tracking-template-audit.html",
+                    mime="text/html",
+                    key=f"dl_tracking_template_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED ValueTrack Suffix & GA4 Fixes CSV",
+                    data=_trk_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-tracking-template-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_tracking_template_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

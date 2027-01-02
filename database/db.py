@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 57,
+            "seo_pages_count": 58,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1140,
+            "automated_ci_tests_count": 1160,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -15197,6 +15197,394 @@ def run_workspace_dsa_url_guard_audit(
         monthly_dsa_ad_spend=spend_m,
         currency=cur,
         domain_name=eff_domain,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_TRACKING_MODES = (
+    "auto_tag_plus_suffix",
+    "auto_tag_only",
+    "redirect_template_legacy",
+    "untagged_manual",
+)
+
+
+def evaluate_google_ads_tracking_template_audit(
+    tracking_architecture_mode: str = "redirect_template_legacy",
+    ga4_unattributed_direct_share_pct: float = 36.0,
+    auto_tagging_gclid_enabled: bool = False,
+    final_url_suffix_valuetrack_standardized: bool = False,
+    parallel_tracking_redirect_clean: bool = False,
+    cross_domain_linker_and_checkout_preserved: bool = False,
+    manual_utm_override_disabled_in_ga4: bool = False,
+    monthly_tracked_ad_spend: float = 4560.0,
+    currency: str = "USD",
+    property_name: str = "Apex SaaS — GA4 & Tracking Template",
+) -> dict:
+    """127th OpenAPI Route Engine (1,160 CI Tests): deterministic 6-pillar Google Ads Tracking Template, Final-URL Suffix & GA4 Auto-Tagging (GCLID) Shield Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    trk_mode = str(tracking_architecture_mode or "redirect_template_legacy").strip().lower()
+    if trk_mode not in SUPPORTED_TRACKING_MODES:
+        trk_mode = "redirect_template_legacy"
+
+    unattrib_pct = max(0.0, min(100.0, float(ga4_unattributed_direct_share_pct)))
+    gclid_on = bool(auto_tagging_gclid_enabled)
+    suffix_std = bool(final_url_suffix_valuetrack_standardized)
+    parallel_ok = bool(parallel_tracking_redirect_clean)
+    cross_dom_ok = bool(cross_domain_linker_and_checkout_preserved)
+    no_override = bool(manual_utm_override_disabled_in_ga4)
+    spend_m = max(100.0, float(monthly_tracked_ad_spend))
+    clean_prop = str(property_name or "Apex SaaS — GA4 & Tracking Template").strip()[:120] or "Apex SaaS — GA4 & Tracking Template"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Google Ads Auto-Tagging (GCLID) & Tracking Architecture (20 pts)
+    if trk_mode == "auto_tag_plus_suffix" and gclid_on:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = "Google Ads Auto-Tagging (GCLID/WBRAID/GBRAID) paired with clean Final URL Suffix — zero click-ID or CRM attribution blind spots."
+    elif trk_mode in ("auto_tag_plus_suffix", "auto_tag_only") or gclid_on:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial tagging stack (`{trk_mode}`, Auto-Tagging GCLID ON: {gclid_on}) — pair Auto-Tagging with standardized Final URL Suffix."
+        fixes.append("Enable Account-Level Auto-Tagging (`GCLID`) AND attach a clean Final URL Suffix (`utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}`).")
+        csv_rows.append({
+            "rule_type": "Auto-Tag + Suffix Lock",
+            "target": "Account Tracking Settings",
+            "scope": "Account",
+            "action": f"Upgrade `{trk_mode}` -> auto_tag_plus_suffix & lock GCLID Auto-Tagging ON",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"BROKEN ATTRIBUTION STACK: `{trk_mode}` with Auto-Tagging OFF drops GCLID/iOS click IDs and blinds GA4 & Smart Bidding!"
+        fixes.append("Turn ON Google Ads Account Auto-Tagging immediately and replace legacy redirect templates with a clean Final URL Suffix.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Auto-Tag Fix",
+            "target": "Disabled GCLID / Legacy Template",
+            "scope": "Account",
+            "action": "Enable Auto-Tagging (GCLID) & migrate to Final URL Suffix architecture",
+        })
+        raw_waste += 0.15
+    pillars.append({
+        "pillar": "Google Ads Auto-Tagging (GCLID) & Tracking Architecture",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Final URL Suffix ValueTrack Standardization (20 pts)
+    if suffix_std and parallel_ok:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Account Final URL Suffix uses clean ValueTrack tokens (`{campaignid}`, `{adgroupid}`, `{keyword}`, `{matchtype}`) under Parallel Tracking."
+    elif suffix_std or parallel_ok:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial ValueTrack suffix hygiene (Suffix standardized: {suffix_std}, parallel redirect clean: {parallel_ok})."
+        fixes.append("Move all UTM & ValueTrack query params out of ad Final URLs into an Account-Level Final URL Suffix to prevent ad resets on edits.")
+        csv_rows.append({
+            "rule_type": "ValueTrack Suffix Pack",
+            "target": "Final URL Suffix",
+            "scope": "Account Settings",
+            "action": "Standardize utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "FRAGMENTED UTM / TEMPLATE CHAOS: Missing standardized Final URL Suffix breaks CRM attribution and resets ad history whenever UTMs change!"
+        fixes.append("Deploy a single Account-Level Final URL Suffix with `{campaignid}`, `{adgroupid}`, `{keyword}`, and `{matchtype}` ValueTrack tokens immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Suffix Standard",
+            "target": "Ad-Level Hardcoded UTMs",
+            "scope": "Account Settings",
+            "action": "Replace hardcoded UTMs/redirects with Account-Level ValueTrack Final URL Suffix",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Final URL Suffix ValueTrack Standardization ({campaignid} / {keyword})",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. GA4 Unattributed (not set) / Direct Click-Loss Shield (20 pts)
+    if unattrib_pct <= 8.0 and gclid_on:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Clean GA4 attribution: only {unattrib_pct:.1f}% unattributed/(not set) traffic with GCLID auto-tagging active."
+    elif unattrib_pct <= 18.0 or gclid_on:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Elevated GA4 `(not set)` / Direct leakage ({unattrib_pct:.1f}%, GCLID ON: {gclid_on}) — pull unattributed share below 8%."
+        fixes.append(f"Audit HTTP->HTTPS redirects and GA4 link integrity to cut unattributed `(not set)` / Direct click loss from {unattrib_pct:.1f}% down below 8%.")
+        csv_rows.append({
+            "rule_type": "GA4 Click-Loss Audit",
+            "target": "GA4 (not set) / Direct Traffic",
+            "scope": "Analytics",
+            "action": f"Eliminate GCLID-stripping redirects to cut unattributed share ({unattrib_pct:.1f}% -> <=8%)",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"SEVERE DARK-TRAFFIC LOSS: {unattrib_pct:.1f}% of paid clicks are falling into GA4 `(not set)` / Direct — winning keywords look unprofitable!"
+        fixes.append(f"Fix GCLID-stripping redirects & broken Google Ads-to-GA4 linking immediately ({unattrib_pct:.1f}% paid clicks losing attribution!).")
+        csv_rows.append({
+            "rule_type": "CRITICAL Dark-Traffic Fix",
+            "target": "Stripped GCLID / UTMs",
+            "scope": "Analytics",
+            "action": f"Repair Google Ads-GA4 link & redirect stripping (now {unattrib_pct:.1f}% unattributed)",
+        })
+        raw_waste += 0.13
+    pillars.append({
+        "pillar": "GA4 Unattributed (not set) / Direct Click-Loss Shield",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Parallel Tracking & Zero-Strip Redirect Hygiene (15 pts)
+    if parallel_ok and trk_mode != "redirect_template_legacy":
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Direct HTTPS landing pages with Parallel Tracking — zero multi-hop click trackers adding 500ms+ mobile latency."
+    elif parallel_ok or trk_mode in ("auto_tag_plus_suffix", "auto_tag_only"):
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial redirect hygiene (Parallel clean: {parallel_ok}, mode: `{trk_mode}`)."
+        fixes.append("Test every ad Final URL with `?gclid=test123` to verify zero 301/302 redirect hops strip query strings on mobile Safari.")
+        csv_rows.append({
+            "rule_type": "Redirect Strip Check",
+            "target": "301/302 Redirect Hops",
+            "scope": "Landing URLs",
+            "action": "Verify direct HTTPS Final URLs preserve ?gclid= & utm_* without redirects",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "REDIRECT TRACKER LATENCY & STRIPPING: Legacy redirect tracking templates slow mobile loads & strip GCLID/WBRAID parameters!"
+        fixes.append("Remove legacy redirect tracking templates immediately and switch to Parallel Tracking with direct canonical HTTPS Final URLs.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Redirect Removal",
+            "target": "Legacy Click-Tracker Hop",
+            "scope": "Landing URLs",
+            "action": "Remove legacy redirect tracking template & enforce direct HTTPS URLs",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Parallel Tracking & Zero-Strip Redirect Hygiene",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. Cross-Domain Checkout, Calendly & Form Parameter Preservation (15 pts)
+    if cross_dom_ok and unattrib_pct <= 10.0:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "GA4 Cross-Domain Linker (`_gl`) and first-party GCLID/UTM cookies persist cleanly through checkout, booking & CRM forms."
+    elif cross_dom_ok or unattrib_pct <= 18.0:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial cross-domain persistence (Cross-domain linker OK: {cross_dom_ok}, unattributed: {unattrib_pct:.1f}%)."
+        fixes.append("Configure GA4 Cross-Domain Measurement across payment/booking hosts (Stripe, Dodo, Calendly, Typeform) & exclude payment gateways as referrals.")
+        csv_rows.append({
+            "rule_type": "Cross-Domain Linker",
+            "target": "Checkout / Booking Domains",
+            "scope": "GA4 / Tag Manager",
+            "action": "Enable GA4 cross-domain linker & add payment hosts to unwanted referrals",
+        })
+        raw_waste += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "SELF-REFERRAL CHECKOUT BREAK: Paid conversions crossing to checkout/booking tools get misattributed to Stripe/Calendly/Direct!"
+        fixes.append("Add checkout & booking domains to GA4 Cross-Domain Measurement + Unwanted Referrals list and persist GCLID in first-party cookies immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Checkout Linker",
+            "target": "Broken Cross-Domain Funnel",
+            "scope": "GA4 / Tag Manager",
+            "action": "Configure GA4 cross-domain linker & unwanted-referral exclusions immediately",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "Cross-Domain Checkout, Calendly & Form Parameter Preservation",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. GA4 Auto-Tagging Priority vs. Manual UTM Override Hygiene (10 pts)
+    if no_override and suffix_std:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "GA4 prioritizes Google Ads Auto-Tagging cleanly while standardized UTM suffix powers CRM & non-Google analytics."
+    elif no_override or suffix_std:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial UTM/Auto-Tag alignment (Manual override disabled: {no_override}, suffix standardized: {suffix_std})."
+        fixes.append("Verify GA4 does not override Google Ads Auto-Tagging with conflicting manual `utm_source` casing (always lowercase `google` / `cpc`).")
+        csv_rows.append({
+            "rule_type": "UTM Casing Hygiene",
+            "target": "GA4 Channel Grouping",
+            "scope": "Analytics",
+            "action": "Lock lowercase utm_source=google&utm_medium=cpc & prioritize GCLID in GA4",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "UTM OVERRIDE COLLISION: Conflicting manual UTMs override GA4 auto-tagging, splitting Paid Search across Unassigned & Other channels!"
+        fixes.append("Disable manual UTM override in GA4 Google Ads settings and enforce lowercase standardized ValueTrack UTMs immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Override Fix",
+            "target": "GA4 Unassigned Channel",
+            "scope": "Analytics",
+            "action": "Disable GA4 manual UTM override & enforce lowercase ValueTrack UTMs",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "GA4 Auto-Tagging Priority vs. Manual UTM Override Hygiene",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Tracking Template, Final-URL Suffix & GA4 Auto-Tagging guardrails locked — keep testing `?gclid=test` after any site/CDN deploy."
+        )
+        csv_rows.append({
+            "rule_type": "Tracking Hygiene Check",
+            "target": "Auto-Tag + ValueTrack Suffix",
+            "scope": "Account",
+            "action": "Maintain auto_tag_plus_suffix, <=8% unattributed, clean redirects & cross-domain linker",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "100% GCLID & GA4 ATTRIBUTION LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "CLEAN PARALLEL VALUETRACK STACK"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR TRACKING PARAMETER DRIFT"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE ATTRIBUTION LOSS"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH DARK-TRAFFIC & GCLID BLEED"
+    else:
+        grade, status_label = "F", "CRITICAL ATTRIBUTION & GCLID LOSS"
+
+    trk_tier = (
+        "Lossless Parallel ValueTrack"
+        if score >= 88
+        else ("Partial Attribution Drift (Watch)" if score >= 65 else "Broken Tracking & Dark Traffic")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_blind_spend = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_blind_spend = round(est_monthly_blind_spend * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Tracking Template, Final-URL Suffix & GA4 Attribution Audit — {clean_prop}",
+        "",
+        f"- **Tracking Attribution Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Attribution Tier:** {trk_tier}",
+        f"- **Tagging Signals:** `{trk_mode}` · {unattrib_pct:.1f}% GA4 Unattributed/Direct Share · Auto-Tagging GCLID: {gclid_on}",
+        f"- **Estimated Blind/Misattributed Spend:** {symbol}{est_monthly_blind_spend:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_blind_spend:,.0f}/yr)",
+        f"- **Safe 30.4x Tracked Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Tracking Template & GA4 Attribution Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Tracking & Suffix Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "property_name": clean_prop,
+        "currency": cur,
+        "symbol": symbol,
+        "tracking_score": score,
+        "tracking_grade": grade,
+        "status_label": status_label,
+        "tracking_tier": trk_tier,
+        "summary": {
+            "tracking_architecture_mode": trk_mode,
+            "ga4_unattributed_direct_share_pct": round(unattrib_pct, 1),
+            "monthly_tracked_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_blind_spend": est_monthly_blind_spend,
+            "estimated_annual_blind_spend": est_annual_blind_spend,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_tracking_template_audit(
+    workspace_id: str,
+    tracking_architecture_mode: str = "auto_tag_plus_suffix",
+    ga4_unattributed_direct_share_pct: float = 3.5,
+    auto_tagging_gclid_enabled: bool = True,
+    final_url_suffix_valuetrack_standardized: bool = True,
+    parallel_tracking_redirect_clean: bool = True,
+    cross_domain_linker_and_checkout_preserved: bool = True,
+    manual_utm_override_disabled_in_ga4: bool = True,
+    property_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """128th OpenAPI Route Engine (1,160 CI Tests): secret-free Google Ads Tracking Template & GA4 Attribution Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 4560.0), 2))
+    eff_prop = str(property_name or f"{biz_name} - GA4 & ValueTrack").strip()[:120]
+
+    report = evaluate_google_ads_tracking_template_audit(
+        tracking_architecture_mode=tracking_architecture_mode,
+        ga4_unattributed_direct_share_pct=ga4_unattributed_direct_share_pct,
+        auto_tagging_gclid_enabled=auto_tagging_gclid_enabled,
+        final_url_suffix_valuetrack_standardized=final_url_suffix_valuetrack_standardized,
+        parallel_tracking_redirect_clean=parallel_tracking_redirect_clean,
+        cross_domain_linker_and_checkout_preserved=cross_domain_linker_and_checkout_preserved,
+        manual_utm_override_disabled_in_ga4=manual_utm_override_disabled_in_ga4,
+        monthly_tracked_ad_spend=spend_m,
+        currency=cur,
+        property_name=eff_prop,
     )
     report.update(
         {

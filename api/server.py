@@ -107,6 +107,7 @@ from database.db import (
     evaluate_google_ads_schedule_geo,
     evaluate_google_ads_seasonality_surge_audit,
     evaluate_google_ads_shopping_feed,
+    evaluate_google_ads_tracking_template_audit,
     evaluate_google_ads_youtube_guard,
     evaluate_instagram_funnel_guardrail_audit,
     evaluate_public_launch_readiness,
@@ -170,6 +171,7 @@ from database.db import (
     run_workspace_search_terms_audit,
     run_workspace_seasonality_surge_audit,
     run_workspace_shopping_feed_audit,
+    run_workspace_tracking_template_audit,
     run_workspace_youtube_guard_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
@@ -264,6 +266,8 @@ from utils.exports import (
     build_auto_apply_guard_html,
     build_dsa_url_guard_csv,
     build_dsa_url_guard_html,
+    build_tracking_template_audit_csv,
+    build_tracking_template_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1331,6 +1335,32 @@ class WorkspaceDsaUrlGuardAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicTrackingTemplateAuditRequest(BaseModel):
+    tracking_architecture_mode: str = Field(default="redirect_template_legacy", max_length=32)
+    ga4_unattributed_direct_share_pct: float = Field(default=36.0, ge=0.0, le=100.0)
+    auto_tagging_gclid_enabled: bool = Field(default=False)
+    final_url_suffix_valuetrack_standardized: bool = Field(default=False)
+    parallel_tracking_redirect_clean: bool = Field(default=False)
+    cross_domain_linker_and_checkout_preserved: bool = Field(default=False)
+    manual_utm_override_disabled_in_ga4: bool = Field(default=False)
+    monthly_tracked_ad_spend: float = Field(default=4560.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    property_name: str = Field(default="Apex SaaS — GA4 & Tracking Template", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceTrackingTemplateAuditRequest(BaseModel):
+    tracking_architecture_mode: str = Field(default="auto_tag_plus_suffix", max_length=32)
+    ga4_unattributed_direct_share_pct: float = Field(default=3.5, ge=0.0, le=100.0)
+    auto_tagging_gclid_enabled: bool = Field(default=True)
+    final_url_suffix_valuetrack_standardized: bool = Field(default=True)
+    parallel_tracking_redirect_clean: bool = Field(default=True)
+    cross_domain_linker_and_checkout_preserved: bool = Field(default=True)
+    manual_utm_override_disabled_in_ga4: bool = Field(default=True)
+    property_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1787,6 +1817,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "ai_tokenomics_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html",
                 "auto_apply_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html",
                 "dsa_url_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html",
+                "tracking_template_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -5884,6 +5915,133 @@ async def workspace_dsa_url_guard_audit_post(request: Request) -> Response:
     )
 
 
+async def public_tracking_template_auditor_post(request: Request) -> Response:
+    """127th OpenAPI Route: Public CORS-enabled zero-login Google Ads Tracking Template, Final-URL Suffix & GA4 Auto-Tagging (GCLID) Shield Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicTrackingTemplateAuditRequest(**body)
+        report = evaluate_google_ads_tracking_template_audit(
+            tracking_architecture_mode=req.tracking_architecture_mode,
+            ga4_unattributed_direct_share_pct=req.ga4_unattributed_direct_share_pct,
+            auto_tagging_gclid_enabled=req.auto_tagging_gclid_enabled,
+            final_url_suffix_valuetrack_standardized=req.final_url_suffix_valuetrack_standardized,
+            parallel_tracking_redirect_clean=req.parallel_tracking_redirect_clean,
+            cross_domain_linker_and_checkout_preserved=req.cross_domain_linker_and_checkout_preserved,
+            manual_utm_override_disabled_in_ga4=req.manual_utm_override_disabled_in_ga4,
+            monthly_tracked_ad_spend=req.monthly_tracked_ad_spend,
+            currency=req.currency,
+            property_name=req.property_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_tracking_template_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_tracking_template_audit_csv(report)
+    slug = safe_export_slug(report.get("property_name") or "tracking-template")
+    filename = f"{slug}-tracking-template-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-tracking-template-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "tracking_template_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_tracking_template_audit_post(request: Request) -> Response:
+    """128th OpenAPI Route (1,160 CI Tests): secret-free Google Ads Tracking Template & GA4 Attribution Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceTrackingTemplateAuditRequest(**body)
+        report = run_workspace_tracking_template_audit(
+            workspace_id=wid,
+            tracking_architecture_mode=req.tracking_architecture_mode,
+            ga4_unattributed_direct_share_pct=req.ga4_unattributed_direct_share_pct,
+            auto_tagging_gclid_enabled=req.auto_tagging_gclid_enabled,
+            final_url_suffix_valuetrack_standardized=req.final_url_suffix_valuetrack_standardized,
+            parallel_tracking_redirect_clean=req.parallel_tracking_redirect_clean,
+            cross_domain_linker_and_checkout_preserved=req.cross_domain_linker_and_checkout_preserved,
+            manual_utm_override_disabled_in_ga4=req.manual_utm_override_disabled_in_ga4,
+            property_name=req.property_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_tracking_template_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_tracking_template_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-tracking-template-audit.html"
+    log_activity(
+        "WORKSPACE_TRACKING_TEMPLATE_AUDIT",
+        {
+            "workspace_id": wid,
+            "tracking_score": report["tracking_score"],
+            "tracking_grade": report["tracking_grade"],
+            "tracking_tier": report["tracking_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-tracking-template-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "tracking_template_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -8055,6 +8213,7 @@ routes = [
     Route("/tools/ai-tokenomics-auditor", public_ai_tokenomics_auditor_post, methods=["POST"]),
     Route("/tools/auto-apply-guard-auditor", public_auto_apply_guard_auditor_post, methods=["POST"]),
     Route("/tools/dsa-url-guard-auditor", public_dsa_url_guard_auditor_post, methods=["POST"]),
+    Route("/tools/tracking-template-auditor", public_tracking_template_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -8147,6 +8306,7 @@ routes = [
     Route("/workspaces/{workspace_id}/ai-tokenomics-audit", workspace_ai_tokenomics_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/auto-apply-guard-audit", workspace_auto_apply_guard_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/dsa-url-guard-audit", workspace_dsa_url_guard_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/tracking-template-audit", workspace_tracking_template_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

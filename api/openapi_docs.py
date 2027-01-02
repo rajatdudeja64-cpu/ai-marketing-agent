@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.90"
+API_VERSION = "5.91"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -328,6 +328,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "125th OpenAPI Route: Public zero-login Google Ads Dynamic Search Ads (DSA) & Auto-Targeting URL Bleed Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "DSA URL guard audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/tracking-template-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "127th OpenAPI Route: Public zero-login Google Ads Tracking Template, Final-URL Suffix & GA4 Auto-Tagging (GCLID) Shield Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Tracking template audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -1034,6 +1041,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "126th OpenAPI Route (1,140 CI Tests): Run a secret-free Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guard Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace DSA URL guard audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/tracking-template-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "128th OpenAPI Route (1,160 CI Tests): Run a secret-free Google Ads Tracking Template, Final-URL Suffix & GA4 Attribution Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace tracking template audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

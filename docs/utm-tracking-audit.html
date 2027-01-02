@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Tracking Template, Final-URL Suffix &amp; GA4 Auto-Tagging (GCLID) Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop losing 20% to 45% of Google Ads conversions to GA4 (not set), Direct dark traffic, legacy redirect tracking templates, or broken cross-domain checkouts. Audit Auto-Tagging (GCLID), ValueTrack Final URL Suffixes, Parallel Tracking, and cross-domain linkers free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html" />
+  <meta property="og:title" content="Google Ads Tracking Template, Final-URL Suffix &amp; GA4 Attribution Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit GCLID Auto-Tagging, ValueTrack Final URL Suffixes, Parallel Tracking redirect hygiene, cross-domain checkout preservation, and GA4 UTM overrides free in 30 seconds — zero login." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Tracking Template, Final-URL Suffix & GA4 Auto-Tagging Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html",
+        "description": "Free zero-login Google Ads Tracking Template, Final-URL Suffix, and GA4 Auto-Tagging (GCLID) auditor scoring auto-tagging locks, ValueTrack suffix standardization, unattributed (not set) dark-traffic loss, parallel tracking redirect hygiene, cross-domain checkout preservation, and GA4 UTM override conflicts with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should you use a Final URL Suffix instead of putting UTMs directly in Google Ads Final URLs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Setting an Account-Level Final URL Suffix such as utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword} preserves Parallel Tracking speed and lets you update UTMs without resetting ad learning history or stripping GCLID."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do Google Ads clicks show up as Direct or (not set) in GA4?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most dark-traffic loss happens when Auto-Tagging (GCLID) is disabled, legacy redirect templates or HTTP-to-HTTPS 301 hops strip query parameters, or third-party checkout and booking domains lack GA4 Cross-Domain Measurement and unwanted-referral exclusions."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .trk-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .trk-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .trk-field input, .trk-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .trk-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .trk-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .trk-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .trk-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .trk-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .trk-banner.trk-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .trk-banner.trk-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .trk-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .trk-table th, .trk-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .trk-table th { color:#94a3b8; background:#091120; }
+    .trk-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .trk-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .trk-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="utm-tracking-audit.html" class="active">Tracking &amp; GCLID</a>
+        <a href="dsa-url-guard.html">DSA URL Guard</a>
+        <a href="auto-apply-guard.html">Auto-Apply Guard</a>
+        <a href="ai-tokenomics-audit.html">AI Tokenomics</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">58th Free SEO Page · 1,160 CI Tests · 128 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Tracking Template, Final-URL Suffix &amp; GA4 Auto-Tagging Auditor</h1>
+      <p class="hero-sub">
+        Stop losing <strong>20%–45% of your paid conversions</strong> to GA4 <strong>(not set)</strong>, Direct dark traffic, legacy redirect tracking templates, and broken cross-domain checkouts. Audit
+        <strong>GCLID Auto-Tagging</strong>, <strong>ValueTrack Final URL Suffixes</strong>, <strong>Parallel Tracking</strong>, and <strong>cross-domain linkers</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Tracking template presets">
+        <button type="button" class="trk-preset-btn active" data-trk-preset="broken_redirect_us">Preset: Broken Redirect &amp; Dark Traffic (USD)</button>
+        <button type="button" class="trk-preset-btn" data-trk-preset="uk_ga4_watch">Preset: UK GA4 Attribution Watch (GBP)</button>
+        <button type="button" class="trk-preset-btn" data-trk-preset="clean_valuetrack_in">Preset: Lossless Parallel ValueTrack (A+ · INR)</button>
+      </div>
+
+      <div class="trk-grid">
+        <div class="trk-field">
+          <label for="trkProp">Property / Account Name</label>
+          <input id="trkProp" type="text" value="Apex SaaS — GA4 &amp; Tracking Template" maxlength="120" />
+        </div>
+        <div class="trk-field">
+          <label for="trkAgency">Agency / Prepared By</label>
+          <input id="trkAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="trk-field">
+          <label for="trkCurrency">Currency</label>
+          <select id="trkCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="trk-field">
+          <label for="trkSpend">Monthly Tracked Ad Spend</label>
+          <input id="trkSpend" type="number" min="100" step="100" value="4560" />
+        </div>
+        <div class="trk-field">
+          <label for="trkMode">Tracking Architecture Mode</label>
+          <select id="trkMode">
+            <option value="redirect_template_legacy">Legacy Redirect Tracking Template</option>
+            <option value="untagged_manual">Untagged / Ad-Hoc Manual UTMs</option>
+            <option value="auto_tag_only">GCLID Auto-Tag Only (No Suffix)</option>
+            <option value="auto_tag_plus_suffix">GCLID Auto-Tag + ValueTrack Suffix</option>
+          </select>
+        </div>
+        <div class="trk-field">
+          <label for="trkUnattrib">GA4 Unattributed / Direct Share (%)</label>
+          <input id="trkUnattrib" type="number" min="0" max="100" step="1" value="36" />
+        </div>
+      </div>
+
+      <div class="trk-checks">
+        <label><input id="trkGclid" type="checkbox" /> Google Ads Auto-Tagging (GCLID) Enabled</label>
+        <label><input id="trkSuffix" type="checkbox" /> Account Final URL Suffix ValueTrack Standardized</label>
+        <label><input id="trkParallel" type="checkbox" /> Parallel Tracking Clean (Zero Stripped Redirects)</label>
+        <label><input id="trkCrossDom" type="checkbox" /> Cross-Domain Checkout &amp; Booking Linker Active</label>
+        <label><input id="trkNoOverride" type="checkbox" /> Manual UTM Override Disabled in GA4</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="trkRunBtn">Run 6-Pillar Tracking &amp; GA4 Audit</button>
+        <button type="button" class="btn-outline" id="trkCsvBtn">Download PAUSED Suffix &amp; GA4 CSV</button>
+        <button type="button" class="btn-outline" id="trkPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="trkCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="trkApiVerifyBtn">Verify via Live 128-Route REST API</button>
+      </div>
+      <div id="trkStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="trkResultsCard">
+      <div id="trkBanner" class="trk-banner">
+        <div>
+          <strong id="trkGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL ATTRIBUTION &amp; GCLID LOSS</strong>
+          <div id="trkSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Attribution Guardrails Locked</div>
+        </div>
+        <div id="trkTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Attribution Tier: Broken Tracking &amp; Dark Traffic</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>GA4 Unattributed Share</span><strong id="trkKpiUnattrib" class="roi-cyan">36.0% dark</strong></div>
+        <div class="roi-stat"><span>Blind/Misattributed Spend</span><strong id="trkKpiWaste" class="roi-green">$2,645/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Blind Spend</span><strong id="trkKpiAnnual" class="roi-cyan">$31,738/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Tracked Cap</span><strong id="trkKpiCap" class="roi-green">$150.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Tracking Template &amp; GA4 Attribution Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="trk-table">
+          <thead><tr><th>Tracking Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="trkPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Tracking &amp; Suffix Fixes</h2>
+      <ul id="trkFixesList" class="trk-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="trkMdBox" class="trk-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Verify Clean Attribution Across 128 REST API Routes &amp; 1,160 CI Tests</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs clean ValueTrack attribution with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 58 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="dsa-url-guard.html" class="btn-outline">Audit DSA URLs</a>
+        <a href="offline-crm-audit.html" class="btn-outline">Audit Offline CRM</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 128 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TRK_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const TRK_PRESETS = {
+      broken_redirect_us: {
+        property_name: "Apex SaaS — GA4 & Tracking Template",
+        currency: "USD",
+        monthly_tracked_ad_spend: 4560,
+        tracking_architecture_mode: "redirect_template_legacy",
+        ga4_unattributed_direct_share_pct: 36,
+        auto_tagging_gclid_enabled: false,
+        final_url_suffix_valuetrack_standardized: false,
+        parallel_tracking_redirect_clean: false,
+        cross_domain_linker_and_checkout_preserved: false,
+        manual_utm_override_disabled_in_ga4: false
+      },
+      uk_ga4_watch: {
+        property_name: "Edinburgh Clinics — GA4 Property",
+        currency: "GBP",
+        monthly_tracked_ad_spend: 3040,
+        tracking_architecture_mode: "auto_tag_only",
+        ga4_unattributed_direct_share_pct: 15,
+        auto_tagging_gclid_enabled: true,
+        final_url_suffix_valuetrack_standardized: false,
+        parallel_tracking_redirect_clean: true,
+        cross_domain_linker_and_checkout_preserved: false,
+        manual_utm_override_disabled_in_ga4: true
+      },
+      clean_valuetrack_in: {
+        property_name: "StrataMark Parallel ValueTrack",
+        currency: "INR",
+        monthly_tracked_ad_spend: 304000,
+        tracking_architecture_mode: "auto_tag_plus_suffix",
+        ga4_unattributed_direct_share_pct: 3.5,
+        auto_tagging_gclid_enabled: true,
+        final_url_suffix_valuetrack_standardized: true,
+        parallel_tracking_redirect_clean: true,
+        cross_domain_linker_and_checkout_preserved: true,
+        manual_utm_override_disabled_in_ga4: true
+      }
+    };
+
+    function trkEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function trkSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateTrackingTemplateAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!TRK_SYMS[cur]) cur = "USD";
+      const sym = TRK_SYMS[cur];
+
+      const allowedModes = ["auto_tag_plus_suffix", "auto_tag_only", "redirect_template_legacy", "untagged_manual"];
+      let trkMode = String(cfg.tracking_architecture_mode || "redirect_template_legacy").trim().toLowerCase();
+      if (allowedModes.indexOf(trkMode) === -1) trkMode = "redirect_template_legacy";
+
+      const unattribPct = Math.max(0, Math.min(100, Number(cfg.ga4_unattributed_direct_share_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_tracked_ad_spend || 4560));
+
+      const gclidOn = Boolean(cfg.auto_tagging_gclid_enabled);
+      const suffixStd = Boolean(cfg.final_url_suffix_valuetrack_standardized);
+      const parallelOk = Boolean(cfg.parallel_tracking_redirect_clean);
+      const crossDomOk = Boolean(cfg.cross_domain_linker_and_checkout_preserved);
+      const noOverride = Boolean(cfg.manual_utm_override_disabled_in_ga4);
+      const propName = String(cfg.property_name || "Apex SaaS — GA4 & Tracking Template").trim().slice(0, 120) || "Apex SaaS — GA4 & Tracking Template";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Auto-Tagging & Architecture (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (trkMode === "auto_tag_plus_suffix" && gclidOn) {
+        p1Detail = "Google Ads Auto-Tagging (GCLID/WBRAID/GBRAID) paired with clean Final URL Suffix — zero click-ID or CRM attribution blind spots.";
+      } else if (trkMode === "auto_tag_plus_suffix" || trkMode === "auto_tag_only" || gclidOn) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial tagging stack (`" + trkMode + "`, Auto-Tagging GCLID ON: " + gclidOn + ") — pair Auto-Tagging with standardized Final URL Suffix.";
+        fixes.push("Enable Account-Level Auto-Tagging (`GCLID`) AND attach a clean Final URL Suffix (`utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}`).");
+        csvRows.push({ rule_type: "Auto-Tag + Suffix Lock", target: "Account Tracking Settings", scope: "Account", action: "Upgrade `" + trkMode + "` -> auto_tag_plus_suffix & lock GCLID Auto-Tagging ON" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "BROKEN ATTRIBUTION STACK: `" + trkMode + "` with Auto-Tagging OFF drops GCLID/iOS click IDs and blinds GA4 & Smart Bidding!";
+        fixes.push("Turn ON Google Ads Account Auto-Tagging immediately and replace legacy redirect templates with a clean Final URL Suffix.");
+        csvRows.push({ rule_type: "CRITICAL Auto-Tag Fix", target: "Disabled GCLID / Legacy Template", scope: "Account", action: "Enable Auto-Tagging (GCLID) & migrate to Final URL Suffix architecture" });
+        rawWaste += 0.15;
+      }
+      pillars.push({ pillar: "Google Ads Auto-Tagging (GCLID) & Tracking Architecture", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Final URL Suffix ValueTrack (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (suffixStd && parallelOk) {
+        p2Detail = "Account Final URL Suffix uses clean ValueTrack tokens (`{campaignid}`, `{adgroupid}`, `{keyword}`, `{matchtype}`) under Parallel Tracking.";
+      } else if (suffixStd || parallelOk) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Partial ValueTrack suffix hygiene (Suffix standardized: " + suffixStd + ", parallel redirect clean: " + parallelOk + ").";
+        fixes.push("Move all UTM & ValueTrack query params out of ad Final URLs into an Account-Level Final URL Suffix to prevent ad resets on edits.");
+        csvRows.push({ rule_type: "ValueTrack Suffix Pack", target: "Final URL Suffix", scope: "Account Settings", action: "Standardize utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "FRAGMENTED UTM / TEMPLATE CHAOS: Missing standardized Final URL Suffix breaks CRM attribution and resets ad history whenever UTMs change!";
+        fixes.push("Deploy a single Account-Level Final URL Suffix with `{campaignid}`, `{adgroupid}`, `{keyword}`, and `{matchtype}` ValueTrack tokens immediately.");
+        csvRows.push({ rule_type: "CRITICAL Suffix Standard", target: "Ad-Level Hardcoded UTMs", scope: "Account Settings", action: "Replace hardcoded UTMs/redirects with Account-Level ValueTrack Final URL Suffix" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Final URL Suffix ValueTrack Standardization ({campaignid} / {keyword})", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. GA4 Unattributed Click-Loss Shield (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (unattribPct <= 8 && gclidOn) {
+        p3Detail = "Clean GA4 attribution: only " + unattribPct.toFixed(1) + "% unattributed/(not set) traffic with GCLID auto-tagging active.";
+      } else if (unattribPct <= 18 || gclidOn) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Elevated GA4 `(not set)` / Direct leakage (" + unattribPct.toFixed(1) + "%, GCLID ON: " + gclidOn + ") — pull unattributed share below 8%.";
+        fixes.push("Audit HTTP->HTTPS redirects and GA4 link integrity to cut unattributed `(not set)` / Direct click loss from " + unattribPct.toFixed(1) + "% down below 8%.");
+        csvRows.push({ rule_type: "GA4 Click-Loss Audit", target: "GA4 (not set) / Direct Traffic", scope: "Analytics", action: "Eliminate GCLID-stripping redirects to cut unattributed share (" + unattribPct.toFixed(1) + "% -> <=8%)" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "SEVERE DARK-TRAFFIC LOSS: " + unattribPct.toFixed(1) + "% of paid clicks are falling into GA4 `(not set)` / Direct — winning keywords look unprofitable!";
+        fixes.push("Fix GCLID-stripping redirects & broken Google Ads-to-GA4 linking immediately (" + unattribPct.toFixed(1) + "% paid clicks losing attribution!).");
+        csvRows.push({ rule_type: "CRITICAL Dark-Traffic Fix", target: "Stripped GCLID / UTMs", scope: "Analytics", action: "Repair Google Ads-GA4 link & redirect stripping (now " + unattribPct.toFixed(1) + "% unattributed)" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "GA4 Unattributed (not set) / Direct Click-Loss Shield", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Parallel Tracking & Redirect Hygiene (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (parallelOk && trkMode !== "redirect_template_legacy") {
+        p4Detail = "Direct HTTPS landing pages with Parallel Tracking — zero multi-hop click trackers adding 500ms+ mobile latency.";
+      } else if (parallelOk || trkMode === "auto_tag_plus_suffix" || trkMode === "auto_tag_only") {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial redirect hygiene (Parallel clean: " + parallelOk + ", mode: `" + trkMode + "`).";
+        fixes.push("Test every ad Final URL with `?gclid=test123` to verify zero 301/302 redirect hops strip query strings on mobile Safari.");
+        csvRows.push({ rule_type: "Redirect Strip Check", target: "301/302 Redirect Hops", scope: "Landing URLs", action: "Verify direct HTTPS Final URLs preserve ?gclid= & utm_* without redirects" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "REDIRECT TRACKER LATENCY & STRIPPING: Legacy redirect tracking templates slow mobile loads & strip GCLID/WBRAID parameters!";
+        fixes.push("Remove legacy redirect tracking templates immediately and switch to Parallel Tracking with direct canonical HTTPS Final URLs.");
+        csvRows.push({ rule_type: "CRITICAL Redirect Removal", target: "Legacy Click-Tracker Hop", scope: "Landing URLs", action: "Remove legacy redirect tracking template & enforce direct HTTPS URLs" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Parallel Tracking & Zero-Strip Redirect Hygiene", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Cross-Domain Checkout Preservation (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (crossDomOk && unattribPct <= 10) {
+        p5Detail = "GA4 Cross-Domain Linker (`_gl`) and first-party GCLID/UTM cookies persist cleanly through checkout, booking & CRM forms.";
+      } else if (crossDomOk || unattribPct <= 18) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial cross-domain persistence (Cross-domain linker OK: " + crossDomOk + ", unattributed: " + unattribPct.toFixed(1) + "%).";
+        fixes.push("Configure GA4 Cross-Domain Measurement across payment/booking hosts (Stripe, Dodo, Calendly, Typeform) & exclude payment gateways as referrals.");
+        csvRows.push({ rule_type: "Cross-Domain Linker", target: "Checkout / Booking Domains", scope: "GA4 / Tag Manager", action: "Enable GA4 cross-domain linker & add payment hosts to unwanted referrals" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "SELF-REFERRAL CHECKOUT BREAK: Paid conversions crossing to checkout/booking tools get misattributed to Stripe/Calendly/Direct!";
+        fixes.push("Add checkout & booking domains to GA4 Cross-Domain Measurement + Unwanted Referrals list and persist GCLID in first-party cookies immediately.");
+        csvRows.push({ rule_type: "CRITICAL Checkout Linker", target: "Broken Cross-Domain Funnel", scope: "GA4 / Tag Manager", action: "Configure GA4 cross-domain linker & unwanted-referral exclusions immediately" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Cross-Domain Checkout, Calendly & Form Parameter Preservation", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. GA4 Auto-Tagging vs Manual Override (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (noOverride && suffixStd) {
+        p6Detail = "GA4 prioritizes Google Ads Auto-Tagging cleanly while standardized UTM suffix powers CRM & non-Google analytics.";
+      } else if (noOverride || suffixStd) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial UTM/Auto-Tag alignment (Manual override disabled: " + noOverride + ", suffix standardized: " + suffixStd + ").";
+        fixes.push("Verify GA4 does not override Google Ads Auto-Tagging with conflicting manual `utm_source` casing (always lowercase `google` / `cpc`).");
+        csvRows.push({ rule_type: "UTM Casing Hygiene", target: "GA4 Channel Grouping", scope: "Analytics", action: "Lock lowercase utm_source=google&utm_medium=cpc & prioritize GCLID in GA4" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "UTM OVERRIDE COLLISION: Conflicting manual UTMs override GA4 auto-tagging, splitting Paid Search across Unassigned & Other channels!";
+        fixes.push("Disable manual UTM override in GA4 Google Ads settings and enforce lowercase standardized ValueTrack UTMs immediately.");
+        csvRows.push({ rule_type: "CRITICAL Override Fix", target: "GA4 Unassigned Channel", scope: "Analytics", action: "Disable GA4 manual UTM override & enforce lowercase ValueTrack UTMs" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "GA4 Auto-Tagging Priority vs. Manual UTM Override Hygiene", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Tracking Template, Final-URL Suffix & GA4 Auto-Tagging guardrails locked — keep testing `?gclid=test` after any site/CDN deploy.");
+        csvRows.push({ rule_type: "Tracking Hygiene Check", target: "Auto-Tag + ValueTrack Suffix", scope: "Account", action: "Maintain auto_tag_plus_suffix, <=8% unattributed, clean redirects & cross-domain linker" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL ATTRIBUTION & GCLID LOSS";
+      if (score >= 95) { grade = "A+"; statusLabel = "100% GCLID & GA4 ATTRIBUTION LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "CLEAN PARALLEL VALUETRACK STACK"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR TRACKING PARAMETER DRIFT"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE ATTRIBUTION LOSS"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH DARK-TRAFFIC & GCLID BLEED"; }
+
+      const tier = score >= 88 ? "Lossless Parallel ValueTrack" : (score >= 65 ? "Partial Attribution Drift (Watch)" : "Broken Tracking & Dark Traffic");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyBlind = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualBlind = Math.round(monthlyBlind * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        property_name: propName,
+        currency: cur,
+        symbol: sym,
+        tracking_score: score,
+        tracking_grade: grade,
+        status_label: statusLabel,
+        tracking_tier: tier,
+        summary: {
+          tracking_architecture_mode: trkMode,
+          ga4_unattributed_direct_share_pct: Math.round(unattribPct * 10) / 10,
+          monthly_tracked_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_blind_spend: monthlyBlind,
+          estimated_annual_blind_spend: annualBlind,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildTrackingTemplateCsv(report) {
+      const lines = ["Property,Rule Type,Tracking Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          trkSafeCsvCell(report.property_name),
+          trkSafeCsvCell(r.rule_type),
+          trkSafeCsvCell(r.target),
+          trkSafeCsvCell(r.scope),
+          trkSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildTrackingTemplateMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Tracking Template, Final-URL Suffix & GA4 Attribution Audit — " + report.property_name,
+        "",
+        "- **Tracking Attribution Score:** " + report.tracking_score + "/100 (Grade **" + report.tracking_grade + "** — " + report.status_label + ")",
+        "- **Attribution Tier:** " + report.tracking_tier,
+        "- **Tagging Signals:** `" + s.tracking_architecture_mode + "` · " + s.ga4_unattributed_direct_share_pct.toFixed(1) + "% GA4 Unattributed/Direct Share",
+        "- **Estimated Blind/Misattributed Spend:** " + report.symbol + s.estimated_monthly_blind_spend.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_blind_spend.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Tracked Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Tracking Template & GA4 Attribution Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Tracking & Suffix Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildTrackingTemplatePrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = trkEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + trkEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + trkEscHtml(p.status) + "</strong></td><td>" + trkEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + trkEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Tracking Template Audit — " + trkEscHtml(report.property_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Tracking Template &amp; GA4 Attribution Audit</h1><p><strong>Property:</strong> " + trkEscHtml(report.property_name) + " · <strong>Grade:</strong> " + trkEscHtml(report.tracking_grade) + " (" + report.tracking_score + "/100) · <strong>Tier:</strong> " + trkEscHtml(report.tracking_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>GA4 Dark Traffic</div><strong>" + s.ga4_unattributed_direct_share_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Blind Spend</div><strong>" + trkEscHtml(report.symbol) + Math.round(s.estimated_monthly_blind_spend).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Blind Spend</div><strong>" + trkEscHtml(report.symbol) + Math.round(s.estimated_annual_blind_spend).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + trkEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Tracking Template Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Tracking Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        property_name: document.getElementById("trkProp").value,
+        agency_name: document.getElementById("trkAgency").value || "StrataMark AI",
+        currency: document.getElementById("trkCurrency").value,
+        monthly_tracked_ad_spend: Number(document.getElementById("trkSpend").value || 4560),
+        tracking_architecture_mode: document.getElementById("trkMode").value,
+        ga4_unattributed_direct_share_pct: Number(document.getElementById("trkUnattrib").value || 0),
+        auto_tagging_gclid_enabled: document.getElementById("trkGclid").checked,
+        final_url_suffix_valuetrack_standardized: document.getElementById("trkSuffix").checked,
+        parallel_tracking_redirect_clean: document.getElementById("trkParallel").checked,
+        cross_domain_linker_and_checkout_preserved: document.getElementById("trkCrossDom").checked,
+        manual_utm_override_disabled_in_ga4: document.getElementById("trkNoOverride").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateTrackingTemplateAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("trkBanner");
+        banner.className = "trk-banner" + (latestReport.tracking_score >= 88 ? "" : (latestReport.tracking_score >= 65 ? " trk-warn" : " trk-crit"));
+        document.getElementById("trkGradeText").textContent = "Grade: " + latestReport.tracking_grade + " (" + latestReport.tracking_score + "/100) — " + latestReport.status_label;
+        document.getElementById("trkSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Attribution Guardrails Locked";
+        const tierEl = document.getElementById("trkTierPill");
+        tierEl.textContent = "Attribution Tier: " + latestReport.tracking_tier;
+        tierEl.style.color = latestReport.tracking_score >= 88 ? "#6ee7b7" : (latestReport.tracking_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("trkKpiUnattrib").textContent = s.ga4_unattributed_direct_share_pct.toFixed(1) + "% dark";
+        document.getElementById("trkKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_blind_spend).toLocaleString() + "/mo";
+        document.getElementById("trkKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_blind_spend).toLocaleString() + "/yr";
+        document.getElementById("trkKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("trkPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + trkEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + trkEscHtml(p.status) + "</td><td>" + trkEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("trkFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + trkEscHtml(fx) + "</li>").join("");
+        document.getElementById("trkMdBox").value = buildTrackingTemplateMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = TRK_PRESETS[key];
+        if (!p) return;
+        document.getElementById("trkProp").value = p.property_name;
+        document.getElementById("trkCurrency").value = p.currency;
+        document.getElementById("trkSpend").value = p.monthly_tracked_ad_spend;
+        document.getElementById("trkMode").value = p.tracking_architecture_mode;
+        document.getElementById("trkUnattrib").value = p.ga4_unattributed_direct_share_pct;
+        document.getElementById("trkGclid").checked = p.auto_tagging_gclid_enabled;
+        document.getElementById("trkSuffix").checked = p.final_url_suffix_valuetrack_standardized;
+        document.getElementById("trkParallel").checked = p.parallel_tracking_redirect_clean;
+        document.getElementById("trkCrossDom").checked = p.cross_domain_linker_and_checkout_preserved;
+        document.getElementById("trkNoOverride").checked = p.manual_utm_override_disabled_in_ga4;
+        document.querySelectorAll("[data-trk-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-trk-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-trk-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-trk-preset")));
+      });
+      document.getElementById("trkRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("trkCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildTrackingTemplateCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "tracking-template-suffix-paused.csv";
+        a.click();
+      });
+      document.getElementById("trkPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildTrackingTemplatePrintHtml(latestReport, document.getElementById("trkAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("trkCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("trkMdBox").value);
+          document.getElementById("trkStatusMsg").textContent = "Copied Markdown Tracking & GA4 Attribution Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("trkStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("trkApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("trkStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/tracking-template-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/tracking-template-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.tracking_template_audit) {
+            msg.textContent = "Live 128-Route API v" + data.version + " verified: Grade " + data.tracking_template_audit.tracking_grade + " (" + data.tracking_template_audit.tracking_score + "/100) · Tier: " + data.tracking_template_audit.tracking_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("broken_redirect_us");
+    }
+  </script>
+</body>
+</html>
