@@ -123,6 +123,7 @@ from database.db import (
     run_workspace_seasonality_surge_audit,
     run_workspace_shopping_feed_audit,
     run_workspace_tracking_template_audit,
+    run_workspace_consent_mode_audit,
     run_workspace_youtube_guard_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
@@ -229,11 +230,13 @@ from utils.exports import (
     build_dsa_url_guard_html,
     build_tracking_template_audit_csv,
     build_tracking_template_audit_html,
+    build_consent_mode_audit_csv,
+    build_consent_mode_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.91")
+init_sentry_telemetry(release="stratamark-ai@5.92")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -745,7 +748,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (67 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (69 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1389,6 +1392,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-tracking-template-paused.csv",
                     mime="text/csv",
                     key=f"dl_tracking_template_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _cm2_doc = run_workspace_consent_mode_audit(active_workspace_id, db_path=_db_path)
+                _cm2_html = build_consent_mode_audit_html(_cm2_doc, agency_name="StrataMark AI")
+                _cm2_csv = build_consent_mode_audit_csv(_cm2_doc)
+                st.download_button(
+                    "Download Consent Mode v2 & Enhanced Conversions Audit (HTML/PDF)",
+                    data=_cm2_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-consent-mode-audit.html",
+                    mime="text/html",
+                    key=f"dl_consent_mode_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Consent Mode v2 & CMP Fixes CSV",
+                    data=_cm2_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-consent-mode-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_consent_mode_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

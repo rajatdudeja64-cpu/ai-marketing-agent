@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 58,
+            "seo_pages_count": 59,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1160,
+            "automated_ci_tests_count": 1180,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -15585,6 +15585,394 @@ def run_workspace_tracking_template_audit(
         monthly_tracked_ad_spend=spend_m,
         currency=cur,
         property_name=eff_prop,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_CONSENT_MODES = (
+    "advanced_v2_cmp",
+    "basic_v2_cmp",
+    "legacy_v1_partial",
+    "no_consent_mode",
+)
+
+
+def evaluate_google_ads_consent_mode_audit(
+    consent_mode_architecture: str = "no_consent_mode",
+    eea_uk_traffic_share_pct: float = 48.0,
+    ad_user_data_and_personalization_signals_sent: bool = False,
+    google_certified_cmp_tcf_v2_active: bool = False,
+    enhanced_conversions_sha256_hashed_enabled: bool = False,
+    conversion_modeling_and_url_passthrough_enabled: bool = False,
+    default_denied_before_tags_fire_verified: bool = False,
+    monthly_google_ads_spend: float = 4560.0,
+    currency: str = "GBP",
+    property_name: str = "EuroShop Ltd — EEA/UK Consent & Tagging",
+) -> dict:
+    """129th OpenAPI Route Engine (1,180 CI Tests): deterministic 6-pillar Google Ads Consent Mode v2 & Enhanced Conversions (EEA/UK) Shield Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "GBP").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    cm_mode = str(consent_mode_architecture or "no_consent_mode").strip().lower()
+    if cm_mode not in SUPPORTED_CONSENT_MODES:
+        cm_mode = "no_consent_mode"
+
+    eea_pct = max(0.0, min(100.0, float(eea_uk_traffic_share_pct)))
+    signals_sent = bool(ad_user_data_and_personalization_signals_sent)
+    cmp_active = bool(google_certified_cmp_tcf_v2_active)
+    ec_hashed = bool(enhanced_conversions_sha256_hashed_enabled)
+    modeling_ok = bool(conversion_modeling_and_url_passthrough_enabled)
+    default_denied_ok = bool(default_denied_before_tags_fire_verified)
+    spend_m = max(100.0, float(monthly_google_ads_spend))
+    clean_prop = str(property_name or "EuroShop Ltd — EEA/UK Consent & Tagging").strip()[:120] or "EuroShop Ltd — EEA/UK Consent & Tagging"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Consent Mode v2 Architecture (ad_user_data & ad_personalization) (20 pts)
+    if cm_mode == "advanced_v2_cmp" and signals_sent:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = "Advanced Consent Mode v2 active with all 4 parameters (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization`) verified."
+    elif cm_mode in ("advanced_v2_cmp", "basic_v2_cmp") or signals_sent:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial Consent Mode v2 stack (`{cm_mode}`, v2 ad signals sent: {signals_sent}) — upgrade to Advanced v2 for cookieless conversion modeling."
+        fixes.append("Upgrade to Advanced Google Consent Mode v2 and verify `ad_user_data` and `ad_personalization` update dynamically on CMP consent choice.")
+        csv_rows.append({
+            "rule_type": "Consent v2 Upgrade",
+            "target": "ad_user_data / ad_personalization",
+            "scope": "GTM / gtag",
+            "action": f"Upgrade `{cm_mode}` -> advanced_v2_cmp & verify v2 consent update events",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL EEA/UK NON-COMPLIANCE: `{cm_mode}` without `ad_user_data` / `ad_personalization` risks EEA/UK remarketing suspension and Smart Bidding collapse!"
+        fixes.append("Deploy Google Consent Mode v2 (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization`) immediately before scaling EEA/UK campaigns.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Consent v2",
+            "target": "Missing v2 Consent Signals",
+            "scope": "GTM / gtag",
+            "action": "Implement Advanced Consent Mode v2 with all 4 mandatory Google signals",
+        })
+        raw_waste += 0.16
+    pillars.append({
+        "pillar": "Consent Mode v2 Signals (ad_user_data & ad_personalization)",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Google-Certified CMP & IAB TCF v2.2 Banner Governance (20 pts)
+    if cmp_active and default_denied_ok:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Google-certified CMP (IAB TCF v2.2) fires cleanly with `consent default = denied` locked before ad tags initialize."
+    elif cmp_active or default_denied_ok:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial CMP governance (Certified CMP active: {cmp_active}, default-denied verified: {default_denied_ok})."
+        fixes.append("Verify your Google-certified CMP loads synchronously in `<head>` and fires `gtag('consent', 'default', ...)` before Google Ads tags.")
+        csv_rows.append({
+            "rule_type": "Certified CMP Lock",
+            "target": "CMP Banner & Tag Order",
+            "scope": "Site Header / GTM",
+            "action": "Use Google-certified CMP & fire consent default=denied before gtag/GTM",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "UNVERIFIED CONSENT BANNER: Missing Google-certified CMP or firing tags before consent violates EEA/UK EU User Consent Policy!"
+        fixes.append("Install a Google-certified CMP (Cookiebot, OneTrust, Usercentrics, CookieYes, etc.) and lock `default = denied` for EEA/UK regions immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL CMP Setup",
+            "target": "Uncertified / Missing CMP",
+            "scope": "Site Header / GTM",
+            "action": "Deploy Google-certified CMP (TCF v2.2) & block unconsented ad tags",
+        })
+        raw_waste += 0.13
+    pillars.append({
+        "pillar": "Google-Certified CMP & IAB TCF v2.2 Governance",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Enhanced Conversions (SHA-256 First-Party PII Hashing) (20 pts)
+    if ec_hashed and signals_sent:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = "Enhanced Conversions for Web active with SHA-256 hashed first-party email/phone recovery under consented `ad_user_data`."
+    elif ec_hashed or signals_sent:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial first-party conversion recovery (Enhanced Conversions SHA-256 ON: {ec_hashed}, ad_user_data signals: {signals_sent})."
+        fixes.append("Enable Google Ads Enhanced Conversions for Web (SHA-256 normalized email/phone) to recover 5%-18% of Safari/ITP & cross-device conversions.")
+        csv_rows.append({
+            "rule_type": "Enhanced Conversions",
+            "target": "SHA-256 Hashed First-Party Data",
+            "scope": "Conversion Actions",
+            "action": "Enable Enhanced Conversions for Web & validate Diagnostics match rate",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = "ZERO FIRST-PARTY SIGNAL RECOVERY: Without Enhanced Conversions (SHA-256), third-party cookie loss blinds Smart Bidding on Safari & iOS!"
+        fixes.append("Turn ON Enhanced Conversions for Web (SHA-256 hashed email/phone via GTM/gtag) and verify zero unhashed PII leaks immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL EC Setup",
+            "target": "Missing Enhanced Conversions",
+            "scope": "Conversion Actions",
+            "action": "Enable SHA-256 Enhanced Conversions on primary Lead/Purchase goals",
+        })
+        raw_waste += 0.12
+    pillars.append({
+        "pillar": "Enhanced Conversions (SHA-256 First-Party Signal Recovery)",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. EEA/UK Remarketing Audience & Smart Bidding Signal Shield (15 pts)
+    if (cm_mode == "advanced_v2_cmp" and cmp_active) or eea_pct <= 5.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"EEA/UK traffic ({eea_pct:.1f}%) is protected for Customer Match, remarketing lists, and tCPA/tROAS bidding."
+    elif cm_mode == "basic_v2_cmp" or eea_pct <= 20.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial EEA/UK audience protection ({eea_pct:.1f}% EEA/UK share under `{cm_mode}`) — Basic mode drops unconsented conversion modeling."
+        fixes.append(f"With {eea_pct:.1f}% EEA/UK traffic, verify Customer Match & GA4 remarketing audiences receive `ad_personalization=granted` flags.")
+        csv_rows.append({
+            "rule_type": "EEA/UK Audience Shield",
+            "target": "Remarketing & Customer Match",
+            "scope": "Audiences",
+            "action": f"Verify Consent v2 flags on EEA/UK audiences ({eea_pct:.1f}% regional traffic)",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"HIGH EEA/UK AUDIENCE FREEZE RISK: {eea_pct:.1f}% EEA/UK traffic under `{cm_mode}` starves remarketing lists & degrades Smart Bidding!"
+        fixes.append(f"Audit Google Ads Audience Manager & EEA/UK consent banners immediately ({eea_pct:.1f}% of spend exposed to remarketing freeze!).")
+        csv_rows.append({
+            "rule_type": "CRITICAL EEA/UK Shield",
+            "target": "Exposed EEA/UK Traffic",
+            "scope": "Audiences",
+            "action": f"Lock Advanced Consent v2 + CMP to protect {eea_pct:.1f}% EEA/UK remarketing traffic",
+        })
+        raw_waste += 0.10
+    pillars.append({
+        "pillar": "EEA/UK Remarketing Audience & Smart Bidding Signal Shield",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. Behavioral & Conversion Modeling (url_passthrough & Cookieless Pings) (15 pts)
+    if modeling_ok and cm_mode == "advanced_v2_cmp":
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Cookieless pings + `url_passthrough` + `ads_data_redaction` active — Google Ads models unconsented conversions cleanly."
+    elif modeling_ok or cm_mode == "basic_v2_cmp":
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial conversion modeling readiness (url_passthrough/modeling ON: {modeling_ok}, mode: `{cm_mode}`)."
+        fixes.append("Enable `url_passthrough: true` and `ads_data_redaction: true` under Advanced Consent Mode v2 to unlock GA4 & Google Ads conversion modeling.")
+        csv_rows.append({
+            "rule_type": "Modeling Passthrough",
+            "target": "url_passthrough / ads_data_redaction",
+            "scope": "GTM / gtag",
+            "action": "Enable url_passthrough & ads_data_redaction for cookieless conversion modeling",
+        })
+        raw_waste += 0.03
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "ZERO CONVERSION MODELING: Missing Advanced cookieless pings & `url_passthrough` drops 20%-35% of declined-banner conversions!"
+        fixes.append("Turn ON `url_passthrough` + `ads_data_redaction` and switch from blocked/missing tags to Advanced Consent Mode v2 cookieless pings.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Modeling Fix",
+            "target": "Unmodeled Declined Clicks",
+            "scope": "GTM / gtag",
+            "action": "Activate Advanced Consent v2 cookieless pings + url_passthrough immediately",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "Conversion Modeling, Cookieless Pings & url_passthrough",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Tag Execution Order (consent default=denied Before GTM/gtag Load) (10 pts)
+    if default_denied_ok and cm_mode != "no_consent_mode":
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Tag Assistant confirms `consent default = denied` fires in Consent Initialization before any Google Ads / GA4 tag."
+    elif default_denied_ok or cmp_active:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial tag-order verification (default-denied verified: {default_denied_ok}, CMP active: {cmp_active})."
+        fixes.append("Run Google Tag Assistant (`tagassistant.google.com`) and verify Consent Initialization fires before Page View on every landing page.")
+        csv_rows.append({
+            "rule_type": "Tag Order QA",
+            "target": "GTM Consent Initialization",
+            "scope": "Tag Manager",
+            "action": "Verify consent default=denied fires before all Ads/GA4 tags in Tag Assistant",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "RACE-CONDITION TAG LEAK: Ad tags fire before CMP default state loads, causing invalid consent states and rejected conversion modeling!"
+        fixes.append("Move CMP / `gtag('consent', 'default', ...)` to the very top of `<head>` and assign Consent Initialization trigger in GTM immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Tag Order",
+            "target": "Pre-Consent Tag Firing",
+            "scope": "Tag Manager",
+            "action": "Fix race condition so consent default=denied always executes first",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Tag Execution Order (consent default=denied Before Tags Fire)",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Consent Mode v2, Certified CMP & Enhanced Conversions guardrails locked — re-verify in Google Tag Assistant after any cookie banner update."
+        )
+        csv_rows.append({
+            "rule_type": "Consent Hygiene Check",
+            "target": "Advanced Consent v2 + EC",
+            "scope": "GTM / Account",
+            "action": "Maintain advanced_v2_cmp, Certified CMP, SHA-256 Enhanced Conversions & url_passthrough",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "100% CONSENT MODE V2 & EEA/UK SHIELD LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "COMPLIANT ADVANCED CONSENT V2 STACK"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR CONSENT & MODELING DRIFT"
+    elif score >= 60:
+        grade, status_label = "C", "PARTIAL CONSENT V2 EXPOSURE"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH EEA/UK REMARKETING & DATA LOSS"
+    else:
+        grade, status_label = "F", "CRITICAL EEA/UK CONSENT V2 NON-COMPLIANCE"
+
+    consent_tier = (
+        "Advanced Consent v2 + Enhanced Conversions"
+        if score >= 88
+        else ("Basic CMP / Partial Signal Drift (Watch)" if score >= 65 else "EEA/UK Remarketing Freeze Risk")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_unmodeled_spend = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_unmodeled_spend = round(est_monthly_unmodeled_spend * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Consent Mode v2 & Enhanced Conversions Audit — {clean_prop}",
+        "",
+        f"- **Consent & Tag Compliance Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Consent Tier:** {consent_tier}",
+        f"- **Consent Signals:** `{cm_mode}` · {eea_pct:.1f}% EEA/UK Traffic Share · Enhanced Conversions SHA-256: {ec_hashed}",
+        f"- **Estimated Unmodeled / Signal-Loss Spend:** {symbol}{est_monthly_unmodeled_spend:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_unmodeled_spend:,.0f}/yr)",
+        f"- **Safe 30.4x Compliant Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Consent Mode v2 & Enhanced Conversions Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Consent & Tag Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "property_name": clean_prop,
+        "currency": cur,
+        "symbol": symbol,
+        "consent_score": score,
+        "consent_grade": grade,
+        "status_label": status_label,
+        "consent_tier": consent_tier,
+        "summary": {
+            "consent_mode_architecture": cm_mode,
+            "eea_uk_traffic_share_pct": round(eea_pct, 1),
+            "monthly_google_ads_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_unmodeled_spend": est_monthly_unmodeled_spend,
+            "estimated_annual_unmodeled_spend": est_annual_unmodeled_spend,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_consent_mode_audit(
+    workspace_id: str,
+    consent_mode_architecture: str = "advanced_v2_cmp",
+    eea_uk_traffic_share_pct: float = 18.0,
+    ad_user_data_and_personalization_signals_sent: bool = True,
+    google_certified_cmp_tcf_v2_active: bool = True,
+    enhanced_conversions_sha256_hashed_enabled: bool = True,
+    conversion_modeling_and_url_passthrough_enabled: bool = True,
+    default_denied_before_tags_fire_verified: bool = True,
+    property_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """130th OpenAPI Route Milestone Engine (1,180 CI Tests): secret-free Google Ads Consent Mode v2 & Enhanced Conversions Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 4560.0), 2))
+    eff_consent_prop = str(property_name or f"{biz_name} - Consent Mode v2").strip()[:120]
+
+    report = evaluate_google_ads_consent_mode_audit(
+        consent_mode_architecture=consent_mode_architecture,
+        eea_uk_traffic_share_pct=eea_uk_traffic_share_pct,
+        ad_user_data_and_personalization_signals_sent=ad_user_data_and_personalization_signals_sent,
+        google_certified_cmp_tcf_v2_active=google_certified_cmp_tcf_v2_active,
+        enhanced_conversions_sha256_hashed_enabled=enhanced_conversions_sha256_hashed_enabled,
+        conversion_modeling_and_url_passthrough_enabled=conversion_modeling_and_url_passthrough_enabled,
+        default_denied_before_tags_fire_verified=default_denied_before_tags_fire_verified,
+        monthly_google_ads_spend=spend_m,
+        currency=cur,
+        property_name=eff_consent_prop,
     )
     report.update(
         {

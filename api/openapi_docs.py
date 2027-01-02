@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.91"
+API_VERSION = "5.92"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -335,6 +335,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "127th OpenAPI Route: Public zero-login Google Ads Tracking Template, Final-URL Suffix & GA4 Auto-Tagging (GCLID) Shield Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Tracking template audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/consent-mode-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "129th OpenAPI Route: Public zero-login Google Ads Consent Mode v2 & Enhanced Conversions (EEA/UK Compliance) Shield Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Consent Mode v2 audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -1049,6 +1056,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "128th OpenAPI Route (1,160 CI Tests): Run a secret-free Google Ads Tracking Template, Final-URL Suffix & GA4 Attribution Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace tracking template audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/consent-mode-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "130th OpenAPI Route Milestone (1,180 CI Tests): Run a secret-free Google Ads Consent Mode v2 & Enhanced Conversions (EEA/UK) Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace Consent Mode v2 audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

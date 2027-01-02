@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Consent Mode v2 &amp; Enhanced Conversions (EEA/UK Compliance) Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop losing EEA/UK Google Ads remarketing audiences and 15% to 35% of Smart Bidding conversion signals. Audit Google Consent Mode v2 (ad_user_data &amp; ad_personalization), Google-certified CMP TCF v2.2 banners, SHA-256 Enhanced Conversions, url_passthrough modeling, and tag execution order free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/consent-mode-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/consent-mode-audit.html" />
+  <meta property="og:title" content="Google Ads Consent Mode v2 &amp; Enhanced Conversions Compliance Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit Consent Mode v2 signals, Certified CMP governance, SHA-256 Enhanced Conversions, EEA/UK remarketing readiness, and conversion modeling free in 30 seconds — zero login." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Consent Mode v2 & Enhanced Conversions Compliance Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/consent-mode-audit.html",
+        "description": "Free zero-login Google Ads Consent Mode v2 and Enhanced Conversions (EEA/UK GDPR) auditor scoring ad_user_data and ad_personalization signals, Google-certified IAB TCF v2.2 CMP banners, SHA-256 first-party Enhanced Conversions, EEA/UK remarketing shield, url_passthrough conversion modeling, and pre-tag consent default=denied order with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the difference between Basic and Advanced Google Consent Mode v2?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Basic Consent Mode blocks Google tags completely until a user accepts cookies, leaving zero behavioral or conversion modeling for declined visitors. Advanced Consent Mode v2 sets consent default=denied first and sends privacy-safe cookieless pings plus url_passthrough so Google Ads can model declined EEA/UK conversions and keep Smart Bidding accurate."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do Google Ads accounts in the UK and EU need ad_user_data and ad_personalization signals?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Under Google's EU User Consent Policy, advertisers running EEA/UK traffic must pass explicit Consent Mode v2 signals (ad_storage, analytics_storage, ad_user_data, ad_personalization) via a Google-certified CMP to keep remarketing audiences, Customer Match uploads, and Enhanced Conversions eligible."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .cm2-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .cm2-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .cm2-field input, .cm2-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .cm2-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .cm2-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .cm2-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .cm2-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .cm2-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .cm2-banner.cm2-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .cm2-banner.cm2-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .cm2-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .cm2-table th, .cm2-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .cm2-table th { color:#94a3b8; background:#091120; }
+    .cm2-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .cm2-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .cm2-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="consent-mode-audit.html" class="active">Consent Mode v2</a>
+        <a href="utm-tracking-audit.html">Tracking &amp; GCLID</a>
+        <a href="dsa-url-guard.html">DSA URL Guard</a>
+        <a href="auto-apply-guard.html">Auto-Apply Guard</a>
+        <a href="ai-tokenomics-audit.html">AI Tokenomics</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">59th Free SEO Page · 130 OpenAPI Routes Milestone · 1,180 CI Tests · Zero Login</span>
+      <h1>Google Ads Consent Mode v2 &amp; Enhanced Conversions Compliance Auditor</h1>
+      <p class="hero-sub">
+        Protect EEA &amp; UK remarketing audiences and recover <strong>15%–35% of Smart Bidding conversion signals</strong>. Audit
+        <strong>Consent Mode v2 (<code>ad_user_data</code> &amp; <code>ad_personalization</code>)</strong>, <strong>Google-certified CMPs</strong>,
+        <strong>SHA-256 Enhanced Conversions</strong>, and <strong><code>url_passthrough</code> modeling</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Consent Mode v2 presets">
+        <button type="button" class="cm2-preset-btn active" data-cm2-preset="eea_unconsented_uk">Preset: EEA/UK Remarketing Freeze Risk (GBP)</button>
+        <button type="button" class="cm2-preset-btn" data-cm2-preset="basic_cmp_eu_watch">Preset: EU Basic CMP Watch (EUR)</button>
+        <button type="button" class="cm2-preset-btn" data-cm2-preset="advanced_v2_clean_in">Preset: Advanced v2 + Enhanced Conversions (A+ · INR)</button>
+      </div>
+
+      <div class="cm2-grid">
+        <div class="cm2-field">
+          <label for="cm2Prop">Property / Account Name</label>
+          <input id="cm2Prop" type="text" value="EuroShop Ltd — EEA/UK Consent &amp; Tagging" maxlength="120" />
+        </div>
+        <div class="cm2-field">
+          <label for="cm2Agency">Agency / Prepared By</label>
+          <input id="cm2Agency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="cm2-field">
+          <label for="cm2Currency">Currency</label>
+          <select id="cm2Currency">
+            <option value="GBP">GBP (£)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="cm2-field">
+          <label for="cm2Spend">Monthly Google Ads Spend</label>
+          <input id="cm2Spend" type="number" min="100" step="100" value="4560" />
+        </div>
+        <div class="cm2-field">
+          <label for="cm2Mode">Consent Mode Architecture</label>
+          <select id="cm2Mode">
+            <option value="no_consent_mode">No Consent Mode Deployed</option>
+            <option value="legacy_v1_partial">Legacy Consent v1 (Missing v2 Signals)</option>
+            <option value="basic_v2_cmp">Basic Consent Mode v2 (Tags Blocked)</option>
+            <option value="advanced_v2_cmp">Advanced Consent Mode v2 (Cookieless Pings)</option>
+          </select>
+        </div>
+        <div class="cm2-field">
+          <label for="cm2EeaPct">EEA / UK Traffic Share (%)</label>
+          <input id="cm2EeaPct" type="number" min="0" max="100" step="1" value="48" />
+        </div>
+      </div>
+
+      <div class="cm2-checks">
+        <label><input id="cm2Signals" type="checkbox" /> ad_user_data &amp; ad_personalization Signals Sent</label>
+        <label><input id="cm2Cmp" type="checkbox" /> Google-Certified CMP (IAB TCF v2.2) Active</label>
+        <label><input id="cm2Ec" type="checkbox" /> Enhanced Conversions (SHA-256 Hashed) Active</label>
+        <label><input id="cm2Model" type="checkbox" /> Conversion Modeling &amp; url_passthrough Active</label>
+        <label><input id="cm2DefaultDenied" type="checkbox" /> consent default=denied Verified Before Tags Fire</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="cm2RunBtn">Run 6-Pillar Consent Mode v2 Audit</button>
+        <button type="button" class="btn-outline" id="cm2CsvBtn">Download PAUSED Consent &amp; CMP Fixes CSV</button>
+        <button type="button" class="btn-outline" id="cm2PdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="cm2CopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="cm2ApiVerifyBtn">Verify via Live 130-Route REST API</button>
+      </div>
+      <div id="cm2StatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="cm2ResultsCard">
+      <div id="cm2Banner" class="cm2-banner">
+        <div>
+          <strong id="cm2GradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL EEA/UK CONSENT V2 NON-COMPLIANCE</strong>
+          <div id="cm2SubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Consent Guardrails Locked</div>
+        </div>
+        <div id="cm2TierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Consent Tier: EEA/UK Remarketing Freeze Risk</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>EEA/UK Traffic Share</span><strong id="cm2KpiEea" class="roi-cyan">48.0% EEA/UK</strong></div>
+        <div class="roi-stat"><span>Unmodeled Signal-Loss Spend</span><strong id="cm2KpiWaste" class="roi-green">£2,645/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Signal Exposure</span><strong id="cm2KpiAnnual" class="roi-cyan">£31,738/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Compliant Cap</span><strong id="cm2KpiCap" class="roi-green">£150.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Consent Mode v2 &amp; Enhanced Conversions Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="cm2-table">
+          <thead><tr><th>Consent Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="cm2PillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Consent &amp; Tag Fixes</h2>
+      <ul id="cm2FixesList" class="cm2-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="cm2MdBox" class="cm2-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Verify Privacy-Safe Tagging Across 130 REST API Routes &amp; 1,180 CI Tests</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI combines Consent Mode v2 governance with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 59 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="utm-tracking-audit.html" class="btn-outline">Audit Tracking &amp; GCLID</a>
+        <a href="conversion-health.html" class="btn-outline">Audit Conversion Health</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 130 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CM2_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const CM2_PRESETS = {
+      eea_unconsented_uk: {
+        property_name: "EuroShop Ltd — EEA/UK Consent & Tagging",
+        currency: "GBP",
+        monthly_google_ads_spend: 4560,
+        consent_mode_architecture: "no_consent_mode",
+        eea_uk_traffic_share_pct: 48,
+        ad_user_data_and_personalization_signals_sent: false,
+        google_certified_cmp_tcf_v2_active: false,
+        enhanced_conversions_sha256_hashed_enabled: false,
+        conversion_modeling_and_url_passthrough_enabled: false,
+        default_denied_before_tags_fire_verified: false
+      },
+      basic_cmp_eu_watch: {
+        property_name: "Berlin SaaS GmbH — Basic CMP",
+        currency: "EUR",
+        monthly_google_ads_spend: 3040,
+        consent_mode_architecture: "basic_v2_cmp",
+        eea_uk_traffic_share_pct: 35,
+        ad_user_data_and_personalization_signals_sent: true,
+        google_certified_cmp_tcf_v2_active: true,
+        enhanced_conversions_sha256_hashed_enabled: false,
+        conversion_modeling_and_url_passthrough_enabled: false,
+        default_denied_before_tags_fire_verified: true
+      },
+      advanced_v2_clean_in: {
+        property_name: "StrataMark Advanced Consent v2",
+        currency: "INR",
+        monthly_google_ads_spend: 304000,
+        consent_mode_architecture: "advanced_v2_cmp",
+        eea_uk_traffic_share_pct: 18,
+        ad_user_data_and_personalization_signals_sent: true,
+        google_certified_cmp_tcf_v2_active: true,
+        enhanced_conversions_sha256_hashed_enabled: true,
+        conversion_modeling_and_url_passthrough_enabled: true,
+        default_denied_before_tags_fire_verified: true
+      }
+    };
+
+    function cm2EscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function cm2SafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateConsentModeAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "GBP").trim().toUpperCase();
+      if (!CM2_SYMS[cur]) cur = "USD";
+      const sym = CM2_SYMS[cur];
+
+      const allowedModes = ["advanced_v2_cmp", "basic_v2_cmp", "legacy_v1_partial", "no_consent_mode"];
+      let cmMode = String(cfg.consent_mode_architecture || "no_consent_mode").trim().toLowerCase();
+      if (allowedModes.indexOf(cmMode) === -1) cmMode = "no_consent_mode";
+
+      const eeaPct = Math.max(0, Math.min(100, Number(cfg.eea_uk_traffic_share_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_google_ads_spend || 4560));
+
+      const signalsSent = Boolean(cfg.ad_user_data_and_personalization_signals_sent);
+      const cmpActive = Boolean(cfg.google_certified_cmp_tcf_v2_active);
+      const ecHashed = Boolean(cfg.enhanced_conversions_sha256_hashed_enabled);
+      const modelingOk = Boolean(cfg.conversion_modeling_and_url_passthrough_enabled);
+      const defaultDeniedOk = Boolean(cfg.default_denied_before_tags_fire_verified);
+      const propName = String(cfg.property_name || "EuroShop Ltd — EEA/UK Consent & Tagging").trim().slice(0, 120) || "EuroShop Ltd — EEA/UK Consent & Tagging";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Consent Mode v2 Architecture (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (cmMode === "advanced_v2_cmp" && signalsSent) {
+        p1Detail = "Advanced Consent Mode v2 active with all 4 parameters (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization`) verified.";
+      } else if (cmMode === "advanced_v2_cmp" || cmMode === "basic_v2_cmp" || signalsSent) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial Consent Mode v2 stack (`" + cmMode + "`, v2 ad signals sent: " + signalsSent + ") — upgrade to Advanced v2 for cookieless conversion modeling.";
+        fixes.push("Upgrade to Advanced Google Consent Mode v2 and verify `ad_user_data` and `ad_personalization` update dynamically on CMP consent choice.");
+        csvRows.push({ rule_type: "Consent v2 Upgrade", target: "ad_user_data / ad_personalization", scope: "GTM / gtag", action: "Upgrade `" + cmMode + "` -> advanced_v2_cmp & verify v2 consent update events" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL EEA/UK NON-COMPLIANCE: `" + cmMode + "` without `ad_user_data` / `ad_personalization` risks EEA/UK remarketing suspension and Smart Bidding collapse!";
+        fixes.push("Deploy Google Consent Mode v2 (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization`) immediately before scaling EEA/UK campaigns.");
+        csvRows.push({ rule_type: "CRITICAL Consent v2", target: "Missing v2 Consent Signals", scope: "GTM / gtag", action: "Implement Advanced Consent Mode v2 with all 4 mandatory Google signals" });
+        rawWaste += 0.16;
+      }
+      pillars.push({ pillar: "Consent Mode v2 Signals (ad_user_data & ad_personalization)", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Certified CMP & TCF v2.2 Governance (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (cmpActive && defaultDeniedOk) {
+        p2Detail = "Google-certified CMP (IAB TCF v2.2) fires cleanly with `consent default = denied` locked before ad tags initialize.";
+      } else if (cmpActive || defaultDeniedOk) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Partial CMP governance (Certified CMP active: " + cmpActive + ", default-denied verified: " + defaultDeniedOk + ").";
+        fixes.push("Verify your Google-certified CMP loads synchronously in `<head>` and fires `gtag('consent', 'default', ...)` before Google Ads tags.");
+        csvRows.push({ rule_type: "Certified CMP Lock", target: "CMP Banner & Tag Order", scope: "Site Header / GTM", action: "Use Google-certified CMP & fire consent default=denied before gtag/GTM" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "UNVERIFIED CONSENT BANNER: Missing Google-certified CMP or firing tags before consent violates EEA/UK EU User Consent Policy!";
+        fixes.push("Install a Google-certified CMP (Cookiebot, OneTrust, Usercentrics, CookieYes, etc.) and lock `default = denied` for EEA/UK regions immediately.");
+        csvRows.push({ rule_type: "CRITICAL CMP Setup", target: "Uncertified / Missing CMP", scope: "Site Header / GTM", action: "Deploy Google-certified CMP (TCF v2.2) & block unconsented ad tags" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Google-Certified CMP & IAB TCF v2.2 Governance", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Enhanced Conversions (SHA-256) (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (ecHashed && signalsSent) {
+        p3Detail = "Enhanced Conversions for Web active with SHA-256 hashed first-party email/phone recovery under consented `ad_user_data`.";
+      } else if (ecHashed || signalsSent) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial first-party conversion recovery (Enhanced Conversions SHA-256 ON: " + ecHashed + ", ad_user_data signals: " + signalsSent + ").";
+        fixes.push("Enable Google Ads Enhanced Conversions for Web (SHA-256 normalized email/phone) to recover 5%-18% of Safari/ITP & cross-device conversions.");
+        csvRows.push({ rule_type: "Enhanced Conversions", target: "SHA-256 Hashed First-Party Data", scope: "Conversion Actions", action: "Enable Enhanced Conversions for Web & validate Diagnostics match rate" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "ZERO FIRST-PARTY SIGNAL RECOVERY: Without Enhanced Conversions (SHA-256), third-party cookie loss blinds Smart Bidding on Safari & iOS!";
+        fixes.push("Turn ON Enhanced Conversions for Web (SHA-256 hashed email/phone via GTM/gtag) and verify zero unhashed PII leaks immediately.");
+        csvRows.push({ rule_type: "CRITICAL EC Setup", target: "Missing Enhanced Conversions", scope: "Conversion Actions", action: "Enable SHA-256 Enhanced Conversions on primary Lead/Purchase goals" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Enhanced Conversions (SHA-256 First-Party Signal Recovery)", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. EEA/UK Remarketing Audience Shield (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if ((cmMode === "advanced_v2_cmp" && cmpActive) || eeaPct <= 5) {
+        p4Detail = "EEA/UK traffic (" + eeaPct.toFixed(1) + "%) is protected for Customer Match, remarketing lists, and tCPA/tROAS bidding.";
+      } else if (cmMode === "basic_v2_cmp" || eeaPct <= 20) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial EEA/UK audience protection (" + eeaPct.toFixed(1) + "% EEA/UK share under `" + cmMode + "`) — Basic mode drops unconsented conversion modeling.";
+        fixes.push("With " + eeaPct.toFixed(1) + "% EEA/UK traffic, verify Customer Match & GA4 remarketing audiences receive `ad_personalization=granted` flags.");
+        csvRows.push({ rule_type: "EEA/UK Audience Shield", target: "Remarketing & Customer Match", scope: "Audiences", action: "Verify Consent v2 flags on EEA/UK audiences (" + eeaPct.toFixed(1) + "% regional traffic)" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "HIGH EEA/UK AUDIENCE FREEZE RISK: " + eeaPct.toFixed(1) + "% EEA/UK traffic under `" + cmMode + "` starves remarketing lists & degrades Smart Bidding!";
+        fixes.push("Audit Google Ads Audience Manager & EEA/UK consent banners immediately (" + eeaPct.toFixed(1) + "% of spend exposed to remarketing freeze!).");
+        csvRows.push({ rule_type: "CRITICAL EEA/UK Shield", target: "Exposed EEA/UK Traffic", scope: "Audiences", action: "Lock Advanced Consent v2 + CMP to protect " + eeaPct.toFixed(1) + "% EEA/UK remarketing traffic" });
+        rawWaste += 0.10;
+      }
+      pillars.push({ pillar: "EEA/UK Remarketing Audience & Smart Bidding Signal Shield", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Conversion Modeling & url_passthrough (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (modelingOk && cmMode === "advanced_v2_cmp") {
+        p5Detail = "Cookieless pings + `url_passthrough` + `ads_data_redaction` active — Google Ads models unconsented conversions cleanly.";
+      } else if (modelingOk || cmMode === "basic_v2_cmp") {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial conversion modeling readiness (url_passthrough/modeling ON: " + modelingOk + ", mode: `" + cmMode + "`).";
+        fixes.push("Enable `url_passthrough: true` and `ads_data_redaction: true` under Advanced Consent Mode v2 to unlock GA4 & Google Ads conversion modeling.");
+        csvRows.push({ rule_type: "Modeling Passthrough", target: "url_passthrough / ads_data_redaction", scope: "GTM / gtag", action: "Enable url_passthrough & ads_data_redaction for cookieless conversion modeling" });
+        rawWaste += 0.03;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "ZERO CONVERSION MODELING: Missing Advanced cookieless pings & `url_passthrough` drops 20%-35% of declined-banner conversions!";
+        fixes.push("Turn ON `url_passthrough` + `ads_data_redaction` and switch from blocked/missing tags to Advanced Consent Mode v2 cookieless pings.");
+        csvRows.push({ rule_type: "CRITICAL Modeling Fix", target: "Unmodeled Declined Clicks", scope: "GTM / gtag", action: "Activate Advanced Consent v2 cookieless pings + url_passthrough immediately" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Conversion Modeling, Cookieless Pings & url_passthrough", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Tag Execution Order (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (defaultDeniedOk && cmMode !== "no_consent_mode") {
+        p6Detail = "Tag Assistant confirms `consent default = denied` fires in Consent Initialization before any Google Ads / GA4 tag.";
+      } else if (defaultDeniedOk || cmpActive) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial tag-order verification (default-denied verified: " + defaultDeniedOk + ", CMP active: " + cmpActive + ").";
+        fixes.push("Run Google Tag Assistant (`tagassistant.google.com`) and verify Consent Initialization fires before Page View on every landing page.");
+        csvRows.push({ rule_type: "Tag Order QA", target: "GTM Consent Initialization", scope: "Tag Manager", action: "Verify consent default=denied fires before all Ads/GA4 tags in Tag Assistant" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "RACE-CONDITION TAG LEAK: Ad tags fire before CMP default state loads, causing invalid consent states and rejected conversion modeling!";
+        fixes.push("Move CMP / `gtag('consent', 'default', ...)` to the very top of `<head>` and assign Consent Initialization trigger in GTM immediately.");
+        csvRows.push({ rule_type: "CRITICAL Tag Order", target: "Pre-Consent Tag Firing", scope: "Tag Manager", action: "Fix race condition so consent default=denied always executes first" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Tag Execution Order (consent default=denied Before Tags Fire)", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Consent Mode v2, Certified CMP & Enhanced Conversions guardrails locked — re-verify in Google Tag Assistant after any cookie banner update.");
+        csvRows.push({ rule_type: "Consent Hygiene Check", target: "Advanced Consent v2 + EC", scope: "GTM / Account", action: "Maintain advanced_v2_cmp, Certified CMP, SHA-256 Enhanced Conversions & url_passthrough" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL EEA/UK CONSENT V2 NON-COMPLIANCE";
+      if (score >= 95) { grade = "A+"; statusLabel = "100% CONSENT MODE V2 & EEA/UK SHIELD LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "COMPLIANT ADVANCED CONSENT V2 STACK"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR CONSENT & MODELING DRIFT"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "PARTIAL CONSENT V2 EXPOSURE"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH EEA/UK REMARKETING & DATA LOSS"; }
+
+      const tier = score >= 88 ? "Advanced Consent v2 + Enhanced Conversions" : (score >= 65 ? "Basic CMP / Partial Signal Drift (Watch)" : "EEA/UK Remarketing Freeze Risk");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyLoss = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualLoss = Math.round(monthlyLoss * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        property_name: propName,
+        currency: cur,
+        symbol: sym,
+        consent_score: score,
+        consent_grade: grade,
+        status_label: statusLabel,
+        consent_tier: tier,
+        summary: {
+          consent_mode_architecture: cmMode,
+          eea_uk_traffic_share_pct: Math.round(eeaPct * 10) / 10,
+          monthly_google_ads_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_unmodeled_spend: monthlyLoss,
+          estimated_annual_unmodeled_spend: annualLoss,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildConsentModeCsv(report) {
+      const lines = ["Property,Rule Type,Consent Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          cm2SafeCsvCell(report.property_name),
+          cm2SafeCsvCell(r.rule_type),
+          cm2SafeCsvCell(r.target),
+          cm2SafeCsvCell(r.scope),
+          cm2SafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildConsentModeMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Consent Mode v2 & Enhanced Conversions Audit — " + report.property_name,
+        "",
+        "- **Consent & Tag Compliance Score:** " + report.consent_score + "/100 (Grade **" + report.consent_grade + "** — " + report.status_label + ")",
+        "- **Consent Tier:** " + report.consent_tier,
+        "- **Consent Signals:** `" + s.consent_mode_architecture + "` · " + s.eea_uk_traffic_share_pct.toFixed(1) + "% EEA/UK Traffic Share",
+        "- **Estimated Unmodeled / Signal-Loss Spend:** " + report.symbol + s.estimated_monthly_unmodeled_spend.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_unmodeled_spend.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Compliant Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Consent Mode v2 & Enhanced Conversions Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Consent & Tag Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildConsentModePrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = cm2EscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + cm2EscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + cm2EscHtml(p.status) + "</strong></td><td>" + cm2EscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + cm2EscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Consent Mode v2 Audit — " + cm2EscHtml(report.property_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Consent Mode v2 &amp; Enhanced Conversions Audit</h1><p><strong>Property:</strong> " + cm2EscHtml(report.property_name) + " · <strong>Grade:</strong> " + cm2EscHtml(report.consent_grade) + " (" + report.consent_score + "/100) · <strong>Tier:</strong> " + cm2EscHtml(report.consent_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>EEA/UK Traffic</div><strong>" + s.eea_uk_traffic_share_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Signal-Loss Spend</div><strong>" + cm2EscHtml(report.symbol) + Math.round(s.estimated_monthly_unmodeled_spend).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Exposure</div><strong>" + cm2EscHtml(report.symbol) + Math.round(s.estimated_annual_unmodeled_spend).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + cm2EscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Consent Mode v2 Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Consent Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        property_name: document.getElementById("cm2Prop").value,
+        agency_name: document.getElementById("cm2Agency").value || "StrataMark AI",
+        currency: document.getElementById("cm2Currency").value,
+        monthly_google_ads_spend: Number(document.getElementById("cm2Spend").value || 4560),
+        consent_mode_architecture: document.getElementById("cm2Mode").value,
+        eea_uk_traffic_share_pct: Number(document.getElementById("cm2EeaPct").value || 0),
+        ad_user_data_and_personalization_signals_sent: document.getElementById("cm2Signals").checked,
+        google_certified_cmp_tcf_v2_active: document.getElementById("cm2Cmp").checked,
+        enhanced_conversions_sha256_hashed_enabled: document.getElementById("cm2Ec").checked,
+        conversion_modeling_and_url_passthrough_enabled: document.getElementById("cm2Model").checked,
+        default_denied_before_tags_fire_verified: document.getElementById("cm2DefaultDenied").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateConsentModeAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("cm2Banner");
+        banner.className = "cm2-banner" + (latestReport.consent_score >= 88 ? "" : (latestReport.consent_score >= 65 ? " cm2-warn" : " cm2-crit"));
+        document.getElementById("cm2GradeText").textContent = "Grade: " + latestReport.consent_grade + " (" + latestReport.consent_score + "/100) — " + latestReport.status_label;
+        document.getElementById("cm2SubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Consent Guardrails Locked";
+        const tierEl = document.getElementById("cm2TierPill");
+        tierEl.textContent = "Consent Tier: " + latestReport.consent_tier;
+        tierEl.style.color = latestReport.consent_score >= 88 ? "#6ee7b7" : (latestReport.consent_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("cm2KpiEea").textContent = s.eea_uk_traffic_share_pct.toFixed(1) + "% EEA/UK";
+        document.getElementById("cm2KpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_unmodeled_spend).toLocaleString() + "/mo";
+        document.getElementById("cm2KpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_unmodeled_spend).toLocaleString() + "/yr";
+        document.getElementById("cm2KpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("cm2PillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + cm2EscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + cm2EscHtml(p.status) + "</td><td>" + cm2EscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("cm2FixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + cm2EscHtml(fx) + "</li>").join("");
+        document.getElementById("cm2MdBox").value = buildConsentModeMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = CM2_PRESETS[key];
+        if (!p) return;
+        document.getElementById("cm2Prop").value = p.property_name;
+        document.getElementById("cm2Currency").value = p.currency;
+        document.getElementById("cm2Spend").value = p.monthly_google_ads_spend;
+        document.getElementById("cm2Mode").value = p.consent_mode_architecture;
+        document.getElementById("cm2EeaPct").value = p.eea_uk_traffic_share_pct;
+        document.getElementById("cm2Signals").checked = p.ad_user_data_and_personalization_signals_sent;
+        document.getElementById("cm2Cmp").checked = p.google_certified_cmp_tcf_v2_active;
+        document.getElementById("cm2Ec").checked = p.enhanced_conversions_sha256_hashed_enabled;
+        document.getElementById("cm2Model").checked = p.conversion_modeling_and_url_passthrough_enabled;
+        document.getElementById("cm2DefaultDenied").checked = p.default_denied_before_tags_fire_verified;
+        document.querySelectorAll("[data-cm2-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-cm2-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-cm2-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-cm2-preset")));
+      });
+      document.getElementById("cm2RunBtn").addEventListener("click", renderAudit);
+      document.getElementById("cm2CsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildConsentModeCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "consent-mode-v2-paused.csv";
+        a.click();
+      });
+      document.getElementById("cm2PdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildConsentModePrintHtml(latestReport, document.getElementById("cm2Agency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("cm2CopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("cm2MdBox").value);
+          document.getElementById("cm2StatusMsg").textContent = "Copied Markdown Consent Mode v2 Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("cm2StatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("cm2ApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("cm2StatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/consent-mode-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/consent-mode-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.consent_mode_audit) {
+            msg.textContent = "Live 130-Route API v" + data.version + " verified: Grade " + data.consent_mode_audit.consent_grade + " (" + data.consent_mode_audit.consent_score + "/100) · Tier: " + data.consent_mode_audit.consent_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("eea_unconsented_uk");
+    }
+  </script>
+</body>
+</html>

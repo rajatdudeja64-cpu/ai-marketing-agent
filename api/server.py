@@ -108,6 +108,7 @@ from database.db import (
     evaluate_google_ads_seasonality_surge_audit,
     evaluate_google_ads_shopping_feed,
     evaluate_google_ads_tracking_template_audit,
+    evaluate_google_ads_consent_mode_audit,
     evaluate_google_ads_youtube_guard,
     evaluate_instagram_funnel_guardrail_audit,
     evaluate_public_launch_readiness,
@@ -172,6 +173,7 @@ from database.db import (
     run_workspace_seasonality_surge_audit,
     run_workspace_shopping_feed_audit,
     run_workspace_tracking_template_audit,
+    run_workspace_consent_mode_audit,
     run_workspace_youtube_guard_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
@@ -268,6 +270,8 @@ from utils.exports import (
     build_dsa_url_guard_html,
     build_tracking_template_audit_csv,
     build_tracking_template_audit_html,
+    build_consent_mode_audit_csv,
+    build_consent_mode_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1361,6 +1365,32 @@ class WorkspaceTrackingTemplateAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicConsentModeAuditRequest(BaseModel):
+    consent_mode_architecture: str = Field(default="no_consent_mode", max_length=32)
+    eea_uk_traffic_share_pct: float = Field(default=48.0, ge=0.0, le=100.0)
+    ad_user_data_and_personalization_signals_sent: bool = Field(default=False)
+    google_certified_cmp_tcf_v2_active: bool = Field(default=False)
+    enhanced_conversions_sha256_hashed_enabled: bool = Field(default=False)
+    conversion_modeling_and_url_passthrough_enabled: bool = Field(default=False)
+    default_denied_before_tags_fire_verified: bool = Field(default=False)
+    monthly_google_ads_spend: float = Field(default=4560.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="GBP", max_length=10)
+    property_name: str = Field(default="EuroShop Ltd — EEA/UK Consent & Tagging", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceConsentModeAuditRequest(BaseModel):
+    consent_mode_architecture: str = Field(default="advanced_v2_cmp", max_length=32)
+    eea_uk_traffic_share_pct: float = Field(default=18.0, ge=0.0, le=100.0)
+    ad_user_data_and_personalization_signals_sent: bool = Field(default=True)
+    google_certified_cmp_tcf_v2_active: bool = Field(default=True)
+    enhanced_conversions_sha256_hashed_enabled: bool = Field(default=True)
+    conversion_modeling_and_url_passthrough_enabled: bool = Field(default=True)
+    default_denied_before_tags_fire_verified: bool = Field(default=True)
+    property_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1818,6 +1848,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "auto_apply_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html",
                 "dsa_url_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html",
                 "tracking_template_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html",
+                "consent_mode_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/consent-mode-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -6042,6 +6073,133 @@ async def workspace_tracking_template_audit_post(request: Request) -> Response:
     )
 
 
+async def public_consent_mode_auditor_post(request: Request) -> Response:
+    """129th OpenAPI Route: Public CORS-enabled zero-login Google Ads Consent Mode v2 & Enhanced Conversions (EEA/UK Compliance) Shield Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicConsentModeAuditRequest(**body)
+        report = evaluate_google_ads_consent_mode_audit(
+            consent_mode_architecture=req.consent_mode_architecture,
+            eea_uk_traffic_share_pct=req.eea_uk_traffic_share_pct,
+            ad_user_data_and_personalization_signals_sent=req.ad_user_data_and_personalization_signals_sent,
+            google_certified_cmp_tcf_v2_active=req.google_certified_cmp_tcf_v2_active,
+            enhanced_conversions_sha256_hashed_enabled=req.enhanced_conversions_sha256_hashed_enabled,
+            conversion_modeling_and_url_passthrough_enabled=req.conversion_modeling_and_url_passthrough_enabled,
+            default_denied_before_tags_fire_verified=req.default_denied_before_tags_fire_verified,
+            monthly_google_ads_spend=req.monthly_google_ads_spend,
+            currency=req.currency,
+            property_name=req.property_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_consent_mode_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_consent_mode_audit_csv(report)
+    slug = safe_export_slug(report.get("property_name") or "consent-mode")
+    filename = f"{slug}-consent-mode-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-consent-mode-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "consent_mode_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_consent_mode_audit_post(request: Request) -> Response:
+    """130th OpenAPI Route Milestone (1,180 CI Tests): secret-free Google Ads Consent Mode v2 & Enhanced Conversions Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceConsentModeAuditRequest(**body)
+        report = run_workspace_consent_mode_audit(
+            workspace_id=wid,
+            consent_mode_architecture=req.consent_mode_architecture,
+            eea_uk_traffic_share_pct=req.eea_uk_traffic_share_pct,
+            ad_user_data_and_personalization_signals_sent=req.ad_user_data_and_personalization_signals_sent,
+            google_certified_cmp_tcf_v2_active=req.google_certified_cmp_tcf_v2_active,
+            enhanced_conversions_sha256_hashed_enabled=req.enhanced_conversions_sha256_hashed_enabled,
+            conversion_modeling_and_url_passthrough_enabled=req.conversion_modeling_and_url_passthrough_enabled,
+            default_denied_before_tags_fire_verified=req.default_denied_before_tags_fire_verified,
+            property_name=req.property_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_consent_mode_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_consent_mode_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-consent-mode-audit.html"
+    log_activity(
+        "WORKSPACE_CONSENT_MODE_AUDIT",
+        {
+            "workspace_id": wid,
+            "consent_score": report["consent_score"],
+            "consent_grade": report["consent_grade"],
+            "consent_tier": report["consent_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-consent-mode-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "consent_mode_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -8214,6 +8372,7 @@ routes = [
     Route("/tools/auto-apply-guard-auditor", public_auto_apply_guard_auditor_post, methods=["POST"]),
     Route("/tools/dsa-url-guard-auditor", public_dsa_url_guard_auditor_post, methods=["POST"]),
     Route("/tools/tracking-template-auditor", public_tracking_template_auditor_post, methods=["POST"]),
+    Route("/tools/consent-mode-auditor", public_consent_mode_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -8307,6 +8466,7 @@ routes = [
     Route("/workspaces/{workspace_id}/auto-apply-guard-audit", workspace_auto_apply_guard_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/dsa-url-guard-audit", workspace_dsa_url_guard_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/tracking-template-audit", workspace_tracking_template_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/consent-mode-audit", workspace_consent_mode_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
