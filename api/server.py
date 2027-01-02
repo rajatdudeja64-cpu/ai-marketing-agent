@@ -94,6 +94,7 @@ from database.db import (
     evaluate_google_ads_broad_match_audit,
     evaluate_google_ads_conversion_health,
     evaluate_google_ads_device_speed_audit,
+    evaluate_google_ads_display_placement_audit,
     evaluate_google_ads_lead_form_cro_audit,
     evaluate_google_ads_local_call_audit,
     evaluate_google_ads_offline_crm_audit,
@@ -150,6 +151,7 @@ from database.db import (
     run_workspace_broad_match_audit,
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
+    run_workspace_display_placement_audit,
     run_workspace_instagram_funnel_audit,
     run_workspace_lead_form_cro_audit,
     run_workspace_local_call_audit,
@@ -248,6 +250,8 @@ from utils.exports import (
     build_lead_form_cro_audit_html,
     build_brand_defense_audit_csv,
     build_brand_defense_audit_html,
+    build_display_placement_audit_csv,
+    build_display_placement_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1201,6 +1205,36 @@ class WorkspaceBrandDefenseAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicDisplayPlacementAuditRequest(BaseModel):
+    display_inventory_mode: str = Field(default="search_expansion_on", max_length=32)
+    mobile_app_spend_share_pct: float = Field(default=44.0, ge=0.0, le=100.0)
+    search_display_expansion_disabled: bool = Field(default=False)
+    all_141_mobile_app_categories_excluded: bool = Field(default=False)
+    parked_domains_and_made_for_ads_blocked: bool = Field(default=False)
+    sensitive_content_and_kids_exclusions_active: bool = Field(default=False)
+    frequency_cap_impressions_per_day: int = Field(default=0, ge=0, le=50)
+    placement_audit_cadence_days: int = Field(default=45, ge=1, le=90)
+    viewable_ctr_anomaly_pct: float = Field(default=4.6, ge=0.05, le=25.0)
+    monthly_display_ad_spend: float = Field(default=3600.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    campaign_name: str = Field(default="Core Display & Search Expansion", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceDisplayPlacementAuditRequest(BaseModel):
+    display_inventory_mode: str = Field(default="limited_strict", max_length=32)
+    mobile_app_spend_share_pct: float = Field(default=1.5, ge=0.0, le=100.0)
+    search_display_expansion_disabled: bool = Field(default=True)
+    all_141_mobile_app_categories_excluded: bool = Field(default=True)
+    parked_domains_and_made_for_ads_blocked: bool = Field(default=True)
+    sensitive_content_and_kids_exclusions_active: bool = Field(default=True)
+    frequency_cap_impressions_per_day: int = Field(default=3, ge=0, le=50)
+    placement_audit_cadence_days: int = Field(default=7, ge=1, le=90)
+    viewable_ctr_anomaly_pct: float = Field(default=0.55, ge=0.05, le=25.0)
+    campaign_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1653,6 +1687,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "instagram_funnel_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/instagram-funnel-audit.html",
                 "lead_form_cro_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/lead-form-cro-audit.html",
                 "brand_defense_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html",
+                "display_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/display-placement-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -5232,6 +5267,137 @@ async def workspace_brand_defense_audit_post(request: Request) -> Response:
     )
 
 
+async def public_display_placement_auditor_post(request: Request) -> Response:
+    """119th OpenAPI Route: Public CORS-enabled zero-login Google Ads Display Network & Mobile-App Junk-Click Shield Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicDisplayPlacementAuditRequest(**body)
+        report = evaluate_google_ads_display_placement_audit(
+            display_inventory_mode=req.display_inventory_mode,
+            mobile_app_spend_share_pct=req.mobile_app_spend_share_pct,
+            search_display_expansion_disabled=req.search_display_expansion_disabled,
+            all_141_mobile_app_categories_excluded=req.all_141_mobile_app_categories_excluded,
+            parked_domains_and_made_for_ads_blocked=req.parked_domains_and_made_for_ads_blocked,
+            sensitive_content_and_kids_exclusions_active=req.sensitive_content_and_kids_exclusions_active,
+            frequency_cap_impressions_per_day=req.frequency_cap_impressions_per_day,
+            placement_audit_cadence_days=req.placement_audit_cadence_days,
+            viewable_ctr_anomaly_pct=req.viewable_ctr_anomaly_pct,
+            monthly_display_ad_spend=req.monthly_display_ad_spend,
+            currency=req.currency,
+            campaign_name=req.campaign_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_display_placement_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_display_placement_audit_csv(report)
+    slug = safe_export_slug(report.get("campaign_name") or "display-placement")
+    filename = f"{slug}-display-placement-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-display-placement-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "display_placement_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_display_placement_audit_post(request: Request) -> Response:
+    """120th OpenAPI Route Milestone (1,080 CI Tests): secret-free Google Ads Display Network & Mobile-App Junk-Click Shield Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceDisplayPlacementAuditRequest(**body)
+        report = run_workspace_display_placement_audit(
+            workspace_id=wid,
+            display_inventory_mode=req.display_inventory_mode,
+            mobile_app_spend_share_pct=req.mobile_app_spend_share_pct,
+            search_display_expansion_disabled=req.search_display_expansion_disabled,
+            all_141_mobile_app_categories_excluded=req.all_141_mobile_app_categories_excluded,
+            parked_domains_and_made_for_ads_blocked=req.parked_domains_and_made_for_ads_blocked,
+            sensitive_content_and_kids_exclusions_active=req.sensitive_content_and_kids_exclusions_active,
+            frequency_cap_impressions_per_day=req.frequency_cap_impressions_per_day,
+            placement_audit_cadence_days=req.placement_audit_cadence_days,
+            viewable_ctr_anomaly_pct=req.viewable_ctr_anomaly_pct,
+            campaign_name=req.campaign_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_display_placement_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_display_placement_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-display-placement-audit.html"
+    log_activity(
+        "WORKSPACE_DISPLAY_PLACEMENT_AUDIT",
+        {
+            "workspace_id": wid,
+            "display_shield_score": report["display_shield_score"],
+            "display_shield_grade": report["display_shield_grade"],
+            "display_shield_tier": report["display_shield_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-display-placement-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "display_placement_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -7399,6 +7565,7 @@ routes = [
     Route("/tools/instagram-funnel-auditor", public_instagram_funnel_auditor_post, methods=["POST"]),
     Route("/tools/lead-form-cro-auditor", public_lead_form_cro_auditor_post, methods=["POST"]),
     Route("/tools/brand-defense-auditor", public_brand_defense_auditor_post, methods=["POST"]),
+    Route("/tools/display-placement-auditor", public_display_placement_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -7487,6 +7654,7 @@ routes = [
     Route("/workspaces/{workspace_id}/instagram-funnel-audit", workspace_instagram_funnel_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/lead-form-cro-audit", workspace_lead_form_cro_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/brand-defense-audit", workspace_brand_defense_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/display-placement-audit", workspace_display_placement_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

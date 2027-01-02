@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.86"
+API_VERSION = "5.87"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -300,6 +300,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "117th OpenAPI Route: Public zero-login Google Ads Brand-Bidding & Competitor Trademark Defense Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Brand defense audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/display-placement-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "119th OpenAPI Route: Public zero-login Google Ads Display Network & Mobile-App Junk-Click Shield Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Display placement shield audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -974,6 +981,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "118th OpenAPI Route (1,060 CI Tests): Run a secret-free Google Ads Brand-Bidding & Competitor Trademark Defense Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace brand defense audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/display-placement-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "120th OpenAPI Route Milestone (1,080 CI Tests): Run a secret-free Google Ads Display Network & Mobile-App Junk-Click Shield Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace display placement shield audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

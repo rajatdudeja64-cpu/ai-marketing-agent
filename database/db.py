@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 53,
+            "seo_pages_count": 54,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1060,
+            "automated_ci_tests_count": 1080,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -13615,6 +13615,405 @@ def run_workspace_brand_defense_audit(
         monthly_brand_ad_spend=spend_m,
         currency=cur,
         brand_name=eff_brand,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_DISPLAY_INVENTORY_MODES = (
+    "limited_strict",
+    "standard_filtered",
+    "expanded_open",
+    "search_expansion_on",
+)
+
+
+def evaluate_google_ads_display_placement_audit(
+    display_inventory_mode: str = "search_expansion_on",
+    mobile_app_spend_share_pct: float = 44.0,
+    search_display_expansion_disabled: bool = False,
+    all_141_mobile_app_categories_excluded: bool = False,
+    parked_domains_and_made_for_ads_blocked: bool = False,
+    sensitive_content_and_kids_exclusions_active: bool = False,
+    frequency_cap_impressions_per_day: int = 0,
+    placement_audit_cadence_days: int = 45,
+    viewable_ctr_anomaly_pct: float = 4.6,
+    monthly_display_ad_spend: float = 3600.0,
+    currency: str = "USD",
+    campaign_name: str = "Core Display & Search Expansion",
+) -> dict:
+    """119th OpenAPI Route Engine (120-Route Milestone · 1,080 CI Tests): deterministic 6-pillar Google Ads Display Network & Mobile-App Junk-Click Shield Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    inv_mode = str(display_inventory_mode or "search_expansion_on").strip().lower()
+    if inv_mode not in SUPPORTED_DISPLAY_INVENTORY_MODES:
+        inv_mode = "search_expansion_on"
+
+    app_share = max(0.0, min(100.0, float(mobile_app_spend_share_pct)))
+    search_exp_off = bool(search_display_expansion_disabled)
+    apps_excluded = bool(all_141_mobile_app_categories_excluded)
+    mfa_blocked = bool(parked_domains_and_made_for_ads_blocked)
+    brand_safe = bool(sensitive_content_and_kids_exclusions_active)
+    freq_cap = max(0, min(50, int(frequency_cap_impressions_per_day)))
+    audit_days = max(1, min(90, int(placement_audit_cadence_days)))
+    view_ctr = max(0.05, min(25.0, float(viewable_ctr_anomaly_pct)))
+    spend_m = max(100.0, float(monthly_display_ad_spend))
+    clean_camp = str(campaign_name or "Core Display & Search Expansion").strip()[:120] or "Core Display & Search Expansion"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Search-with-Display Expansion Kill-Switch & Inventory Mode (20 pts)
+    if search_exp_off and inv_mode in ("limited_strict", "standard_filtered"):
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Search Display Expansion disabled with `{inv_mode}` inventory controls — zero silent Search-to-Display budget bleed."
+    elif search_exp_off or inv_mode in ("limited_strict", "standard_filtered"):
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial network boundary (`{inv_mode}`, Search Display Expansion OFF: {search_exp_off}) — tighten inventory & disable Search expansion."
+        fixes.append("Turn OFF 'Include Google Display Network' inside every Search campaign and lock Display inventory to Limited or Standard.")
+        csv_rows.append({
+            "rule_type": "Network Boundary Lock",
+            "target": "Search Display Expansion",
+            "scope": "Campaign Settings",
+            "action": f"Disable Search Display Expansion & move `{inv_mode}` -> limited_strict",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"DISPLAY EXPANSION BLEED: `{inv_mode}` with Search Display Expansion ON lets Google quietly dump Search budget onto low-intent banners!"
+        fixes.append("Uncheck 'Include Google Display Network' in all Search campaigns and switch Display inventory from expanded to Limited Strict.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Network Lock",
+            "target": "Search-with-Display Expansion",
+            "scope": "Campaign Settings",
+            "action": "Disable Display Network Expansion on Search & enforce limited_strict inventory",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Search-with-Display Expansion Kill-Switch & Inventory Mode",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Mobile-App & Kids-Game Category Exclusion Shield (20 pts)
+    if apps_excluded and app_share <= 5.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"All 141 mobile-app categories excluded keeping app spend minimal at {app_share:.1f}% of Display budget."
+    elif apps_excluded or app_share <= 18.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Moderate mobile-app leakage ({app_share:.1f}% app spend, all 141 categories excluded: {apps_excluded}) — push app spend below 5%."
+        fixes.append(f"Apply account-level `mobileappcategory::69500` exclusions across all 141 Apple App Store & Google Play categories (currently {app_share:.1f}% spend).")
+        csv_rows.append({
+            "rule_type": "Mobile-App Category Shield",
+            "target": "mobileappcategory::69500",
+            "scope": "Account Exclusions",
+            "action": f"Exclude all 141 mobile-app categories to cut {app_share:.1f}% app spend -> <=5%",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"MOBILE-GAME CLICK DRAIN: {app_share:.1f}% of spend is burning on unexcluded mobile apps & kids games (`mobileappcategory::69500` missing)!"
+        fixes.append(f"Block all 141 mobile-app categories (`mobileappcategory::69500`) immediately via PAUSED review to stop {app_share:.1f}% mobile-game tap bleed.")
+        csv_rows.append({
+            "rule_type": "CRITICAL App Exclusion",
+            "target": "All 141 Mobile-App Categories",
+            "scope": "Account Exclusions",
+            "action": f"Attach mobileappcategory::69500 blocklist (now {app_share:.1f}% app waste)",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Mobile-App & Kids-Game Category Exclusion Shield",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Accidental Fat-Finger CTR Fraud & Bot-Click Guard (20 pts)
+    if view_ctr <= 1.2 and mfa_blocked:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Healthy Display CTR ({view_ctr:.2f}%) with MFA/click-farm domains blocked — zero fat-finger or bot-click distortion."
+    elif view_ctr <= 2.2 or mfa_blocked:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Elevated Display CTR ({view_ctr:.2f}%, MFA blocked: {mfa_blocked}) — inspect placements above 1.5% CTR with zero conversions."
+        fixes.append(f"Audit high-CTR placements ({view_ctr:.2f}% avg CTR) and exclude any domain or app with >2% CTR and 0 conversions.")
+        csv_rows.append({
+            "rule_type": "CTR Anomaly Guard",
+            "target": "High-CTR Zero-Conv Placements",
+            "scope": "Placement Report",
+            "action": f"Exclude placements driving suspicious {view_ctr:.2f}% CTR with 0 conversions",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"FAT-FINGER / CLICK-FARM ANOMALY: {view_ctr:.2f}% Display CTR with unblocked MFA sites signals accidental mobile-game taps or bot traffic!"
+        fixes.append(f"Pause high-CTR junk placements immediately ({view_ctr:.2f}% Display CTR is >2x normal benchmark) and deploy an MFA exclusion list.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Click-Fraud Shield",
+            "target": "Accidental Tap / Bot Traffic",
+            "scope": "Placement Report",
+            "action": f"Exclude suspicious >2% CTR placements (currently {view_ctr:.2f}% CTR)",
+        })
+        raw_waste += 0.12
+    pillars.append({
+        "pillar": "Accidental Fat-Finger CTR Fraud & Bot-Click Guard",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Parked Domains, Made-for-Ads (MFA) & Junk-Site Blocklist (15 pts)
+    if mfa_blocked and inv_mode == "limited_strict":
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Parked domains, error pages, and Made-for-Ads (MFA) sites excluded alongside Limited Strict inventory."
+    elif mfa_blocked or inv_mode in ("limited_strict", "standard_filtered"):
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial MFA domain protection (MFA blocked: {mfa_blocked}, inventory: `{inv_mode}`)."
+        fixes.append("Exclude Parked Domains, Error Pages, and a curated Made-for-Ads (MFA) domain blocklist at the account level.")
+        csv_rows.append({
+            "rule_type": "MFA Domain Blocklist",
+            "target": "Parked & Clickbait Sites",
+            "scope": "Account Exclusions",
+            "action": "Exclude parked domains, error pages & MFA clickbait publishers",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "OPEN MFA & PARKED DOMAIN BLEED: Ads are eligible on parked domains, error pages, and ad-stuffed clickbait sites!"
+        fixes.append("Attach an Account Placement Exclusion List blocking parked domains, proxy sites, and known Made-for-Ads (MFA) publishers immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL MFA Blocklist",
+            "target": "Parked / MFA Publishers",
+            "scope": "Account Exclusions",
+            "action": "Upload PAUSED-reviewed MFA & parked-domain exclusion list",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Parked Domains, Made-for-Ads (MFA) & Junk-Site Blocklist",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. Frequency Cap & Banner-Fatigue Shield (15 pts)
+    if 1 <= freq_cap <= 5 and brand_safe:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"Strict frequency cap locked ({freq_cap} impr/user/day) with sensitive & kids content exclusions active."
+    elif (1 <= freq_cap <= 8) or brand_safe:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Loose frequency or brand-safety guard (Freq cap: {freq_cap}/day, brand-safe exclusions: {brand_safe})."
+        fixes.append("Lock campaign frequency capping to 3–5 impressions/user/day and exclude sensitive, parked, and juvenile content categories.")
+        csv_rows.append({
+            "rule_type": "Frequency Cap Lock",
+            "target": "Banner Fatigue & Over-Serving",
+            "scope": "Display Campaign",
+            "action": f"Set daily frequency cap ({freq_cap} -> 3-5 impr/user/day) & lock content exclusions",
+        })
+        raw_waste += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"UNCAPPED BANNER SPAM: Frequency cap is {freq_cap}/day (0 = unlimited) with missing sensitive & kids exclusions!"
+        fixes.append("Enable a hard 3–5 impressions/user/day frequency cap and activate all sensitive/juvenile content exclusions immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Frequency Cap",
+            "target": "Uncapped Impressions",
+            "scope": "Display Campaign",
+            "action": "Lock 3-5 impr/user/day frequency cap & block sensitive/kids categories",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "Frequency Cap & Banner-Fatigue Shield",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Weekly Placement Exclusion Hygiene & Brand-Safety Cadence (10 pts)
+    if audit_days <= 7 and brand_safe:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Where-Ads-Showed placement report audited every {audit_days}d with brand-safety exclusions enforced."
+    elif audit_days <= 14 or brand_safe:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Bi-weekly or partial placement review ({audit_days}d cadence, brand-safe: {brand_safe}) — tighten to weekly <=7d."
+        fixes.append(f"Tighten 'Where Ads Showed' placement cleanup cadence from {audit_days}d to weekly (<=7d) so new junk apps are blocked fast.")
+        csv_rows.append({
+            "rule_type": "Weekly Placement Audit",
+            "target": "Where Ads Showed Report",
+            "scope": "Account Ops",
+            "action": f"Tighten placement exclusion cadence ({audit_days}d -> <=7d)",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"UNMONITORED PLACEMENTS: {audit_days}d between placement reviews with missing brand-safety locks lets junk domains accumulate for weeks!"
+        fixes.append(f"Schedule a mandatory weekly (<=7d) 'Where Ads Showed' placement sweep (currently {audit_days}d) with PAUSED exclusion imports.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Placement Sweep",
+            "target": "Stale Placement Hygiene",
+            "scope": "Account Ops",
+            "action": f"Run immediate Where-Ads-Showed sweep & enforce <=7d cadence (now {audit_days}d)",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Weekly Placement Exclusion Hygiene & Brand-Safety Cadence",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Display Network & Mobile-App Junk-Click Shield guardrails locked — keep running weekly PAUSED-reviewed placement sweeps."
+        )
+        csv_rows.append({
+            "rule_type": "Display Shield Check",
+            "target": "Account Placement Exclusions",
+            "scope": "Account",
+            "action": "Maintain limited_strict inventory, 141 app exclusions, <=5/day cap & <=7d audit",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "CLEAN PLACEMENT SHIELD LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "BRAND-SAFE DISPLAY INVENTORY"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR PLACEMENT LEAKAGE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE APP & MFA DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH DISPLAY JUNK-CLICK WASTE"
+    else:
+        grade, status_label = "F", "CRITICAL JUNK-APP & MFA CLICK BLEED"
+
+    shield_tier = (
+        "Clean Brand-Safe Inventory"
+        if score >= 88
+        else ("Placement Drift (Watch)" if score >= 65 else "Junk-App & MFA Click Bleed")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Display Network & Mobile-App Junk-Click Shield Audit — {clean_camp}",
+        "",
+        f"- **Display Placement Shield Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Shield Tier:** {shield_tier}",
+        f"- **Inventory & Click Signals:** `{inv_mode}` · {app_share:.1f}% App Spend · {view_ctr:.2f}% Viewable CTR · {freq_cap}/day Cap · {audit_days}d Audit Cadence",
+        f"- **Estimated Reclaimable Display Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Display Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Display Placement & Junk-Click Shield Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Placement Exclusion Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "campaign_name": clean_camp,
+        "currency": cur,
+        "symbol": symbol,
+        "display_shield_score": score,
+        "display_shield_grade": grade,
+        "status_label": status_label,
+        "display_shield_tier": shield_tier,
+        "summary": {
+            "display_inventory_mode": inv_mode,
+            "mobile_app_spend_share_pct": round(app_share, 1),
+            "viewable_ctr_anomaly_pct": round(view_ctr, 2),
+            "frequency_cap_impressions_per_day": freq_cap,
+            "placement_audit_cadence_days": audit_days,
+            "monthly_display_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_display_placement_audit(
+    workspace_id: str,
+    display_inventory_mode: str = "limited_strict",
+    mobile_app_spend_share_pct: float = 1.5,
+    search_display_expansion_disabled: bool = True,
+    all_141_mobile_app_categories_excluded: bool = True,
+    parked_domains_and_made_for_ads_blocked: bool = True,
+    sensitive_content_and_kids_exclusions_active: bool = True,
+    frequency_cap_impressions_per_day: int = 3,
+    placement_audit_cadence_days: int = 7,
+    viewable_ctr_anomaly_pct: float = 0.55,
+    campaign_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """120th OpenAPI Route Milestone Engine (1,080 CI Tests): secret-free Display Network & Mobile-App Junk-Click Shield Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3600.0) * 0.25, 2))
+    eff_camp = str(campaign_name or f"{biz_name} - Display Shield").strip()[:120]
+
+    report = evaluate_google_ads_display_placement_audit(
+        display_inventory_mode=display_inventory_mode,
+        mobile_app_spend_share_pct=mobile_app_spend_share_pct,
+        search_display_expansion_disabled=search_display_expansion_disabled,
+        all_141_mobile_app_categories_excluded=all_141_mobile_app_categories_excluded,
+        parked_domains_and_made_for_ads_blocked=parked_domains_and_made_for_ads_blocked,
+        sensitive_content_and_kids_exclusions_active=sensitive_content_and_kids_exclusions_active,
+        frequency_cap_impressions_per_day=frequency_cap_impressions_per_day,
+        placement_audit_cadence_days=placement_audit_cadence_days,
+        viewable_ctr_anomaly_pct=viewable_ctr_anomaly_pct,
+        monthly_display_ad_spend=spend_m,
+        currency=cur,
+        campaign_name=eff_camp,
     )
     report.update(
         {
