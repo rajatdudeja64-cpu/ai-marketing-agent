@@ -97,6 +97,7 @@ from database.db import (
     evaluate_google_ads_conversion_health,
     evaluate_google_ads_device_speed_audit,
     evaluate_google_ads_display_placement_audit,
+    evaluate_google_ads_dsa_url_guard_audit,
     evaluate_google_ads_lead_form_cro_audit,
     evaluate_google_ads_local_call_audit,
     evaluate_google_ads_offline_crm_audit,
@@ -156,6 +157,7 @@ from database.db import (
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
     run_workspace_display_placement_audit,
+    run_workspace_dsa_url_guard_audit,
     run_workspace_instagram_funnel_audit,
     run_workspace_lead_form_cro_audit,
     run_workspace_local_call_audit,
@@ -260,6 +262,8 @@ from utils.exports import (
     build_ai_tokenomics_audit_html,
     build_auto_apply_guard_csv,
     build_auto_apply_guard_html,
+    build_dsa_url_guard_csv,
+    build_dsa_url_guard_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1301,6 +1305,32 @@ class WorkspaceAutoApplyGuardAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicDsaUrlGuardAuditRequest(BaseModel):
+    dsa_targeting_mode: str = Field(default="entire_domain_open", max_length=32)
+    non_converting_url_spend_pct: float = Field(default=34.0, ge=0.0, le=100.0)
+    blog_careers_login_legal_excluded: bool = Field(default=False)
+    out_of_stock_and_404_urls_blocked: bool = Field(default=False)
+    exact_search_keywords_negated_in_dsa: bool = Field(default=False)
+    brand_terms_excluded_from_dsa: bool = Field(default=False)
+    dsa_search_term_harvest_cadence_days: int = Field(default=35, ge=1, le=90)
+    monthly_dsa_ad_spend: float = Field(default=3040.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    domain_name: str = Field(default="acmecloud.io — Entire Domain DSA", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceDsaUrlGuardAuditRequest(BaseModel):
+    dsa_targeting_mode: str = Field(default="curated_page_feed_only", max_length=32)
+    non_converting_url_spend_pct: float = Field(default=1.0, ge=0.0, le=100.0)
+    blog_careers_login_legal_excluded: bool = Field(default=True)
+    out_of_stock_and_404_urls_blocked: bool = Field(default=True)
+    exact_search_keywords_negated_in_dsa: bool = Field(default=True)
+    brand_terms_excluded_from_dsa: bool = Field(default=True)
+    dsa_search_term_harvest_cadence_days: int = Field(default=7, ge=1, le=90)
+    domain_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1756,6 +1786,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "display_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/display-placement-audit.html",
                 "ai_tokenomics_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html",
                 "auto_apply_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html",
+                "dsa_url_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -5726,6 +5757,133 @@ async def workspace_auto_apply_guard_audit_post(request: Request) -> Response:
     )
 
 
+async def public_dsa_url_guard_auditor_post(request: Request) -> Response:
+    """125th OpenAPI Route: Public CORS-enabled zero-login Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guardrail Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicDsaUrlGuardAuditRequest(**body)
+        report = evaluate_google_ads_dsa_url_guard_audit(
+            dsa_targeting_mode=req.dsa_targeting_mode,
+            non_converting_url_spend_pct=req.non_converting_url_spend_pct,
+            blog_careers_login_legal_excluded=req.blog_careers_login_legal_excluded,
+            out_of_stock_and_404_urls_blocked=req.out_of_stock_and_404_urls_blocked,
+            exact_search_keywords_negated_in_dsa=req.exact_search_keywords_negated_in_dsa,
+            brand_terms_excluded_from_dsa=req.brand_terms_excluded_from_dsa,
+            dsa_search_term_harvest_cadence_days=req.dsa_search_term_harvest_cadence_days,
+            monthly_dsa_ad_spend=req.monthly_dsa_ad_spend,
+            currency=req.currency,
+            domain_name=req.domain_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_dsa_url_guard_html(report, agency_name=req.agency_name)
+    csv_doc = build_dsa_url_guard_csv(report)
+    slug = safe_export_slug(report.get("domain_name") or "dsa-url-guard")
+    filename = f"{slug}-dsa-url-guard-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-dsa-url-guard-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "dsa_url_guard_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_dsa_url_guard_audit_post(request: Request) -> Response:
+    """126th OpenAPI Route (1,140 CI Tests): secret-free Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guard Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceDsaUrlGuardAuditRequest(**body)
+        report = run_workspace_dsa_url_guard_audit(
+            workspace_id=wid,
+            dsa_targeting_mode=req.dsa_targeting_mode,
+            non_converting_url_spend_pct=req.non_converting_url_spend_pct,
+            blog_careers_login_legal_excluded=req.blog_careers_login_legal_excluded,
+            out_of_stock_and_404_urls_blocked=req.out_of_stock_and_404_urls_blocked,
+            exact_search_keywords_negated_in_dsa=req.exact_search_keywords_negated_in_dsa,
+            brand_terms_excluded_from_dsa=req.brand_terms_excluded_from_dsa,
+            dsa_search_term_harvest_cadence_days=req.dsa_search_term_harvest_cadence_days,
+            domain_name=req.domain_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_dsa_url_guard_html(report, agency_name=req.agency_name)
+    csv_doc = build_dsa_url_guard_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-dsa-url-guard-audit.html"
+    log_activity(
+        "WORKSPACE_DSA_URL_GUARD_AUDIT",
+        {
+            "workspace_id": wid,
+            "dsa_guard_score": report["dsa_guard_score"],
+            "dsa_guard_grade": report["dsa_guard_grade"],
+            "dsa_guard_tier": report["dsa_guard_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-dsa-url-guard-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "dsa_url_guard_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -7896,6 +8054,7 @@ routes = [
     Route("/tools/display-placement-auditor", public_display_placement_auditor_post, methods=["POST"]),
     Route("/tools/ai-tokenomics-auditor", public_ai_tokenomics_auditor_post, methods=["POST"]),
     Route("/tools/auto-apply-guard-auditor", public_auto_apply_guard_auditor_post, methods=["POST"]),
+    Route("/tools/dsa-url-guard-auditor", public_dsa_url_guard_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -7987,6 +8146,7 @@ routes = [
     Route("/workspaces/{workspace_id}/display-placement-audit", workspace_display_placement_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/ai-tokenomics-audit", workspace_ai_tokenomics_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/auto-apply-guard-audit", workspace_auto_apply_guard_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/dsa-url-guard-audit", workspace_dsa_url_guard_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

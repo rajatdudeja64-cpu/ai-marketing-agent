@@ -108,6 +108,7 @@ from database.db import (
     run_workspace_conversion_health_audit,
     run_workspace_device_speed_audit,
     run_workspace_display_placement_audit,
+    run_workspace_dsa_url_guard_audit,
     run_workspace_ai_tokenomics_audit,
     run_workspace_instagram_funnel_audit,
     run_workspace_lead_form_cro_audit,
@@ -223,11 +224,13 @@ from utils.exports import (
     build_ai_tokenomics_audit_html,
     build_auto_apply_guard_csv,
     build_auto_apply_guard_html,
+    build_dsa_url_guard_csv,
+    build_dsa_url_guard_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.89")
+init_sentry_telemetry(release="stratamark-ai@5.90")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -739,7 +742,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (63 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (65 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1345,6 +1348,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-auto-apply-guard-paused.csv",
                     mime="text/csv",
                     key=f"dl_auto_apply_guard_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _dsa_doc = run_workspace_dsa_url_guard_audit(active_workspace_id, db_path=_db_path)
+                _dsa_html = build_dsa_url_guard_html(_dsa_doc, agency_name="StrataMark AI")
+                _dsa_csv = build_dsa_url_guard_csv(_dsa_doc)
+                st.download_button(
+                    "Download DSA & URL-Bleed Guard Audit (HTML/PDF)",
+                    data=_dsa_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-dsa-url-guard-audit.html",
+                    mime="text/html",
+                    key=f"dl_dsa_url_guard_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED DSA URL Exclusions CSV",
+                    data=_dsa_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-dsa-url-guard-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_dsa_url_guard_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

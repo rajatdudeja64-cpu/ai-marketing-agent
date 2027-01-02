@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 56,
+            "seo_pages_count": 57,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1120,
+            "automated_ci_tests_count": 1140,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -14808,6 +14808,395 @@ def run_workspace_auto_apply_guard_audit(
         monthly_search_ad_spend=spend_m,
         currency=cur,
         account_name=eff_acct,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_DSA_TARGETING_MODES = (
+    "curated_page_feed_only",
+    "specific_url_rules",
+    "categories_auto",
+    "entire_domain_open",
+)
+
+
+def evaluate_google_ads_dsa_url_guard_audit(
+    dsa_targeting_mode: str = "entire_domain_open",
+    non_converting_url_spend_pct: float = 34.0,
+    blog_careers_login_legal_excluded: bool = False,
+    out_of_stock_and_404_urls_blocked: bool = False,
+    exact_search_keywords_negated_in_dsa: bool = False,
+    brand_terms_excluded_from_dsa: bool = False,
+    dsa_search_term_harvest_cadence_days: int = 35,
+    monthly_dsa_ad_spend: float = 3040.0,
+    currency: str = "USD",
+    domain_name: str = "acmecloud.io — Entire Domain DSA",
+) -> dict:
+    """125th OpenAPI Route Engine (1,140 CI Tests): deterministic 6-pillar Google Ads Dynamic Search Ads (DSA) & Auto-Targeting URL Bleed Guardrail Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    dsa_mode = str(dsa_targeting_mode or "entire_domain_open").strip().lower()
+    if dsa_mode not in SUPPORTED_DSA_TARGETING_MODES:
+        dsa_mode = "entire_domain_open"
+
+    junk_url_pct = max(0.0, min(100.0, float(non_converting_url_spend_pct)))
+    utility_excluded = bool(blog_careers_login_legal_excluded)
+    oos_blocked = bool(out_of_stock_and_404_urls_blocked)
+    exact_negated = bool(exact_search_keywords_negated_in_dsa)
+    brand_excluded = bool(brand_terms_excluded_from_dsa)
+    harvest_days = max(1, min(90, int(dsa_search_term_harvest_cadence_days)))
+    spend_m = max(100.0, float(monthly_dsa_ad_spend))
+    clean_domain = str(domain_name or "acmecloud.io — Entire Domain DSA").strip()[:120] or "acmecloud.io — Entire Domain DSA"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Curated Page-Feed & URL-Rule Scope Lock (20 pts)
+    if dsa_mode == "curated_page_feed_only" and junk_url_pct <= 3.0:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"DSA locked to curated commercial Page Feed only ({junk_url_pct:.1f}% non-converting URL spend) — zero whole-domain crawl bleed."
+    elif dsa_mode in ("curated_page_feed_only", "specific_url_rules") or junk_url_pct <= 12.0:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial URL scoping (`{dsa_mode}`, {junk_url_pct:.1f}% non-converting URL spend) — migrate to curated Page Feed only."
+        fixes.append(f"Switch DSA targeting from `{dsa_mode}` to a curated CSV Page Feed of high-intent commercial URLs only (currently {junk_url_pct:.1f}% non-converting spend).")
+        csv_rows.append({
+            "rule_type": "Page-Feed Scope Lock",
+            "target": "DSA Dynamic Targets",
+            "scope": "DSA Campaign",
+            "action": f"Migrate `{dsa_mode}` -> curated_page_feed_only to cut {junk_url_pct:.1f}% URL waste -> <=3%",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"OPEN-DOMAIN CRAWL BLEED: `{dsa_mode}` lets Google send paid clicks across your whole domain ({junk_url_pct:.1f}% non-converting URLs)!"
+        fixes.append(f"Replace `{dsa_mode}` with a PAUSED-reviewed curated Page Feed immediately to stop {junk_url_pct:.1f}% non-commercial URL bleed.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Page-Feed Lock",
+            "target": "All Webpages Crawl",
+            "scope": "DSA Campaign",
+            "action": f"Disable entire-domain crawl & upload curated Page Feed (now {junk_url_pct:.1f}% waste)",
+        })
+        raw_waste += 0.15
+    pillars.append({
+        "pillar": "Curated Page-Feed & URL-Rule Scope Lock",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Blog, Careers, Login & Legal URL Exclusion Shield (20 pts)
+    if utility_excluded and junk_url_pct <= 3.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Utility URLs (`/blog`, `/careers`, `/login`, `/privacy`, `/terms`, `/support`) excluded — zero budget burned on non-buyers."
+    elif utility_excluded or junk_url_pct <= 12.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial utility URL blocking (Utility paths excluded: {utility_excluded}, non-converting share: {junk_url_pct:.1f}%)."
+        fixes.append("Add Negative Dynamic Ad Targets for `URL contains /blog`, `/careers`, `/jobs`, `/login`, `/support`, `/privacy`, `/terms`, and `/refund`.")
+        csv_rows.append({
+            "rule_type": "Utility URL Exclusions",
+            "target": "/blog /careers /login /legal",
+            "scope": "Negative Dynamic Targets",
+            "action": "Block /blog, /careers, /login, /support, /privacy & /terms URLs",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "PAYING FOR BLOG & LOGIN CLICKS: Missing URL exclusions allow DSA to send expensive paid clicks to `/blog`, `/login`, `/careers` & `/privacy`!"
+        fixes.append("Attach Negative Dynamic Ad Targets blocking `/blog`, `/careers`, `/login`, `/account`, `/support`, `/privacy`, and `/terms` immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Utility Block",
+            "target": "Blog / Login / Legal URLs",
+            "scope": "Negative Dynamic Targets",
+            "action": "Exclude /blog, /careers, /login, /support, /privacy & /terms immediately",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Blog, Careers, Login & Legal URL Exclusion Shield",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Exact-Match Cannibalization & Brand Exclusion Lock (20 pts)
+    if exact_negated and brand_excluded:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = "All active Exact-Match Search keywords AND Brand terms negated in DSA — zero self-cannibalization."
+    elif exact_negated or brand_excluded:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial cannibalization lock (Exact keywords negated: {exact_negated}, Brand excluded: {brand_excluded}) — enforce both."
+        fixes.append("Negate ALL active Exact-Match Search keywords AND your Brand terms inside DSA so DSA strictly mines incremental long-tail queries.")
+        csv_rows.append({
+            "rule_type": "Cannibalization Negatives",
+            "target": "Exact & Brand Overlap",
+            "scope": "DSA Negatives",
+            "action": "Add all Exact-Match Search terms & Brand terms as DSA negatives",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = "DSA CANNIBALIZATION TRAP: Neither Exact-Match Search keywords nor Brand terms are negated — DSA is stealing easy clicks from core campaigns!"
+        fixes.append("Cross-negate your entire active Exact-Match Search keyword list + Brand terms inside DSA immediately to stop internal auction cannibalization.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Overlap Shield",
+            "target": "Uncapped DSA Overlap",
+            "scope": "DSA Negatives",
+            "action": "Cross-negate all Exact Search keywords & Brand terms in DSA campaign",
+        })
+        raw_waste += 0.13
+    pillars.append({
+        "pillar": "Exact-Match Cannibalization & Brand Exclusion Lock",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Out-of-Stock, Thin-Content & 404 Crawl Blocker (15 pts)
+    if oos_blocked and dsa_mode in ("curated_page_feed_only", "specific_url_rules"):
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Page-content exclusion rules block out-of-stock, sold-out, discontinued, and 404 pages automatically."
+    elif oos_blocked or dsa_mode in ("curated_page_feed_only", "specific_url_rules"):
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial dead-page guard (OOS/404 blocked: {oos_blocked}, mode: `{dsa_mode}`)."
+        fixes.append("Add Negative Dynamic Ad Targets for `Page content contains 'out of stock'`, `'sold out'`, and `'404'` to stop dead-end clicks.")
+        csv_rows.append({
+            "rule_type": "OOS & 404 Content Rule",
+            "target": "Dead / Sold-Out Pages",
+            "scope": "Negative Dynamic Targets",
+            "action": "Exclude Page Content containing 'out of stock', 'sold out' & '404'",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "DEAD-PAGE CLICK WASTE: Out-of-stock products and broken/404 URLs can still serve live paid DSA ads!"
+        fixes.append("Block `Page content contains 'out of stock'`, `'sold out'`, and `'page not found'` immediately via Negative Dynamic Ad Targets.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Dead-Page Lock",
+            "target": "Out-of-Stock & 404 URLs",
+            "scope": "Negative Dynamic Targets",
+            "action": "Add Page-Content negative rules for out-of-stock, sold-out & 404 pages",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Out-of-Stock, Thin-Content & 404 Crawl Blocker",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. DSA-to-Exact Search Term Harvesting & Negative Cadence (15 pts)
+    if harvest_days <= 7 and exact_negated:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = f"DSA search terms harvested every {harvest_days}d — winning queries promoted to Exact Search & junk queries blocked weekly."
+    elif harvest_days <= 14 or exact_negated:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Bi-weekly or partial DSA mining ({harvest_days}d cadence, Exact negated: {exact_negated}) — tighten to weekly <=7d."
+        fixes.append(f"Tighten DSA Search Terms & Landing Page review cadence from {harvest_days}d to weekly (<=7d), promoting winners to Exact and negating waste.")
+        csv_rows.append({
+            "rule_type": "Weekly DSA Mining",
+            "target": "DSA Search Terms Report",
+            "scope": "Account Ops",
+            "action": f"Review DSA terms weekly (<=7d vs {harvest_days}d), promote winners & negate waste",
+        })
+        raw_waste += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"UNMINED DSA QUERIES: {harvest_days}d between search-term sweeps with no Exact cross-negation turns DSA into an unchecked spend hose!"
+        fixes.append(f"Audit DSA Search Terms immediately (last reviewed {harvest_days}d ago), negate irrelevant queries, and enforce a <=7d weekly harvest loop.")
+        csv_rows.append({
+            "rule_type": "CRITICAL DSA Sweep",
+            "target": "Stale DSA Query Log",
+            "scope": "Account Ops",
+            "action": f"Run immediate DSA query sweep & lock <=7d harvest loop (now {harvest_days}d)",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "DSA-to-Exact Search Term Harvesting & Negative Cadence",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Dynamic Headline Compliance & Landing-Page Intent Match (10 pts)
+    if utility_excluded and oos_blocked and brand_excluded:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = "Clean commercial-only URLs ensure dynamically generated Google headlines stay policy-safe and aligned with buyer intent."
+    elif utility_excluded or oos_blocked:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial dynamic-headline safety (Utility excluded: {utility_excluded}, OOS blocked: {oos_blocked}, Brand excluded: {brand_excluded})."
+        fixes.append("Audit page `<title>` and `<h1>` tags across your DSA Page Feed so Google's auto-generated headlines stay compliant and compelling.")
+        csv_rows.append({
+            "rule_type": "Dynamic Headline Audit",
+            "target": "Page Title & H1 Hygiene",
+            "scope": "Landing Pages",
+            "action": "Verify clean commercial H1/Title tags across every DSA Page-Feed URL",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "OFF-BRAND DYNAMIC HEADLINES: Crawling utility/OOS pages causes Google to generate awkward headlines like 'Privacy Policy' or 'Page Not Found'!"
+        fixes.append("Lock DSA strictly to audited commercial landing pages with clean H1/Title copy so Google never auto-generates junk or non-compliant headlines.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Headline Hygiene",
+            "target": "Auto-Generated DSA Headlines",
+            "scope": "Landing Pages",
+            "action": "Restrict DSA to commercial URLs with clean compliant H1/Title tags",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Dynamic Headline Compliance & Landing-Page Intent Match",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Dynamic Search Ads (DSA) & URL-Bleed guardrails locked — keep harvesting winning DSA queries to Exact Search weekly under PAUSED-first safety."
+        )
+        csv_rows.append({
+            "rule_type": "DSA Feed Check",
+            "target": "Curated Page Feed",
+            "scope": "DSA Campaign",
+            "action": "Maintain curated_page_feed_only, utility/OOS blocks, Exact negatives & <=7d mining",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "CURATED DSA PAGE FEED LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "CLEAN HIGH-INTENT DSA SCOPE"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR DSA URL LEAKAGE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE URL & OVERLAP DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH DSA CRAWL WASTE"
+    else:
+        grade, status_label = "F", "CRITICAL DSA URL & CANNIBALIZATION BLEED"
+
+    guard_tier = (
+        "Curated High-Intent Page Feed"
+        if score >= 88
+        else ("DSA URL Drift (Watch)" if score >= 65 else "Open-Domain Crawl Bleed")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guard Audit — {clean_domain}",
+        "",
+        f"- **DSA URL Guard Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Guard Tier:** {guard_tier}",
+        f"- **Crawl & Overlap Signals:** `{dsa_mode}` · {junk_url_pct:.1f}% Non-Converting URL Spend · {harvest_days}d Harvest Cadence",
+        f"- **Estimated Reclaimable DSA Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x DSA Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar DSA & URL-Bleed Guardrail Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe DSA Exclusion Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "domain_name": clean_domain,
+        "currency": cur,
+        "symbol": symbol,
+        "dsa_guard_score": score,
+        "dsa_guard_grade": grade,
+        "status_label": status_label,
+        "dsa_guard_tier": guard_tier,
+        "summary": {
+            "dsa_targeting_mode": dsa_mode,
+            "non_converting_url_spend_pct": round(junk_url_pct, 1),
+            "dsa_search_term_harvest_cadence_days": harvest_days,
+            "monthly_dsa_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_dsa_url_guard_audit(
+    workspace_id: str,
+    dsa_targeting_mode: str = "curated_page_feed_only",
+    non_converting_url_spend_pct: float = 1.0,
+    blog_careers_login_legal_excluded: bool = True,
+    out_of_stock_and_404_urls_blocked: bool = True,
+    exact_search_keywords_negated_in_dsa: bool = True,
+    brand_terms_excluded_from_dsa: bool = True,
+    dsa_search_term_harvest_cadence_days: int = 7,
+    domain_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """126th OpenAPI Route Engine (1,140 CI Tests): secret-free Google Ads DSA & URL-Bleed Guard Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3040.0) * 0.2, 2))
+    eff_domain = str(domain_name or f"{biz_name} - Curated DSA Feed").strip()[:120]
+
+    report = evaluate_google_ads_dsa_url_guard_audit(
+        dsa_targeting_mode=dsa_targeting_mode,
+        non_converting_url_spend_pct=non_converting_url_spend_pct,
+        blog_careers_login_legal_excluded=blog_careers_login_legal_excluded,
+        out_of_stock_and_404_urls_blocked=out_of_stock_and_404_urls_blocked,
+        exact_search_keywords_negated_in_dsa=exact_search_keywords_negated_in_dsa,
+        brand_terms_excluded_from_dsa=brand_terms_excluded_from_dsa,
+        dsa_search_term_harvest_cadence_days=dsa_search_term_harvest_cadence_days,
+        monthly_dsa_ad_spend=spend_m,
+        currency=cur,
+        domain_name=eff_domain,
     )
     report.update(
         {

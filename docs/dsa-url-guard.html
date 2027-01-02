@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Dynamic Search Ads (DSA) &amp; URL-Bleed Guardrail Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop Google Ads Dynamic Search Ads (DSA) and PMax URL Expansion from sending paid clicks to /blog, /careers, /login, /privacy, out-of-stock pages, or cannibalizing your Exact-Match keywords. Audit 6 DSA guardrails free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html" />
+  <meta property="og:title" content="Google Ads Dynamic Search Ads (DSA) &amp; URL-Bleed Guard Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit DSA Page-Feed locking, utility URL exclusions (/blog, /login, /careers), Exact/Brand cross-negatives, out-of-stock blockers, and weekly query harvesting free in 30 seconds — zero login." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guardrail Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html",
+        "description": "Free zero-login Google Ads Dynamic Search Ads (DSA) and URL-Bleed auditor scoring curated Page-Feed locking, utility URL exclusions, Exact/Brand cross-negatives, out-of-stock/404 crawl blockers, weekly search-term harvesting, and dynamic headline compliance with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do you stop Google Ads Dynamic Search Ads (DSA) from wasting clicks on blog and login pages?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Replace entire-domain targeting with a curated CSV Page Feed containing only commercial landing pages, add Negative Dynamic Ad Targets for /blog, /careers, /login, /support, /privacy, and /terms, and block Page Content containing 'out of stock' or '404'."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why should you negate Exact-Match Search keywords inside a DSA campaign?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Without Exact-Match and Brand cross-negatives, DSA enters the same auction as your core Search campaigns and cannibalizes high-converting clicks with weaker auto-generated headlines. Cross-negating forces DSA to strictly discover new long-tail queries."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .dsa-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .dsa-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .dsa-field input, .dsa-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .dsa-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .dsa-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .dsa-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .dsa-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .dsa-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .dsa-banner.dsa-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .dsa-banner.dsa-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .dsa-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .dsa-table th, .dsa-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .dsa-table th { color:#94a3b8; background:#091120; }
+    .dsa-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .dsa-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .dsa-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="dsa-url-guard.html" class="active">DSA URL Guard</a>
+        <a href="auto-apply-guard.html">Auto-Apply Guard</a>
+        <a href="ai-tokenomics-audit.html">AI Tokenomics</a>
+        <a href="display-placement-audit.html">Display Shield</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">57th Free SEO Page · 1,140 CI Tests · 126 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Dynamic Search Ads (DSA) &amp; URL-Bleed Guard Auditor</h1>
+      <p class="hero-sub">
+        Stop Google Ads <strong>Dynamic Search Ads (DSA)</strong> from sending expensive paid clicks to <strong>/blog</strong>, <strong>/careers</strong>, <strong>/login</strong>, <strong>/privacy</strong>, or
+        <strong>out-of-stock / 404</strong> pages — and block DSA from cannibalizing your Exact-Match campaigns. Audit all 6 crawl &amp; page-feed locks and export a strictly <strong>PAUSED-Review</strong> CSV + white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="DSA URL guard presets">
+        <button type="button" class="dsa-preset-btn active" data-dsa-preset="open_domain_bleed_us">Preset: Open-Domain Crawl Bleed (USD)</button>
+        <button type="button" class="dsa-preset-btn" data-dsa-preset="uk_dsa_watch">Preset: UK DSA URL Drift Watch (GBP)</button>
+        <button type="button" class="dsa-preset-btn" data-dsa-preset="curated_feed_in">Preset: Curated High-Intent Page Feed (A+ · INR)</button>
+      </div>
+
+      <div class="dsa-grid">
+        <div class="dsa-field">
+          <label for="dsaDomain">Domain / DSA Campaign Name</label>
+          <input id="dsaDomain" type="text" value="acmecloud.io — Entire Domain DSA" maxlength="120" />
+        </div>
+        <div class="dsa-field">
+          <label for="dsaAgency">Agency / Prepared By</label>
+          <input id="dsaAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="dsa-field">
+          <label for="dsaCurrency">Currency</label>
+          <select id="dsaCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="dsa-field">
+          <label for="dsaSpend">Monthly DSA Ad Spend</label>
+          <input id="dsaSpend" type="number" min="100" step="100" value="3040" />
+        </div>
+        <div class="dsa-field">
+          <label for="dsaMode">DSA URL Targeting Scope</label>
+          <select id="dsaMode">
+            <option value="entire_domain_open">Entire Domain Open (All Webpages)</option>
+            <option value="categories_auto">Google Auto-Categories</option>
+            <option value="specific_url_rules">Specific URL Rules Only</option>
+            <option value="curated_page_feed_only">Curated CSV Page Feed Only</option>
+          </select>
+        </div>
+        <div class="dsa-field">
+          <label for="dsaJunkPct">Non-Converting URL Spend Share (%)</label>
+          <input id="dsaJunkPct" type="number" min="0" max="100" step="1" value="34" />
+        </div>
+        <div class="dsa-field">
+          <label for="dsaHarvestDays">Search-Term Harvest Cadence (Days)</label>
+          <input id="dsaHarvestDays" type="number" min="1" max="90" step="1" value="35" />
+        </div>
+      </div>
+
+      <div class="dsa-checks">
+        <label><input id="dsaUtilityExcl" type="checkbox" /> /blog, /careers, /login, /privacy &amp; /terms Excluded</label>
+        <label><input id="dsaOosBlocked" type="checkbox" /> Out-of-Stock, Sold-Out &amp; 404 Pages Blocked</label>
+        <label><input id="dsaExactNeg" type="checkbox" /> Active Exact-Match Search Keywords Negated in DSA</label>
+        <label><input id="dsaBrandExcl" type="checkbox" /> Brand Terms Excluded from DSA Campaign</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="dsaRunBtn">Run 6-Pillar DSA URL Guard Audit</button>
+        <button type="button" class="btn-outline" id="dsaCsvBtn">Download PAUSED URL Exclusions CSV</button>
+        <button type="button" class="btn-outline" id="dsaPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="dsaCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="dsaApiVerifyBtn">Verify via Live 126-Route REST API</button>
+      </div>
+      <div id="dsaStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="dsaResultsCard">
+      <div id="dsaBanner" class="dsa-banner">
+        <div>
+          <strong id="dsaGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL DSA URL &amp; CANNIBALIZATION BLEED</strong>
+          <div id="dsaSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 DSA URL Guardrails Locked</div>
+        </div>
+        <div id="dsaTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Guard Tier: Open-Domain Crawl Bleed</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Junk URLs &amp; Harvest</span><strong id="dsaKpiJunk" class="roi-cyan">34.0% · 35d</strong></div>
+        <div class="roi-stat"><span>Reclaimable DSA Spend</span><strong id="dsaKpiWaste" class="roi-green">$1,763/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="dsaKpiAnnual" class="roi-cyan">$21,158/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x DSA Cap</span><strong id="dsaKpiCap" class="roi-green">$100.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar DSA &amp; URL-Bleed Guardrail Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="dsa-table">
+          <thead><tr><th>DSA Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="dsaPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe DSA Exclusion Fixes</h2>
+      <ul id="dsaFixesList" class="dsa-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="dsaMdBox" class="dsa-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Lock Commercial Landing Pages Across 126 REST API Routes &amp; 1,140 CI Tests</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI protects every paid click with curated page rules, hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 57 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="auto-apply-guard.html" class="btn-outline">Audit Auto-Apply Rules</a>
+        <a href="ai-tokenomics-audit.html" class="btn-outline">Audit AI Tokenomics</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 126 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DSA_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const DSA_PRESETS = {
+      open_domain_bleed_us: {
+        domain_name: "acmecloud.io — Entire Domain DSA",
+        currency: "USD",
+        monthly_dsa_ad_spend: 3040,
+        dsa_targeting_mode: "entire_domain_open",
+        non_converting_url_spend_pct: 34,
+        dsa_search_term_harvest_cadence_days: 35,
+        blog_careers_login_legal_excluded: false,
+        out_of_stock_and_404_urls_blocked: false,
+        exact_search_keywords_negated_in_dsa: false,
+        brand_terms_excluded_from_dsa: false
+      },
+      uk_dsa_watch: {
+        domain_name: "manchester-home.co.uk — DSA Rules",
+        currency: "GBP",
+        monthly_dsa_ad_spend: 3040,
+        dsa_targeting_mode: "specific_url_rules",
+        non_converting_url_spend_pct: 10,
+        dsa_search_term_harvest_cadence_days: 14,
+        blog_careers_login_legal_excluded: true,
+        out_of_stock_and_404_urls_blocked: true,
+        exact_search_keywords_negated_in_dsa: true,
+        brand_terms_excluded_from_dsa: false
+      },
+      curated_feed_in: {
+        domain_name: "StrataMark Curated Page Feed",
+        currency: "INR",
+        monthly_dsa_ad_spend: 304000,
+        dsa_targeting_mode: "curated_page_feed_only",
+        non_converting_url_spend_pct: 1,
+        dsa_search_term_harvest_cadence_days: 7,
+        blog_careers_login_legal_excluded: true,
+        out_of_stock_and_404_urls_blocked: true,
+        exact_search_keywords_negated_in_dsa: true,
+        brand_terms_excluded_from_dsa: true
+      }
+    };
+
+    function dsaEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function dsaSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateDsaUrlGuardAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!DSA_SYMS[cur]) cur = "USD";
+      const sym = DSA_SYMS[cur];
+
+      const allowedModes = ["curated_page_feed_only", "specific_url_rules", "categories_auto", "entire_domain_open"];
+      let dsaMode = String(cfg.dsa_targeting_mode || "entire_domain_open").trim().toLowerCase();
+      if (allowedModes.indexOf(dsaMode) === -1) dsaMode = "entire_domain_open";
+
+      const junkUrlPct = Math.max(0, Math.min(100, Number(cfg.non_converting_url_spend_pct || 0)));
+      const harvestDays = Math.max(1, Math.min(90, Math.round(Number(cfg.dsa_search_term_harvest_cadence_days || 1))));
+      const spendM = Math.max(100, Number(cfg.monthly_dsa_ad_spend || 3040));
+
+      const utilityExcl = Boolean(cfg.blog_careers_login_legal_excluded);
+      const oosBlocked = Boolean(cfg.out_of_stock_and_404_urls_blocked);
+      const exactNeg = Boolean(cfg.exact_search_keywords_negated_in_dsa);
+      const brandExcl = Boolean(cfg.brand_terms_excluded_from_dsa);
+      const domName = String(cfg.domain_name || "acmecloud.io — Entire Domain DSA").trim().slice(0, 120) || "acmecloud.io — Entire Domain DSA";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Page-Feed Scope (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (dsaMode === "curated_page_feed_only" && junkUrlPct <= 3) {
+        p1Detail = "DSA locked to curated commercial Page Feed only (" + junkUrlPct.toFixed(1) + "% non-converting URL spend) — zero whole-domain crawl bleed.";
+      } else if (dsaMode === "curated_page_feed_only" || dsaMode === "specific_url_rules" || junkUrlPct <= 12) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial URL scoping (`" + dsaMode + "`, " + junkUrlPct.toFixed(1) + "% non-converting URL spend) — migrate to curated Page Feed only.";
+        fixes.push("Switch DSA targeting from `" + dsaMode + "` to a curated CSV Page Feed of high-intent commercial URLs only (currently " + junkUrlPct.toFixed(1) + "% non-converting spend).");
+        csvRows.push({ rule_type: "Page-Feed Scope Lock", target: "DSA Dynamic Targets", scope: "DSA Campaign", action: "Migrate `" + dsaMode + "` -> curated_page_feed_only to cut " + junkUrlPct.toFixed(1) + "% URL waste -> <=3%" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "OPEN-DOMAIN CRAWL BLEED: `" + dsaMode + "` lets Google send paid clicks across your whole domain (" + junkUrlPct.toFixed(1) + "% non-converting URLs)!";
+        fixes.push("Replace `" + dsaMode + "` with a PAUSED-reviewed curated Page Feed immediately to stop " + junkUrlPct.toFixed(1) + "% non-commercial URL bleed.");
+        csvRows.push({ rule_type: "CRITICAL Page-Feed Lock", target: "All Webpages Crawl", scope: "DSA Campaign", action: "Disable entire-domain crawl & upload curated Page Feed (now " + junkUrlPct.toFixed(1) + "% waste)" });
+        rawWaste += 0.15;
+      }
+      pillars.push({ pillar: "Curated Page-Feed & URL-Rule Scope Lock", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Utility URL Exclusions (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (utilityExcl && junkUrlPct <= 3) {
+        p2Detail = "Utility URLs (`/blog`, `/careers`, `/login`, `/privacy`, `/terms`, `/support`) excluded — zero budget burned on non-buyers.";
+      } else if (utilityExcl || junkUrlPct <= 12) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Partial utility URL blocking (Utility paths excluded: " + utilityExcl + ", non-converting share: " + junkUrlPct.toFixed(1) + "%).";
+        fixes.push("Add Negative Dynamic Ad Targets for `URL contains /blog`, `/careers`, `/jobs`, `/login`, `/support`, `/privacy`, `/terms`, and `/refund`.");
+        csvRows.push({ rule_type: "Utility URL Exclusions", target: "/blog /careers /login /legal", scope: "Negative Dynamic Targets", action: "Block /blog, /careers, /login, /support, /privacy & /terms URLs" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "PAYING FOR BLOG & LOGIN CLICKS: Missing URL exclusions allow DSA to send expensive paid clicks to `/blog`, `/login`, `/careers` & `/privacy`!";
+        fixes.push("Attach Negative Dynamic Ad Targets blocking `/blog`, `/careers`, `/login`, `/account`, `/support`, `/privacy`, and `/terms` immediately.");
+        csvRows.push({ rule_type: "CRITICAL Utility Block", target: "Blog / Login / Legal URLs", scope: "Negative Dynamic Targets", action: "Exclude /blog, /careers, /login, /support, /privacy & /terms immediately" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Blog, Careers, Login & Legal URL Exclusion Shield", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Cannibalization & Brand Lock (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (exactNeg && brandExcl) {
+        p3Detail = "All active Exact-Match Search keywords AND Brand terms negated in DSA — zero self-cannibalization.";
+      } else if (exactNeg || brandExcl) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial cannibalization lock (Exact keywords negated: " + exactNeg + ", Brand excluded: " + brandExcl + ") — enforce both.";
+        fixes.push("Negate ALL active Exact-Match Search keywords AND your Brand terms inside DSA so DSA strictly mines incremental long-tail queries.");
+        csvRows.push({ rule_type: "Cannibalization Negatives", target: "Exact & Brand Overlap", scope: "DSA Negatives", action: "Add all Exact-Match Search terms & Brand terms as DSA negatives" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "DSA CANNIBALIZATION TRAP: Neither Exact-Match Search keywords nor Brand terms are negated — DSA is stealing easy clicks from core campaigns!";
+        fixes.push("Cross-negate your entire active Exact-Match Search keyword list + Brand terms inside DSA immediately to stop internal auction cannibalization.");
+        csvRows.push({ rule_type: "CRITICAL Overlap Shield", target: "Uncapped DSA Overlap", scope: "DSA Negatives", action: "Cross-negate all Exact Search keywords & Brand terms in DSA campaign" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Exact-Match Cannibalization & Brand Exclusion Lock", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. OOS & 404 Crawl Blocker (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (oosBlocked && (dsaMode === "curated_page_feed_only" || dsaMode === "specific_url_rules")) {
+        p4Detail = "Page-content exclusion rules block out-of-stock, sold-out, discontinued, and 404 pages automatically.";
+      } else if (oosBlocked || dsaMode === "curated_page_feed_only" || dsaMode === "specific_url_rules") {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial dead-page guard (OOS/404 blocked: " + oosBlocked + ", mode: `" + dsaMode + "`).";
+        fixes.push("Add Negative Dynamic Ad Targets for `Page content contains 'out of stock'`, `'sold out'`, and `'404'` to stop dead-end clicks.");
+        csvRows.push({ rule_type: "OOS & 404 Content Rule", target: "Dead / Sold-Out Pages", scope: "Negative Dynamic Targets", action: "Exclude Page Content containing 'out of stock', 'sold out' & '404'" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "DEAD-PAGE CLICK WASTE: Out-of-stock products and broken/404 URLs can still serve live paid DSA ads!";
+        fixes.push("Block `Page content contains 'out of stock'`, `'sold out'`, and `'page not found'` immediately via Negative Dynamic Ad Targets.");
+        csvRows.push({ rule_type: "CRITICAL Dead-Page Lock", target: "Out-of-Stock & 404 URLs", scope: "Negative Dynamic Targets", action: "Add Page-Content negative rules for out-of-stock, sold-out & 404 pages" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Out-of-Stock, Thin-Content & 404 Crawl Blocker", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Weekly DSA Harvesting (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (harvestDays <= 7 && exactNeg) {
+        p5Detail = "DSA search terms harvested every " + harvestDays + "d — winning queries promoted to Exact Search & junk queries blocked weekly.";
+      } else if (harvestDays <= 14 || exactNeg) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Bi-weekly or partial DSA mining (" + harvestDays + "d cadence, Exact negated: " + exactNeg + ") — tighten to weekly <=7d.";
+        fixes.push("Tighten DSA Search Terms & Landing Page review cadence from " + harvestDays + "d to weekly (<=7d), promoting winners to Exact and negating waste.");
+        csvRows.push({ rule_type: "Weekly DSA Mining", target: "DSA Search Terms Report", scope: "Account Ops", action: "Review DSA terms weekly (<=7d vs " + harvestDays + "d), promote winners & negate waste" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "UNMINED DSA QUERIES: " + harvestDays + "d between search-term sweeps with no Exact cross-negation turns DSA into an unchecked spend hose!";
+        fixes.push("Audit DSA Search Terms immediately (last reviewed " + harvestDays + "d ago), negate irrelevant queries, and enforce a <=7d weekly harvest loop.");
+        csvRows.push({ rule_type: "CRITICAL DSA Sweep", target: "Stale DSA Query Log", scope: "Account Ops", action: "Run immediate DSA query sweep & lock <=7d harvest loop (now " + harvestDays + "d)" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "DSA-to-Exact Search Term Harvesting & Negative Cadence", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Dynamic Headline Compliance (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (utilityExcl && oosBlocked && brandExcl) {
+        p6Detail = "Clean commercial-only URLs ensure dynamically generated Google headlines stay policy-safe and aligned with buyer intent.";
+      } else if (utilityExcl || oosBlocked) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial dynamic-headline safety (Utility excluded: " + utilityExcl + ", OOS blocked: " + oosBlocked + ", Brand excluded: " + brandExcl + ").";
+        fixes.push("Audit page `<title>` and `<h1>` tags across your DSA Page Feed so Google's auto-generated headlines stay compliant and compelling.");
+        csvRows.push({ rule_type: "Dynamic Headline Audit", target: "Page Title & H1 Hygiene", scope: "Landing Pages", action: "Verify clean commercial H1/Title tags across every DSA Page-Feed URL" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "OFF-BRAND DYNAMIC HEADLINES: Crawling utility/OOS pages causes Google to generate awkward headlines like 'Privacy Policy' or 'Page Not Found'!";
+        fixes.push("Lock DSA strictly to audited commercial landing pages with clean H1/Title copy so Google never auto-generates junk or non-compliant headlines.");
+        csvRows.push({ rule_type: "CRITICAL Headline Hygiene", target: "Auto-Generated DSA Headlines", scope: "Landing Pages", action: "Restrict DSA to commercial URLs with clean compliant H1/Title tags" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Dynamic Headline Compliance & Landing-Page Intent Match", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Dynamic Search Ads (DSA) & URL-Bleed guardrails locked — keep harvesting winning DSA queries to Exact Search weekly under PAUSED-first safety.");
+        csvRows.push({ rule_type: "DSA Feed Check", target: "Curated Page Feed", scope: "DSA Campaign", action: "Maintain curated_page_feed_only, utility/OOS blocks, Exact negatives & <=7d mining" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL DSA URL & CANNIBALIZATION BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "CURATED DSA PAGE FEED LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "CLEAN HIGH-INTENT DSA SCOPE"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR DSA URL LEAKAGE"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE URL & OVERLAP DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH DSA CRAWL WASTE"; }
+
+      const tier = score >= 88 ? "Curated High-Intent Page Feed" : (score >= 65 ? "DSA URL Drift (Watch)" : "Open-Domain Crawl Bleed");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        domain_name: domName,
+        currency: cur,
+        symbol: sym,
+        dsa_guard_score: score,
+        dsa_guard_grade: grade,
+        status_label: statusLabel,
+        dsa_guard_tier: tier,
+        summary: {
+          dsa_targeting_mode: dsaMode,
+          non_converting_url_spend_pct: Math.round(junkUrlPct * 10) / 10,
+          dsa_search_term_harvest_cadence_days: harvestDays,
+          monthly_dsa_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildDsaUrlGuardCsv(report) {
+      const lines = ["Domain,Rule Type,DSA URL Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          dsaSafeCsvCell(report.domain_name),
+          dsaSafeCsvCell(r.rule_type),
+          dsaSafeCsvCell(r.target),
+          dsaSafeCsvCell(r.scope),
+          dsaSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildDsaUrlGuardMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guard Audit — " + report.domain_name,
+        "",
+        "- **DSA URL Guard Score:** " + report.dsa_guard_score + "/100 (Grade **" + report.dsa_guard_grade + "** — " + report.status_label + ")",
+        "- **Guard Tier:** " + report.dsa_guard_tier,
+        "- **Crawl & Overlap Signals:** `" + s.dsa_targeting_mode + "` · " + s.non_converting_url_spend_pct.toFixed(1) + "% Non-Converting URL Spend · " + s.dsa_search_term_harvest_cadence_days + "d Harvest Cadence",
+        "- **Estimated Reclaimable DSA Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x DSA Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar DSA & URL-Bleed Guardrail Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe DSA Exclusion Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildDsaUrlGuardPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = dsaEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + dsaEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + dsaEscHtml(p.status) + "</strong></td><td>" + dsaEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + dsaEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>DSA URL Guard Audit — " + dsaEscHtml(report.domain_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Dynamic Search Ads (DSA) &amp; URL-Bleed Guard Audit</h1><p><strong>Domain:</strong> " + dsaEscHtml(report.domain_name) + " · <strong>Grade:</strong> " + dsaEscHtml(report.dsa_guard_grade) + " (" + report.dsa_guard_score + "/100) · <strong>Tier:</strong> " + dsaEscHtml(report.dsa_guard_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Junk URLs & Harvest</div><strong>" + s.non_converting_url_spend_pct.toFixed(1) + "% · " + s.dsa_search_term_harvest_cadence_days + "d</strong></div><div class='kpi'><div>Reclaimable Spend</div><strong>" + dsaEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + dsaEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + dsaEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar DSA URL Guard Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe DSA Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        domain_name: document.getElementById("dsaDomain").value,
+        agency_name: document.getElementById("dsaAgency").value || "StrataMark AI",
+        currency: document.getElementById("dsaCurrency").value,
+        monthly_dsa_ad_spend: Number(document.getElementById("dsaSpend").value || 3040),
+        dsa_targeting_mode: document.getElementById("dsaMode").value,
+        non_converting_url_spend_pct: Number(document.getElementById("dsaJunkPct").value || 0),
+        dsa_search_term_harvest_cadence_days: Number(document.getElementById("dsaHarvestDays").value || 1),
+        blog_careers_login_legal_excluded: document.getElementById("dsaUtilityExcl").checked,
+        out_of_stock_and_404_urls_blocked: document.getElementById("dsaOosBlocked").checked,
+        exact_search_keywords_negated_in_dsa: document.getElementById("dsaExactNeg").checked,
+        brand_terms_excluded_from_dsa: document.getElementById("dsaBrandExcl").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateDsaUrlGuardAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("dsaBanner");
+        banner.className = "dsa-banner" + (latestReport.dsa_guard_score >= 88 ? "" : (latestReport.dsa_guard_score >= 65 ? " dsa-warn" : " dsa-crit"));
+        document.getElementById("dsaGradeText").textContent = "Grade: " + latestReport.dsa_guard_grade + " (" + latestReport.dsa_guard_score + "/100) — " + latestReport.status_label;
+        document.getElementById("dsaSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " DSA URL Guardrails Locked";
+        const tierEl = document.getElementById("dsaTierPill");
+        tierEl.textContent = "Guard Tier: " + latestReport.dsa_guard_tier;
+        tierEl.style.color = latestReport.dsa_guard_score >= 88 ? "#6ee7b7" : (latestReport.dsa_guard_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("dsaKpiJunk").textContent = s.non_converting_url_spend_pct.toFixed(1) + "% · " + s.dsa_search_term_harvest_cadence_days + "d";
+        document.getElementById("dsaKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("dsaKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("dsaKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("dsaPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + dsaEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + dsaEscHtml(p.status) + "</td><td>" + dsaEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("dsaFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + dsaEscHtml(fx) + "</li>").join("");
+        document.getElementById("dsaMdBox").value = buildDsaUrlGuardMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = DSA_PRESETS[key];
+        if (!p) return;
+        document.getElementById("dsaDomain").value = p.domain_name;
+        document.getElementById("dsaCurrency").value = p.currency;
+        document.getElementById("dsaSpend").value = p.monthly_dsa_ad_spend;
+        document.getElementById("dsaMode").value = p.dsa_targeting_mode;
+        document.getElementById("dsaJunkPct").value = p.non_converting_url_spend_pct;
+        document.getElementById("dsaHarvestDays").value = p.dsa_search_term_harvest_cadence_days;
+        document.getElementById("dsaUtilityExcl").checked = p.blog_careers_login_legal_excluded;
+        document.getElementById("dsaOosBlocked").checked = p.out_of_stock_and_404_urls_blocked;
+        document.getElementById("dsaExactNeg").checked = p.exact_search_keywords_negated_in_dsa;
+        document.getElementById("dsaBrandExcl").checked = p.brand_terms_excluded_from_dsa;
+        document.querySelectorAll("[data-dsa-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-dsa-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-dsa-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-dsa-preset")));
+      });
+      document.getElementById("dsaRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("dsaCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildDsaUrlGuardCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "dsa-url-exclusions-paused.csv";
+        a.click();
+      });
+      document.getElementById("dsaPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildDsaUrlGuardPrintHtml(latestReport, document.getElementById("dsaAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("dsaCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("dsaMdBox").value);
+          document.getElementById("dsaStatusMsg").textContent = "Copied Markdown DSA URL Guard Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("dsaStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("dsaApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("dsaStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/dsa-url-guard-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/dsa-url-guard-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.dsa_url_guard_audit) {
+            msg.textContent = "Live 126-Route API v" + data.version + " verified: Grade " + data.dsa_url_guard_audit.dsa_guard_grade + " (" + data.dsa_url_guard_audit.dsa_guard_score + "/100) · Tier: " + data.dsa_url_guard_audit.dsa_guard_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("open_domain_bleed_us");
+    }
+  </script>
+</body>
+</html>

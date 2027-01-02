@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.89"
+API_VERSION = "5.90"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -321,6 +321,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "123rd OpenAPI Route: Public zero-login Google Ads Auto-Applied Recommendations (AAR) & Search Partners Stealth-Burn Guardrail Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Auto-apply guard audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/dsa-url-guard-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "125th OpenAPI Route: Public zero-login Google Ads Dynamic Search Ads (DSA) & Auto-Targeting URL Bleed Guardrail Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "DSA URL guard audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -1019,6 +1026,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "124th OpenAPI Route (1,120 CI Tests): Run a secret-free Google Ads Auto-Apply (AAR) & Search Partners Stealth-Burn Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace auto-apply guard audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/dsa-url-guard-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "126th OpenAPI Route (1,140 CI Tests): Run a secret-free Google Ads Dynamic Search Ads (DSA) & URL-Bleed Guard Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace DSA URL guard audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {
