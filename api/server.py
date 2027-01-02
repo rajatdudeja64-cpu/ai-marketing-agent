@@ -89,6 +89,7 @@ from database.db import (
     evaluate_google_ads_assets,
     evaluate_google_ads_auction_insights,
     evaluate_google_ads_audience_audit,
+    evaluate_google_ads_auto_apply_guard_audit,
     evaluate_google_ads_agency_command_audit,
     evaluate_google_ads_bid_strategy,
     evaluate_google_ads_brand_defense_audit,
@@ -148,6 +149,7 @@ from database.db import (
     run_workspace_assets_audit,
     run_workspace_auction_insights_audit,
     run_workspace_audience_audit,
+    run_workspace_auto_apply_guard_audit,
     run_workspace_bid_strategy_audit,
     run_workspace_brand_defense_audit,
     run_workspace_broad_match_audit,
@@ -256,6 +258,8 @@ from utils.exports import (
     build_display_placement_audit_html,
     build_ai_tokenomics_audit_csv,
     build_ai_tokenomics_audit_html,
+    build_auto_apply_guard_csv,
+    build_auto_apply_guard_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1269,6 +1273,34 @@ class WorkspaceAiTokenomicsAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAutoApplyGuardAuditRequest(BaseModel):
+    aar_autonomy_mode: str = Field(default="full_auto_apply_open", max_length=32)
+    active_aar_rules_count: int = Field(default=11, ge=0, le=25)
+    search_partners_network_disabled: bool = Field(default=False)
+    broad_match_auto_upgrade_disabled: bool = Field(default=False)
+    auto_bid_and_budget_raise_disabled: bool = Field(default=False)
+    auto_created_assets_and_final_url_expansion_disabled: bool = Field(default=False)
+    change_history_google_rep_audit_cadence_days: int = Field(default=45, ge=1, le=90)
+    search_partners_spend_share_pct: float = Field(default=24.0, ge=0.0, le=100.0)
+    monthly_search_ad_spend: float = Field(default=4560.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    account_name: str = Field(default="Unprotected Auto-Apply Account", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAutoApplyGuardAuditRequest(BaseModel):
+    aar_autonomy_mode: str = Field(default="all_off_manual_lock", max_length=32)
+    active_aar_rules_count: int = Field(default=0, ge=0, le=25)
+    search_partners_network_disabled: bool = Field(default=True)
+    broad_match_auto_upgrade_disabled: bool = Field(default=True)
+    auto_bid_and_budget_raise_disabled: bool = Field(default=True)
+    auto_created_assets_and_final_url_expansion_disabled: bool = Field(default=True)
+    change_history_google_rep_audit_cadence_days: int = Field(default=7, ge=1, le=90)
+    search_partners_spend_share_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    account_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1723,6 +1755,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "brand_defense_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html",
                 "display_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/display-placement-audit.html",
                 "ai_tokenomics_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html",
+                "auto_apply_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -5564,6 +5597,135 @@ async def workspace_ai_tokenomics_audit_post(request: Request) -> Response:
     )
 
 
+async def public_auto_apply_guard_auditor_post(request: Request) -> Response:
+    """123rd OpenAPI Route: Public CORS-enabled zero-login Google Ads Auto-Apply (AAR) & Search Partners Stealth-Burn Guardrail Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAutoApplyGuardAuditRequest(**body)
+        report = evaluate_google_ads_auto_apply_guard_audit(
+            aar_autonomy_mode=req.aar_autonomy_mode,
+            active_aar_rules_count=req.active_aar_rules_count,
+            search_partners_network_disabled=req.search_partners_network_disabled,
+            broad_match_auto_upgrade_disabled=req.broad_match_auto_upgrade_disabled,
+            auto_bid_and_budget_raise_disabled=req.auto_bid_and_budget_raise_disabled,
+            auto_created_assets_and_final_url_expansion_disabled=req.auto_created_assets_and_final_url_expansion_disabled,
+            change_history_google_rep_audit_cadence_days=req.change_history_google_rep_audit_cadence_days,
+            search_partners_spend_share_pct=req.search_partners_spend_share_pct,
+            monthly_search_ad_spend=req.monthly_search_ad_spend,
+            currency=req.currency,
+            account_name=req.account_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_auto_apply_guard_html(report, agency_name=req.agency_name)
+    csv_doc = build_auto_apply_guard_csv(report)
+    slug = safe_export_slug(report.get("account_name") or "auto-apply-guard")
+    filename = f"{slug}-auto-apply-guard-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-auto-apply-guard-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "auto_apply_guard_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_auto_apply_guard_audit_post(request: Request) -> Response:
+    """124th OpenAPI Route (1,120 CI Tests): secret-free Google Ads Auto-Apply (AAR) & Search Partners Stealth-Burn Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAutoApplyGuardAuditRequest(**body)
+        report = run_workspace_auto_apply_guard_audit(
+            workspace_id=wid,
+            aar_autonomy_mode=req.aar_autonomy_mode,
+            active_aar_rules_count=req.active_aar_rules_count,
+            search_partners_network_disabled=req.search_partners_network_disabled,
+            broad_match_auto_upgrade_disabled=req.broad_match_auto_upgrade_disabled,
+            auto_bid_and_budget_raise_disabled=req.auto_bid_and_budget_raise_disabled,
+            auto_created_assets_and_final_url_expansion_disabled=req.auto_created_assets_and_final_url_expansion_disabled,
+            change_history_google_rep_audit_cadence_days=req.change_history_google_rep_audit_cadence_days,
+            search_partners_spend_share_pct=req.search_partners_spend_share_pct,
+            account_name=req.account_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_auto_apply_guard_html(report, agency_name=req.agency_name)
+    csv_doc = build_auto_apply_guard_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-auto-apply-guard-audit.html"
+    log_activity(
+        "WORKSPACE_AUTO_APPLY_GUARD_AUDIT",
+        {
+            "workspace_id": wid,
+            "auto_apply_score": report["auto_apply_score"],
+            "auto_apply_grade": report["auto_apply_grade"],
+            "auto_apply_tier": report["auto_apply_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-auto-apply-guard-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "auto_apply_guard_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -7733,6 +7895,7 @@ routes = [
     Route("/tools/brand-defense-auditor", public_brand_defense_auditor_post, methods=["POST"]),
     Route("/tools/display-placement-auditor", public_display_placement_auditor_post, methods=["POST"]),
     Route("/tools/ai-tokenomics-auditor", public_ai_tokenomics_auditor_post, methods=["POST"]),
+    Route("/tools/auto-apply-guard-auditor", public_auto_apply_guard_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -7823,6 +7986,7 @@ routes = [
     Route("/workspaces/{workspace_id}/brand-defense-audit", workspace_brand_defense_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/display-placement-audit", workspace_display_placement_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/ai-tokenomics-audit", workspace_ai_tokenomics_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/auto-apply-guard-audit", workspace_auto_apply_guard_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Auto-Applied Recommendations (AAR) &amp; Search Partners Guard Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop Google Ads Auto-Applied Recommendations (AAR) from silently upgrading Exact keywords to Broad Match, raising tCPA/tROAS targets, turning on Automatically Created Assets, or leaking spend onto Search Partners. Audit 6 governance guardrails free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html" />
+  <meta property="og:title" content="Google Ads Auto-Apply (AAR) &amp; Search Partners Guard Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit silent Auto-Applied Recommendations, Broad Match auto-upgrades, Search Partners opt-outs, Automatically Created Assets, and weekly Change History free in 30 seconds — zero login." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Auto-Applied Recommendations (AAR) & Search Partners Guard Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/auto-apply-guard.html",
+        "description": "Free zero-login Google Ads Auto-Applied Recommendations (AAR) and Search Partners Stealth-Burn auditor scoring master AAR kill-switches, broad-match auto-upgrade blockers, auto bid/budget locks, Search Partners opt-outs, Automatically Created Assets locks, and weekly Change-History sweeps with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should you turn off Auto-Applied Recommendations (AAR) in Google Ads?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Auto-Applied Recommendations can silently convert exact-match keywords to broad match, add irrelevant keywords, loosen target CPA/ROAS caps, and rewrite ad copy without human approval. Turn off all AAR rules and audit Change History weekly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why should small businesses opt out of Google Search Partners?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Search Partners syndicates your ads onto third-party search engines and parked directories that often drive lower conversion rates and higher spam-lead risk. Segment by Network first and uncheck Include Google Search Partners on underperforming campaigns."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .aa-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .aa-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .aa-field input, .aa-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .aa-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .aa-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .aa-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .aa-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .aa-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .aa-banner.aa-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .aa-banner.aa-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .aa-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .aa-table th, .aa-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .aa-table th { color:#94a3b8; background:#091120; }
+    .aa-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .aa-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .aa-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="auto-apply-guard.html" class="active">Auto-Apply Guard</a>
+        <a href="ai-tokenomics-audit.html">AI Tokenomics</a>
+        <a href="display-placement-audit.html">Display Shield</a>
+        <a href="brand-defense-audit.html">Brand Defense</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">56th Free SEO Page · 1,120 CI Tests · 124 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Auto-Apply (AAR) &amp; Search Partners Guard Auditor</h1>
+      <p class="hero-sub">
+        Stop Google Ads <strong>Auto-Applied Recommendations (AAR)</strong> from silently rewriting your Exact keywords to Broad Match, raising tCPA/ROAS targets, injecting
+        <strong>Automatically Created Assets (ACA)</strong>, or draining spend onto <strong>Search Partners</strong>. Audit all 6 human-governance locks — then export a strictly <strong>PAUSED-Review</strong> CSV + white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Auto-apply guard presets">
+        <button type="button" class="aa-preset-btn active" data-aa-preset="stealth_aar_bleed_us">Preset: Stealth Auto-Apply Hijack (USD)</button>
+        <button type="button" class="aa-preset-btn" data-aa-preset="uk_aar_watch">Preset: UK Partial Auto-Apply Watch (GBP)</button>
+        <button type="button" class="aa-preset-btn" data-aa-preset="manual_locked_in">Preset: Manual Human-Control Fortress (A+ · INR)</button>
+      </div>
+
+      <div class="aa-grid">
+        <div class="aa-field">
+          <label for="aaAccount">Account / Campaign Name</label>
+          <input id="aaAccount" type="text" value="Unprotected Auto-Apply Account" maxlength="120" />
+        </div>
+        <div class="aa-field">
+          <label for="aaAgency">Agency / Prepared By</label>
+          <input id="aaAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="aa-field">
+          <label for="aaCurrency">Currency</label>
+          <select id="aaCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="aa-field">
+          <label for="aaSpend">Monthly Search Ad Spend</label>
+          <input id="aaSpend" type="number" min="100" step="100" value="4560" />
+        </div>
+        <div class="aa-field">
+          <label for="aaMode">AAR Autonomy Mode</label>
+          <select id="aaMode">
+            <option value="full_auto_apply_open">Full Auto-Apply Open (Default)</option>
+            <option value="partial_bidding_auto">Partial Bidding Auto-Apply</option>
+            <option value="reporting_only_safe">Reporting-Only Safe Rules</option>
+            <option value="all_off_manual_lock">All AAR OFF (Manual Lock)</option>
+          </select>
+        </div>
+        <div class="aa-field">
+          <label for="aaRules">Active AAR Rules Count</label>
+          <input id="aaRules" type="number" min="0" max="25" step="1" value="11" />
+        </div>
+        <div class="aa-field">
+          <label for="aaSpShare">Search Partners Spend Share (%)</label>
+          <input id="aaSpShare" type="number" min="0" max="100" step="1" value="24" />
+        </div>
+        <div class="aa-field">
+          <label for="aaAuditDays">Change-History Audit Cadence (Days)</label>
+          <input id="aaAuditDays" type="number" min="1" max="90" step="1" value="45" />
+        </div>
+      </div>
+
+      <div class="aa-checks">
+        <label><input id="aaSpOff" type="checkbox" /> Google Search Partners Disabled (OFF)</label>
+        <label><input id="aaBroadOff" type="checkbox" /> Broad-Match Auto-Upgrade &amp; New Keywords OFF</label>
+        <label><input id="aaBidOff" type="checkbox" /> Auto Bid-Target &amp; Budget Raises OFF</label>
+        <label><input id="aaAcaOff" type="checkbox" /> Auto-Created Assets (ACA) &amp; URL Expansion OFF</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="aaRunBtn">Run 6-Pillar Auto-Apply Guard Audit</button>
+        <button type="button" class="btn-outline" id="aaCsvBtn">Download PAUSED Governance CSV</button>
+        <button type="button" class="btn-outline" id="aaPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="aaCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="aaApiVerifyBtn">Verify via Live 124-Route REST API</button>
+      </div>
+      <div id="aaStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="aaResultsCard">
+      <div id="aaBanner" class="aa-banner">
+        <div>
+          <strong id="aaGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL STEALTH AUTO-APPLY BLEED</strong>
+          <div id="aaSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Governance Guardrails Locked</div>
+        </div>
+        <div id="aaTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Governance Tier: Stealth Auto-Apply Hijack</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>AAR Rules &amp; Partners</span><strong id="aaKpiRules" class="roi-cyan">11 rules · 24.0%</strong></div>
+        <div class="roi-stat"><span>Reclaimable Stealth Spend</span><strong id="aaKpiWaste" class="roi-green">$2,645/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Recovery</span><strong id="aaKpiAnnual" class="roi-cyan">$31,738/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Search Cap</span><strong id="aaKpiCap" class="roi-green">$150.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Auto-Apply &amp; Search Partners Guardrail Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="aa-table">
+          <thead><tr><th>Governance Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="aaPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Governance Fixes</h2>
+      <ul id="aaFixesList" class="aa-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="aaMdBox" class="aa-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Zero Silent Edits Across 124 REST API Routes &amp; 1,120 CI Tests</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI enforces human-approval-first marketing governance: hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 56 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="ai-tokenomics-audit.html" class="btn-outline">Audit AI Tokenomics</a>
+        <a href="display-placement-audit.html" class="btn-outline">Audit Display Placements</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 124 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AA_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const AA_PRESETS = {
+      stealth_aar_bleed_us: {
+        account_name: "Unprotected Auto-Apply Account",
+        currency: "USD",
+        monthly_search_ad_spend: 4560,
+        aar_autonomy_mode: "full_auto_apply_open",
+        active_aar_rules_count: 11,
+        search_partners_spend_share_pct: 24,
+        change_history_google_rep_audit_cadence_days: 45,
+        search_partners_network_disabled: false,
+        broad_match_auto_upgrade_disabled: false,
+        auto_bid_and_budget_raise_disabled: false,
+        auto_created_assets_and_final_url_expansion_disabled: false
+      },
+      uk_aar_watch: {
+        account_name: "Bristol Legal Search UK",
+        currency: "GBP",
+        monthly_search_ad_spend: 3040,
+        aar_autonomy_mode: "reporting_only_safe",
+        active_aar_rules_count: 2,
+        search_partners_spend_share_pct: 8,
+        change_history_google_rep_audit_cadence_days: 14,
+        search_partners_network_disabled: false,
+        broad_match_auto_upgrade_disabled: true,
+        auto_bid_and_budget_raise_disabled: true,
+        auto_created_assets_and_final_url_expansion_disabled: false
+      },
+      manual_locked_in: {
+        account_name: "StrataMark Manual-Lock Fortress",
+        currency: "INR",
+        monthly_search_ad_spend: 304000,
+        aar_autonomy_mode: "all_off_manual_lock",
+        active_aar_rules_count: 0,
+        search_partners_spend_share_pct: 0,
+        change_history_google_rep_audit_cadence_days: 7,
+        search_partners_network_disabled: true,
+        broad_match_auto_upgrade_disabled: true,
+        auto_bid_and_budget_raise_disabled: true,
+        auto_created_assets_and_final_url_expansion_disabled: true
+      }
+    };
+
+    function aaEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function aaSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateAutoApplyGuardAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!AA_SYMS[cur]) cur = "USD";
+      const sym = AA_SYMS[cur];
+
+      const allowedModes = ["all_off_manual_lock", "reporting_only_safe", "partial_bidding_auto", "full_auto_apply_open"];
+      let aarMode = String(cfg.aar_autonomy_mode || "full_auto_apply_open").trim().toLowerCase();
+      if (allowedModes.indexOf(aarMode) === -1) aarMode = "full_auto_apply_open";
+
+      const activeRules = Math.max(0, Math.min(25, Math.round(Number(cfg.active_aar_rules_count || 0))));
+      const spShare = Math.max(0, Math.min(100, Number(cfg.search_partners_spend_share_pct || 0)));
+      const auditDays = Math.max(1, Math.min(90, Math.round(Number(cfg.change_history_google_rep_audit_cadence_days || 1))));
+      const spendM = Math.max(100, Number(cfg.monthly_search_ad_spend || 4560));
+
+      const spOff = Boolean(cfg.search_partners_network_disabled);
+      const broadOff = Boolean(cfg.broad_match_auto_upgrade_disabled);
+      const bidOff = Boolean(cfg.auto_bid_and_budget_raise_disabled);
+      const acaOff = Boolean(cfg.auto_created_assets_and_final_url_expansion_disabled);
+      const acctName = String(cfg.account_name || "Unprotected Auto-Apply Account").trim().slice(0, 120) || "Unprotected Auto-Apply Account";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. AAR Master Kill-Switch (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (aarMode === "all_off_manual_lock" && activeRules === 0) {
+        p1Detail = "All Auto-Applied Recommendations (AAR) turned OFF (0 active rules) — zero silent account edits without human approval.";
+      } else if (aarMode === "all_off_manual_lock" || aarMode === "reporting_only_safe" || activeRules <= 2) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial AAR exposure (`" + aarMode + "`, " + activeRules + " active auto-apply rule(s)) — switch all rules to manual review.";
+        fixes.push("Disable the remaining " + activeRules + " Auto-Applied Recommendation rule(s) under Recommendations -> Auto-apply so every change requires human review.");
+        csvRows.push({ rule_type: "AAR Master Lock", target: "Auto-Apply Recommendations", scope: "Account Settings", action: "Switch `" + aarMode + "` -> all_off_manual_lock & disable " + activeRules + " active rule(s)" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "STEALTH AUTO-APPLY HIJACK: `" + aarMode + "` with " + activeRules + " active AAR rules allows Google to rewrite keywords, bids & budgets silently!";
+        fixes.push("Turn OFF all " + activeRules + " Auto-Applied Recommendations immediately (`all_off_manual_lock`) to stop silent unauthorized account edits.");
+        csvRows.push({ rule_type: "CRITICAL AAR Kill-Switch", target: activeRules + " Active AAR Rules", scope: "Account Settings", action: "Disable all Auto-Applied Recommendations & lock human-approval workflow" });
+        rawWaste += 0.15;
+      }
+      pillars.push({ pillar: "Auto-Applied Recommendations (AAR) Master Kill-Switch", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Broad-Match Auto-Upgrade Blocker (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (broadOff && activeRules === 0) {
+        p2Detail = "Broad-match keyword auto-upgrade & auto-added keywords disabled — exact/phrase intent stays 100% locked.";
+      } else if (broadOff || activeRules <= 3) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Partial keyword-mutation guard (Broad auto-upgrade OFF: " + broadOff + ", " + activeRules + " active rules).";
+        fixes.push("Uncheck 'Upgrade your existing keywords to broad match', 'Add new keywords', and 'Remove redundant keywords' in Auto-Apply settings.");
+        csvRows.push({ rule_type: "Keyword Mutation Guard", target: "Broad-Match Auto-Upgrade", scope: "Auto-Apply Rules", action: "Disable auto-upgrade to Broad Match & auto-add new keywords" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SILENT BROAD-MATCH REWRITE: Auto-apply can convert winning Exact keywords to Broad Match & inject junk terms without warning!";
+        fixes.push("Disable 'Upgrade existing keywords to broad match' and 'Add new keywords' immediately, then audit Change History for recent auto-injected terms.");
+        csvRows.push({ rule_type: "CRITICAL Keyword Lock", target: "Silent Broad-Match Injection", scope: "Auto-Apply Rules", action: "Block broad-match auto-upgrades & revert unauthorized auto-added keywords" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Keyword Broad-Match Auto-Upgrade & New-Keyword Blocker", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Auto Bid-Target & Budget-Raise Prevention (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (bidOff && (aarMode === "all_off_manual_lock" || aarMode === "reporting_only_safe")) {
+        p3Detail = "Auto target-CPA/ROAS adjustments and auto budget raises disabled — hard 30.4x caps cannot be silently inflated.";
+      } else if (bidOff || aarMode === "all_off_manual_lock" || aarMode === "reporting_only_safe") {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial bid/budget autonomy guard (Auto bid/budget OFF: " + bidOff + ", mode: `" + aarMode + "`).";
+        fixes.push("Disable 'Adjust your CPA targets', 'Adjust your ROAS targets', and 'Bid more efficiently with Maximize Conversions' in Auto-Apply.");
+        csvRows.push({ rule_type: "Bid Autonomy Lock", target: "Auto CPA/ROAS & Budget Raises", scope: "Bidding Controls", action: "Disable auto-apply bid target changes & lock 30.4x daily cap ceiling" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "UNAUTHORIZED BID & BUDGET INFLATION: Google auto-apply can loosen tCPA/tROAS targets and switch bid strategies overnight!";
+        fixes.push("Turn OFF all Bidding & Budget auto-apply rules immediately so no tCPA/tROAS target or daily budget cap can be raised automatically.");
+        csvRows.push({ rule_type: "CRITICAL Bid Cap Lock", target: "Auto Bid-Strategy Overrides", scope: "Bidding Controls", action: "Turn OFF auto tCPA/tROAS changes & enforce hard spend-cap approval gate" });
+        rawWaste += 0.13;
+      }
+      pillars.push({ pillar: "Auto Bid-Target & Budget-Raise Prevention Lock", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Search Partners Opt-Out (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (spOff && spShare <= 3) {
+        p4Detail = "Search Partners network opt-out enforced (" + spShare.toFixed(1) + "% partner spend) — 100% spend concentrated on core Google Search.";
+      } else if (spOff || spShare <= 10) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Moderate Search Partners leakage (" + spShare.toFixed(1) + "% spend, disabled: " + spOff + ") — uncheck Search Partners on low-CVR campaigns.";
+        fixes.push("Segment campaigns by Network -> Search Partners (currently " + spShare.toFixed(1) + "% spend) and uncheck 'Include Google search partners' on underperforming campaigns.");
+        csvRows.push({ rule_type: "Search Partners Audit", target: "Syndicated Partner Sites", scope: "Campaign Networks", action: "Opt out of Search Partners network (currently " + spShare.toFixed(1) + "% of spend)" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "SEARCH PARTNERS JUNK BLEED: " + spShare.toFixed(1) + "% of Search budget is leaking onto opaque third-party syndication & parking sites!";
+        fixes.push("Uncheck 'Include Google search partners' across Search campaigns immediately to reclaim " + spShare.toFixed(1) + "% syndication spend bleed.");
+        csvRows.push({ rule_type: "CRITICAL Network Opt-Out", target: "Google Search Partners", scope: "Campaign Networks", action: "Disable Include Google Search Partners (now draining " + spShare.toFixed(1) + "% spend)" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Search Partners Network Opt-Out & Junk-Syndication Shield", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. ACA & Final-URL Expansion Lock (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (acaOff && broadOff) {
+        p5Detail = "Automatically Created Assets (ACA) & Final-URL Expansion disabled — zero off-brand AI headlines or blog-page redirects.";
+      } else if (acaOff || broadOff) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial creative autonomy lock (ACA/URL expansion OFF: " + acaOff + ", Broad auto-upgrade OFF: " + broadOff + ").";
+        fixes.push("Turn OFF 'Automatically created assets' and 'Final URL expansion' so paid clicks land ONLY on audited, high-converting landing pages.");
+        csvRows.push({ rule_type: "ACA & URL Lock", target: "Auto-Created Ads & URLs", scope: "Campaign Settings", action: "Disable Automatically Created Assets & Final URL Expansion" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "UNAPPROVED AD COPY & URL REDIRECTS: Automatically Created Assets & Final-URL Expansion send paid clicks to unapproved pages!";
+        fixes.push("Disable Automatically Created Assets (ACA) and Final-URL Expansion immediately to prevent compliance-risky copy and non-converting blog redirects.");
+        csvRows.push({ rule_type: "CRITICAL Creative Lock", target: "ACA & Final URL Expansion", scope: "Campaign Settings", action: "Turn OFF Automatically Created Assets & lock approved destination URLs" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Automatically Created Assets (ACA) & Final-URL Expansion Lock", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Weekly Change-History Cadence (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (auditDays <= 7 && activeRules === 0) {
+        p6Detail = "Change History audited every " + auditDays + "d with 0 active AAR rules — immediate detection of any unauthorized account edit.";
+      } else if (auditDays <= 14 || activeRules <= 2) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Bi-weekly or partial Change-History review (" + auditDays + "d cadence, " + activeRules + " active AAR rules) — tighten to weekly <=7d.";
+        fixes.push("Filter Change History by User = 'Recommendations auto-apply' weekly (<=7d instead of " + auditDays + "d) and revert unapproved edits.");
+        csvRows.push({ rule_type: "Change-History Sweep", target: "Auto-Apply Change Log", scope: "Account Governance", action: "Enforce weekly <=7d Change History audit (currently " + auditDays + "d)" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "UNAUDITED STEALTH EDITS: " + auditDays + "d between Change-History audits while " + activeRules + " AAR rules run silently in the background!";
+        fixes.push("Inspect Google Ads Change History immediately (last checked " + auditDays + "d ago) for 'Recommendations auto-apply' edits and schedule weekly <=7d reviews.");
+        csvRows.push({ rule_type: "CRITICAL Change Audit", target: "Unmonitored Account Edits", scope: "Account Governance", action: "Audit Change History for auto-apply edits & enforce <=7d cadence (now " + auditDays + "d)" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Weekly Change-History & Silent Auto-Edit Audit Cadence", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Auto-Applied Recommendations (AAR) & Search Partners guardrails locked — keep running weekly Change-History checks under PAUSED-first safety.");
+        csvRows.push({ rule_type: "Manual Control Check", target: "Account Auto-Apply Settings", scope: "Account Settings", action: "Maintain 0 active AAR rules, Search Partners OFF, ACA OFF & <=7d audit" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL STEALTH AUTO-APPLY BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "ZERO STEALTH AUTO-EDITS LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "HUMAN-CONTROLLED GOOGLE ADS"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR AUTO-APPLY EXPOSURE"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE STEALTH-EDIT DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH AUTO-APPLY & PARTNER WASTE"; }
+
+      const tier = score >= 88 ? "Manual Human-Control Fortress" : (score >= 65 ? "Partial Auto-Apply Drift (Watch)" : "Stealth Auto-Apply Hijack");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        account_name: acctName,
+        currency: cur,
+        symbol: sym,
+        auto_apply_score: score,
+        auto_apply_grade: grade,
+        status_label: statusLabel,
+        auto_apply_tier: tier,
+        summary: {
+          aar_autonomy_mode: aarMode,
+          active_aar_rules_count: activeRules,
+          search_partners_spend_share_pct: Math.round(spShare * 10) / 10,
+          change_history_google_rep_audit_cadence_days: auditDays,
+          monthly_search_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_waste: monthlyWaste,
+          estimated_annual_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildAutoApplyGuardCsv(report) {
+      const lines = ["Account,Rule Type,Governance Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          aaSafeCsvCell(report.account_name),
+          aaSafeCsvCell(r.rule_type),
+          aaSafeCsvCell(r.target),
+          aaSafeCsvCell(r.scope),
+          aaSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildAutoApplyGuardMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Auto-Apply (AAR) & Search Partners Stealth-Burn Audit — " + report.account_name,
+        "",
+        "- **Auto-Apply Guard Score:** " + report.auto_apply_score + "/100 (Grade **" + report.auto_apply_grade + "** — " + report.status_label + ")",
+        "- **Governance Tier:** " + report.auto_apply_tier,
+        "- **Stealth-Edit Signals:** `" + s.aar_autonomy_mode + "` · " + s.active_aar_rules_count + " Active AAR Rules · " + s.search_partners_spend_share_pct.toFixed(1) + "% Search Partners Share · " + s.change_history_google_rep_audit_cadence_days + "d Change-History Cadence",
+        "- **Estimated Reclaimable Stealth Spend:** " + report.symbol + s.estimated_monthly_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Search Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Auto-Apply & Search Partners Guardrail Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Governance Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildAutoApplyGuardPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = aaEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + aaEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + aaEscHtml(p.status) + "</strong></td><td>" + aaEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + aaEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Auto-Apply Guard Audit — " + aaEscHtml(report.account_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Auto-Apply (AAR) &amp; Search Partners Guard Audit</h1><p><strong>Account:</strong> " + aaEscHtml(report.account_name) + " · <strong>Grade:</strong> " + aaEscHtml(report.auto_apply_grade) + " (" + report.auto_apply_score + "/100) · <strong>Tier:</strong> " + aaEscHtml(report.auto_apply_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>AAR Rules & Partners</div><strong>" + s.active_aar_rules_count + " rules · " + s.search_partners_spend_share_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Reclaimable Spend</div><strong>" + aaEscHtml(report.symbol) + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Recovery</div><strong>" + aaEscHtml(report.symbol) + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + aaEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Auto-Apply Guard Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Governance Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        account_name: document.getElementById("aaAccount").value,
+        agency_name: document.getElementById("aaAgency").value || "StrataMark AI",
+        currency: document.getElementById("aaCurrency").value,
+        monthly_search_ad_spend: Number(document.getElementById("aaSpend").value || 4560),
+        aar_autonomy_mode: document.getElementById("aaMode").value,
+        active_aar_rules_count: Number(document.getElementById("aaRules").value || 0),
+        search_partners_spend_share_pct: Number(document.getElementById("aaSpShare").value || 0),
+        change_history_google_rep_audit_cadence_days: Number(document.getElementById("aaAuditDays").value || 1),
+        search_partners_network_disabled: document.getElementById("aaSpOff").checked,
+        broad_match_auto_upgrade_disabled: document.getElementById("aaBroadOff").checked,
+        auto_bid_and_budget_raise_disabled: document.getElementById("aaBidOff").checked,
+        auto_created_assets_and_final_url_expansion_disabled: document.getElementById("aaAcaOff").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateAutoApplyGuardAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("aaBanner");
+        banner.className = "aa-banner" + (latestReport.auto_apply_score >= 88 ? "" : (latestReport.auto_apply_score >= 65 ? " aa-warn" : " aa-crit"));
+        document.getElementById("aaGradeText").textContent = "Grade: " + latestReport.auto_apply_grade + " (" + latestReport.auto_apply_score + "/100) — " + latestReport.status_label;
+        document.getElementById("aaSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Governance Guardrails Locked";
+        const tierEl = document.getElementById("aaTierPill");
+        tierEl.textContent = "Governance Tier: " + latestReport.auto_apply_tier;
+        tierEl.style.color = latestReport.auto_apply_score >= 88 ? "#6ee7b7" : (latestReport.auto_apply_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("aaKpiRules").textContent = s.active_aar_rules_count + " rules · " + s.search_partners_spend_share_pct.toFixed(1) + "%";
+        document.getElementById("aaKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_waste).toLocaleString() + "/mo";
+        document.getElementById("aaKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_waste).toLocaleString() + "/yr";
+        document.getElementById("aaKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("aaPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + aaEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + aaEscHtml(p.status) + "</td><td>" + aaEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("aaFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + aaEscHtml(fx) + "</li>").join("");
+        document.getElementById("aaMdBox").value = buildAutoApplyGuardMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = AA_PRESETS[key];
+        if (!p) return;
+        document.getElementById("aaAccount").value = p.account_name;
+        document.getElementById("aaCurrency").value = p.currency;
+        document.getElementById("aaSpend").value = p.monthly_search_ad_spend;
+        document.getElementById("aaMode").value = p.aar_autonomy_mode;
+        document.getElementById("aaRules").value = p.active_aar_rules_count;
+        document.getElementById("aaSpShare").value = p.search_partners_spend_share_pct;
+        document.getElementById("aaAuditDays").value = p.change_history_google_rep_audit_cadence_days;
+        document.getElementById("aaSpOff").checked = p.search_partners_network_disabled;
+        document.getElementById("aaBroadOff").checked = p.broad_match_auto_upgrade_disabled;
+        document.getElementById("aaBidOff").checked = p.auto_bid_and_budget_raise_disabled;
+        document.getElementById("aaAcaOff").checked = p.auto_created_assets_and_final_url_expansion_disabled;
+        document.querySelectorAll("[data-aa-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-aa-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-aa-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-aa-preset")));
+      });
+      document.getElementById("aaRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("aaCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildAutoApplyGuardCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "auto-apply-guard-paused.csv";
+        a.click();
+      });
+      document.getElementById("aaPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildAutoApplyGuardPrintHtml(latestReport, document.getElementById("aaAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("aaCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("aaMdBox").value);
+          document.getElementById("aaStatusMsg").textContent = "Copied Markdown Auto-Apply Guard Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("aaStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("aaApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("aaStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/auto-apply-guard-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/auto-apply-guard-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.auto_apply_guard_audit) {
+            msg.textContent = "Live 124-Route API v" + data.version + " verified: Grade " + data.auto_apply_guard_audit.auto_apply_grade + " (" + data.auto_apply_guard_audit.auto_apply_score + "/100) · Tier: " + data.auto_apply_guard_audit.auto_apply_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("stealth_aar_bleed_us");
+    }
+  </script>
+</body>
+</html>

@@ -215,7 +215,7 @@ class TestStage582SeasonalitySurge110Routes980Tests(unittest.TestCase):
         r_json = client.post("/tools/seasonality-surge-auditor", json=payload)
         self.assertEqual(r_json.status_code, 200)
         jb = r_json.json()
-        self.assertEqual(jb["version"], "5.88")
+        self.assertEqual(jb["version"], "5.89")
         self.assertEqual(jb["seasonality_surge_audit"]["seasonality_score"], 100)
         self.assertEqual(jb["seasonality_surge_audit"]["seasonality_grade"], "A+")
 
@@ -246,7 +246,7 @@ class TestStage582SeasonalitySurge110Routes980Tests(unittest.TestCase):
             r_json = client.post(f"/workspaces/{ws_id}/seasonality-surge-audit", json={})
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.88")
+            self.assertEqual(jb["version"], "5.89")
             self.assertEqual(jb["workspace_id"], ws_id)
             self.assertEqual(jb["seasonality_surge_audit"]["currency"], "EUR")
 
@@ -281,9 +281,9 @@ class TestStage582SeasonalitySurge110Routes980Tests(unittest.TestCase):
 
     def test_15_openapi_spec_reaches_110_routes_and_v5_82(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.88")
+        self.assertEqual(client.get("/health").json()["version"], "5.89")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.88")
+        self.assertEqual(spec["info"]["version"], "5.89")
         self.assertGreaterEqual(len(spec["paths"]), 110)
         self.assertIn("/tools/seasonality-surge-auditor", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/seasonality-surge-audit", spec["paths"])
@@ -292,7 +292,7 @@ class TestStage582SeasonalitySurge110Routes980Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.88")
+            self.assertEqual(body["version"], "5.89")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 110)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 49)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 980)

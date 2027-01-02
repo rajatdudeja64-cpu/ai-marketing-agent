@@ -220,7 +220,7 @@ class Stage571PmaxAuditorTests(unittest.TestCase):
         r_json = client.post("/tools/pmax-auditor", json=payload)
         self.assertEqual(r_json.status_code, 200)
         jb = r_json.json()
-        self.assertEqual(jb["version"], "5.88")
+        self.assertEqual(jb["version"], "5.89")
         self.assertEqual(jb["pmax_audit"]["pmax_score"], 100)
         self.assertEqual(jb["pmax_audit"]["pmax_grade"], "A+")
 
@@ -251,7 +251,7 @@ class Stage571PmaxAuditorTests(unittest.TestCase):
             r_json = client.post(f"/workspaces/{ws_id}/pmax-audit", json={})
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.88")
+            self.assertEqual(jb["version"], "5.89")
             self.assertEqual(jb["workspace_id"], ws_id)
             self.assertEqual(jb["pmax_audit"]["currency"], "INR")
 
@@ -286,9 +286,9 @@ class Stage571PmaxAuditorTests(unittest.TestCase):
 
     def test_15_openapi_spec_reaches_88_routes_and_v5_71(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.88")
+        self.assertEqual(client.get("/health").json()["version"], "5.89")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.88")
+        self.assertEqual(spec["info"]["version"], "5.89")
         self.assertGreaterEqual(len(spec["paths"]), 88)
         self.assertIn("/tools/pmax-auditor", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/pmax-audit", spec["paths"])
@@ -297,7 +297,7 @@ class Stage571PmaxAuditorTests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.88")
+            self.assertEqual(body["version"], "5.89")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 88)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 38)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 760)

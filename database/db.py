@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 55,
+            "seo_pages_count": 56,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1100,
+            "automated_ci_tests_count": 1120,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -14414,6 +14414,400 @@ def run_workspace_ai_tokenomics_audit(
         monthly_ad_spend_governed=ad_spend_m,
         currency=cur,
         stack_name=eff_stack,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_AAR_AUTONOMY_MODES = (
+    "all_off_manual_lock",
+    "reporting_only_safe",
+    "partial_bidding_auto",
+    "full_auto_apply_open",
+)
+
+
+def evaluate_google_ads_auto_apply_guard_audit(
+    aar_autonomy_mode: str = "full_auto_apply_open",
+    active_aar_rules_count: int = 11,
+    search_partners_network_disabled: bool = False,
+    broad_match_auto_upgrade_disabled: bool = False,
+    auto_bid_and_budget_raise_disabled: bool = False,
+    auto_created_assets_and_final_url_expansion_disabled: bool = False,
+    change_history_google_rep_audit_cadence_days: int = 45,
+    search_partners_spend_share_pct: float = 24.0,
+    monthly_search_ad_spend: float = 4560.0,
+    currency: str = "USD",
+    account_name: str = "Unprotected Auto-Apply Account",
+) -> dict:
+    """123rd OpenAPI Route Engine (1,120 CI Tests): deterministic 6-pillar Google Ads Auto-Applied Recommendations (AAR) & Search Partners Stealth-Burn Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    aar_mode = str(aar_autonomy_mode or "full_auto_apply_open").strip().lower()
+    if aar_mode not in SUPPORTED_AAR_AUTONOMY_MODES:
+        aar_mode = "full_auto_apply_open"
+
+    active_rules = max(0, min(25, int(active_aar_rules_count)))
+    sp_disabled = bool(search_partners_network_disabled)
+    broad_upgrade_off = bool(broad_match_auto_upgrade_disabled)
+    auto_bid_off = bool(auto_bid_and_budget_raise_disabled)
+    aca_disabled = bool(auto_created_assets_and_final_url_expansion_disabled)
+    audit_days = max(1, min(90, int(change_history_google_rep_audit_cadence_days)))
+    sp_share = max(0.0, min(100.0, float(search_partners_spend_share_pct)))
+    spend_m = max(100.0, float(monthly_search_ad_spend))
+    clean_acct = str(account_name or "Unprotected Auto-Apply Account").strip()[:120] or "Unprotected Auto-Apply Account"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Auto-Applied Recommendations (AAR) Master Kill-Switch (20 pts)
+    if aar_mode == "all_off_manual_lock" and active_rules == 0:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = "All Auto-Applied Recommendations (AAR) turned OFF (0 active rules) — zero silent account edits without human approval."
+    elif aar_mode in ("all_off_manual_lock", "reporting_only_safe") or active_rules <= 2:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial AAR exposure (`{aar_mode}`, {active_rules} active auto-apply rule(s)) — switch all rules to manual review."
+        fixes.append(f"Disable the remaining {active_rules} Auto-Applied Recommendation rule(s) under Recommendations -> Auto-apply so every change requires human review.")
+        csv_rows.append({
+            "rule_type": "AAR Master Lock",
+            "target": "Auto-Apply Recommendations",
+            "scope": "Account Settings",
+            "action": f"Switch `{aar_mode}` -> all_off_manual_lock & disable {active_rules} active rule(s)",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"STEALTH AUTO-APPLY HIJACK: `{aar_mode}` with {active_rules} active AAR rules allows Google to rewrite keywords, bids & budgets silently!"
+        fixes.append(f"Turn OFF all {active_rules} Auto-Applied Recommendations immediately (`all_off_manual_lock`) to stop silent unauthorized account edits.")
+        csv_rows.append({
+            "rule_type": "CRITICAL AAR Kill-Switch",
+            "target": f"{active_rules} Active AAR Rules",
+            "scope": "Account Settings",
+            "action": "Disable all Auto-Applied Recommendations & lock human-approval workflow",
+        })
+        raw_waste += 0.15
+    pillars.append({
+        "pillar": "Auto-Applied Recommendations (AAR) Master Kill-Switch",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Keyword Broad-Match Auto-Upgrade & New-Keyword Blocker (20 pts)
+    if broad_upgrade_off and active_rules == 0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Broad-match keyword auto-upgrade & auto-added keywords disabled — exact/phrase intent stays 100% locked."
+    elif broad_upgrade_off or active_rules <= 3:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial keyword-mutation guard (Broad auto-upgrade OFF: {broad_upgrade_off}, {active_rules} active rules)."
+        fixes.append("Uncheck 'Upgrade your existing keywords to broad match', 'Add new keywords', and 'Remove redundant keywords' in Auto-Apply settings.")
+        csv_rows.append({
+            "rule_type": "Keyword Mutation Guard",
+            "target": "Broad-Match Auto-Upgrade",
+            "scope": "Auto-Apply Rules",
+            "action": "Disable auto-upgrade to Broad Match & auto-add new keywords",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "SILENT BROAD-MATCH REWRITE: Auto-apply can convert winning Exact keywords to Broad Match & inject junk terms without warning!"
+        fixes.append("Disable 'Upgrade existing keywords to broad match' and 'Add new keywords' immediately, then audit Change History for recent auto-injected terms.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Keyword Lock",
+            "target": "Silent Broad-Match Injection",
+            "scope": "Auto-Apply Rules",
+            "action": "Block broad-match auto-upgrades & revert unauthorized auto-added keywords",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Keyword Broad-Match Auto-Upgrade & New-Keyword Blocker",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Auto Bid-Target & Budget-Raise Prevention Lock (20 pts)
+    if auto_bid_off and aar_mode in ("all_off_manual_lock", "reporting_only_safe"):
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = "Auto target-CPA/ROAS adjustments and auto budget raises disabled — hard 30.4x caps cannot be silently inflated."
+    elif auto_bid_off or aar_mode in ("all_off_manual_lock", "reporting_only_safe"):
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial bid/budget autonomy guard (Auto bid/budget OFF: {auto_bid_off}, mode: `{aar_mode}`)."
+        fixes.append("Disable 'Adjust your CPA targets', 'Adjust your ROAS targets', and 'Bid more efficiently with Maximize Conversions' in Auto-Apply.")
+        csv_rows.append({
+            "rule_type": "Bid Autonomy Lock",
+            "target": "Auto CPA/ROAS & Budget Raises",
+            "scope": "Bidding Controls",
+            "action": "Disable auto-apply bid target changes & lock 30.4x daily cap ceiling",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = "UNAUTHORIZED BID & BUDGET INFLATION: Google auto-apply can loosen tCPA/tROAS targets and switch bid strategies overnight!"
+        fixes.append("Turn OFF all Bidding & Budget auto-apply rules immediately so no tCPA/tROAS target or daily budget cap can be raised automatically.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Bid Cap Lock",
+            "target": "Auto Bid-Strategy Overrides",
+            "scope": "Bidding Controls",
+            "action": "Turn OFF auto tCPA/tROAS changes & enforce hard spend-cap approval gate",
+        })
+        raw_waste += 0.13
+    pillars.append({
+        "pillar": "Auto Bid-Target & Budget-Raise Prevention Lock",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Search Partners Network Opt-Out & Junk-Syndication Shield (15 pts)
+    if sp_disabled and sp_share <= 3.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = f"Search Partners network opt-out enforced ({sp_share:.1f}% partner spend) — 100% spend concentrated on core Google Search."
+    elif sp_disabled or sp_share <= 10.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Moderate Search Partners leakage ({sp_share:.1f}% spend, disabled: {sp_disabled}) — uncheck Search Partners on low-CVR campaigns."
+        fixes.append(f"Segment campaigns by Network -> Search Partners (currently {sp_share:.1f}% spend) and uncheck 'Include Google search partners' on underperforming campaigns.")
+        csv_rows.append({
+            "rule_type": "Search Partners Audit",
+            "target": "Syndicated Partner Sites",
+            "scope": "Campaign Networks",
+            "action": f"Opt out of Search Partners network (currently {sp_share:.1f}% of spend)",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = f"SEARCH PARTNERS JUNK BLEED: {sp_share:.1f}% of Search budget is leaking onto opaque third-party syndication & parking sites!"
+        fixes.append(f"Uncheck 'Include Google search partners' across Search campaigns immediately to reclaim {sp_share:.1f}% syndication spend bleed.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Network Opt-Out",
+            "target": "Google Search Partners",
+            "scope": "Campaign Networks",
+            "action": f"Disable Include Google Search Partners (now draining {sp_share:.1f}% spend)",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Search Partners Network Opt-Out & Junk-Syndication Shield",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. Automatically Created Assets (ACA) & Final-URL Expansion Lock (15 pts)
+    if aca_disabled and broad_upgrade_off:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Automatically Created Assets (ACA) & Final-URL Expansion disabled — zero off-brand AI headlines or blog-page redirects."
+    elif aca_disabled or broad_upgrade_off:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial creative autonomy lock (ACA/URL expansion OFF: {aca_disabled}, Broad auto-upgrade OFF: {broad_upgrade_off})."
+        fixes.append("Turn OFF 'Automatically created assets' and 'Final URL expansion' so paid clicks land ONLY on audited, high-converting landing pages.")
+        csv_rows.append({
+            "rule_type": "ACA & URL Lock",
+            "target": "Auto-Created Ads & URLs",
+            "scope": "Campaign Settings",
+            "action": "Disable Automatically Created Assets & Final URL Expansion",
+        })
+        raw_waste += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "UNAPPROVED AD COPY & URL REDIRECTS: Automatically Created Assets & Final-URL Expansion send paid clicks to unapproved pages!"
+        fixes.append("Disable Automatically Created Assets (ACA) and Final-URL Expansion immediately to prevent compliance-risky copy and non-converting blog redirects.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Creative Lock",
+            "target": "ACA & Final URL Expansion",
+            "scope": "Campaign Settings",
+            "action": "Turn OFF Automatically Created Assets & lock approved destination URLs",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "Automatically Created Assets (ACA) & Final-URL Expansion Lock",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Weekly Change-History & Silent Auto-Edit Audit Cadence (10 pts)
+    if audit_days <= 7 and active_rules == 0:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Change History audited every {audit_days}d with 0 active AAR rules — immediate detection of any unauthorized account edit."
+    elif audit_days <= 14 or active_rules <= 2:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Bi-weekly or partial Change-History review ({audit_days}d cadence, {active_rules} active AAR rules) — tighten to weekly <=7d."
+        fixes.append(f"Filter Change History by User = 'Recommendations auto-apply' weekly (<=7d instead of {audit_days}d) and revert unapproved edits.")
+        csv_rows.append({
+            "rule_type": "Change-History Sweep",
+            "target": "Auto-Apply Change Log",
+            "scope": "Account Governance",
+            "action": f"Enforce weekly <=7d Change History audit (currently {audit_days}d)",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"UNAUDITED STEALTH EDITS: {audit_days}d between Change-History audits while {active_rules} AAR rules run silently in the background!"
+        fixes.append(f"Inspect Google Ads Change History immediately (last checked {audit_days}d ago) for 'Recommendations auto-apply' edits and schedule weekly <=7d reviews.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Change Audit",
+            "target": "Unmonitored Account Edits",
+            "scope": "Account Governance",
+            "action": f"Audit Change History for auto-apply edits & enforce <=7d cadence (now {audit_days}d)",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Weekly Change-History & Silent Auto-Edit Audit Cadence",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Auto-Applied Recommendations (AAR) & Search Partners guardrails locked — keep running weekly Change-History checks under PAUSED-first safety."
+        )
+        csv_rows.append({
+            "rule_type": "Manual Control Check",
+            "target": "Account Auto-Apply Settings",
+            "scope": "Account Settings",
+            "action": "Maintain 0 active AAR rules, Search Partners OFF, ACA OFF & <=7d audit",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "ZERO STEALTH AUTO-EDITS LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "HUMAN-CONTROLLED GOOGLE ADS"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR AUTO-APPLY EXPOSURE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE STEALTH-EDIT DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH AUTO-APPLY & PARTNER WASTE"
+    else:
+        grade, status_label = "F", "CRITICAL STEALTH AUTO-APPLY BLEED"
+
+    guard_tier = (
+        "Manual Human-Control Fortress"
+        if score >= 88
+        else ("Partial Auto-Apply Drift (Watch)" if score >= 65 else "Stealth Auto-Apply Hijack")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_waste = round(est_monthly_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Auto-Apply (AAR) & Search Partners Stealth-Burn Audit — {clean_acct}",
+        "",
+        f"- **Auto-Apply Guard Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Governance Tier:** {guard_tier}",
+        f"- **Stealth-Edit Signals:** `{aar_mode}` · {active_rules} Active AAR Rules · {sp_share:.1f}% Search Partners Share · {audit_days}d Change-History Cadence",
+        f"- **Estimated Reclaimable Stealth Spend:** {symbol}{est_monthly_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Search Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Auto-Apply & Search Partners Guardrail Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Governance Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "account_name": clean_acct,
+        "currency": cur,
+        "symbol": symbol,
+        "auto_apply_score": score,
+        "auto_apply_grade": grade,
+        "status_label": status_label,
+        "auto_apply_tier": guard_tier,
+        "summary": {
+            "aar_autonomy_mode": aar_mode,
+            "active_aar_rules_count": active_rules,
+            "search_partners_spend_share_pct": round(sp_share, 1),
+            "change_history_google_rep_audit_cadence_days": audit_days,
+            "monthly_search_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_waste": est_monthly_waste,
+            "estimated_annual_waste": est_annual_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_auto_apply_guard_audit(
+    workspace_id: str,
+    aar_autonomy_mode: str = "all_off_manual_lock",
+    active_aar_rules_count: int = 0,
+    search_partners_network_disabled: bool = True,
+    broad_match_auto_upgrade_disabled: bool = True,
+    auto_bid_and_budget_raise_disabled: bool = True,
+    auto_created_assets_and_final_url_expansion_disabled: bool = True,
+    change_history_google_rep_audit_cadence_days: int = 7,
+    search_partners_spend_share_pct: float = 0.0,
+    account_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """124th OpenAPI Route Engine (1,120 CI Tests): secret-free Google Ads Auto-Apply (AAR) & Search Partners Stealth-Burn Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 4560.0), 2))
+    eff_acct = str(account_name or f"{biz_name} - Manual Control").strip()[:120]
+
+    report = evaluate_google_ads_auto_apply_guard_audit(
+        aar_autonomy_mode=aar_autonomy_mode,
+        active_aar_rules_count=active_aar_rules_count,
+        search_partners_network_disabled=search_partners_network_disabled,
+        broad_match_auto_upgrade_disabled=broad_match_auto_upgrade_disabled,
+        auto_bid_and_budget_raise_disabled=auto_bid_and_budget_raise_disabled,
+        auto_created_assets_and_final_url_expansion_disabled=auto_created_assets_and_final_url_expansion_disabled,
+        change_history_google_rep_audit_cadence_days=change_history_google_rep_audit_cadence_days,
+        search_partners_spend_share_pct=search_partners_spend_share_pct,
+        monthly_search_ad_spend=spend_m,
+        currency=cur,
+        account_name=eff_acct,
     )
     report.update(
         {

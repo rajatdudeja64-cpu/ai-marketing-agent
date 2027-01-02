@@ -101,6 +101,7 @@ from database.db import (
     run_workspace_assets_audit,
     run_workspace_auction_insights_audit,
     run_workspace_audience_audit,
+    run_workspace_auto_apply_guard_audit,
     run_workspace_bid_strategy_audit,
     run_workspace_brand_defense_audit,
     run_workspace_broad_match_audit,
@@ -220,11 +221,13 @@ from utils.exports import (
     build_display_placement_audit_html,
     build_ai_tokenomics_audit_csv,
     build_ai_tokenomics_audit_html,
+    build_auto_apply_guard_csv,
+    build_auto_apply_guard_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.88")
+init_sentry_telemetry(release="stratamark-ai@5.89")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -736,7 +739,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (61 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (63 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1323,6 +1326,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-ai-tokenomics-paused.csv",
                     mime="text/csv",
                     key=f"dl_ai_tokenomics_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _aar_doc = run_workspace_auto_apply_guard_audit(active_workspace_id, db_path=_db_path)
+                _aar_html = build_auto_apply_guard_html(_aar_doc, agency_name="StrataMark AI")
+                _aar_csv = build_auto_apply_guard_csv(_aar_doc)
+                st.download_button(
+                    "Download Auto-Apply (AAR) & Search Partners Guard Audit (HTML/PDF)",
+                    data=_aar_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-auto-apply-guard-audit.html",
+                    mime="text/html",
+                    key=f"dl_auto_apply_guard_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Auto-Apply Governance CSV",
+                    data=_aar_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-auto-apply-guard-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_auto_apply_guard_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):
