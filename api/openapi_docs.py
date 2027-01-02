@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.87"
+API_VERSION = "5.88"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -307,6 +307,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "119th OpenAPI Route: Public zero-login Google Ads Display Network & Mobile-App Junk-Click Shield Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Display placement shield audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/ai-tokenomics-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "121st OpenAPI Route: Public zero-login AI Marketing Tokenomics & LLM-vs-Deterministic Spend-Cap ROI Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "AI tokenomics audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -989,6 +996,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "120th OpenAPI Route Milestone (1,080 CI Tests): Run a secret-free Google Ads Display Network & Mobile-App Junk-Click Shield Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace display placement shield audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/ai-tokenomics-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "122nd OpenAPI Route (1,100 CI Tests Milestone): Run a secret-free AI Marketing Tokenomics & Spend-Cap ROI Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace AI tokenomics audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

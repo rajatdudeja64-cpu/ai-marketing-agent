@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI Marketing Tokenomics &amp; LLM-vs-Deterministic Spend-Cap ROI Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop runaway AI agent token bills from crushing your SaaS gross margins. Audit 0-token deterministic pre-checks, smart Flash/Pro model routing, role-scoped prompt budgets, per-workspace token caps, retry circuit breakers, and ROI telemetry free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html" />
+  <meta property="og:title" content="AI Marketing Tokenomics &amp; Spend-Cap ROI Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit LLM token burn, deterministic 0-token layers, role-scoped prompts, per-workspace caps, and AI-vs-ad-spend ROI free in 30 seconds — zero login required." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Marketing Tokenomics & LLM-vs-Deterministic Spend-Cap ROI Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html",
+        "description": "Free zero-login AI Marketing Tokenomics and Spend-Cap ROI auditor scoring deterministic 0-token layers, tiered Flash/Pro routing, role-scoped prompt context hygiene, per-workspace token caps, pre-LLM spend-cap gates, pilot/prod isolation, and ROI telemetry with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can AI marketing SaaS teams keep 90%+ gross margins on $24/month plans?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run deterministic spend-cap checks, keyword audits, and pacing math in pure Python or JavaScript at zero LLM tokens, route routine copy to fast Flash-class models, trim prompts to compact role-scoped summaries under 3,000 tokens, and enforce per-workspace monthly run caps."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why should financial spend-cap guardrails execute before calling an LLM?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Executing hard daily and monthly spend-cap checks, 30.4x pacing locks, and Emergency Stop in deterministic Python before invoking an LLM ensures blocked runs burn exactly zero tokens and can never bypass financial limits via prompt hallucination."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tk-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .tk-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .tk-field input, .tk-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .tk-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .tk-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .tk-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .tk-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .tk-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .tk-banner.tk-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .tk-banner.tk-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .tk-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .tk-table th, .tk-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .tk-table th { color:#94a3b8; background:#091120; }
+    .tk-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .tk-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .tk-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="ai-tokenomics-audit.html" class="active">AI Tokenomics</a>
+        <a href="display-placement-audit.html">Display Shield</a>
+        <a href="brand-defense-audit.html">Brand Defense</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">55th Free SEO Page · 1,100 CI Tests Milestone · 122 OpenAPI Routes · Zero Login</span>
+      <h1>AI Marketing Tokenomics &amp; Spend-Cap ROI Auditor</h1>
+      <p class="hero-sub">
+        Stop runaway LLM prompts and unmanaged agent retry loops from crushing your margins. Audit
+        <strong>deterministic 0-token pre-checks</strong>, <strong>tiered Flash/Pro model routing</strong>, <strong>role-scoped prompt size</strong>,
+        <strong>per-workspace monthly token caps</strong>, <strong>pre-LLM ad-spend gates</strong>, and <strong>AI-vs-ad-savings ROI</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + white-label PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="AI Tokenomics presets">
+        <button type="button" class="tk-preset-btn active" data-tk-preset="runaway_tokens_us">Preset: Runaway Agent Token Burn (USD)</button>
+        <button type="button" class="tk-preset-btn" data-tk-preset="uk_saas_watch">Preset: UK SaaS Token Drift Watch (GBP)</button>
+        <button type="button" class="tk-preset-btn" data-tk-preset="lean_tokenomics_in">Preset: Lean 90%+ Margin Hybrid Stack (A+ · INR)</button>
+      </div>
+
+      <div class="tk-grid">
+        <div class="tk-field">
+          <label for="tkStack">AI Marketing Stack / Team Name</label>
+          <input id="tkStack" type="text" value="Unbounded Multi-Agent Marketing Stack" maxlength="120" />
+        </div>
+        <div class="tk-field">
+          <label for="tkAgency">Agency / Prepared By</label>
+          <input id="tkAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="tk-field">
+          <label for="tkCurrency">Currency</label>
+          <select id="tkCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="tk-field">
+          <label for="tkLlmSpend">Monthly LLM / Token API Spend</label>
+          <input id="tkLlmSpend" type="number" min="10" step="50" value="1800" />
+        </div>
+        <div class="tk-field">
+          <label for="tkAdSpend">Monthly Ad Spend Governed</label>
+          <input id="tkAdSpend" type="number" min="100" step="500" value="15200" />
+        </div>
+        <div class="tk-field">
+          <label for="tkRouting">Model Routing Architecture</label>
+          <select id="tkRouting">
+            <option value="unbounded_agent_loops">Unbounded Agent Loops (No Caps)</option>
+            <option value="single_flagship_llm">Single Flagship LLM for Everything</option>
+            <option value="tiered_llm_routing">Tiered Flash / Pro LLM Routing</option>
+            <option value="deterministic_plus_tiered">0-Token Deterministic + Tiered LLMs</option>
+          </select>
+        </div>
+        <div class="tk-field">
+          <label for="tkDetShare">0-Token Deterministic Check Share (%)</label>
+          <input id="tkDetShare" type="number" min="0" max="100" step="5" value="10" />
+        </div>
+        <div class="tk-field">
+          <label for="tkPromptToks">Avg Prompt Context Size (Tokens)</label>
+          <input id="tkPromptToks" type="number" min="200" max="128000" step="200" value="18000" />
+        </div>
+      </div>
+
+      <div class="tk-checks">
+        <label><input id="tkRetryCap" type="checkbox" /> Max-2 Agent Retry-Loop Circuit Breaker</label>
+        <label><input id="tkWsCap" type="checkbox" /> Per-Workspace Monthly Token / Run Cap Locked</label>
+        <label><input id="tkPreGate" type="checkbox" /> Pre-LLM Ad-Spend Cap Gate (0-Token Blocks)</label>
+        <label><input id="tkPilotSep" type="checkbox" /> Pilot &amp; Production AI Budgets Separated</label>
+        <label><input id="tkRoiDash" type="checkbox" /> Cost-Per-Task vs. Ad Savings ROI Tracked</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="tkRunBtn">Run 6-Pillar AI Tokenomics Audit</button>
+        <button type="button" class="btn-outline" id="tkCsvBtn">Download PAUSED FinOps CSV</button>
+        <button type="button" class="btn-outline" id="tkPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="tkCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="tkApiVerifyBtn">Verify via Live 122-Route REST API</button>
+      </div>
+      <div id="tkStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="tkResultsCard">
+      <div id="tkBanner" class="tk-banner">
+        <div>
+          <strong id="tkGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL TOKEN &amp; AGENT COST BLEED</strong>
+          <div id="tkSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Tokenomics Guardrails Locked</div>
+        </div>
+        <div id="tkTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Efficiency Tier: Runaway Token Burn</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>0-Token Share &amp; Prompt</span><strong id="tkKpiShare" class="roi-cyan">10% · 18,000 tok</strong></div>
+        <div class="roi-stat"><span>Reclaimable LLM Spend</span><strong id="tkKpiWaste" class="roi-green">$1,044/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Token Savings</span><strong id="tkKpiAnnual" class="roi-cyan">$12,528/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Ad Daily Cap</span><strong id="tkKpiCap" class="roi-green">$500.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar AI Tokenomics &amp; Margin Guardrail Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="tk-table">
+          <thead><tr><th>Tokenomics Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="tkPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Tokenomics &amp; FinOps Fixes</h2>
+      <ul id="tkFixesList" class="tk-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="tkMdBox" class="tk-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Pair 0-Token Deterministic Guardrails with 122 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI runs 55 free browser auditors and deterministic spend-cap checks at <strong>0 LLM tokens</strong>, backed by <strong>1,100 automated CI tests</strong>,
+        hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches, and <code>DRAFT</code> Instagram approvals. Access via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="display-placement-audit.html" class="btn-outline">Audit Display Placements</a>
+        <a href="brand-defense-audit.html" class="btn-outline">Audit Brand Defense</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 122 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TK_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const TK_PRESETS = {
+      runaway_tokens_us: {
+        stack_name: "Unbounded Multi-Agent Marketing Stack",
+        currency: "USD",
+        monthly_llm_api_spend: 1800,
+        monthly_ad_spend_governed: 15200,
+        model_routing_mode: "unbounded_agent_loops",
+        deterministic_precheck_share_pct: 10,
+        avg_prompt_context_tokens: 18000,
+        agent_retry_loop_cap_enabled: false,
+        per_workspace_monthly_token_cap_locked: false,
+        pre_llm_spend_cap_gate_active: false,
+        pilot_and_production_budgets_separated: false,
+        roi_per_task_dashboard_tracked: false
+      },
+      uk_saas_watch: {
+        stack_name: "London Growth SaaS — AI Ops",
+        currency: "GBP",
+        monthly_llm_api_spend: 1200,
+        monthly_ad_spend_governed: 12160,
+        model_routing_mode: "tiered_llm_routing",
+        deterministic_precheck_share_pct: 55,
+        avg_prompt_context_tokens: 6500,
+        agent_retry_loop_cap_enabled: true,
+        per_workspace_monthly_token_cap_locked: false,
+        pre_llm_spend_cap_gate_active: true,
+        pilot_and_production_budgets_separated: true,
+        roi_per_task_dashboard_tracked: true
+      },
+      lean_tokenomics_in: {
+        stack_name: "StrataMark Hybrid 2-Layer Brain",
+        currency: "INR",
+        monthly_llm_api_spend: 4000,
+        monthly_ad_spend_governed: 304000,
+        model_routing_mode: "deterministic_plus_tiered",
+        deterministic_precheck_share_pct: 85,
+        avg_prompt_context_tokens: 1400,
+        agent_retry_loop_cap_enabled: true,
+        per_workspace_monthly_token_cap_locked: true,
+        pre_llm_spend_cap_gate_active: true,
+        pilot_and_production_budgets_separated: true,
+        roi_per_task_dashboard_tracked: true
+      }
+    };
+
+    function tkEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function tkSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateAiTokenomicsAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!TK_SYMS[cur]) cur = "USD";
+      const sym = TK_SYMS[cur];
+
+      const allowedModes = ["deterministic_plus_tiered", "tiered_llm_routing", "single_flagship_llm", "unbounded_agent_loops"];
+      let routing = String(cfg.model_routing_mode || "unbounded_agent_loops").trim().toLowerCase();
+      if (allowedModes.indexOf(routing) === -1) routing = "unbounded_agent_loops";
+
+      const detShare = Math.max(0, Math.min(100, Number(cfg.deterministic_precheck_share_pct || 0)));
+      const promptToks = Math.max(200, Math.min(128000, Math.round(Number(cfg.avg_prompt_context_tokens || 200))));
+      const llmSpendM = Math.max(10, Number(cfg.monthly_llm_api_spend || 1800));
+      const adSpendM = Math.max(100, Number(cfg.monthly_ad_spend_governed || 15200));
+
+      const retryCap = Boolean(cfg.agent_retry_loop_cap_enabled);
+      const wsCap = Boolean(cfg.per_workspace_monthly_token_cap_locked);
+      const preGate = Boolean(cfg.pre_llm_spend_cap_gate_active);
+      const pilotSep = Boolean(cfg.pilot_and_production_budgets_separated);
+      const roiTracked = Boolean(cfg.roi_per_task_dashboard_tracked);
+      const stackName = String(cfg.stack_name || "Unbounded Multi-Agent Marketing Stack").trim().slice(0, 120) || "Unbounded Multi-Agent Marketing Stack";
+
+      const safeDailyAdCap = Math.round((adSpendM / 30.4) * 100) / 100;
+      const aiCostPct = Math.round((llmSpendM / adSpendM) * 10000) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Deterministic Layer & Routing (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (routing === "deterministic_plus_tiered" && detShare >= 65) {
+        p1Detail = "2-layer hybrid brain locked: " + Math.round(detShare) + "% of guardrail math runs at 0 LLM tokens with tiered Flash/Pro model routing.";
+      } else if (routing === "deterministic_plus_tiered" || routing === "tiered_llm_routing" || detShare >= 40) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Partial token routing (`" + routing + "`, " + Math.round(detShare) + "% deterministic 0-token share) — shift >=65% of scoring/audits to deterministic Python/JS.";
+        fixes.push("Move deterministic math, pacing checks, and negative filters out of LLM prompts (" + Math.round(detShare) + "% -> >=65% 0-token share) and route routine copy to fast Flash models.");
+        csvRows.push({ rule_type: "Model Routing Lock", target: "LLM Inference Layer", scope: "AI Architecture", action: "Upgrade `" + routing + "` -> deterministic_plus_tiered & lift 0-token share (" + Math.round(detShare) + "% -> >=65%)" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "TOKEN BURN ARCHITECTURE: `" + routing + "` with only " + Math.round(detShare) + "% deterministic pre-checks sends basic calculations to expensive LLMs!";
+        fixes.push("Build a 0-token deterministic guardrail layer before any LLM call and adopt tiered model routing (Flash for captions/copy, Pro only for strategy).");
+        csvRows.push({ rule_type: "CRITICAL Routing Overhaul", target: "Unbounded Flagship Calls", scope: "AI Architecture", action: "Replace `" + routing + "` with deterministic_plus_tiered (0-token math + tiered LLMs)" });
+        rawWaste += 0.16;
+      }
+      pillars.push({ pillar: "Deterministic 0-Token Layer & Smart Model Routing", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Prompt Context Hygiene (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (promptToks <= 3000 && preGate) {
+        p2Detail = "Compact role-scoped prompts (" + promptToks.toLocaleString() + " avg tokens) with pre-aggregated metrics — zero raw-table bloat.";
+      } else if (promptToks <= 8000 || preGate) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Moderate prompt bloat (" + promptToks.toLocaleString() + " avg tokens, pre-LLM gate: " + preGate + ") — trim context below 3,000 tokens.";
+        fixes.push("Pre-aggregate campaign metrics in Python and cap chat history to cut average prompt size from " + promptToks.toLocaleString() + " tokens down below 3,000 tokens.");
+        csvRows.push({ rule_type: "Prompt Context Trim", target: "Agent Prompt Payload", scope: "Prompt Ops", action: "Scope context by agent role to shrink prompts (" + promptToks.toLocaleString() + " -> <=3,000 tokens)" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SEVERE PROMPT CONTEXT BLOAT: Sending " + promptToks.toLocaleString() + " tokens per request dumps raw campaign tables & full history into every agent call!";
+        fixes.push("Eliminate raw campaign dumps immediately (" + promptToks.toLocaleString() + " tokens/req) by scoping context per agent role and summarizing KPIs deterministically first.");
+        csvRows.push({ rule_type: "CRITICAL Prompt Trim", target: "Bloated Context Window", scope: "Prompt Ops", action: "Cut avg prompt payload (" + promptToks.toLocaleString() + " -> <=3,000 tokens) via role-scoped summaries" });
+        rawWaste += 0.15;
+      }
+      pillars.push({ pillar: "Role-Scoped Prompt Context & History Hygiene", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Per-Workspace Caps & Retry Breaker (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (wsCap && retryCap) {
+        p3Detail = "Per-workspace monthly AI quota & max retry circuit breaker locked — zero runaway loops or single-user margin wipeout.";
+      } else if (wsCap || retryCap) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial runaway-bill shield (Workspace cap locked: " + wsCap + ", retry cap: " + retryCap + ") — enforce both limits.";
+        fixes.push("Lock BOTH per-workspace monthly AI run/token caps AND a max-2 retry circuit breaker on every agent workflow.");
+        csvRows.push({ rule_type: "Workspace Quota & Retry Cap", target: "Multi-Tenant Quotas", scope: "Tenant Billing", action: "Enforce hard per-tier monthly AI run caps & max-2 agent retry breaker" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "UNBOUNDED AGENT LOOP RISK: Missing per-workspace quotas AND retry limits lets one power user or error loop wipe out SaaS profit!";
+        fixes.push("Deploy hard per-workspace monthly AI run limits (Free/Pro/Agency) plus an agent retry-loop circuit breaker immediately.");
+        csvRows.push({ rule_type: "CRITICAL Quota & Loop Lock", target: "Unbounded Retries & Users", scope: "Tenant Billing", action: "Lock per-workspace monthly AI quotas & hard retry circuit breaker" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Per-Workspace Hard Token Cap & Retry-Loop Circuit Breaker", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Pre-LLM Spend-Cap Gate (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (preGate && detShare >= 50) {
+        p4Detail = "Hard daily/monthly ad-spend caps & Emergency Stop execute in Python BEFORE LLM calls — blocked runs burn exactly 0 tokens.";
+      } else if (preGate || detShare >= 30) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial pre-LLM financial gate (Gate active: " + preGate + ", deterministic share: " + Math.round(detShare) + "%).";
+        fixes.push("Move ad-spend cap validation, 30.4x checks, and Emergency Stop strictly BEFORE any LLM invocation so blocked runs burn 0 tokens.");
+        csvRows.push({ rule_type: "Pre-LLM Safety Gate", target: "Blocked Workflow Runs", scope: "Guardrails", action: "Execute spend-cap & Emergency Stop checks before LLM inference (0 tokens)" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "BURNING TOKENS ON BLOCKED RUNS: Invoking LLMs before validating hard ad-spend caps and Emergency Stop wastes tokens on invalid requests!";
+        fixes.push("Wire deterministic Python spend-cap and Emergency Stop gates ahead of every LLM prompt so invalid campaigns never burn a single token.");
+        csvRows.push({ rule_type: "CRITICAL Pre-LLM Gate", target: "Post-LLM Cap Checks", scope: "Guardrails", action: "Enforce spend caps & Emergency Stop BEFORE calling any LLM API" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Pre-LLM Financial Spend-Cap Gate (0-Token Blocked Runs)", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Pilot vs. Prod Isolation (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (pilotSep && wsCap) {
+        p5Detail = "Pilot/beta AI workloads isolated from production customer budgets with hard monetary ceilings.";
+      } else if (pilotSep || wsCap) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial pilot/production separation (Separated: " + pilotSep + ", workspace cap: " + wsCap + ").";
+        fixes.push("Separate pilot/test AI API keys and budgets from live production customer workspaces with strict alerting thresholds.");
+        csvRows.push({ rule_type: "Pilot Budget Isolation", target: "Dev / Pilot vs. Prod Keys", scope: "FinOps", action: "Isolate pilot/beta token ceilings from production SaaS workspaces" });
+        rawWaste += 0.04;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "BLENDED PILOT & PROD BILLING: Shared uncapped API keys make scaling forecasts impossible and expose live users to dev quota exhaustion!";
+        fixes.push("Split pilot/experimentation API budgets from production workspaces and enforce hard monthly monetary alerts immediately.");
+        csvRows.push({ rule_type: "CRITICAL FinOps Split", target: "Shared Uncapped API Key", scope: "FinOps", action: "Separate pilot & production token budgets with hard monetary ceilings" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Pilot vs. Production Budget Isolation & Forecast Guard", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Outcome ROI Telemetry (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (roiTracked && (routing === "deterministic_plus_tiered" || routing === "tiered_llm_routing")) {
+        p6Detail = "Per-task AI token spend tracked directly against ad-spend savings (AI cost = " + aiCostPct.toFixed(2) + "% of governed ad spend).";
+      } else if (roiTracked || routing === "deterministic_plus_tiered" || routing === "tiered_llm_routing") {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial AI ROI visibility (ROI tracked: " + roiTracked + ", routing: `" + routing + "`) — tie token cost per task to wasted ad spend blocked.";
+        fixes.push("Track cost-per-completed-audit and display 'AI Spend vs. Wasted Ad Spend Blocked' inside client workspaces to prove renewal ROI.");
+        csvRows.push({ rule_type: "AI ROI Telemetry", target: "Token Cost vs. Ad Savings", scope: "Observability", action: "Log per-workflow token cost alongside blocked ad waste & gross margin" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "BLIND AI MARGIN: Zero cost-per-task ROI telemetry while AI spend equals " + aiCostPct.toFixed(2) + "% of governed ad spend!";
+        fixes.push("Instrument Sentry AI agent spans & per-workflow cost telemetry so every dollar of LLM tokens is measured against real ad-spend savings.");
+        csvRows.push({ rule_type: "CRITICAL ROI Telemetry", target: "Unmeasured AI Spend", scope: "Observability", action: "Instrument AI span token tracking & cost-vs-ad-savings ROI reporting" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Outcome ROI-vs-Token Cost Telemetry & Margin Tracking", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 AI Marketing Tokenomics & Spend-Cap ROI guardrails locked — deterministic 0-token checks + tiered routing keep SaaS gross margins above 90%.");
+        csvRows.push({ rule_type: "Tokenomics Fortress Check", target: "Hybrid 2-Layer Brain", scope: "AI Architecture", action: "Maintain >=65% 0-token share, <=3k prompt tokens, workspace caps & ROI telemetry" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL TOKEN & AGENT COST BLEED";
+      if (score >= 95) { grade = "A+"; statusLabel = "90%+ MARGIN TOKENOMICS LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "EFFICIENT HYBRID AI STACK"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR TOKEN LEAKAGE"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE TOKEN & CONTEXT DRIFT"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH LLM COST BLEED"; }
+
+      const tier = score >= 88 ? "Lean Zero-Waste Tokenomics" : (score >= 65 ? "Token Drift (Watch)" : "Runaway Token Burn");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlySavings = Math.round(llmSpendM * (wastePct / 100) * 100) / 100;
+      const annualSavings = Math.round(monthlySavings * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        stack_name: stackName,
+        currency: cur,
+        symbol: sym,
+        tokenomics_score: score,
+        tokenomics_grade: grade,
+        status_label: statusLabel,
+        tokenomics_tier: tier,
+        summary: {
+          model_routing_mode: routing,
+          deterministic_precheck_share_pct: Math.round(detShare * 10) / 10,
+          avg_prompt_context_tokens: promptToks,
+          monthly_llm_api_spend: llmSpendM,
+          monthly_ad_spend_governed: adSpendM,
+          ai_cost_to_ad_spend_pct: aiCostPct,
+          waste_pct_of_llm_spend: wastePct,
+          estimated_monthly_llm_savings: monthlySavings,
+          estimated_annual_llm_savings: annualSavings,
+          safe_daily_ad_cap_30_4x: safeDailyAdCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildAiTokenomicsCsv(report) {
+      const lines = ["Stack,Rule Type,Tokenomics Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          tkSafeCsvCell(report.stack_name),
+          tkSafeCsvCell(r.rule_type),
+          tkSafeCsvCell(r.target),
+          tkSafeCsvCell(r.scope),
+          tkSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildAiTokenomicsMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# AI Marketing Tokenomics & Spend-Cap ROI Audit — " + report.stack_name,
+        "",
+        "- **Tokenomics Score:** " + report.tokenomics_score + "/100 (Grade **" + report.tokenomics_grade + "** — " + report.status_label + ")",
+        "- **Efficiency Tier:** " + report.tokenomics_tier,
+        "- **Architecture Signals:** `" + s.model_routing_mode + "` · " + Math.round(s.deterministic_precheck_share_pct) + "% 0-Token Share · " + s.avg_prompt_context_tokens.toLocaleString() + " Avg Prompt Tokens · AI Cost " + s.ai_cost_to_ad_spend_pct.toFixed(2) + "% of Ad Spend",
+        "- **Reclaimable LLM API Spend:** " + report.symbol + s.estimated_monthly_llm_savings.toLocaleString() + "/mo (" + s.waste_pct_of_llm_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_llm_savings.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Governed Ad Daily Cap:** " + report.symbol + s.safe_daily_ad_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar AI Tokenomics & Margin Guardrail Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Tokenomics & FinOps Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildAiTokenomicsPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = tkEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + tkEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + tkEscHtml(p.status) + "</strong></td><td>" + tkEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + tkEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>AI Tokenomics Audit — " + tkEscHtml(report.stack_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · AI Marketing Tokenomics &amp; Spend-Cap ROI Audit</h1><p><strong>Stack:</strong> " + tkEscHtml(report.stack_name) + " · <strong>Grade:</strong> " + tkEscHtml(report.tokenomics_grade) + " (" + report.tokenomics_score + "/100) · <strong>Tier:</strong> " + tkEscHtml(report.tokenomics_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>0-Token & Prompt</div><strong>" + Math.round(s.deterministic_precheck_share_pct) + "% · " + s.avg_prompt_context_tokens.toLocaleString() + " tok</strong></div><div class='kpi'><div>Reclaimable LLM Spend</div><strong>" + tkEscHtml(report.symbol) + Math.round(s.estimated_monthly_llm_savings).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Savings</div><strong>" + tkEscHtml(report.symbol) + Math.round(s.estimated_annual_llm_savings).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Ad Cap</div><strong>" + tkEscHtml(report.symbol) + s.safe_daily_ad_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar AI Tokenomics Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe FinOps Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        stack_name: document.getElementById("tkStack").value,
+        agency_name: document.getElementById("tkAgency").value || "StrataMark AI",
+        currency: document.getElementById("tkCurrency").value,
+        monthly_llm_api_spend: Number(document.getElementById("tkLlmSpend").value || 1800),
+        monthly_ad_spend_governed: Number(document.getElementById("tkAdSpend").value || 15200),
+        model_routing_mode: document.getElementById("tkRouting").value,
+        deterministic_precheck_share_pct: Number(document.getElementById("tkDetShare").value || 0),
+        avg_prompt_context_tokens: Number(document.getElementById("tkPromptToks").value || 200),
+        agent_retry_loop_cap_enabled: document.getElementById("tkRetryCap").checked,
+        per_workspace_monthly_token_cap_locked: document.getElementById("tkWsCap").checked,
+        pre_llm_spend_cap_gate_active: document.getElementById("tkPreGate").checked,
+        pilot_and_production_budgets_separated: document.getElementById("tkPilotSep").checked,
+        roi_per_task_dashboard_tracked: document.getElementById("tkRoiDash").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateAiTokenomicsAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("tkBanner");
+        banner.className = "tk-banner" + (latestReport.tokenomics_score >= 88 ? "" : (latestReport.tokenomics_score >= 65 ? " tk-warn" : " tk-crit"));
+        document.getElementById("tkGradeText").textContent = "Grade: " + latestReport.tokenomics_grade + " (" + latestReport.tokenomics_score + "/100) — " + latestReport.status_label;
+        document.getElementById("tkSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Tokenomics Guardrails Locked";
+        const tierEl = document.getElementById("tkTierPill");
+        tierEl.textContent = "Efficiency Tier: " + latestReport.tokenomics_tier;
+        tierEl.style.color = latestReport.tokenomics_score >= 88 ? "#6ee7b7" : (latestReport.tokenomics_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("tkKpiShare").textContent = Math.round(s.deterministic_precheck_share_pct) + "% · " + s.avg_prompt_context_tokens.toLocaleString() + " tok";
+        document.getElementById("tkKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_llm_savings).toLocaleString() + "/mo";
+        document.getElementById("tkKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_llm_savings).toLocaleString() + "/yr";
+        document.getElementById("tkKpiCap").textContent = latestReport.symbol + s.safe_daily_ad_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("tkPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + tkEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + tkEscHtml(p.status) + "</td><td>" + tkEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("tkFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + tkEscHtml(fx) + "</li>").join("");
+        document.getElementById("tkMdBox").value = buildAiTokenomicsMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = TK_PRESETS[key];
+        if (!p) return;
+        document.getElementById("tkStack").value = p.stack_name;
+        document.getElementById("tkCurrency").value = p.currency;
+        document.getElementById("tkLlmSpend").value = p.monthly_llm_api_spend;
+        document.getElementById("tkAdSpend").value = p.monthly_ad_spend_governed;
+        document.getElementById("tkRouting").value = p.model_routing_mode;
+        document.getElementById("tkDetShare").value = p.deterministic_precheck_share_pct;
+        document.getElementById("tkPromptToks").value = p.avg_prompt_context_tokens;
+        document.getElementById("tkRetryCap").checked = p.agent_retry_loop_cap_enabled;
+        document.getElementById("tkWsCap").checked = p.per_workspace_monthly_token_cap_locked;
+        document.getElementById("tkPreGate").checked = p.pre_llm_spend_cap_gate_active;
+        document.getElementById("tkPilotSep").checked = p.pilot_and_production_budgets_separated;
+        document.getElementById("tkRoiDash").checked = p.roi_per_task_dashboard_tracked;
+        document.querySelectorAll("[data-tk-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tk-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-tk-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-tk-preset")));
+      });
+      document.getElementById("tkRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("tkCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildAiTokenomicsCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ai-tokenomics-guardrails-paused.csv";
+        a.click();
+      });
+      document.getElementById("tkPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildAiTokenomicsPrintHtml(latestReport, document.getElementById("tkAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("tkCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("tkMdBox").value);
+          document.getElementById("tkStatusMsg").textContent = "Copied Markdown AI Tokenomics Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("tkStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("tkApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("tkStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/ai-tokenomics-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/ai-tokenomics-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.ai_tokenomics_audit) {
+            msg.textContent = "Live 122-Route API v" + data.version + " verified: Grade " + data.ai_tokenomics_audit.tokenomics_grade + " (" + data.ai_tokenomics_audit.tokenomics_score + "/100) · Tier: " + data.ai_tokenomics_audit.tokenomics_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("runaway_tokens_us");
+    }
+  </script>
+</body>
+</html>

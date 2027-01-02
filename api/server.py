@@ -83,6 +83,7 @@ from database.db import (
     detect_negative_keyword_conflicts,
     ensure_workspace,
     evaluate_ad_spend_anomaly,
+    evaluate_ai_marketing_tokenomics_audit,
     evaluate_google_ads_account_health,
     evaluate_google_ads_ad_groups,
     evaluate_google_ads_assets,
@@ -140,6 +141,7 @@ from database.db import (
     record_campaign_signoff,
     revoke_workspace_api_key,
     run_workspace_account_health_scorecard,
+    run_workspace_ai_tokenomics_audit,
     run_workspace_ad_groups_audit,
     run_workspace_agency_command_audit,
     run_workspace_anomaly_audit,
@@ -252,6 +254,8 @@ from utils.exports import (
     build_brand_defense_audit_html,
     build_display_placement_audit_csv,
     build_display_placement_audit_html,
+    build_ai_tokenomics_audit_csv,
+    build_ai_tokenomics_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1235,6 +1239,36 @@ class WorkspaceDisplayPlacementAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAiTokenomicsAuditRequest(BaseModel):
+    model_routing_mode: str = Field(default="unbounded_agent_loops", max_length=32)
+    deterministic_precheck_share_pct: float = Field(default=10.0, ge=0.0, le=100.0)
+    avg_prompt_context_tokens: int = Field(default=18000, ge=200, le=128000)
+    agent_retry_loop_cap_enabled: bool = Field(default=False)
+    per_workspace_monthly_token_cap_locked: bool = Field(default=False)
+    pre_llm_spend_cap_gate_active: bool = Field(default=False)
+    pilot_and_production_budgets_separated: bool = Field(default=False)
+    roi_per_task_dashboard_tracked: bool = Field(default=False)
+    monthly_llm_api_spend: float = Field(default=1800.0, gt=0.0, le=10000000.0)
+    monthly_ad_spend_governed: float = Field(default=15200.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    stack_name: str = Field(default="Unbounded Multi-Agent Marketing Stack", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAiTokenomicsAuditRequest(BaseModel):
+    model_routing_mode: str = Field(default="deterministic_plus_tiered", max_length=32)
+    deterministic_precheck_share_pct: float = Field(default=85.0, ge=0.0, le=100.0)
+    avg_prompt_context_tokens: int = Field(default=1400, ge=200, le=128000)
+    agent_retry_loop_cap_enabled: bool = Field(default=True)
+    per_workspace_monthly_token_cap_locked: bool = Field(default=True)
+    pre_llm_spend_cap_gate_active: bool = Field(default=True)
+    pilot_and_production_budgets_separated: bool = Field(default=True)
+    roi_per_task_dashboard_tracked: bool = Field(default=True)
+    monthly_llm_api_spend: float = Field(default=24.0, gt=0.0, le=10000000.0)
+    stack_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1688,6 +1722,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "lead_form_cro_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/lead-form-cro-audit.html",
                 "brand_defense_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/brand-defense-audit.html",
                 "display_placement_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/display-placement-audit.html",
+                "ai_tokenomics_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/ai-tokenomics-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -5398,6 +5433,137 @@ async def workspace_display_placement_audit_post(request: Request) -> Response:
     )
 
 
+async def public_ai_tokenomics_auditor_post(request: Request) -> Response:
+    """121st OpenAPI Route: Public CORS-enabled zero-login AI Marketing Tokenomics & Spend-Cap ROI Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAiTokenomicsAuditRequest(**body)
+        report = evaluate_ai_marketing_tokenomics_audit(
+            model_routing_mode=req.model_routing_mode,
+            deterministic_precheck_share_pct=req.deterministic_precheck_share_pct,
+            avg_prompt_context_tokens=req.avg_prompt_context_tokens,
+            agent_retry_loop_cap_enabled=req.agent_retry_loop_cap_enabled,
+            per_workspace_monthly_token_cap_locked=req.per_workspace_monthly_token_cap_locked,
+            pre_llm_spend_cap_gate_active=req.pre_llm_spend_cap_gate_active,
+            pilot_and_production_budgets_separated=req.pilot_and_production_budgets_separated,
+            roi_per_task_dashboard_tracked=req.roi_per_task_dashboard_tracked,
+            monthly_llm_api_spend=req.monthly_llm_api_spend,
+            monthly_ad_spend_governed=req.monthly_ad_spend_governed,
+            currency=req.currency,
+            stack_name=req.stack_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_ai_tokenomics_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_ai_tokenomics_audit_csv(report)
+    slug = safe_export_slug(report.get("stack_name") or "ai-tokenomics")
+    filename = f"{slug}-ai-tokenomics-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-ai-tokenomics-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "ai_tokenomics_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_ai_tokenomics_audit_post(request: Request) -> Response:
+    """122nd OpenAPI Route (1,100 CI Tests Milestone): secret-free AI Marketing Tokenomics & Spend-Cap ROI Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAiTokenomicsAuditRequest(**body)
+        report = run_workspace_ai_tokenomics_audit(
+            workspace_id=wid,
+            model_routing_mode=req.model_routing_mode,
+            deterministic_precheck_share_pct=req.deterministic_precheck_share_pct,
+            avg_prompt_context_tokens=req.avg_prompt_context_tokens,
+            agent_retry_loop_cap_enabled=req.agent_retry_loop_cap_enabled,
+            per_workspace_monthly_token_cap_locked=req.per_workspace_monthly_token_cap_locked,
+            pre_llm_spend_cap_gate_active=req.pre_llm_spend_cap_gate_active,
+            pilot_and_production_budgets_separated=req.pilot_and_production_budgets_separated,
+            roi_per_task_dashboard_tracked=req.roi_per_task_dashboard_tracked,
+            monthly_llm_api_spend=req.monthly_llm_api_spend,
+            stack_name=req.stack_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_ai_tokenomics_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_ai_tokenomics_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-ai-tokenomics-audit.html"
+    log_activity(
+        "WORKSPACE_AI_TOKENOMICS_AUDIT",
+        {
+            "workspace_id": wid,
+            "tokenomics_score": report["tokenomics_score"],
+            "tokenomics_grade": report["tokenomics_grade"],
+            "tokenomics_tier": report["tokenomics_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-ai-tokenomics-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "ai_tokenomics_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -7566,6 +7732,7 @@ routes = [
     Route("/tools/lead-form-cro-auditor", public_lead_form_cro_auditor_post, methods=["POST"]),
     Route("/tools/brand-defense-auditor", public_brand_defense_auditor_post, methods=["POST"]),
     Route("/tools/display-placement-auditor", public_display_placement_auditor_post, methods=["POST"]),
+    Route("/tools/ai-tokenomics-auditor", public_ai_tokenomics_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -7655,6 +7822,7 @@ routes = [
     Route("/workspaces/{workspace_id}/lead-form-cro-audit", workspace_lead_form_cro_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/brand-defense-audit", workspace_brand_defense_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/display-placement-audit", workspace_display_placement_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/ai-tokenomics-audit", workspace_ai_tokenomics_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),

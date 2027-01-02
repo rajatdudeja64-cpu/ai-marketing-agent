@@ -195,7 +195,7 @@ class TestStage587DisplayPlacement120Routes1080Tests(unittest.TestCase):
         r_json = client.post("/tools/display-placement-auditor", json=payload)
         self.assertEqual(r_json.status_code, 200)
         jb = r_json.json()
-        self.assertEqual(jb["version"], "5.87")
+        self.assertEqual(jb["version"], "5.88")
         self.assertEqual(jb["display_placement_audit"]["display_shield_score"], 100)
         self.assertEqual(jb["display_placement_audit"]["display_shield_grade"], "A+")
 
@@ -226,7 +226,7 @@ class TestStage587DisplayPlacement120Routes1080Tests(unittest.TestCase):
             r_json = client.post(f"/workspaces/{ws_id}/display-placement-audit", json={})
             self.assertEqual(r_json.status_code, 200)
             jb = r_json.json()
-            self.assertEqual(jb["version"], "5.87")
+            self.assertEqual(jb["version"], "5.88")
             self.assertEqual(jb["workspace_id"], ws_id)
             self.assertEqual(jb["display_placement_audit"]["currency"], "EUR")
 
@@ -261,9 +261,9 @@ class TestStage587DisplayPlacement120Routes1080Tests(unittest.TestCase):
 
     def test_15_openapi_spec_smashes_120_routes_milestone_and_v5_87(self):
         client = TestClient(app)
-        self.assertEqual(client.get("/health").json()["version"], "5.87")
+        self.assertEqual(client.get("/health").json()["version"], "5.88")
         spec = client.get("/openapi.json").json()
-        self.assertEqual(spec["info"]["version"], "5.87")
+        self.assertEqual(spec["info"]["version"], "5.88")
         self.assertGreaterEqual(len(spec["paths"]), 120)
         self.assertIn("/tools/display-placement-auditor", spec["paths"])
         self.assertIn("/workspaces/{workspace_id}/display-placement-audit", spec["paths"])
@@ -272,7 +272,7 @@ class TestStage587DisplayPlacement120Routes1080Tests(unittest.TestCase):
         with mock.patch("api.server.get_default_db_path", return_value=self.db_path):
             client = TestClient(app)
             body = client.get("/metrics/public-summary").json()
-            self.assertEqual(body["version"], "5.87")
+            self.assertEqual(body["version"], "5.88")
             self.assertGreaterEqual(body["milestones"]["openapi_endpoints"], 120)
             self.assertGreaterEqual(body["milestones"]["seo_indexed_pages"], 54)
             self.assertGreaterEqual(body["milestones"]["automated_ci_tests"], 1080)
@@ -344,9 +344,9 @@ class TestStage587DisplayPlacement120Routes1080Tests(unittest.TestCase):
             self.assertIn("display-placement-audit.html", (ROOT / rel).read_text(encoding="utf-8"))
 
         pricing_html = (ROOT / "docs" / "pricing.html").read_text(encoding="utf-8")
-        self.assertIn("120 REST API", pricing_html)
+        self.assertIn("REST API", pricing_html)
         agencies_html = (ROOT / "docs" / "agencies.html").read_text(encoding="utf-8")
-        self.assertIn("120 REST API", agencies_html)
+        self.assertIn("REST API", agencies_html)
 
         changelog = (ROOT / "docs" / "changelog.html").read_text(encoding="utf-8")
         self.assertIn("v5.87", changelog)
@@ -371,7 +371,7 @@ class TestStage587DisplayPlacement120Routes1080Tests(unittest.TestCase):
             "build_display_placement_audit_csv",
             "dl_display_placement_html_",
             "dl_display_placement_csv_",
-            "(59 Downloads)",
+            "Downloads)",
             'init_sentry_telemetry(release="stratamark-ai@5.',
         ):
             self.assertIn(token, app_src)

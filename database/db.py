@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 54,
+            "seo_pages_count": 55,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1080,
+            "automated_ci_tests_count": 1100,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -14014,6 +14014,406 @@ def run_workspace_display_placement_audit(
         monthly_display_ad_spend=spend_m,
         currency=cur,
         campaign_name=eff_camp,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_MODEL_ROUTING_TIERS = (
+    "deterministic_plus_tiered",
+    "tiered_llm_routing",
+    "single_flagship_llm",
+    "unbounded_agent_loops",
+)
+
+
+def evaluate_ai_marketing_tokenomics_audit(
+    model_routing_mode: str = "unbounded_agent_loops",
+    deterministic_precheck_share_pct: float = 10.0,
+    avg_prompt_context_tokens: int = 18000,
+    agent_retry_loop_cap_enabled: bool = False,
+    per_workspace_monthly_token_cap_locked: bool = False,
+    pre_llm_spend_cap_gate_active: bool = False,
+    pilot_and_production_budgets_separated: bool = False,
+    roi_per_task_dashboard_tracked: bool = False,
+    monthly_llm_api_spend: float = 1800.0,
+    monthly_ad_spend_governed: float = 15200.0,
+    currency: str = "USD",
+    stack_name: str = "Unbounded Multi-Agent Marketing Stack",
+) -> dict:
+    """121st OpenAPI Route Engine (1,100 CI Tests Milestone): deterministic 6-pillar AI Marketing Tokenomics & LLM-vs-Deterministic Spend-Cap ROI Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    routing = str(model_routing_mode or "unbounded_agent_loops").strip().lower()
+    if routing not in SUPPORTED_MODEL_ROUTING_TIERS:
+        routing = "unbounded_agent_loops"
+
+    det_share = max(0.0, min(100.0, float(deterministic_precheck_share_pct)))
+    prompt_toks = max(200, min(128000, int(avg_prompt_context_tokens)))
+    retry_cap = bool(agent_retry_loop_cap_enabled)
+    ws_cap_locked = bool(per_workspace_monthly_token_cap_locked)
+    pre_llm_gate = bool(pre_llm_spend_cap_gate_active)
+    pilot_sep = bool(pilot_and_production_budgets_separated)
+    roi_tracked = bool(roi_per_task_dashboard_tracked)
+    llm_spend_m = max(10.0, float(monthly_llm_api_spend))
+    ad_spend_m = max(100.0, float(monthly_ad_spend_governed))
+    clean_stack = str(stack_name or "Unbounded Multi-Agent Marketing Stack").strip()[:120] or "Unbounded Multi-Agent Marketing Stack"
+
+    safe_daily_ad_cap = round(ad_spend_m / 30.4, 2)
+    ai_cost_to_ad_pct = round((llm_spend_m / ad_spend_m) * 100.0, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Deterministic 0-Token Layer & Smart Model Routing (20 pts)
+    if routing == "deterministic_plus_tiered" and det_share >= 65.0:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"2-layer hybrid brain locked: {det_share:.0f}% of guardrail math runs at 0 LLM tokens with tiered Flash/Pro model routing."
+    elif routing in ("deterministic_plus_tiered", "tiered_llm_routing") or det_share >= 40.0:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Partial token routing (`{routing}`, {det_share:.0f}% deterministic 0-token share) — shift >=65% of scoring/audits to deterministic Python/JS."
+        fixes.append(f"Move deterministic math, pacing checks, and negative filters out of LLM prompts ({det_share:.0f}% -> >=65% 0-token share) and route routine copy to fast Flash models.")
+        csv_rows.append({
+            "rule_type": "Model Routing Lock",
+            "target": "LLM Inference Layer",
+            "scope": "AI Architecture",
+            "action": f"Upgrade `{routing}` -> deterministic_plus_tiered & lift 0-token share ({det_share:.0f}% -> >=65%)",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"TOKEN BURN ARCHITECTURE: `{routing}` with only {det_share:.0f}% deterministic pre-checks sends basic calculations to expensive LLMs!"
+        fixes.append("Build a 0-token deterministic guardrail layer before any LLM call and adopt tiered model routing (Flash for captions/copy, Pro only for strategy).")
+        csv_rows.append({
+            "rule_type": "CRITICAL Routing Overhaul",
+            "target": "Unbounded Flagship Calls",
+            "scope": "AI Architecture",
+            "action": f"Replace `{routing}` with deterministic_plus_tiered (0-token math + tiered LLMs)",
+        })
+        raw_waste += 0.16
+    pillars.append({
+        "pillar": "Deterministic 0-Token Layer & Smart Model Routing",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Role-Scoped Prompt Context & History Hygiene (20 pts)
+    if prompt_toks <= 3000 and pre_llm_gate:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Compact role-scoped prompts ({prompt_toks:,} avg tokens) with pre-aggregated metrics — zero raw-table bloat."
+    elif prompt_toks <= 8000 or pre_llm_gate:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Moderate prompt bloat ({prompt_toks:,} avg tokens, pre-LLM gate: {pre_llm_gate}) — trim context below 3,000 tokens."
+        fixes.append(f"Pre-aggregate campaign metrics in Python and cap chat history to cut average prompt size from {prompt_toks:,} tokens down below 3,000 tokens.")
+        csv_rows.append({
+            "rule_type": "Prompt Context Trim",
+            "target": "Agent Prompt Payload",
+            "scope": "Prompt Ops",
+            "action": f"Scope context by agent role to shrink prompts ({prompt_toks:,} -> <=3,000 tokens)",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SEVERE PROMPT CONTEXT BLOAT: Sending {prompt_toks:,} tokens per request dumps raw campaign tables & full history into every agent call!"
+        fixes.append(f"Eliminate raw campaign dumps immediately ({prompt_toks:,} tokens/req) by scoping context per agent role and summarizing KPIs deterministically first.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Prompt Trim",
+            "target": "Bloated Context Window",
+            "scope": "Prompt Ops",
+            "action": f"Cut avg prompt payload ({prompt_toks:,} -> <=3,000 tokens) via role-scoped summaries",
+        })
+        raw_waste += 0.15
+    pillars.append({
+        "pillar": "Role-Scoped Prompt Context & History Hygiene",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Per-Workspace Hard Token Cap & Retry-Loop Circuit Breaker (20 pts)
+    if ws_cap_locked and retry_cap:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = "Per-workspace monthly AI quota & max retry circuit breaker locked — zero runaway loops or single-user margin wipeout."
+    elif ws_cap_locked or retry_cap:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial runaway-bill shield (Workspace cap locked: {ws_cap_locked}, retry cap: {retry_cap}) — enforce both limits."
+        fixes.append("Lock BOTH per-workspace monthly AI run/token caps AND a max-2 retry circuit breaker on every agent workflow.")
+        csv_rows.append({
+            "rule_type": "Workspace Quota & Retry Cap",
+            "target": "Multi-Tenant Quotas",
+            "scope": "Tenant Billing",
+            "action": "Enforce hard per-tier monthly AI run caps & max-2 agent retry breaker",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = "UNBOUNDED AGENT LOOP RISK: Missing per-workspace quotas AND retry limits lets one power user or error loop wipe out SaaS profit!"
+        fixes.append("Deploy hard per-workspace monthly AI run limits (Free/Pro/Agency) plus an agent retry-loop circuit breaker immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Quota & Loop Lock",
+            "target": "Unbounded Retries & Users",
+            "scope": "Tenant Billing",
+            "action": "Lock per-workspace monthly AI quotas & hard retry circuit breaker",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Per-Workspace Hard Token Cap & Retry-Loop Circuit Breaker",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Pre-LLM Financial Spend-Cap Gate (0-Token Blocked Runs) (15 pts)
+    if pre_llm_gate and det_share >= 50.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Hard daily/monthly ad-spend caps & Emergency Stop execute in Python BEFORE LLM calls — blocked runs burn exactly 0 tokens."
+    elif pre_llm_gate or det_share >= 30.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial pre-LLM financial gate (Gate active: {pre_llm_gate}, deterministic share: {det_share:.0f}%)."
+        fixes.append("Move ad-spend cap validation, 30.4x checks, and Emergency Stop strictly BEFORE any LLM invocation so blocked runs burn 0 tokens.")
+        csv_rows.append({
+            "rule_type": "Pre-LLM Safety Gate",
+            "target": "Blocked Workflow Runs",
+            "scope": "Guardrails",
+            "action": "Execute spend-cap & Emergency Stop checks before LLM inference (0 tokens)",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "BURNING TOKENS ON BLOCKED RUNS: Invoking LLMs before validating hard ad-spend caps and Emergency Stop wastes tokens on invalid requests!"
+        fixes.append("Wire deterministic Python spend-cap and Emergency Stop gates ahead of every LLM prompt so invalid campaigns never burn a single token.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Pre-LLM Gate",
+            "target": "Post-LLM Cap Checks",
+            "scope": "Guardrails",
+            "action": "Enforce spend caps & Emergency Stop BEFORE calling any LLM API",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Pre-LLM Financial Spend-Cap Gate (0-Token Blocked Runs)",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. Pilot vs. Production Budget Isolation & Forecast Guard (15 pts)
+    if pilot_sep and ws_cap_locked:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Pilot/beta AI workloads isolated from production customer budgets with hard monetary ceilings."
+    elif pilot_sep or ws_cap_locked:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial pilot/production separation (Separated: {pilot_sep}, workspace cap: {ws_cap_locked})."
+        fixes.append("Separate pilot/test AI API keys and budgets from live production customer workspaces with strict alerting thresholds.")
+        csv_rows.append({
+            "rule_type": "Pilot Budget Isolation",
+            "target": "Dev / Pilot vs. Prod Keys",
+            "scope": "FinOps",
+            "action": "Isolate pilot/beta token ceilings from production SaaS workspaces",
+        })
+        raw_waste += 0.04
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "BLENDED PILOT & PROD BILLING: Shared uncapped API keys make scaling forecasts impossible and expose live users to dev quota exhaustion!"
+        fixes.append("Split pilot/experimentation API budgets from production workspaces and enforce hard monthly monetary alerts immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL FinOps Split",
+            "target": "Shared Uncapped API Key",
+            "scope": "FinOps",
+            "action": "Separate pilot & production token budgets with hard monetary ceilings",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "Pilot vs. Production Budget Isolation & Forecast Guard",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Outcome ROI-vs-Token Cost Telemetry & Margin Tracking (10 pts)
+    if roi_tracked and routing in ("deterministic_plus_tiered", "tiered_llm_routing"):
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Per-task AI token spend tracked directly against ad-spend savings (AI cost = {ai_cost_to_ad_pct:.2f}% of governed ad spend)."
+    elif roi_tracked or routing in ("deterministic_plus_tiered", "tiered_llm_routing"):
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial AI ROI visibility (ROI tracked: {roi_tracked}, routing: `{routing}`) — tie token cost per task to wasted ad spend blocked."
+        fixes.append("Track cost-per-completed-audit and display 'AI Spend vs. Wasted Ad Spend Blocked' inside client workspaces to prove renewal ROI.")
+        csv_rows.append({
+            "rule_type": "AI ROI Telemetry",
+            "target": "Token Cost vs. Ad Savings",
+            "scope": "Observability",
+            "action": "Log per-workflow token cost alongside blocked ad waste & gross margin",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = f"BLIND AI MARGIN: Zero cost-per-task ROI telemetry while AI spend equals {ai_cost_to_ad_pct:.2f}% of governed ad spend!"
+        fixes.append("Instrument Sentry AI agent spans & per-workflow cost telemetry so every dollar of LLM tokens is measured against real ad-spend savings.")
+        csv_rows.append({
+            "rule_type": "CRITICAL ROI Telemetry",
+            "target": "Unmeasured AI Spend",
+            "scope": "Observability",
+            "action": "Instrument AI span token tracking & cost-vs-ad-savings ROI reporting",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Outcome ROI-vs-Token Cost Telemetry & Margin Tracking",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 AI Marketing Tokenomics & Spend-Cap ROI guardrails locked — deterministic 0-token checks + tiered routing keep SaaS gross margins above 90%."
+        )
+        csv_rows.append({
+            "rule_type": "Tokenomics Fortress Check",
+            "target": "Hybrid 2-Layer Brain",
+            "scope": "AI Architecture",
+            "action": "Maintain >=65% 0-token share, <=3k prompt tokens, workspace caps & ROI telemetry",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "90%+ MARGIN TOKENOMICS LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "EFFICIENT HYBRID AI STACK"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR TOKEN LEAKAGE"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE TOKEN & CONTEXT DRIFT"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH LLM COST BLEED"
+    else:
+        grade, status_label = "F", "CRITICAL TOKEN & AGENT COST BLEED"
+
+    tokenomics_tier = (
+        "Lean Zero-Waste Tokenomics"
+        if score >= 88
+        else ("Token Drift (Watch)" if score >= 65 else "Runaway Token Burn")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_llm_savings = round(llm_spend_m * (waste_pct / 100.0), 2)
+    est_annual_llm_savings = round(est_monthly_llm_savings * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# AI Marketing Tokenomics & Spend-Cap ROI Audit — {clean_stack}",
+        "",
+        f"- **Tokenomics Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Efficiency Tier:** {tokenomics_tier}",
+        f"- **Architecture Signals:** `{routing}` · {det_share:.0f}% 0-Token Share · {prompt_toks:,} Avg Prompt Tokens · AI Cost {ai_cost_to_ad_pct:.2f}% of Ad Spend",
+        f"- **Reclaimable LLM API Spend:** {symbol}{est_monthly_llm_savings:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_llm_savings:,.0f}/yr)",
+        f"- **Safe 30.4x Governed Ad Daily Cap:** {symbol}{safe_daily_ad_cap:,.2f}/day",
+        "",
+        "## 6-Pillar AI Tokenomics & Margin Guardrail Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Tokenomics & FinOps Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "stack_name": clean_stack,
+        "currency": cur,
+        "symbol": symbol,
+        "tokenomics_score": score,
+        "tokenomics_grade": grade,
+        "status_label": status_label,
+        "tokenomics_tier": tokenomics_tier,
+        "summary": {
+            "model_routing_mode": routing,
+            "deterministic_precheck_share_pct": round(det_share, 1),
+            "avg_prompt_context_tokens": prompt_toks,
+            "monthly_llm_api_spend": round(llm_spend_m, 2),
+            "monthly_ad_spend_governed": round(ad_spend_m, 2),
+            "ai_cost_to_ad_spend_pct": ai_cost_to_ad_pct,
+            "waste_pct_of_llm_spend": waste_pct,
+            "estimated_monthly_llm_savings": est_monthly_llm_savings,
+            "estimated_annual_llm_savings": est_annual_llm_savings,
+            "safe_daily_ad_cap_30_4x": safe_daily_ad_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_ai_tokenomics_audit(
+    workspace_id: str,
+    model_routing_mode: str = "deterministic_plus_tiered",
+    deterministic_precheck_share_pct: float = 85.0,
+    avg_prompt_context_tokens: int = 1400,
+    agent_retry_loop_cap_enabled: bool = True,
+    per_workspace_monthly_token_cap_locked: bool = True,
+    pre_llm_spend_cap_gate_active: bool = True,
+    pilot_and_production_budgets_separated: bool = True,
+    roi_per_task_dashboard_tracked: bool = True,
+    monthly_llm_api_spend: float = 24.0,
+    stack_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """122nd OpenAPI Route Engine (1,100 CI Tests Milestone): secret-free AI Marketing Tokenomics & Spend-Cap ROI Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    ad_spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 3040.0), 2))
+    eff_stack = str(stack_name or f"{biz_name} - Hybrid AI Stack").strip()[:120]
+
+    report = evaluate_ai_marketing_tokenomics_audit(
+        model_routing_mode=model_routing_mode,
+        deterministic_precheck_share_pct=deterministic_precheck_share_pct,
+        avg_prompt_context_tokens=avg_prompt_context_tokens,
+        agent_retry_loop_cap_enabled=agent_retry_loop_cap_enabled,
+        per_workspace_monthly_token_cap_locked=per_workspace_monthly_token_cap_locked,
+        pre_llm_spend_cap_gate_active=pre_llm_spend_cap_gate_active,
+        pilot_and_production_budgets_separated=pilot_and_production_budgets_separated,
+        roi_per_task_dashboard_tracked=roi_per_task_dashboard_tracked,
+        monthly_llm_api_spend=monthly_llm_api_spend,
+        monthly_ad_spend_governed=ad_spend_m,
+        currency=cur,
+        stack_name=eff_stack,
     )
     report.update(
         {
