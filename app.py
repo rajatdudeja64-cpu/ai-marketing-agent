@@ -125,6 +125,7 @@ from database.db import (
     run_workspace_tracking_template_audit,
     run_workspace_consent_mode_audit,
     run_workspace_account_structure_audit,
+    run_workspace_click_fraud_audit,
     run_workspace_youtube_guard_audit,
     save_content_calendar_drafts,
     save_workspace_strategy_template,
@@ -235,11 +236,13 @@ from utils.exports import (
     build_consent_mode_audit_html,
     build_account_structure_audit_csv,
     build_account_structure_audit_html,
+    build_click_fraud_audit_csv,
+    build_click_fraud_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
 
-init_sentry_telemetry(release="stratamark-ai@5.93")
+init_sentry_telemetry(release="stratamark-ai@5.94")
 
 st.set_page_config(page_title="StrataMark AI — Marketing Control Center", layout="wide")
 
@@ -751,7 +754,7 @@ with st.sidebar:
                 except (json.JSONDecodeError, ValueError) as err:
                     st.error(f"Blueprint import error: {err}")
         with st.expander("Agency Portfolio Rollup & Pacing Report (v5.56)", expanded=False):
-            if st.checkbox("Prepare Agency & Client White-Label Reports (71 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
+            if st.checkbox("Prepare Agency & Client White-Label Reports (73 Downloads)", value=False, key=f"load_agency_dl_{active_workspace_id}"):
                 _port_rollup = build_agency_portfolio_rollup(db_path=_db_path)
                 _port_risk = _port_rollup.get("risk_breakdown") or {}
                 st.caption(
@@ -1433,6 +1436,25 @@ with st.sidebar:
                     file_name=f"{_bp_slug}-account-structure-paused.csv",
                     mime="text/csv",
                     key=f"dl_account_structure_csv_{active_workspace_id}",
+                    width="stretch",
+                )
+                _cfd_doc = run_workspace_click_fraud_audit(active_workspace_id, db_path=_db_path)
+                _cfd_html = build_click_fraud_audit_html(_cfd_doc, agency_name="StrataMark AI")
+                _cfd_csv = build_click_fraud_audit_csv(_cfd_doc)
+                st.download_button(
+                    "Download Click-Fraud & IP-Exclusion Shield Audit (HTML/PDF)",
+                    data=_cfd_html.encode("utf-8"),
+                    file_name=f"{_bp_slug}-click-fraud-audit.html",
+                    mime="text/html",
+                    key=f"dl_click_fraud_html_{active_workspace_id}",
+                    width="stretch",
+                )
+                st.download_button(
+                    "Download PAUSED Click-Fraud & IP Exclusions CSV",
+                    data=_cfd_csv.encode("utf-8"),
+                    file_name=f"{_bp_slug}-click-fraud-paused.csv",
+                    mime="text/csv",
+                    key=f"dl_click_fraud_csv_{active_workspace_id}",
                     width="stretch",
                 )
         with st.expander("Manage Client Plan Tier", expanded=False):

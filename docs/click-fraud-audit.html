@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Click-Fraud, Bot-Traffic &amp; IP-Exclusion Shield Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop losing 10% to 30% of high-CPC Google Ads budgets to competitor repeat-clicks, headless data-center bots, VPN proxies, and overseas click farms. Audit invalid-click rates, Account IP Exclusion Lists, ASN/bot filtering, Presence-only geo locks, click-velocity alerts, and monthly Google Invalid Activity refund credits free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/click-fraud-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/click-fraud-audit.html" />
+  <meta property="og:title" content="Google Ads Click-Fraud, Bot-Traffic &amp; IP-Exclusion Shield Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit competitor clicks, data-center bots, Account IP Exclusions, Presence-only geo targeting, and monthly Invalid Activity credit reconciliations free in 30 seconds — zero login." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/click-fraud-audit.html",
+        "description": "Free zero-login Google Ads Click-Fraud, Bot-Traffic, and IP-Exclusion Shield auditor scoring invalid/repeat-IP click share, Account IP Exclusion Lists, data-center/VPN bot filtering, Presence-only geo locks, zero-scroll bounce velocity alerts, and monthly Invalid Activity credit audits with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can I stop competitors and bots from clicking my Google Ads?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Combine four deterministic defenses: lock Location Options strictly to Presence (not Presence or Interest), add office and repeat non-converting IPs/CIDRs to Google Ads IP Exclusions (up to 500 entries), log gclid plus ASN/cloud data-center bots on landing pages, and enforce hard 30.4x daily spend caps with hourly spend-spike alerts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Google Ads automatically refund all invalid and bot clicks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google's automated Invalid Traffic filter removes many obvious bots, but sophisticated repeat-IP competitor clicks and out-of-market Presence-or-Interest clicks still slip through. Reconciling Google Ads Invalid Clicks and Billing Adjustments monthly—and locking IP and geo exclusions proactively—protects high-CPC budgets before spend is burned."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .cfd-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .cfd-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .cfd-field input, .cfd-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .cfd-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .cfd-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .cfd-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .cfd-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .cfd-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .cfd-banner.cfd-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .cfd-banner.cfd-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .cfd-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .cfd-table th, .cfd-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .cfd-table th { color:#94a3b8; background:#091120; }
+    .cfd-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .cfd-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .cfd-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="click-fraud-audit.html" class="active">Click-Fraud Shield</a>
+        <a href="account-structure-audit.html">Hagakure Structure</a>
+        <a href="consent-mode-audit.html">Consent Mode v2</a>
+        <a href="utm-tracking-audit.html">Tracking &amp; GCLID</a>
+        <a href="display-placement-audit.html">Display Shield</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">61st Free SEO Page · 1,220 CI Tests · 134 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Click-Fraud, Bot-Traffic &amp; IP-Exclusion Shield Auditor</h1>
+      <p class="hero-sub">
+        Stop losing <strong>10%–30% of high-CPC Search budgets</strong> to competitor repeat-clicks, headless data-center bots, and overseas click farms. Audit
+        <strong>Invalid-Click Rates</strong>, <strong>Account IP Exclusion Lists</strong>, <strong>ASN/VPN Filtering</strong>, <strong>Presence-Only Geo Locks</strong>, and <strong>Click-Velocity Alerts</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Click-fraud shield presets">
+        <button type="button" class="cfd-preset-btn active" data-cfd-preset="unprotected_locksmith_us">Preset: Unprotected High-CPC Click Drain (USD)</button>
+        <button type="button" class="cfd-preset-btn" data-cfd-preset="uk_basic_blocklist_watch">Preset: UK Basic IP Blocklist Watch (GBP)</button>
+        <button type="button" class="cfd-preset-btn" data-cfd-preset="locked_shield_in">Preset: Hardened IP &amp; Bot-Click Shield (A+ · INR)</button>
+      </div>
+
+      <div class="cfd-grid">
+        <div class="cfd-field">
+          <label for="cfdAcct">Account / Business Name</label>
+          <input id="cfdAcct" type="text" value="Metro Locksmiths — High-CPC Unprotected Search" maxlength="120" />
+        </div>
+        <div class="cfd-field">
+          <label for="cfdAgency">Agency / Prepared By</label>
+          <input id="cfdAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="cfd-field">
+          <label for="cfdCurrency">Currency</label>
+          <select id="cfdCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="cfd-field">
+          <label for="cfdSpend">Monthly Google Ads Spend</label>
+          <input id="cfdSpend" type="number" min="100" step="100" value="4560" />
+        </div>
+        <div class="cfd-field">
+          <label for="cfdMode">Click-Shield Protection Mode</label>
+          <select id="cfdMode">
+            <option value="unprotected_open_clicks">Unprotected Open Clicks (No IP Blocks)</option>
+            <option value="reactive_manual_review">Reactive Manual Review Only</option>
+            <option value="basic_ip_blocklist">Basic Account IP Blocklist</option>
+            <option value="locked_ip_and_geo_shield">Locked IP + ASN Bot + Presence Geo Shield</option>
+          </select>
+        </div>
+        <div class="cfd-field">
+          <label for="cfdInvalidPct">Invalid / Repeat-Bot Click Share (%)</label>
+          <input id="cfdInvalidPct" type="number" min="0" max="100" step="1" value="24" />
+        </div>
+      </div>
+
+      <div class="cfd-checks">
+        <label><input id="cfdIpBlock" type="checkbox" /> Account IP Exclusions Blocking Office &amp; Competitors</label>
+        <label><input id="cfdVpnFilter" type="checkbox" /> Data-Center ASN / Headless Bot &amp; VPN Filtering Active</label>
+        <label><input id="cfdGeoPres" type="checkbox" /> Location Targeting Locked Strictly to Presence Only</label>
+        <label><input id="cfdBounceAlerts" type="checkbox" /> Zero-Scroll Bounce &amp; Click-Spike Velocity Alerts Active</label>
+        <label><input id="cfdRefundAudit" type="checkbox" /> Monthly Invalid-Traffic Credit Reconciliation Active</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="cfdRunBtn">Run 6-Pillar Click-Fraud Shield Audit</button>
+        <button type="button" class="btn-outline" id="cfdCsvBtn">Download PAUSED IP &amp; Fraud Fixes CSV</button>
+        <button type="button" class="btn-outline" id="cfdPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="cfdCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="cfdApiVerifyBtn">Verify via Live 134-Route REST API</button>
+      </div>
+      <div id="cfdStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="cfdResultsCard">
+      <div id="cfdBanner" class="cfd-banner">
+        <div>
+          <strong id="cfdGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL CLICK-FRAUD &amp; BOT-FARM DRAIN</strong>
+          <div id="cfdSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Click-Shield Guardrails Locked</div>
+        </div>
+        <div id="cfdTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Shield Tier: Unprotected Competitor &amp; Bot Drain</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Invalid / Bot Clicks</span><strong id="cfdKpiInvalid" class="roi-cyan">24.0% invalid</strong></div>
+        <div class="roi-stat"><span>Estimated Fraud Waste</span><strong id="cfdKpiWaste" class="roi-green">$2,645/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Fraud Drain</span><strong id="cfdKpiAnnual" class="roi-cyan">$31,738/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Protected Cap</span><strong id="cfdKpiCap" class="roi-green">$150.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Click-Fraud &amp; IP-Exclusion Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="cfd-table">
+          <thead><tr><th>Click-Integrity Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="cfdPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Click-Fraud &amp; IP Fixes</h2>
+      <ul id="cfdFixesList" class="cfd-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="cfdMdBox" class="cfd-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>61 Free SEO Pages · 1,220 Automated CI Tests · 134 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs deterministic click-fraud &amp; IP-exclusion defenses with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 61 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="account-structure-audit.html" class="btn-outline">Audit Hagakure Structure</a>
+        <a href="display-placement-audit.html" class="btn-outline">Audit Display Placements</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 134 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CFD_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const CFD_PRESETS = {
+      unprotected_locksmith_us: {
+        account_name: "Metro Locksmiths — High-CPC Unprotected Search",
+        currency: "USD",
+        monthly_google_ads_spend: 4560,
+        click_shield_mode: "unprotected_open_clicks",
+        invalid_and_bot_click_share_pct: 24,
+        ip_exclusions_and_competitor_ips_blocked: false,
+        datacenter_vpn_and_bot_farms_filtered: false,
+        geo_presence_only_blocking_foreign_farms: false,
+        zero_scroll_bounce_velocity_alerts_active: false,
+        monthly_invalid_click_refund_audit_active: false
+      },
+      uk_basic_blocklist_watch: {
+        account_name: "Manchester Plumbing — Basic IP List",
+        currency: "GBP",
+        monthly_google_ads_spend: 3040,
+        click_shield_mode: "basic_ip_blocklist",
+        invalid_and_bot_click_share_pct: 10,
+        ip_exclusions_and_competitor_ips_blocked: true,
+        datacenter_vpn_and_bot_farms_filtered: true,
+        geo_presence_only_blocking_foreign_farms: true,
+        zero_scroll_bounce_velocity_alerts_active: false,
+        monthly_invalid_click_refund_audit_active: true
+      },
+      locked_shield_in: {
+        account_name: "StrataMark Hardened Click Shield",
+        currency: "INR",
+        monthly_google_ads_spend: 304000,
+        click_shield_mode: "locked_ip_and_geo_shield",
+        invalid_and_bot_click_share_pct: 2,
+        ip_exclusions_and_competitor_ips_blocked: true,
+        datacenter_vpn_and_bot_farms_filtered: true,
+        geo_presence_only_blocking_foreign_farms: true,
+        zero_scroll_bounce_velocity_alerts_active: true,
+        monthly_invalid_click_refund_audit_active: true
+      }
+    };
+
+    function cfdEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function cfdSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateClickFraudAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!CFD_SYMS[cur]) cur = "USD";
+      const sym = CFD_SYMS[cur];
+
+      const allowedModes = ["locked_ip_and_geo_shield", "basic_ip_blocklist", "reactive_manual_review", "unprotected_open_clicks"];
+      let shieldMode = String(cfg.click_shield_mode || "unprotected_open_clicks").trim().toLowerCase();
+      if (allowedModes.indexOf(shieldMode) === -1) shieldMode = "unprotected_open_clicks";
+
+      const invalidPct = Math.max(0, Math.min(100, Number(cfg.invalid_and_bot_click_share_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_google_ads_spend || 4560));
+
+      const ipBlocked = Boolean(cfg.ip_exclusions_and_competitor_ips_blocked);
+      const vpnFiltered = Boolean(cfg.datacenter_vpn_and_bot_farms_filtered);
+      const geoPresence = Boolean(cfg.geo_presence_only_blocking_foreign_farms);
+      const bounceAlerts = Boolean(cfg.zero_scroll_bounce_velocity_alerts_active);
+      const refundAudit = Boolean(cfg.monthly_invalid_click_refund_audit_active);
+      const acctName = String(cfg.account_name || "Metro Locksmiths — High-CPC Unprotected Search").trim().slice(0, 120) || "Metro Locksmiths — High-CPC Unprotected Search";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Invalid-Click & Repeat-IP Anomaly Shield (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (invalidPct <= 4 && shieldMode === "locked_ip_and_geo_shield") {
+        p1Detail = "Clean click integrity: only " + invalidPct.toFixed(1) + "% invalid/bot traffic under locked IP & geo click-shield monitoring.";
+      } else if (invalidPct <= 12 || shieldMode === "locked_ip_and_geo_shield" || shieldMode === "basic_ip_blocklist") {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Elevated repeat/invalid click pressure (" + invalidPct.toFixed(1) + "%, mode: `" + shieldMode + "`) — pull invalid share down below 4%.";
+        fixes.push("Tighten IP exclusion rules and click-velocity caps to cut invalid/repeat click share from " + invalidPct.toFixed(1) + "% below 4%.");
+        csvRows.push({ rule_type: "Click-Integrity Lock", target: invalidPct.toFixed(1) + "% Invalid/Bot Share", scope: "Campaign Settings", action: "Upgrade `" + shieldMode + "` -> locked_ip_and_geo_shield & pull invalid clicks <=4%" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "SEVERE CLICK-FRAUD DRAIN: " + invalidPct.toFixed(1) + "% invalid/bot/competitor clicks under `" + shieldMode + "` are silently burning daily budgets!";
+        fixes.push("Activate immediate IP-exclusion & click-velocity defenses (" + invalidPct.toFixed(1) + "% invalid click rate detected!) before raising CPC caps.");
+        csvRows.push({ rule_type: "CRITICAL Fraud Shield", target: "Unprotected High-CPC Clicks", scope: "Campaign Settings", action: "Deploy IP blocklists, geo Presence-only & velocity caps (now " + invalidPct.toFixed(1) + "% invalid)" });
+        rawWaste += 0.16;
+      }
+      pillars.push({ pillar: "Invalid-Click & Repeat-IP Anomaly Shield (<=4% Bot Share)", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Account IP Exclusion List (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (ipBlocked && (shieldMode === "locked_ip_and_geo_shield" || shieldMode === "basic_ip_blocklist")) {
+        p2Detail = "Google Ads IP Exclusions actively block internal office IPs, repeat-click scraper subnets, and known competitor CIDRs.";
+      } else if (ipBlocked || shieldMode === "basic_ip_blocklist") {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Partial IP exclusion hygiene (Competitor/office IPs blocked: " + ipBlocked + ", mode: `" + shieldMode + "`).";
+        fixes.push("Maintain an updated Account-Level IP Exclusion List (up to 500 IPs/CIDRs) blocking internal teams, agencies, and repeat non-converting IPs.");
+        csvRows.push({ rule_type: "IP Exclusion List", target: "Office & Repeat-Click IPs", scope: "Account Settings", action: "Add office, vendor & repeat non-converting IP/CIDR ranges to IP Exclusions" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "ZERO IP EXCLUSIONS: Internal staff, local competitors, and automated scrapers can click your top-of-page ads repeatedly every morning!";
+        fixes.push("Populate Google Ads IP Exclusions immediately with internal/agency IPs and repeat high-frequency non-converting visitor IPs.");
+        csvRows.push({ rule_type: "CRITICAL IP Blocklist", target: "Empty IP Exclusions", scope: "Account Settings", action: "Configure Google Ads IP Exclusions for office & competitor repeat-click subnets" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Account IP Exclusion List & Competitor/Office Blocking", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Data-Center, VPN & Bot-Farm Filtering (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (vpnFiltered && bounceAlerts) {
+        p3Detail = "Server/CDN logs flag cloud data-center ASNs, headless bots, and residential-proxy click bursts for rapid IP exclusion.";
+      } else if (vpnFiltered || bounceAlerts) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Partial bot/VPN filtering (Data-center/VPN filtered: " + vpnFiltered + ", bounce velocity alerts: " + bounceAlerts + ").";
+        fixes.push("Pair server/Cloudflare ASN logging with Google Ads IP exclusions to block AWS/DigitalOcean/Hetzner headless click bots cleanly.");
+        csvRows.push({ rule_type: "Bot & ASN Filtering", target: "Data-Center / VPN Clicks", scope: "CDN / WAF & Ads", action: "Log gclid + ASN on landing pages & exclude repeat data-center/headless-bot subnets" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "UNFILTERED BOT & VPN TRAFFIC: Headless browsers and data-center proxies inflate CTR while generating 0 real leads or calls!";
+        fixes.push("Enable landing-page ASN/bot logging (Cloudflare/GA4) and block repeat headless/data-center click sources from ad delivery immediately.");
+        csvRows.push({ rule_type: "CRITICAL Bot Filter", target: "Unfiltered Headless/VPN Bots", scope: "CDN / WAF & Ads", action: "Deploy bot/ASN click telemetry & exclude repeat data-center IP ranges" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Data-Center, VPN & Known Bot-Farm Filtering", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Out-of-Market Geo-Presence Lock (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (geoPresence && invalidPct <= 6) {
+        p4Detail = "Location targeting locked strictly to `Presence` (not `Presence or Interest`) — foreign click farms cannot trigger local ads.";
+      } else if (geoPresence || invalidPct <= 15) {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial geo-fraud containment (Presence-only locked: " + geoPresence + ", invalid click share: " + invalidPct.toFixed(1) + "%).";
+        fixes.push("Switch every Search & PMax campaign from `Presence or Interest` to strict `Presence` and exclude high-bot out-of-market countries.");
+        csvRows.push({ rule_type: "Geo-Presence Lock", target: "Presence or Interest Leak", scope: "Location Settings", action: "Switch location targeting to Presence-only & exclude out-of-market countries" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "FOREIGN CLICK-FARM EXPOSURE: Default `Presence or Interest` lets overseas click farms exhaust local service budgets!";
+        fixes.push("Lock Location Options to `Presence: People in or regularly in your targeted locations` across every campaign immediately.");
+        csvRows.push({ rule_type: "CRITICAL Geo Lock", target: "Overseas Click-Farm Bleed", scope: "Location Settings", action: "Enforce Presence-only targeting & block out-of-market click-farm geographies" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Out-of-Market Geo-Presence Lock (Presence Only)", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Zero-Scroll Bounce Velocity Guard (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (bounceAlerts && shieldMode === "locked_ip_and_geo_shield") {
+        p5Detail = "Automated anomaly alerts detect 0-second bounce bursts, abnormal CTR spikes, and rapid budget burn before noon.";
+      } else if (bounceAlerts || shieldMode === "basic_ip_blocklist") {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial velocity alerting (Zero-scroll/bounce alerts ON: " + bounceAlerts + ", mode: `" + shieldMode + "`).";
+        fixes.push("Configure automated hourly spend-spike & sub-2-second bounce alerts so sudden competitor click attacks trigger an immediate review.");
+        csvRows.push({ rule_type: "Velocity Alerting", target: "0-Sec Bounce / CTR Spikes", scope: "Monitoring", action: "Enable hourly spend-velocity & abnormal CTR/bounce anomaly alerts" });
+        rawWaste += 0.03;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "BLIND TO CLICK ATTACKS: Without click-velocity or 0-second bounce alerts, a competitor attack drains 100% of daily cap unnoticed!";
+        fixes.push("Turn ON spend-spike velocity alerts + StrataMark 1-click Emergency Stop to contain rapid click attacks immediately.");
+        csvRows.push({ rule_type: "CRITICAL Velocity Guard", target: "Unmonitored Click Spikes", scope: "Monitoring", action: "Activate hourly click-spike alerts & cap auto-freeze containment immediately" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "High-Bounce Zero-Scroll Click-Spike Velocity Guard", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Monthly Invalid-Traffic Credit Audit (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (refundAudit && ipBlocked) {
+        p6Detail = "Monthly Google Ads Invalid Activity credit reconciliation active alongside hard 30.4x cap (" + sym + safeDailyCap.toFixed(2) + "/day).";
+      } else if (refundAudit || ipBlocked) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial invalid-traffic refund auditing (Monthly credit audit ON: " + refundAudit + ", IP exclusions: " + ipBlocked + ").";
+        fixes.push("Reconcile Google Ads `Invalid Clicks` & Billing `Invalid Activity` credits monthly and submit Click Quality review packets for spikes.");
+        csvRows.push({ rule_type: "Invalid Credit Audit", target: "Google Billing Adjustments", scope: "Billing QA", action: "Audit monthly Invalid Clicks column & file Google Click Quality refund reviews" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "UNCLAIMED FRAUD REFUNDS: Never auditing Google Ads Invalid Clicks or submitting click-quality evidence leaves recoverable refunds behind!";
+        fixes.push("Add a monthly Invalid Clicks + Billing Credit audit and cap daily exposure strictly at " + sym + safeDailyCap.toFixed(2) + "/day (30.4x rule).");
+        csvRows.push({ rule_type: "CRITICAL Refund Audit", target: "Unreconciled Invalid Spend", scope: "Billing QA", action: "Audit Invalid Clicks monthly & enforce 30.4x daily cap blast-radius limit" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Monthly Invalid-Traffic Credit Audit & 30.4x Cap Containment", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Click-Fraud, Bot-Traffic & IP-Exclusion guardrails locked — continue reviewing Invalid Clicks and IP logs weekly.");
+        csvRows.push({ rule_type: "Click-Shield Hygiene Check", target: "Locked IP & Geo Shield", scope: "Account", action: "Maintain <=4% invalid clicks, updated IP exclusions, Presence-only geo & velocity alerts" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL CLICK-FRAUD & BOT-FARM DRAIN";
+      if (score >= 95) { grade = "A+"; statusLabel = "100% CLICK-FRAUD & BOT-TRAFFIC SHIELD LOCKED"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "PROTECTED IP & GEO CLICK SHIELD"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR BOT / REPEAT-CLICK DRIFT"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE CLICK-FRAUD EXPOSURE"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH COMPETITOR & BOT-CLICK BLEED"; }
+
+      const tier = score >= 88 ? "Hardened IP & Bot-Click Shield" : (score >= 65 ? "Basic IP Blocklist / Partial Exposure (Watch)" : "Unprotected Competitor & Bot Drain");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        account_name: acctName,
+        currency: cur,
+        symbol: sym,
+        click_fraud_score: score,
+        click_fraud_grade: grade,
+        status_label: statusLabel,
+        click_fraud_tier: tier,
+        summary: {
+          click_shield_mode: shieldMode,
+          invalid_and_bot_click_share_pct: Math.round(invalidPct * 10) / 10,
+          monthly_google_ads_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_fraud_waste: monthlyWaste,
+          estimated_annual_fraud_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildClickFraudCsv(report) {
+      const lines = ["Account,Rule Type,Fraud Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          cfdSafeCsvCell(report.account_name),
+          cfdSafeCsvCell(r.rule_type),
+          cfdSafeCsvCell(r.target),
+          cfdSafeCsvCell(r.scope),
+          cfdSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildClickFraudMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Audit — " + report.account_name,
+        "",
+        "- **Click-Integrity Score:** " + report.click_fraud_score + "/100 (Grade **" + report.click_fraud_grade + "** — " + report.status_label + ")",
+        "- **Shield Tier:** " + report.click_fraud_tier,
+        "- **Fraud Signals:** `" + s.click_shield_mode + "` · " + s.invalid_and_bot_click_share_pct.toFixed(1) + "% Invalid/Bot Click Share",
+        "- **Estimated Click-Fraud Waste:** " + report.symbol + s.estimated_monthly_fraud_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_fraud_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Protected Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Click-Fraud & IP-Exclusion Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Click-Fraud & IP Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildClickFraudPrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = cfdEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + cfdEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + cfdEscHtml(p.status) + "</strong></td><td>" + cfdEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + cfdEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Click-Fraud Shield Audit — " + cfdEscHtml(report.account_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Click-Fraud &amp; IP-Exclusion Shield Audit</h1><p><strong>Account:</strong> " + cfdEscHtml(report.account_name) + " · <strong>Grade:</strong> " + cfdEscHtml(report.click_fraud_grade) + " (" + report.click_fraud_score + "/100) · <strong>Tier:</strong> " + cfdEscHtml(report.click_fraud_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Invalid / Bot Clicks</div><strong>" + s.invalid_and_bot_click_share_pct.toFixed(1) + "%</strong></div><div class='kpi'><div>Fraud Waste</div><strong>" + cfdEscHtml(report.symbol) + Math.round(s.estimated_monthly_fraud_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Drain</div><strong>" + cfdEscHtml(report.symbol) + Math.round(s.estimated_annual_fraud_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + cfdEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Click-Fraud Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Click-Fraud Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        account_name: document.getElementById("cfdAcct").value,
+        agency_name: document.getElementById("cfdAgency").value || "StrataMark AI",
+        currency: document.getElementById("cfdCurrency").value,
+        monthly_google_ads_spend: Number(document.getElementById("cfdSpend").value || 4560),
+        click_shield_mode: document.getElementById("cfdMode").value,
+        invalid_and_bot_click_share_pct: Number(document.getElementById("cfdInvalidPct").value || 0),
+        ip_exclusions_and_competitor_ips_blocked: document.getElementById("cfdIpBlock").checked,
+        datacenter_vpn_and_bot_farms_filtered: document.getElementById("cfdVpnFilter").checked,
+        geo_presence_only_blocking_foreign_farms: document.getElementById("cfdGeoPres").checked,
+        zero_scroll_bounce_velocity_alerts_active: document.getElementById("cfdBounceAlerts").checked,
+        monthly_invalid_click_refund_audit_active: document.getElementById("cfdRefundAudit").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateClickFraudAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("cfdBanner");
+        banner.className = "cfd-banner" + (latestReport.click_fraud_score >= 88 ? "" : (latestReport.click_fraud_score >= 65 ? " cfd-warn" : " cfd-crit"));
+        document.getElementById("cfdGradeText").textContent = "Grade: " + latestReport.click_fraud_grade + " (" + latestReport.click_fraud_score + "/100) — " + latestReport.status_label;
+        document.getElementById("cfdSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Click-Shield Guardrails Locked";
+        const tierEl = document.getElementById("cfdTierPill");
+        tierEl.textContent = "Shield Tier: " + latestReport.click_fraud_tier;
+        tierEl.style.color = latestReport.click_fraud_score >= 88 ? "#6ee7b7" : (latestReport.click_fraud_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("cfdKpiInvalid").textContent = s.invalid_and_bot_click_share_pct.toFixed(1) + "% invalid";
+        document.getElementById("cfdKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_fraud_waste).toLocaleString() + "/mo";
+        document.getElementById("cfdKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_fraud_waste).toLocaleString() + "/yr";
+        document.getElementById("cfdKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("cfdPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + cfdEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + cfdEscHtml(p.status) + "</td><td>" + cfdEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("cfdFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + cfdEscHtml(fx) + "</li>").join("");
+        document.getElementById("cfdMdBox").value = buildClickFraudMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = CFD_PRESETS[key];
+        if (!p) return;
+        document.getElementById("cfdAcct").value = p.account_name;
+        document.getElementById("cfdCurrency").value = p.currency;
+        document.getElementById("cfdSpend").value = p.monthly_google_ads_spend;
+        document.getElementById("cfdMode").value = p.click_shield_mode;
+        document.getElementById("cfdInvalidPct").value = p.invalid_and_bot_click_share_pct;
+        document.getElementById("cfdIpBlock").checked = p.ip_exclusions_and_competitor_ips_blocked;
+        document.getElementById("cfdVpnFilter").checked = p.datacenter_vpn_and_bot_farms_filtered;
+        document.getElementById("cfdGeoPres").checked = p.geo_presence_only_blocking_foreign_farms;
+        document.getElementById("cfdBounceAlerts").checked = p.zero_scroll_bounce_velocity_alerts_active;
+        document.getElementById("cfdRefundAudit").checked = p.monthly_invalid_click_refund_audit_active;
+        document.querySelectorAll("[data-cfd-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-cfd-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-cfd-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-cfd-preset")));
+      });
+      document.getElementById("cfdRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("cfdCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildClickFraudCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "click-fraud-ip-exclusions-paused.csv";
+        a.click();
+      });
+      document.getElementById("cfdPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildClickFraudPrintHtml(latestReport, document.getElementById("cfdAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("cfdCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("cfdMdBox").value);
+          document.getElementById("cfdStatusMsg").textContent = "Copied Markdown Click-Fraud Shield Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("cfdStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("cfdApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("cfdStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/click-fraud-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/click-fraud-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.click_fraud_audit) {
+            msg.textContent = "Live 134-Route API v" + data.version + " verified: Grade " + data.click_fraud_audit.click_fraud_grade + " (" + data.click_fraud_audit.click_fraud_score + "/100) · Tier: " + data.click_fraud_audit.click_fraud_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("unprotected_locksmith_us");
+    }
+  </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.93"
+API_VERSION = "5.94"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -349,6 +349,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "131st OpenAPI Route: Public zero-login Google Ads Account-Structure Consolidation & Budget-Fragmentation (Hagakure) Shield Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Account-structure consolidation audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/click-fraud-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "133rd OpenAPI Route: Public zero-login Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Click-fraud & IP-exclusion audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -1079,6 +1086,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "132nd OpenAPI Route (TRIPLE HISTORIC MILESTONE: 1,200 CI Tests + 60 SEO Pages): Run a secret-free Google Ads Account-Structure Consolidation & Hagakure Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace account-structure consolidation audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/click-fraud-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "134th OpenAPI Route (1,220 CI Tests): Run a secret-free Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace click-fraud audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

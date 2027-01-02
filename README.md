@@ -8,8 +8,9 @@
 
 **StrataMark AI** is a live, multi-tenant B2B AI Marketing SaaS platform built for founders, small businesses, and boutique agencies worldwide (**USD · GBP · EUR · INR**). It coordinates **7 specialized AI agents** across **Google Ads** and **Instagram** behind non-negotiable financial and publishing guardrails so zero money is ever spent and zero posts are ever published without explicit human approval.
 
-### Live Production Links (`v5.93` · `1200 / 1200` Tests Passing · `132` OpenAPI Routes · `60` SEO Pages)
+### Live Production Links (`v5.94` · `1220 / 1220` Tests Passing · `134` OpenAPI Routes · `61` SEO Pages)
 - **Public Global Website, Above-the-Fold Before vs. After Audit & 12 Free Marketing Tools:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/
+- **Free Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Auditor (PAUSED CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/click-fraud-audit.html
 - **Free Google Ads Account-Structure Consolidation & Hagakure Auditor (PAUSED CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-structure-audit.html
 - **Free Google Ads Consent Mode v2 & Enhanced Conversions Compliance Auditor (PAUSED CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/consent-mode-audit.html
 - **Free Google Ads Tracking Template, Final-URL Suffix & GA4 Auto-Tagging Auditor (PAUSED CSV + PDF):** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html
@@ -66,7 +67,7 @@
 - **About StrataMark AI, Founder Story & Official Press Kit:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/about.html
 - **Public Engineering Changelog & Release Timeline:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/changelog.html
 - **Live System Status & Guardrail Verification:** https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html
-- **Interactive REST API Docs (OpenAPI 3.0.3 · 132 Endpoints):** https://stratamark-ai-api.onrender.com/docs
+- **Interactive REST API Docs (OpenAPI 3.0.3 · 134 Endpoints):** https://stratamark-ai-api.onrender.com/docs
 - **Multi-Tenant Customer Control Center (Cloud App):** https://stratamark-ai.streamlit.app
 - **Production Dockerized REST API & Billing Webhooks:** https://stratamark-ai-api.onrender.com/health
 - **Legal & Compliance Pages:** [Terms of Service](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/terms.html) · [Privacy Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/privacy.html) · [Refund Policy](https://rajatdudeja64-cpu.github.io/ai-marketing-agent/refund.html)

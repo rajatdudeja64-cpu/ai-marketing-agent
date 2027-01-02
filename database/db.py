@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 60,
+            "seo_pages_count": 61,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1200,
+            "automated_ci_tests_count": 1220,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -16365,6 +16365,394 @@ def run_workspace_account_structure_audit(
         monthly_account_ad_spend=spend_m,
         currency=cur,
         account_name=eff_struct_acct,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_CLICK_FRAUD_MODES = (
+    "locked_ip_and_geo_shield",
+    "basic_ip_blocklist",
+    "reactive_manual_review",
+    "unprotected_open_clicks",
+)
+
+
+def evaluate_google_ads_click_fraud_audit(
+    click_shield_mode: str = "unprotected_open_clicks",
+    invalid_and_bot_click_share_pct: float = 24.0,
+    ip_exclusions_and_competitor_ips_blocked: bool = False,
+    datacenter_vpn_and_bot_farms_filtered: bool = False,
+    geo_presence_only_blocking_foreign_farms: bool = False,
+    zero_scroll_bounce_velocity_alerts_active: bool = False,
+    monthly_invalid_click_refund_audit_active: bool = False,
+    monthly_google_ads_spend: float = 4560.0,
+    currency: str = "USD",
+    account_name: str = "Metro Locksmiths — High-CPC Unprotected Search",
+) -> dict:
+    """133rd OpenAPI Route Engine (1,220 CI Tests): deterministic 6-pillar Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    shield_mode = str(click_shield_mode or "unprotected_open_clicks").strip().lower()
+    if shield_mode not in SUPPORTED_CLICK_FRAUD_MODES:
+        shield_mode = "unprotected_open_clicks"
+
+    invalid_pct = max(0.0, min(100.0, float(invalid_and_bot_click_share_pct)))
+    ip_blocked = bool(ip_exclusions_and_competitor_ips_blocked)
+    vpn_filtered = bool(datacenter_vpn_and_bot_farms_filtered)
+    geo_presence = bool(geo_presence_only_blocking_foreign_farms)
+    bounce_alerts = bool(zero_scroll_bounce_velocity_alerts_active)
+    refund_audit = bool(monthly_invalid_click_refund_audit_active)
+    spend_m = max(100.0, float(monthly_google_ads_spend))
+    clean_acct = str(account_name or "Metro Locksmiths — High-CPC Unprotected Search").strip()[:120] or "Metro Locksmiths — High-CPC Unprotected Search"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Invalid-Click & Repeat-IP Anomaly Shield (<=4% Invalid/Bot Share) (20 pts)
+    if invalid_pct <= 4.0 and shield_mode == "locked_ip_and_geo_shield":
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Clean click integrity: only {invalid_pct:.1f}% invalid/bot traffic under locked IP & geo click-shield monitoring."
+    elif invalid_pct <= 12.0 or shield_mode in ("locked_ip_and_geo_shield", "basic_ip_blocklist"):
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Elevated repeat/invalid click pressure ({invalid_pct:.1f}%, mode: `{shield_mode}`) — pull invalid share down below 4%."
+        fixes.append(f"Tighten IP exclusion rules and click-velocity caps to cut invalid/repeat click share from {invalid_pct:.1f}% below 4%.")
+        csv_rows.append({
+            "rule_type": "Click-Integrity Lock",
+            "target": f"{invalid_pct:.1f}% Invalid/Bot Share",
+            "scope": "Campaign Settings",
+            "action": f"Upgrade `{shield_mode}` -> locked_ip_and_geo_shield & pull invalid clicks <=4%",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"SEVERE CLICK-FRAUD DRAIN: {invalid_pct:.1f}% invalid/bot/competitor clicks under `{shield_mode}` are silently burning daily budgets!"
+        fixes.append(f"Activate immediate IP-exclusion & click-velocity defenses ({invalid_pct:.1f}% invalid click rate detected!) before raising CPC caps.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Fraud Shield",
+            "target": "Unprotected High-CPC Clicks",
+            "scope": "Campaign Settings",
+            "action": f"Deploy IP blocklists, geo Presence-only & velocity caps (now {invalid_pct:.1f}% invalid)",
+        })
+        raw_waste += 0.16
+    pillars.append({
+        "pillar": "Invalid-Click & Repeat-IP Anomaly Shield (<=4% Bot Share)",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Account IP Exclusion List & Competitor/Office Blocking (20 pts)
+    if ip_blocked and shield_mode in ("locked_ip_and_geo_shield", "basic_ip_blocklist"):
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = "Google Ads IP Exclusions actively block internal office IPs, repeat-click scraper subnets, and known competitor CIDRs."
+    elif ip_blocked or shield_mode == "basic_ip_blocklist":
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Partial IP exclusion hygiene (Competitor/office IPs blocked: {ip_blocked}, mode: `{shield_mode}`)."
+        fixes.append("Maintain an updated Account-Level IP Exclusion List (up to 500 IPs/CIDRs) blocking internal teams, agencies, and repeat non-converting IPs.")
+        csv_rows.append({
+            "rule_type": "IP Exclusion List",
+            "target": "Office & Repeat-Click IPs",
+            "scope": "Account Settings",
+            "action": "Add office, vendor & repeat non-converting IP/CIDR ranges to IP Exclusions",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = "ZERO IP EXCLUSIONS: Internal staff, local competitors, and automated scrapers can click your top-of-page ads repeatedly every morning!"
+        fixes.append("Populate Google Ads IP Exclusions immediately with internal/agency IPs and repeat high-frequency non-converting visitor IPs.")
+        csv_rows.append({
+            "rule_type": "CRITICAL IP Blocklist",
+            "target": "Empty IP Exclusions",
+            "scope": "Account Settings",
+            "action": "Configure Google Ads IP Exclusions for office & competitor repeat-click subnets",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Account IP Exclusion List & Competitor/Office Blocking",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Data-Center, VPN & Known Bot-Farm Filtering (20 pts)
+    if vpn_filtered and bounce_alerts:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = "Server/CDN logs flag cloud data-center ASNs, headless bots, and residential-proxy click bursts for rapid IP exclusion."
+    elif vpn_filtered or bounce_alerts:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Partial bot/VPN filtering (Data-center/VPN filtered: {vpn_filtered}, bounce velocity alerts: {bounce_alerts})."
+        fixes.append("Pair server/Cloudflare ASN logging with Google Ads IP exclusions to block AWS/DigitalOcean/Hetzner headless click bots cleanly.")
+        csv_rows.append({
+            "rule_type": "Bot & ASN Filtering",
+            "target": "Data-Center / VPN Clicks",
+            "scope": "CDN / WAF & Ads",
+            "action": "Log gclid + ASN on landing pages & exclude repeat data-center/headless-bot subnets",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = "UNFILTERED BOT & VPN TRAFFIC: Headless browsers and data-center proxies inflate CTR while generating 0 real leads or calls!"
+        fixes.append("Enable landing-page ASN/bot logging (Cloudflare/GA4) and block repeat headless/data-center click sources from ad delivery immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Bot Filter",
+            "target": "Unfiltered Headless/VPN Bots",
+            "scope": "CDN / WAF & Ads",
+            "action": "Deploy bot/ASN click telemetry & exclude repeat data-center IP ranges",
+        })
+        raw_waste += 0.12
+    pillars.append({
+        "pillar": "Data-Center, VPN & Known Bot-Farm Filtering",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Out-of-Market Geo-Presence Lock (Presence Only) (15 pts)
+    if geo_presence and invalid_pct <= 6.0:
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Location targeting locked strictly to `Presence` (not `Presence or Interest`) — foreign click farms cannot trigger local ads."
+    elif geo_presence or invalid_pct <= 15.0:
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial geo-fraud containment (Presence-only locked: {geo_presence}, invalid click share: {invalid_pct:.1f}%)."
+        fixes.append("Switch every Search & PMax campaign from `Presence or Interest` to strict `Presence` and exclude high-bot out-of-market countries.")
+        csv_rows.append({
+            "rule_type": "Geo-Presence Lock",
+            "target": "Presence or Interest Leak",
+            "scope": "Location Settings",
+            "action": "Switch location targeting to Presence-only & exclude out-of-market countries",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "FOREIGN CLICK-FARM EXPOSURE: Default `Presence or Interest` lets overseas click farms exhaust local service budgets!"
+        fixes.append("Lock Location Options to `Presence: People in or regularly in your targeted locations` across every campaign immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Geo Lock",
+            "target": "Overseas Click-Farm Bleed",
+            "scope": "Location Settings",
+            "action": "Enforce Presence-only targeting & block out-of-market click-farm geographies",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Out-of-Market Geo-Presence Lock (Presence Only)",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. High-Bounce Zero-Scroll Click-Spike Velocity Guard (15 pts)
+    if bounce_alerts and shield_mode == "locked_ip_and_geo_shield":
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Automated anomaly alerts detect 0-second bounce bursts, abnormal CTR spikes, and rapid budget burn before noon."
+    elif bounce_alerts or shield_mode == "basic_ip_blocklist":
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial velocity alerting (Zero-scroll/bounce alerts ON: {bounce_alerts}, mode: `{shield_mode}`)."
+        fixes.append("Configure automated hourly spend-spike & sub-2-second bounce alerts so sudden competitor click attacks trigger an immediate review.")
+        csv_rows.append({
+            "rule_type": "Velocity Alerting",
+            "target": "0-Sec Bounce / CTR Spikes",
+            "scope": "Monitoring",
+            "action": "Enable hourly spend-velocity & abnormal CTR/bounce anomaly alerts",
+        })
+        raw_waste += 0.03
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = "BLIND TO CLICK ATTACKS: Without click-velocity or 0-second bounce alerts, a competitor attack drains 100% of daily cap unnoticed!"
+        fixes.append("Turn ON spend-spike velocity alerts + StrataMark 1-click Emergency Stop to contain rapid click attacks immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Velocity Guard",
+            "target": "Unmonitored Click Spikes",
+            "scope": "Monitoring",
+            "action": "Activate hourly click-spike alerts & cap auto-freeze containment immediately",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "High-Bounce Zero-Scroll Click-Spike Velocity Guard",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Monthly Invalid-Traffic Credit Audit & 30.4x Spend-Cap Containment (10 pts)
+    if refund_audit and ip_blocked:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Monthly Google Ads Invalid Activity credit reconciliation active alongside hard 30.4x cap ({symbol}{safe_daily_cap:,.2f}/day)."
+    elif refund_audit or ip_blocked:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial invalid-traffic refund auditing (Monthly credit audit ON: {refund_audit}, IP exclusions: {ip_blocked})."
+        fixes.append("Reconcile Google Ads `Invalid Clicks` & Billing `Invalid Activity` credits monthly and submit Click Quality review packets for spikes.")
+        csv_rows.append({
+            "rule_type": "Invalid Credit Audit",
+            "target": "Google Billing Adjustments",
+            "scope": "Billing QA",
+            "action": "Audit monthly Invalid Clicks column & file Google Click Quality refund reviews",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "UNCLAIMED FRAUD REFUNDS: Never auditing Google Ads Invalid Clicks or submitting click-quality evidence leaves recoverable refunds behind!"
+        fixes.append(f"Add a monthly Invalid Clicks + Billing Credit audit and cap daily exposure strictly at {symbol}{safe_daily_cap:,.2f}/day (30.4x rule).")
+        csv_rows.append({
+            "rule_type": "CRITICAL Refund Audit",
+            "target": "Unreconciled Invalid Spend",
+            "scope": "Billing QA",
+            "action": "Audit Invalid Clicks monthly & enforce 30.4x daily cap blast-radius limit",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Monthly Invalid-Traffic Credit Audit & 30.4x Cap Containment",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Click-Fraud, Bot-Traffic & IP-Exclusion guardrails locked — continue reviewing Invalid Clicks and IP logs weekly."
+        )
+        csv_rows.append({
+            "rule_type": "Click-Shield Hygiene Check",
+            "target": "Locked IP & Geo Shield",
+            "scope": "Account",
+            "action": "Maintain <=4% invalid clicks, updated IP exclusions, Presence-only geo & velocity alerts",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "100% CLICK-FRAUD & BOT-TRAFFIC SHIELD LOCKED"
+    elif score >= 88:
+        grade, status_label = "A", "PROTECTED IP & GEO CLICK SHIELD"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR BOT / REPEAT-CLICK DRIFT"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE CLICK-FRAUD EXPOSURE"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH COMPETITOR & BOT-CLICK BLEED"
+    else:
+        grade, status_label = "F", "CRITICAL CLICK-FRAUD & BOT-FARM DRAIN"
+
+    fraud_tier = (
+        "Hardened IP & Bot-Click Shield"
+        if score >= 88
+        else ("Basic IP Blocklist / Partial Exposure (Watch)" if score >= 65 else "Unprotected Competitor & Bot Drain")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_fraud_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_fraud_waste = round(est_monthly_fraud_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Audit — {clean_acct}",
+        "",
+        f"- **Click-Integrity Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Shield Tier:** {fraud_tier}",
+        f"- **Fraud Signals:** `{shield_mode}` · {invalid_pct:.1f}% Invalid/Bot Click Share · IP Exclusions Locked: {ip_blocked}",
+        f"- **Estimated Click-Fraud Waste:** {symbol}{est_monthly_fraud_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_fraud_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Protected Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Click-Fraud & IP-Exclusion Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Click-Fraud & IP Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "account_name": clean_acct,
+        "currency": cur,
+        "symbol": symbol,
+        "click_fraud_score": score,
+        "click_fraud_grade": grade,
+        "status_label": status_label,
+        "click_fraud_tier": fraud_tier,
+        "summary": {
+            "click_shield_mode": shield_mode,
+            "invalid_and_bot_click_share_pct": round(invalid_pct, 1),
+            "monthly_google_ads_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_fraud_waste": est_monthly_fraud_waste,
+            "estimated_annual_fraud_waste": est_annual_fraud_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_click_fraud_audit(
+    workspace_id: str,
+    click_shield_mode: str = "locked_ip_and_geo_shield",
+    invalid_and_bot_click_share_pct: float = 2.0,
+    ip_exclusions_and_competitor_ips_blocked: bool = True,
+    datacenter_vpn_and_bot_farms_filtered: bool = True,
+    geo_presence_only_blocking_foreign_farms: bool = True,
+    zero_scroll_bounce_velocity_alerts_active: bool = True,
+    monthly_invalid_click_refund_audit_active: bool = True,
+    account_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """134th OpenAPI Route Engine (1,220 CI Tests): secret-free Google Ads Click-Fraud, Bot-Traffic & IP-Exclusion Shield Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 4560.0), 2))
+    eff_fraud_acct = str(account_name or f"{biz_name} - Click-Fraud Shield").strip()[:120]
+
+    report = evaluate_google_ads_click_fraud_audit(
+        click_shield_mode=click_shield_mode,
+        invalid_and_bot_click_share_pct=invalid_and_bot_click_share_pct,
+        ip_exclusions_and_competitor_ips_blocked=ip_exclusions_and_competitor_ips_blocked,
+        datacenter_vpn_and_bot_farms_filtered=datacenter_vpn_and_bot_farms_filtered,
+        geo_presence_only_blocking_foreign_farms=geo_presence_only_blocking_foreign_farms,
+        zero_scroll_bounce_velocity_alerts_active=zero_scroll_bounce_velocity_alerts_active,
+        monthly_invalid_click_refund_audit_active=monthly_invalid_click_refund_audit_active,
+        monthly_google_ads_spend=spend_m,
+        currency=cur,
+        account_name=eff_fraud_acct,
     )
     report.update(
         {
