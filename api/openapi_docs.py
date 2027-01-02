@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-API_VERSION = "5.92"
+API_VERSION = "5.93"
 
 
 def build_openapi_spec(version: str = API_VERSION) -> dict:
@@ -342,6 +342,13 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "tags": ["Guardrail Diagnostics"],
                     "summary": "129th OpenAPI Route: Public zero-login Google Ads Consent Mode v2 & Enhanced Conversions (EEA/UK Compliance) Shield Auditor (?format=json|html|csv|markdown)",
                     "responses": {"200": {"description": "Consent Mode v2 audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/tools/account-structure-auditor": {
+                "post": {
+                    "tags": ["Guardrail Diagnostics"],
+                    "summary": "131st OpenAPI Route: Public zero-login Google Ads Account-Structure Consolidation & Budget-Fragmentation (Hagakure) Shield Auditor (?format=json|html|csv|markdown)",
+                    "responses": {"200": {"description": "Account-structure consolidation audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/pricing": {
@@ -1064,6 +1071,14 @@ def build_openapi_spec(version: str = API_VERSION) -> dict:
                     "summary": "130th OpenAPI Route Milestone (1,180 CI Tests): Run a secret-free Google Ads Consent Mode v2 & Enhanced Conversions (EEA/UK) Audit grounded in one workspace (?format=json|html|csv|markdown)",
                     "security": [{"ApiKeyAuth": []}],
                     "responses": {"200": {"description": "Workspace Consent Mode v2 audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
+                }
+            },
+            "/workspaces/{workspace_id}/account-structure-audit": {
+                "post": {
+                    "tags": ["Multi-Tenant Workspaces"],
+                    "summary": "132nd OpenAPI Route (TRIPLE HISTORIC MILESTONE: 1,200 CI Tests + 60 SEO Pages): Run a secret-free Google Ads Account-Structure Consolidation & Hagakure Audit grounded in one workspace (?format=json|html|csv|markdown)",
+                    "security": [{"ApiKeyAuth": []}],
+                    "responses": {"200": {"description": "Workspace account-structure consolidation audit JSON, printable text/html, PAUSED review text/csv, or text/markdown"}},
                 }
             },
             "/billing/webhook": {

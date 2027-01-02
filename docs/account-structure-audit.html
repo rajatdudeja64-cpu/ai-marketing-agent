@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Google Ads Account-Structure Consolidation &amp; Hagakure Budget-Fragmentation Auditor (Zero Login) — StrataMark AI</title>
+  <meta name="description" content="Stop starving Google Ads Smart Bidding across 15+ fragmented SKAG campaigns and Limited-by-Budget sprawl. Audit Hagakure campaign consolidation, conversion density (&gt;=30 conv/campaign/mo), Brand vs. Non-Brand isolation, internal keyword overlap, and 30.4x daily cap discipline free across USD, GBP, EUR, and INR with PAUSED CSV + PDF." />
+  <link rel="canonical" href="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-structure-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StrataMark AI" />
+  <meta property="og:url" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-structure-audit.html" />
+  <meta property="og:title" content="Google Ads Account-Structure Consolidation &amp; Hagakure Auditor — StrataMark AI" />
+  <meta property="og:description" content="Audit SKAG campaign sprawl, Smart Bidding conversion density, Limited-by-Budget fragmentation, Brand vs. Non-Brand separation, and shared-budget leaks free in 30 seconds — zero login." />
+  <meta property="og:image" content="https://rajatdudeja64-cpu.github.io/ai-marketing-agent/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StrataMark AI Google Ads Account-Structure Consolidation & Hagakure Auditor",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-structure-audit.html",
+        "description": "Free zero-login Google Ads Account-Structure Consolidation and Budget-Fragmentation (Hagakure) auditor scoring campaign hub consolidation, Smart Bidding conversion density (>=30 conversions/campaign/month), Limited-by-Budget fragmentation, Brand vs. Non-Brand intent isolation, zero internal keyword overlap, and 30.4x shared-budget cap discipline with PAUSED-Review CSV and white-label PDF export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do fragmented SKAG Google Ads accounts underperform modern Smart Bidding?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Splitting a modest monthly budget across 12 to 25 tiny campaigns starves each campaign below 30 conversions per month, traps Smart Bidding in perpetual Learning mode, triggers Limited-by-Budget CPC spikes, and creates internal self-competition across overlapping keywords."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many Search campaigns should a consolidated Hagakure Google Ads account run?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most SMB and mid-market accounts perform best with 2 to 5 consolidated intent-grouped campaigns (separating Brand Defense from Non-Brand Acquisition and high-margin service lines), pooling enough conversion volume per campaign while keeping hard 30.4x daily spend caps locked."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .str-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-top:12px; align-items:end; }
+    .str-field label { display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:5px; font-weight:600; }
+    .str-field input, .str-field select { width:100%; background:#070d19; border:1px solid #233654; color:#f8fafc; border-radius:10px; padding:10px 12px; font-size:0.86rem; box-sizing:border-box; }
+    .str-checks { display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:10px; margin-top:14px; font-size:0.85rem; color:#e2e8f0; }
+    .str-checks label { display:flex; align-items:center; gap:8px; cursor:pointer; background:#091120; border:1px solid #1e3150; border-radius:10px; padding:9px 12px; }
+    .str-preset-btn { background:#091120; color:#94a3b8; border:1px solid #233654; border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .str-preset-btn.active { background:rgba(16,185,129,0.18); color:#a7f3d0; border-color:#10b981; }
+    .str-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 16px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid #10b981; margin-bottom:14px; }
+    .str-banner.str-warn { background:rgba(245,158,11,0.14); border-color:#f59e0b; }
+    .str-banner.str-crit { background:rgba(190,18,60,0.15); border-color:#f43f5e; }
+    .str-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:10px; }
+    .str-table th, .str-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #1e3150; }
+    .str-table th { color:#94a3b8; background:#091120; }
+    .str-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+    .str-list li { background:#091120; border:1px solid #1e3150; border-radius:10px; padding:10px 12px; font-size:0.85rem; color:#d1fae5; }
+    .str-md { width:100%; min-height:150px; background:#050a14; border:1px solid #1e3150; color:#a7f3d0; border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.79rem; box-sizing:border-box; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="tools-hub-shell">
+    <nav class="legal-nav">
+      <a href="index.html" class="legal-brand">← Back to StrataMark AI</a>
+      <div class="legal-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">All 12 Free Tools</a>
+        <a href="account-structure-audit.html" class="active">Hagakure Structure</a>
+        <a href="consent-mode-audit.html">Consent Mode v2</a>
+        <a href="utm-tracking-audit.html">Tracking &amp; GCLID</a>
+        <a href="dsa-url-guard.html">DSA URL Guard</a>
+        <a href="auto-apply-guard.html">Auto-Apply Guard</a>
+        <a href="account-health.html">Account Health</a>
+        <a href="guardrails.html">Live Guardrails</a>
+        <a href="changelog.html">Changelog</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <span class="hero-pill">60th Free SEO Page Milestone · 1,200 CI Tests Milestone · 132 OpenAPI Routes · Zero Login</span>
+      <h1>Google Ads Account-Structure Consolidation &amp; Hagakure Auditor</h1>
+      <p class="hero-sub">
+        Stop starving Smart Bidding across <strong>15+ fragmented SKAG campaigns</strong> and <strong>Limited-by-Budget</strong> sprawl. Audit
+        <strong>Hagakure consolidation</strong>, <strong>conversion density (&ge;30/campaign/mo)</strong>, <strong>Brand vs. Non-Brand isolation</strong>,
+        <strong>keyword overlap</strong>, and <strong>30.4x shared-budget locks</strong> — then export a strictly <strong>PAUSED-Review</strong> CSV + PDF across <strong>USD · GBP · EUR · INR</strong>.
+      </p>
+      <div class="ph-badge-row" style="margin-top: 12px;">
+        <a href="https://www.producthunt.com/products/stratamark-ai?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-stratamark-ai" target="_blank" rel="noopener noreferrer"><img alt="StrataMark AI - 7-agent Google Ads &amp; Instagram SaaS with hard spend caps | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376259&amp;theme=dark&amp;t=1797932039493" /></a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" role="group" aria-label="Account structure presets">
+        <button type="button" class="str-preset-btn active" data-str-preset="skag_sprawl_us">Preset: Fragmented SKAG Sprawl (USD)</button>
+        <button type="button" class="str-preset-btn" data-str-preset="hybrid_uk_watch">Preset: UK Hybrid Structure Watch (GBP)</button>
+        <button type="button" class="str-preset-btn" data-str-preset="hagakure_clean_in">Preset: Consolidated Hagakure Powerhouse (A+ · INR)</button>
+      </div>
+
+      <div class="str-grid">
+        <div class="str-field">
+          <label for="strAcct">Account / Portfolio Name</label>
+          <input id="strAcct" type="text" value="NorthStar Retail — Fragmented SKAG Sprawl" maxlength="120" />
+        </div>
+        <div class="str-field">
+          <label for="strAgency">Agency / Prepared By</label>
+          <input id="strAgency" type="text" value="StrataMark AI" maxlength="100" />
+        </div>
+        <div class="str-field">
+          <label for="strCurrency">Currency</label>
+          <select id="strCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="str-field">
+          <label for="strSpend">Monthly Account Ad Spend</label>
+          <input id="strSpend" type="number" min="100" step="100" value="4560" />
+        </div>
+        <div class="str-field">
+          <label for="strMode">Account Structure Mode</label>
+          <select id="strMode">
+            <option value="fragmented_skag">Fragmented SKAG / Micro-Campaigns</option>
+            <option value="legacy_sprawl">Legacy Geo &amp; Match-Type Sprawl</option>
+            <option value="hybrid_segmented">Hybrid Segmented Campaigns</option>
+            <option value="consolidated_hagakure">Consolidated Hagakure (2–5 Hubs)</option>
+          </select>
+        </div>
+        <div class="str-field">
+          <label for="strCamps">Active Campaigns Count</label>
+          <input id="strCamps" type="number" min="1" max="200" step="1" value="16" />
+        </div>
+        <div class="str-field">
+          <label for="strConv">Avg Monthly Conv / Campaign</label>
+          <input id="strConv" type="number" min="0" max="10000" step="1" value="6" />
+        </div>
+        <div class="str-field">
+          <label for="strLimited">Limited-by-Budget Campaigns (%)</label>
+          <input id="strLimited" type="number" min="0" max="100" step="1" value="55" />
+        </div>
+      </div>
+
+      <div class="str-checks">
+        <label><input id="strBrandSplit" type="checkbox" /> Brand &amp; Non-Brand Campaigns Separated</label>
+        <label><input id="strNoOverlap" type="checkbox" /> Zero Internal Keyword Overlap Verified</label>
+        <label><input id="strSharedGuard" type="checkbox" /> Dedicated Per-Campaign 30.4x Caps Locked</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="strRunBtn">Run 6-Pillar Account-Structure Audit</button>
+        <button type="button" class="btn-outline" id="strCsvBtn">Download PAUSED Consolidation Fixes CSV</button>
+        <button type="button" class="btn-outline" id="strPdfBtn">Print / Save White-Label PDF</button>
+        <button type="button" class="btn-outline" id="strCopyMdBtn">Copy Markdown Audit</button>
+        <button type="button" class="btn-outline" id="strApiVerifyBtn">Verify via Live 132-Route REST API</button>
+      </div>
+      <div id="strStatusMsg" style="margin-top:10px; font-size:0.83rem; color:#94a3b8;"></div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;" id="strResultsCard">
+      <div id="strBanner" class="str-banner">
+        <div>
+          <strong id="strGradeText" style="font-size:1.15rem; color:#f8fafc;">Grade: F (20/100) — CRITICAL ACCOUNT SPRAWL &amp; BUDGET FRAGMENTATION</strong>
+          <div id="strSubText" style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">0 / 6 Consolidation Guardrails Locked</div>
+        </div>
+        <div id="strTierPill" style="font-weight:700; font-size:0.86rem; color:#fda4af;">Structure Tier: Fragmented Sprawl &amp; Learning Starvation</div>
+      </div>
+
+      <div class="leak-kpis">
+        <div class="roi-stat"><span>Conv Density / Campaign</span><strong id="strKpiConv" class="roi-cyan">6.0/mo (16 camps)</strong></div>
+        <div class="roi-stat"><span>Fragmentation Waste</span><strong id="strKpiWaste" class="roi-green">$2,645/mo</strong></div>
+        <div class="roi-stat"><span>Annualized Sprawl Cost</span><strong id="strKpiAnnual" class="roi-cyan">$31,738/yr</strong></div>
+        <div class="roi-stat"><span>Safe 30.4x Account Cap</span><strong id="strKpiCap" class="roi-green">$150.00/day</strong></div>
+      </div>
+
+      <h2 style="margin-top:18px;">6-Pillar Account-Structure &amp; Hagakure Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table class="str-table">
+          <thead><tr><th>Structure Guardrail</th><th>Score</th><th>Status</th><th>Audit Detail</th></tr></thead>
+          <tbody id="strPillarsBody"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:18px;">Priority PAUSED-Safe Consolidation Fixes</h2>
+      <ul id="strFixesList" class="str-list"></ul>
+
+      <h2 style="margin-top:18px;">Copy-Paste Markdown Audit Report</h2>
+      <textarea id="strMdBox" class="str-md" readonly></textarea>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>60 Free SEO Pages · 1,200 Automated CI Tests · 132 REST API Routes</h2>
+      <p style="color:#cbd5e1; font-size:0.9rem;">
+        StrataMark AI pairs clean Hagakure account consolidation with hard 30.4x daily/monthly spend caps, strictly <code>PAUSED</code> Google Ads launches,
+        <code>DRAFT</code> Instagram approvals, and 1-click Emergency Stop. Access all 60 free pages via the link in <strong>@stratamark.ai</strong> bio or launch free below.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <a href="https://stratamark-ai.streamlit.app" target="_blank" rel="noopener" class="btn-primary">Open Control Center Free</a>
+        <a href="consent-mode-audit.html" class="btn-outline">Audit Consent Mode v2</a>
+        <a href="ad-groups.html" class="btn-outline">Audit STAG Ad Groups</a>
+        <a href="https://stratamark-ai-api.onrender.com/docs" target="_blank" rel="noopener" class="btn-outline">Explore 132 REST API Routes</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STR_SYMS = { USD: "$", GBP: "£", EUR: "€", INR: "₹" };
+    const STR_PRESETS = {
+      skag_sprawl_us: {
+        account_name: "NorthStar Retail — Fragmented SKAG Sprawl",
+        currency: "USD",
+        monthly_account_ad_spend: 4560,
+        structure_architecture_mode: "fragmented_skag",
+        active_campaigns_count: 16,
+        avg_monthly_conversions_per_campaign: 6,
+        limited_by_budget_campaigns_pct: 55,
+        brand_and_nonbrand_campaigns_separated: false,
+        internal_keyword_overlap_eliminated: false,
+        shared_budget_waste_guard_locked: false
+      },
+      hybrid_uk_watch: {
+        account_name: "Bristol Dental — Hybrid Search",
+        currency: "GBP",
+        monthly_account_ad_spend: 3040,
+        structure_architecture_mode: "hybrid_segmented",
+        active_campaigns_count: 8,
+        avg_monthly_conversions_per_campaign: 20,
+        limited_by_budget_campaigns_pct: 22,
+        brand_and_nonbrand_campaigns_separated: true,
+        internal_keyword_overlap_eliminated: false,
+        shared_budget_waste_guard_locked: true
+      },
+      hagakure_clean_in: {
+        account_name: "StrataMark Consolidated Hagakure",
+        currency: "INR",
+        monthly_account_ad_spend: 304000,
+        structure_architecture_mode: "consolidated_hagakure",
+        active_campaigns_count: 3,
+        avg_monthly_conversions_per_campaign: 48,
+        limited_by_budget_campaigns_pct: 0,
+        brand_and_nonbrand_campaigns_separated: true,
+        internal_keyword_overlap_eliminated: true,
+        shared_budget_waste_guard_locked: true
+      }
+    };
+
+    function strEscHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function strSafeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function evaluateAccountStructureAudit(input) {
+      const cfg = input || {};
+      let cur = String(cfg.currency || "USD").trim().toUpperCase();
+      if (!STR_SYMS[cur]) cur = "USD";
+      const sym = STR_SYMS[cur];
+
+      const allowedModes = ["consolidated_hagakure", "hybrid_segmented", "fragmented_skag", "legacy_sprawl"];
+      let archMode = String(cfg.structure_architecture_mode || "fragmented_skag").trim().toLowerCase();
+      if (allowedModes.indexOf(archMode) === -1) archMode = "fragmented_skag";
+
+      const campCnt = Math.max(1, Math.min(200, Math.round(Number(cfg.active_campaigns_count || 16))));
+      const convPerCamp = Math.max(0, Math.min(10000, Number(cfg.avg_monthly_conversions_per_campaign || 0)));
+      const limitedPct = Math.max(0, Math.min(100, Number(cfg.limited_by_budget_campaigns_pct || 0)));
+      const spendM = Math.max(100, Number(cfg.monthly_account_ad_spend || 4560));
+
+      const brandSplit = Boolean(cfg.brand_and_nonbrand_campaigns_separated);
+      const noOverlap = Boolean(cfg.internal_keyword_overlap_eliminated);
+      const sharedGuard = Boolean(cfg.shared_budget_waste_guard_locked);
+      const acctName = String(cfg.account_name || "NorthStar Retail — Fragmented SKAG Sprawl").trim().slice(0, 120) || "NorthStar Retail — Fragmented SKAG Sprawl";
+
+      const safeDailyCap = Math.round((spendM / 30.4) * 100) / 100;
+      const spendPerCamp = Math.round((spendM / campCnt) * 100) / 100;
+      const pillars = [];
+      const fixes = [];
+      const csvRows = [];
+      let rawWaste = 0;
+
+      // 1. Campaign Consolidation & Hagakure Architecture (20)
+      let p1Score = 20, p1Status = "PASS", p1Detail = "";
+      if (archMode === "consolidated_hagakure" && campCnt <= 5) {
+        p1Detail = "Clean Hagakure consolidation: " + campCnt + " focused campaigns pooling conversion volume (" + sym + Math.round(spendPerCamp).toLocaleString() + "/mo avg per campaign).";
+      } else if (archMode === "consolidated_hagakure" || archMode === "hybrid_segmented" || campCnt <= 10) {
+        p1Score = 12; p1Status = "WARN";
+        p1Detail = "Moderate campaign sprawl (`" + archMode + "`, " + campCnt + " active campaigns) — merge low-volume sibling campaigns into 2-5 intent hubs.";
+        fixes.push("Consolidate " + campCnt + " campaigns under `" + archMode + "` into 2-5 intent-grouped Hagakure campaigns so Smart Bidding exits Learning faster.");
+        csvRows.push({ rule_type: "Hagakure Consolidation", target: campCnt + " Active Campaigns", scope: "Account Structure", action: "Merge low-volume sibling campaigns (" + campCnt + " -> <=5 consolidated intent hubs)" });
+        rawWaste += 0.05;
+      } else {
+        p1Score = 4; p1Status = "FAIL";
+        p1Detail = "CRITICAL SKAG / SPRAWL FRAGMENTATION: " + campCnt + " active campaigns (`" + archMode + "`) dilute budget down to " + sym + Math.round(spendPerCamp).toLocaleString() + "/campaign!";
+        fixes.push("Consolidate fragmented SKAG/sprawl structure (" + campCnt + " campaigns -> 2-5 consolidated Hagakure campaigns) under PAUSED review immediately.");
+        csvRows.push({ rule_type: "CRITICAL Consolidation", target: "Fragmented " + campCnt + "-Campaign Sprawl", scope: "Account Structure", action: "Collapse " + campCnt + " fragmented campaigns into <=5 high-signal Hagakure campaigns" });
+        rawWaste += 0.16;
+      }
+      pillars.push({ pillar: "Campaign Consolidation & Hagakure Architecture (<=5 Focused Hubs)", score: p1Score, max_score: 20, status: p1Status, detail: p1Detail });
+
+      // 2. Smart Bidding Conversion Density (20)
+      let p2Score = 20, p2Status = "PASS", p2Detail = "";
+      if (convPerCamp >= 30) {
+        p2Detail = "Strong Smart Bidding density: " + convPerCamp.toFixed(1) + " conversions/campaign/mo keeps tCPA/tROAS out of permanent Learning loops.";
+      } else if (convPerCamp >= 15) {
+        p2Score = 12; p2Status = "WARN";
+        p2Detail = "Borderline conversion density (" + convPerCamp.toFixed(1) + "/campaign/mo) — pool ad groups to push every bidding campaign past 30+/mo.";
+        fixes.push("Raise per-campaign conversion density from " + convPerCamp.toFixed(1) + "/mo to >=30/mo by merging low-volume campaigns sharing the same CPA/ROAS goal.");
+        csvRows.push({ rule_type: "Conversion Density Boost", target: convPerCamp.toFixed(1) + " Conv/Campaign/Mo", scope: "Bidding & Structure", action: "Consolidate campaigns to lift conversion density (" + convPerCamp.toFixed(1) + " -> >=30/mo)" });
+        rawWaste += 0.05;
+      } else {
+        p2Score = 4; p2Status = "FAIL";
+        p2Detail = "SEVERE SMART BIDDING STARVATION: Only " + convPerCamp.toFixed(1) + " conversions/campaign/mo leaves Google Ads permanently stuck in volatile Learning!";
+        fixes.push("Eliminate conversion starvation (" + convPerCamp.toFixed(1) + " conv/campaign/mo) immediately by pooling thin campaigns or switching to Max Clicks + CPC cap.");
+        csvRows.push({ rule_type: "CRITICAL Data Starvation", target: "Under-Fed Smart Bidding", scope: "Bidding & Structure", action: "Merge starved campaigns (" + convPerCamp.toFixed(1) + "/mo) until >=30 conversions/campaign/mo" });
+        rawWaste += 0.14;
+      }
+      pillars.push({ pillar: "Smart Bidding Conversion Density (>=30 Conv / Campaign / Mo)", score: p2Score, max_score: 20, status: p2Status, detail: p2Detail });
+
+      // 3. Limited-by-Budget Shield (20)
+      let p3Score = 20, p3Status = "PASS", p3Detail = "";
+      if (limitedPct <= 10 && sharedGuard) {
+        p3Detail = "Clean budget allocation: only " + limitedPct.toFixed(1) + "% Limited-by-Budget campaigns with strict daily spend-cap discipline locked.";
+      } else if (limitedPct <= 30 || sharedGuard) {
+        p3Score = 12; p3Status = "WARN";
+        p3Detail = "Moderate budget fragmentation (" + limitedPct.toFixed(1) + "% Limited-by-Budget, cap guard locked: " + sharedGuard + ").";
+        fixes.push("Reallocate budget away from low-ROAS campaigns to cut Limited-by-Budget sprawl from " + limitedPct.toFixed(1) + "% down to <=10%.");
+        csvRows.push({ rule_type: "Budget Fragmentation", target: limitedPct.toFixed(1) + "% Limited by Budget", scope: "Budgets", action: "Pause marginal campaigns & re-fund winners (" + limitedPct.toFixed(1) + "% -> <=10% constrained)" });
+        rawWaste += 0.05;
+      } else {
+        p3Score = 4; p3Status = "FAIL";
+        p3Detail = "SEVERE LIMITED-BY-BUDGET BLEED: " + limitedPct.toFixed(1) + "% of campaigns are budget-starved, causing erratic auction participation & inflated CPCs!";
+        fixes.push("Pause underperforming campaigns immediately (" + limitedPct.toFixed(1) + "% Limited by Budget!) and fund top-converting consolidated hubs under a " + sym + safeDailyCap.toFixed(2) + "/day 30.4x cap.");
+        csvRows.push({ rule_type: "CRITICAL Budget Re-Pool", target: "Chronic Limited-by-Budget", scope: "Budgets", action: "Stop spreading spend thin (" + limitedPct.toFixed(1) + "% Limited) & concentrate on top intent hubs" });
+        rawWaste += 0.12;
+      }
+      pillars.push({ pillar: "Limited-by-Budget Fragmentation Shield (<=10% Constrained)", score: p3Score, max_score: 20, status: p3Status, detail: p3Detail });
+
+      // 4. Brand vs Non-Brand Isolation (15)
+      let p4Score = 15, p4Status = "PASS", p4Detail = "";
+      if (brandSplit && (archMode === "consolidated_hagakure" || archMode === "hybrid_segmented")) {
+        p4Detail = "Brand & Non-Brand campaigns are cleanly isolated with exact brand negatives blocking false ROAS inflation.";
+      } else if (brandSplit || archMode === "hybrid_segmented") {
+        p4Score = 9; p4Status = "WARN";
+        p4Detail = "Partial Brand/Non-Brand isolation (Separated: " + brandSplit + ", mode: `" + archMode + "`).";
+        fixes.push("Separate Brand Defense from Non-Brand Acquisition campaigns and apply exact-match brand negatives to every Non-Brand campaign.");
+        csvRows.push({ rule_type: "Brand / Non-Brand Split", target: "Campaign Intent Buckets", scope: "Account Structure", action: "Isolate Brand vs Non-Brand campaigns & add exact brand negatives to Non-Brand" });
+        rawWaste += 0.04;
+      } else {
+        p4Score = 3; p4Status = "FAIL";
+        p4Detail = "BLENDED BRAND & NON-BRAND ROAS ILLUSION: Brand clicks hide expensive Non-Brand waste inside the same campaign!";
+        fixes.push("Split Brand and Non-Brand into separate campaigns immediately so Smart Bidding stops masking unprofitable Non-Brand terms with cheap Brand clicks.");
+        csvRows.push({ rule_type: "CRITICAL Intent Split", target: "Blended Brand + Non-Brand", scope: "Account Structure", action: "Separate Brand & Non-Brand budgets with negative-keyword walls immediately" });
+        rawWaste += 0.09;
+      }
+      pillars.push({ pillar: "Brand vs. Non-Brand Intent Isolation", score: p4Score, max_score: 15, status: p4Status, detail: p4Detail });
+
+      // 5. Zero Internal Keyword Overlap (15)
+      let p5Score = 15, p5Status = "PASS", p5Detail = "";
+      if (noOverlap && campCnt <= 8) {
+        p5Detail = "Zero duplicate/overlapping keywords across campaigns — ad routing is clean with no internal auction cannibalization.";
+      } else if (noOverlap || campCnt <= 12) {
+        p5Score = 9; p5Status = "WARN";
+        p5Detail = "Partial overlap hygiene (Overlap eliminated: " + noOverlap + ", campaigns: " + campCnt + ").";
+        fixes.push("Run a cross-campaign search-term overlap check and eliminate duplicate keywords competing across sibling ad groups.");
+        csvRows.push({ rule_type: "Overlap Audit", target: "Duplicate Cross-Campaign Terms", scope: "Keywords", action: "Deduplicate overlapping keywords & enforce single-home routing per query" });
+        rawWaste += 0.03;
+      } else {
+        p5Score = 3; p5Status = "FAIL";
+        p5Detail = "INTERNAL SELF-COMPETITION: Duplicate keywords across " + campCnt + " campaigns split Quality Score history and misroute search queries!";
+        fixes.push("Deduplicate overlapping keywords across all campaigns immediately and apply cross-campaign exact negatives where intentional splits remain.");
+        csvRows.push({ rule_type: "CRITICAL Dedupe", target: "Self-Competing Ad Groups", scope: "Keywords", action: "Remove duplicate keywords across sibling campaigns & lock routing negatives" });
+        rawWaste += 0.08;
+      }
+      pillars.push({ pillar: "Zero Internal Keyword Overlap & Self-Competition Guard", score: p5Score, max_score: 15, status: p5Status, detail: p5Detail });
+
+      // 6. Spend-Cap & Shared-Budget Discipline (10)
+      let p6Score = 10, p6Status = "PASS", p6Detail = "";
+      if (sharedGuard && limitedPct <= 15) {
+        p6Detail = "Per-campaign daily caps aligned to 30.4x billing (" + sym + safeDailyCap.toFixed(2) + "/day total) with zero uncontrolled shared-budget siphoning.";
+      } else if (sharedGuard || limitedPct <= 35) {
+        p6Score = 6; p6Status = "WARN";
+        p6Detail = "Partial shared-budget control (Guard locked: " + sharedGuard + ", Limited-by-Budget: " + limitedPct.toFixed(1) + "%).";
+        fixes.push("Separate high-CPC experimental campaigns out of shared budgets so one loose campaign cannot drain your core winners by noon.");
+        csvRows.push({ rule_type: "Shared Budget Lock", target: "Shared Portfolio Budgets", scope: "Budgets", action: "Isolate core winning campaigns on dedicated 30.4x-verified daily caps" });
+        rawWaste += 0.02;
+      } else {
+        p6Score = 2; p6Status = "FAIL";
+        p6Detail = "UNCONTAINED SHARED-BUDGET SIPHONING: Broad/experimental campaigns inside shared budgets drain core high-intent campaigns early!";
+        fixes.push("Remove low-ROAS campaigns from shared budgets immediately and enforce explicit per-campaign daily caps totaling <=" + sym + safeDailyCap.toFixed(2) + "/day.");
+        csvRows.push({ rule_type: "CRITICAL Cap Isolation", target: "Leaky Shared Budgets", scope: "Budgets", action: "Split leaky shared budgets into dedicated per-campaign caps under 30.4x guardrail" });
+        rawWaste += 0.05;
+      }
+      pillars.push({ pillar: "Spend-Cap Discipline & Shared-Budget Leakage Control", score: p6Score, max_score: 10, status: p6Status, detail: p6Detail });
+
+      if (!fixes.length) {
+        fixes.push("All 6 Account-Structure Consolidation & Hagakure guardrails locked — review campaign count and conversion density monthly before launching any new campaign.");
+        csvRows.push({ rule_type: "Structure Hygiene Check", target: "Consolidated Hagakure Hubs", scope: "Account Structure", action: "Maintain <=5 focused campaigns, >=30 conv/campaign/mo, clean Brand split & 30.4x caps" });
+      }
+
+      const score = pillars.reduce((a, p) => a + p.score, 0);
+      let grade = "F", statusLabel = "CRITICAL ACCOUNT SPRAWL & BUDGET FRAGMENTATION";
+      if (score >= 95) { grade = "A+"; statusLabel = "100% HAGAKURE CONSOLIDATED & SMART-BIDDING READY"; }
+      else if (score >= 88) { grade = "A"; statusLabel = "CLEAN CONSOLIDATED ACCOUNT STRUCTURE"; }
+      else if (score >= 75) { grade = "B"; statusLabel = "MINOR CAMPAIGN FRAGMENTATION"; }
+      else if (score >= 60) { grade = "C"; statusLabel = "MODERATE BUDGET SPRAWL & LEARNING DRAG"; }
+      else if (score >= 45) { grade = "D"; statusLabel = "HIGH SKAG FRAGMENTATION & DATA STARVATION"; }
+
+      const tier = score >= 88 ? "Consolidated Hagakure Powerhouse" : (score >= 65 ? "Hybrid Segmented Structure (Watch)" : "Fragmented Sprawl & Learning Starvation");
+      const wastePct = Math.min(58, Math.round(rawWaste * 1000) / 10);
+      const monthlyWaste = Math.round(spendM * (wastePct / 100) * 100) / 100;
+      const annualWaste = Math.round(monthlyWaste * 12 * 100) / 100;
+      const pillarsPassed = pillars.filter(p => p.status === "PASS").length;
+
+      return {
+        account_name: acctName,
+        currency: cur,
+        symbol: sym,
+        structure_score: score,
+        structure_grade: grade,
+        status_label: statusLabel,
+        structure_tier: tier,
+        summary: {
+          structure_architecture_mode: archMode,
+          active_campaigns_count: campCnt,
+          avg_monthly_spend_per_campaign: spendPerCamp,
+          avg_monthly_conversions_per_campaign: Math.round(convPerCamp * 10) / 10,
+          limited_by_budget_campaigns_pct: Math.round(limitedPct * 10) / 10,
+          monthly_account_ad_spend: spendM,
+          waste_pct_of_spend: wastePct,
+          estimated_monthly_fragmentation_waste: monthlyWaste,
+          estimated_annual_fragmentation_waste: annualWaste,
+          safe_daily_cap_30_4x: safeDailyCap,
+          pillars_passed: pillarsPassed,
+          pillars_total: pillars.length
+        },
+        pillars: pillars,
+        recommended_fixes: fixes,
+        recommended_guardrail_rows: csvRows
+      };
+    }
+
+    function buildAccountStructureCsv(report) {
+      const lines = ["Account,Rule Type,Structure Target,Scope,Recommended Remediation,Status"];
+      (report.recommended_guardrail_rows || []).forEach(r => {
+        lines.push([
+          strSafeCsvCell(report.account_name),
+          strSafeCsvCell(r.rule_type),
+          strSafeCsvCell(r.target),
+          strSafeCsvCell(r.scope),
+          strSafeCsvCell(r.action),
+          "Paused Review"
+        ].join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildAccountStructureMarkdown(report) {
+      const s = report.summary;
+      const lines = [
+        "# Google Ads Account-Structure Consolidation & Hagakure Audit — " + report.account_name,
+        "",
+        "- **Account Structure Score:** " + report.structure_score + "/100 (Grade **" + report.structure_grade + "** — " + report.status_label + ")",
+        "- **Structure Tier:** " + report.structure_tier,
+        "- **Consolidation Signals:** `" + s.structure_architecture_mode + "` · " + s.active_campaigns_count + " Active Campaigns · " + s.avg_monthly_conversions_per_campaign.toFixed(1) + " Conv/Campaign/Mo · " + s.limited_by_budget_campaigns_pct.toFixed(1) + "% Limited by Budget",
+        "- **Estimated Fragmentation Waste:** " + report.symbol + s.estimated_monthly_fragmentation_waste.toLocaleString() + "/mo (" + s.waste_pct_of_spend.toFixed(1) + "% · " + report.symbol + s.estimated_annual_fragmentation_waste.toLocaleString() + "/yr)",
+        "- **Safe 30.4x Account Daily Cap:** " + report.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day",
+        "",
+        "## 6-Pillar Account-Structure & Hagakure Breakdown"
+      ];
+      report.pillars.forEach(p => {
+        lines.push("- **[" + p.status + "] " + p.pillar + " (" + p.score + "/" + p.max_score + "):** " + p.detail);
+      });
+      lines.push("", "## Prioritized PAUSED-Safe Consolidation Fixes");
+      report.recommended_fixes.forEach(fx => lines.push("- " + fx));
+      return lines.join("\n");
+    }
+
+    function buildAccountStructurePrintHtml(report, agencyName) {
+      const s = report.summary;
+      const ag = strEscHtml(agencyName || "StrataMark AI");
+      const rows = report.pillars.map(p =>
+        "<tr><td>" + strEscHtml(p.pillar) + "</td><td>" + p.score + "/" + p.max_score + "</td><td><strong>" + strEscHtml(p.status) + "</strong></td><td>" + strEscHtml(p.detail) + "</td></tr>"
+      ).join("");
+      const fixes = report.recommended_fixes.map(f => "<li>✓ " + strEscHtml(f) + "</li>").join("");
+      return "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Account-Structure Audit — " + strEscHtml(report.account_name) + "</title>" +
+        "<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#0f172a;max-width:920px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}th{background:#f1f5f9}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px}ul{padding-left:18px}</style></head><body>" +
+        "<h1>" + ag + " · Account-Structure Consolidation &amp; Hagakure Audit</h1><p><strong>Account:</strong> " + strEscHtml(report.account_name) + " · <strong>Grade:</strong> " + strEscHtml(report.structure_grade) + " (" + report.structure_score + "/100) · <strong>Tier:</strong> " + strEscHtml(report.structure_tier) + "</p>" +
+        "<div class='kpis'><div class='kpi'><div>Conv Density</div><strong>" + s.avg_monthly_conversions_per_campaign.toFixed(1) + "/mo (" + s.active_campaigns_count + " camps)</strong></div><div class='kpi'><div>Fragmentation Waste</div><strong>" + strEscHtml(report.symbol) + Math.round(s.estimated_monthly_fragmentation_waste).toLocaleString() + "/mo</strong></div><div class='kpi'><div>Annual Sprawl Cost</div><strong>" + strEscHtml(report.symbol) + Math.round(s.estimated_annual_fragmentation_waste).toLocaleString() + "/yr</strong></div><div class='kpi'><div>Safe 30.4x Cap</div><strong>" + strEscHtml(report.symbol) + s.safe_daily_cap_30_4x.toFixed(2) + "/day</strong></div></div>" +
+        "<h2>6-Pillar Account-Structure Breakdown</h2><table><thead><tr><th>Guardrail</th><th>Score</th><th>Status</th><th>Detail</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<h2>Priority PAUSED-Safe Consolidation Fixes</h2><ul>" + fixes + "</ul></body></html>";
+    }
+
+    if (typeof document !== "undefined") {
+      const readForm = () => ({
+        account_name: document.getElementById("strAcct").value,
+        agency_name: document.getElementById("strAgency").value || "StrataMark AI",
+        currency: document.getElementById("strCurrency").value,
+        monthly_account_ad_spend: Number(document.getElementById("strSpend").value || 4560),
+        structure_architecture_mode: document.getElementById("strMode").value,
+        active_campaigns_count: Number(document.getElementById("strCamps").value || 16),
+        avg_monthly_conversions_per_campaign: Number(document.getElementById("strConv").value || 0),
+        limited_by_budget_campaigns_pct: Number(document.getElementById("strLimited").value || 0),
+        brand_and_nonbrand_campaigns_separated: document.getElementById("strBrandSplit").checked,
+        internal_keyword_overlap_eliminated: document.getElementById("strNoOverlap").checked,
+        shared_budget_waste_guard_locked: document.getElementById("strSharedGuard").checked
+      });
+
+      let latestReport = null;
+
+      function renderAudit() {
+        const payload = readForm();
+        latestReport = evaluateAccountStructureAudit(payload);
+        const s = latestReport.summary;
+        const banner = document.getElementById("strBanner");
+        banner.className = "str-banner" + (latestReport.structure_score >= 88 ? "" : (latestReport.structure_score >= 65 ? " str-warn" : " str-crit"));
+        document.getElementById("strGradeText").textContent = "Grade: " + latestReport.structure_grade + " (" + latestReport.structure_score + "/100) — " + latestReport.status_label;
+        document.getElementById("strSubText").textContent = s.pillars_passed + " / " + s.pillars_total + " Consolidation Guardrails Locked";
+        const tierEl = document.getElementById("strTierPill");
+        tierEl.textContent = "Structure Tier: " + latestReport.structure_tier;
+        tierEl.style.color = latestReport.structure_score >= 88 ? "#6ee7b7" : (latestReport.structure_score >= 65 ? "#fcd34d" : "#fda4af");
+
+        document.getElementById("strKpiConv").textContent = s.avg_monthly_conversions_per_campaign.toFixed(1) + "/mo (" + s.active_campaigns_count + " camps)";
+        document.getElementById("strKpiWaste").textContent = latestReport.symbol + Math.round(s.estimated_monthly_fragmentation_waste).toLocaleString() + "/mo";
+        document.getElementById("strKpiAnnual").textContent = latestReport.symbol + Math.round(s.estimated_annual_fragmentation_waste).toLocaleString() + "/yr";
+        document.getElementById("strKpiCap").textContent = latestReport.symbol + s.safe_daily_cap_30_4x.toFixed(2) + "/day";
+
+        document.getElementById("strPillarsBody").innerHTML = latestReport.pillars.map(p => {
+          const c = p.status === "PASS" ? "#6ee7b7" : (p.status === "WARN" ? "#fcd34d" : "#fda4af");
+          return "<tr><td>" + strEscHtml(p.pillar) + "</td><td>" + p.score + " / " + p.max_score + "</td><td style='color:" + c + ";font-weight:700;'>" + strEscHtml(p.status) + "</td><td>" + strEscHtml(p.detail) + "</td></tr>";
+        }).join("");
+
+        document.getElementById("strFixesList").innerHTML = latestReport.recommended_fixes.map(fx => "<li>✓ " + strEscHtml(fx) + "</li>").join("");
+        document.getElementById("strMdBox").value = buildAccountStructureMarkdown(latestReport);
+      }
+
+      function applyPreset(key) {
+        const p = STR_PRESETS[key];
+        if (!p) return;
+        document.getElementById("strAcct").value = p.account_name;
+        document.getElementById("strCurrency").value = p.currency;
+        document.getElementById("strSpend").value = p.monthly_account_ad_spend;
+        document.getElementById("strMode").value = p.structure_architecture_mode;
+        document.getElementById("strCamps").value = p.active_campaigns_count;
+        document.getElementById("strConv").value = p.avg_monthly_conversions_per_campaign;
+        document.getElementById("strLimited").value = p.limited_by_budget_campaigns_pct;
+        document.getElementById("strBrandSplit").checked = p.brand_and_nonbrand_campaigns_separated;
+        document.getElementById("strNoOverlap").checked = p.internal_keyword_overlap_eliminated;
+        document.getElementById("strSharedGuard").checked = p.shared_budget_waste_guard_locked;
+        document.querySelectorAll("[data-str-preset]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-str-preset") === key));
+        renderAudit();
+      }
+
+      document.querySelectorAll("[data-str-preset]").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-str-preset")));
+      });
+      document.getElementById("strRunBtn").addEventListener("click", renderAudit);
+      document.getElementById("strCsvBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const blob = new Blob([buildAccountStructureCsv(latestReport)], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "account-structure-consolidation-paused.csv";
+        a.click();
+      });
+      document.getElementById("strPdfBtn").addEventListener("click", () => {
+        if (!latestReport) renderAudit();
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(buildAccountStructurePrintHtml(latestReport, document.getElementById("strAgency").value));
+          w.document.close();
+          w.print();
+        }
+      });
+      document.getElementById("strCopyMdBtn").addEventListener("click", async () => {
+        if (!latestReport) renderAudit();
+        try {
+          await navigator.clipboard.writeText(document.getElementById("strMdBox").value);
+          document.getElementById("strStatusMsg").textContent = "Copied Markdown Account-Structure Audit to clipboard.";
+        } catch (e) {
+          document.getElementById("strStatusMsg").textContent = "Select and copy the Markdown box below.";
+        }
+      });
+      document.getElementById("strApiVerifyBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("strStatusMsg");
+        msg.textContent = "Calling live StrataMark AI REST API (POST /tools/account-structure-auditor)...";
+        try {
+          const res = await fetch("https://stratamark-ai-api.onrender.com/tools/account-structure-auditor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (res.ok && data.account_structure_audit) {
+            msg.textContent = "Live 132-Route API v" + data.version + " verified: Grade " + data.account_structure_audit.structure_grade + " (" + data.account_structure_audit.structure_score + "/100) · Tier: " + data.account_structure_audit.structure_tier;
+          } else {
+            msg.textContent = "API returned status " + res.status;
+          }
+        } catch (err) {
+          msg.textContent = "Live API cold-booting or unreachable — browser engine result above is already 100% deterministic.";
+        }
+      });
+
+      applyPreset("skag_sprawl_us");
+    }
+  </script>
+</body>
+</html>

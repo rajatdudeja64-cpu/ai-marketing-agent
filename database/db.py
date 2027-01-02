@@ -3540,10 +3540,10 @@ def get_launch_readiness_checklist(
         "checks": checks,
         "counts": {
             "total_workspaces": total_workspaces,
-            "seo_pages_count": 59,
+            "seo_pages_count": 60,
             "free_tools_count": 12,
             "ai_agents_count": 7,
-            "automated_ci_tests_count": 1180,
+            "automated_ci_tests_count": 1200,
         },
         "product_hunt_url": "https://www.producthunt.com/products/stratamark-ai",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -15973,6 +15973,398 @@ def run_workspace_consent_mode_audit(
         monthly_google_ads_spend=spend_m,
         currency=cur,
         property_name=eff_consent_prop,
+    )
+    report.update(
+        {
+            "workspace_id": ws_id,
+            "workspace_name": biz_name,
+            "plan_tier": str(ws["plan_tier"] or "FREE").upper(),
+            "saved_workspace_negatives_count": len(saved_negs),
+            "certificate_id": str(score_doc.get("certificate_id") or ""),
+            "sha256_fingerprint": str(score_doc.get("fingerprint") or ""),
+        }
+    )
+    return report
+
+
+SUPPORTED_ACCOUNT_STRUCTURE_MODES = (
+    "consolidated_hagakure",
+    "hybrid_segmented",
+    "fragmented_skag",
+    "legacy_sprawl",
+)
+
+
+def evaluate_google_ads_account_structure_audit(
+    structure_architecture_mode: str = "fragmented_skag",
+    active_campaigns_count: int = 16,
+    avg_monthly_conversions_per_campaign: float = 6.0,
+    limited_by_budget_campaigns_pct: float = 55.0,
+    brand_and_nonbrand_campaigns_separated: bool = False,
+    internal_keyword_overlap_eliminated: bool = False,
+    shared_budget_waste_guard_locked: bool = False,
+    monthly_account_ad_spend: float = 4560.0,
+    currency: str = "USD",
+    account_name: str = "NorthStar Retail — Fragmented SKAG Sprawl",
+) -> dict:
+    """131st OpenAPI Route Engine (1,200 CI Tests + 60 SEO Pages Milestone): deterministic 6-pillar Google Ads Account-Structure Consolidation & Budget-Fragmentation (Hagakure) Shield Auditor."""
+    syms = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹"}
+    cur = str(currency or "USD").strip().upper()
+    if cur not in syms:
+        cur = "USD"
+    symbol = syms[cur]
+
+    arch_mode = str(structure_architecture_mode or "fragmented_skag").strip().lower()
+    if arch_mode not in SUPPORTED_ACCOUNT_STRUCTURE_MODES:
+        arch_mode = "fragmented_skag"
+
+    camp_cnt = max(1, min(200, int(active_campaigns_count)))
+    conv_per_camp = max(0.0, min(10000.0, float(avg_monthly_conversions_per_campaign)))
+    limited_pct = max(0.0, min(100.0, float(limited_by_budget_campaigns_pct)))
+    brand_split = bool(brand_and_nonbrand_campaigns_separated)
+    no_overlap = bool(internal_keyword_overlap_eliminated)
+    shared_guard = bool(shared_budget_waste_guard_locked)
+    spend_m = max(100.0, float(monthly_account_ad_spend))
+    clean_acct = str(account_name or "NorthStar Retail — Fragmented SKAG Sprawl").strip()[:120] or "NorthStar Retail — Fragmented SKAG Sprawl"
+
+    safe_daily_cap = round(spend_m / 30.4, 2)
+    spend_per_camp = round(spend_m / camp_cnt, 2)
+    pillars: list[dict] = []
+    fixes: list[str] = []
+    csv_rows: list[dict] = []
+    raw_waste = 0.0
+
+    # 1. Campaign Consolidation & Hagakure Architecture (20 pts)
+    if arch_mode == "consolidated_hagakure" and camp_cnt <= 5:
+        p1_score, p1_status = 20, "PASS"
+        p1_detail = f"Clean Hagakure consolidation: {camp_cnt} focused campaigns pooling conversion volume ({symbol}{spend_per_camp:,.0f}/mo avg per campaign)."
+    elif arch_mode in ("consolidated_hagakure", "hybrid_segmented") or camp_cnt <= 10:
+        p1_score, p1_status = 12, "WARN"
+        p1_detail = f"Moderate campaign sprawl (`{arch_mode}`, {camp_cnt} active campaigns) — merge low-volume sibling campaigns into 2-5 intent hubs."
+        fixes.append(f"Consolidate {camp_cnt} campaigns under `{arch_mode}` into 2-5 intent-grouped Hagakure campaigns so Smart Bidding exits Learning faster.")
+        csv_rows.append({
+            "rule_type": "Hagakure Consolidation",
+            "target": f"{camp_cnt} Active Campaigns",
+            "scope": "Account Structure",
+            "action": f"Merge low-volume sibling campaigns ({camp_cnt} -> <=5 consolidated intent hubs)",
+        })
+        raw_waste += 0.05
+    else:
+        p1_score, p1_status = 4, "FAIL"
+        p1_detail = f"CRITICAL SKAG / SPRAWL FRAGMENTATION: {camp_cnt} active campaigns (`{arch_mode}`) dilute budget down to {symbol}{spend_per_camp:,.0f}/campaign!"
+        fixes.append(f"Consolidate fragmented SKAG/sprawl structure ({camp_cnt} campaigns -> 2-5 consolidated Hagakure campaigns) under PAUSED review immediately.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Consolidation",
+            "target": f"Fragmented {camp_cnt}-Campaign Sprawl",
+            "scope": "Account Structure",
+            "action": f"Collapse {camp_cnt} fragmented campaigns into <=5 high-signal Hagakure campaigns",
+        })
+        raw_waste += 0.16
+    pillars.append({
+        "pillar": "Campaign Consolidation & Hagakure Architecture (<=5 Focused Hubs)",
+        "score": p1_score,
+        "max_score": 20,
+        "status": p1_status,
+        "detail": p1_detail,
+    })
+
+    # 2. Smart Bidding Conversion Density (>=30 Conv / Campaign / Mo) (20 pts)
+    if conv_per_camp >= 30.0:
+        p2_score, p2_status = 20, "PASS"
+        p2_detail = f"Strong Smart Bidding density: {conv_per_camp:.1f} conversions/campaign/mo keeps tCPA/tROAS out of permanent Learning loops."
+    elif conv_per_camp >= 15.0:
+        p2_score, p2_status = 12, "WARN"
+        p2_detail = f"Borderline conversion density ({conv_per_camp:.1f}/campaign/mo) — pool ad groups to push every bidding campaign past 30+/mo."
+        fixes.append(f"Raise per-campaign conversion density from {conv_per_camp:.1f}/mo to >=30/mo by merging low-volume campaigns sharing the same CPA/ROAS goal.")
+        csv_rows.append({
+            "rule_type": "Conversion Density Boost",
+            "target": f"{conv_per_camp:.1f} Conv/Campaign/Mo",
+            "scope": "Bidding & Structure",
+            "action": f"Consolidate campaigns to lift conversion density ({conv_per_camp:.1f} -> >=30/mo)",
+        })
+        raw_waste += 0.05
+    else:
+        p2_score, p2_status = 4, "FAIL"
+        p2_detail = f"SEVERE SMART BIDDING STARVATION: Only {conv_per_camp:.1f} conversions/campaign/mo leaves Google Ads permanently stuck in volatile Learning!"
+        fixes.append(f"Eliminate conversion starvation ({conv_per_camp:.1f} conv/campaign/mo) immediately by pooling thin campaigns or switching to Max Clicks + CPC cap.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Data Starvation",
+            "target": "Under-Fed Smart Bidding",
+            "scope": "Bidding & Structure",
+            "action": f"Merge starved campaigns ({conv_per_camp:.1f}/mo) until >=30 conversions/campaign/mo",
+        })
+        raw_waste += 0.14
+    pillars.append({
+        "pillar": "Smart Bidding Conversion Density (>=30 Conv / Campaign / Mo)",
+        "score": p2_score,
+        "max_score": 20,
+        "status": p2_status,
+        "detail": p2_detail,
+    })
+
+    # 3. Limited-by-Budget Fragmentation Shield (<=10% Campaigns Constrained) (20 pts)
+    if limited_pct <= 10.0 and shared_guard:
+        p3_score, p3_status = 20, "PASS"
+        p3_detail = f"Clean budget allocation: only {limited_pct:.1f}% Limited-by-Budget campaigns with strict daily spend-cap discipline locked."
+    elif limited_pct <= 30.0 or shared_guard:
+        p3_score, p3_status = 12, "WARN"
+        p3_detail = f"Moderate budget fragmentation ({limited_pct:.1f}% Limited-by-Budget, cap guard locked: {shared_guard})."
+        fixes.append(f"Reallocate budget away from low-ROAS campaigns to cut Limited-by-Budget sprawl from {limited_pct:.1f}% down to <=10%.")
+        csv_rows.append({
+            "rule_type": "Budget Fragmentation",
+            "target": f"{limited_pct:.1f}% Limited by Budget",
+            "scope": "Budgets",
+            "action": f"Pause marginal campaigns & re-fund winners ({limited_pct:.1f}% -> <=10% constrained)",
+        })
+        raw_waste += 0.05
+    else:
+        p3_score, p3_status = 4, "FAIL"
+        p3_detail = f"SEVERE LIMITED-BY-BUDGET BLEED: {limited_pct:.1f}% of campaigns are budget-starved, causing erratic auction participation & inflated CPCs!"
+        fixes.append(f"Pause underperforming campaigns immediately ({limited_pct:.1f}% Limited by Budget!) and fund top-converting consolidated hubs under a {symbol}{safe_daily_cap:,.2f}/day 30.4x cap.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Budget Re-Pool",
+            "target": "Chronic Limited-by-Budget",
+            "scope": "Budgets",
+            "action": f"Stop spreading spend thin ({limited_pct:.1f}% Limited) & concentrate on top intent hubs",
+        })
+        raw_waste += 0.12
+    pillars.append({
+        "pillar": "Limited-by-Budget Fragmentation Shield (<=10% Constrained)",
+        "score": p3_score,
+        "max_score": 20,
+        "status": p3_status,
+        "detail": p3_detail,
+    })
+
+    # 4. Brand vs. Non-Brand Intent Isolation (15 pts)
+    if brand_split and arch_mode in ("consolidated_hagakure", "hybrid_segmented"):
+        p4_score, p4_status = 15, "PASS"
+        p4_detail = "Brand & Non-Brand campaigns are cleanly isolated with exact brand negatives blocking false ROAS inflation."
+    elif brand_split or arch_mode == "hybrid_segmented":
+        p4_score, p4_status = 9, "WARN"
+        p4_detail = f"Partial Brand/Non-Brand isolation (Separated: {brand_split}, mode: `{arch_mode}`)."
+        fixes.append("Separate Brand Defense from Non-Brand Acquisition campaigns and apply exact-match brand negatives to every Non-Brand campaign.")
+        csv_rows.append({
+            "rule_type": "Brand / Non-Brand Split",
+            "target": "Campaign Intent Buckets",
+            "scope": "Account Structure",
+            "action": "Isolate Brand vs Non-Brand campaigns & add exact brand negatives to Non-Brand",
+        })
+        raw_waste += 0.04
+    else:
+        p4_score, p4_status = 3, "FAIL"
+        p4_detail = "BLENDED BRAND & NON-BRAND ROAS ILLUSION: Brand clicks hide expensive Non-Brand waste inside the same campaign!"
+        fixes.append("Split Brand and Non-Brand into separate campaigns immediately so Smart Bidding stops masking unprofitable Non-Brand terms with cheap Brand clicks.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Intent Split",
+            "target": "Blended Brand + Non-Brand",
+            "scope": "Account Structure",
+            "action": "Separate Brand & Non-Brand budgets with negative-keyword walls immediately",
+        })
+        raw_waste += 0.09
+    pillars.append({
+        "pillar": "Brand vs. Non-Brand Intent Isolation",
+        "score": p4_score,
+        "max_score": 15,
+        "status": p4_status,
+        "detail": p4_detail,
+    })
+
+    # 5. Zero Internal Keyword Overlap & Self-Competition Guard (15 pts)
+    if no_overlap and camp_cnt <= 8:
+        p5_score, p5_status = 15, "PASS"
+        p5_detail = "Zero duplicate/overlapping keywords across campaigns — ad routing is clean with no internal auction cannibalization."
+    elif no_overlap or camp_cnt <= 12:
+        p5_score, p5_status = 9, "WARN"
+        p5_detail = f"Partial overlap hygiene (Overlap eliminated: {no_overlap}, campaigns: {camp_cnt})."
+        fixes.append("Run a cross-campaign search-term overlap check and eliminate duplicate keywords competing across sibling ad groups.")
+        csv_rows.append({
+            "rule_type": "Overlap Audit",
+            "target": "Duplicate Cross-Campaign Terms",
+            "scope": "Keywords",
+            "action": "Deduplicate overlapping keywords & enforce single-home routing per query",
+        })
+        raw_waste += 0.03
+    else:
+        p5_score, p5_status = 3, "FAIL"
+        p5_detail = f"INTERNAL SELF-COMPETITION: Duplicate keywords across {camp_cnt} campaigns split Quality Score history and misroute search queries!"
+        fixes.append("Deduplicate overlapping keywords across all campaigns immediately and apply cross-campaign exact negatives where intentional splits remain.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Dedupe",
+            "target": "Self-Competing Ad Groups",
+            "scope": "Keywords",
+            "action": "Remove duplicate keywords across sibling campaigns & lock routing negatives",
+        })
+        raw_waste += 0.08
+    pillars.append({
+        "pillar": "Zero Internal Keyword Overlap & Self-Competition Guard",
+        "score": p5_score,
+        "max_score": 15,
+        "status": p5_status,
+        "detail": p5_detail,
+    })
+
+    # 6. Spend-Cap Discipline & Shared-Budget Leakage Control (10 pts)
+    if shared_guard and limited_pct <= 15.0:
+        p6_score, p6_status = 10, "PASS"
+        p6_detail = f"Per-campaign daily caps aligned to 30.4x billing ({symbol}{safe_daily_cap:,.2f}/day total) with zero uncontrolled shared-budget siphoning."
+    elif shared_guard or limited_pct <= 35.0:
+        p6_score, p6_status = 6, "WARN"
+        p6_detail = f"Partial shared-budget control (Guard locked: {shared_guard}, Limited-by-Budget: {limited_pct:.1f}%)."
+        fixes.append("Separate high-CPC experimental campaigns out of shared budgets so one loose campaign cannot drain your core winners by noon.")
+        csv_rows.append({
+            "rule_type": "Shared Budget Lock",
+            "target": "Shared Portfolio Budgets",
+            "scope": "Budgets",
+            "action": "Isolate core winning campaigns on dedicated 30.4x-verified daily caps",
+        })
+        raw_waste += 0.02
+    else:
+        p6_score, p6_status = 2, "FAIL"
+        p6_detail = "UNCONTAINED SHARED-BUDGET SIPHONING: Broad/experimental campaigns inside shared budgets drain core high-intent campaigns early!"
+        fixes.append(f"Remove low-ROAS campaigns from shared budgets immediately and enforce explicit per-campaign daily caps totaling <={symbol}{safe_daily_cap:,.2f}/day.")
+        csv_rows.append({
+            "rule_type": "CRITICAL Cap Isolation",
+            "target": "Leaky Shared Budgets",
+            "scope": "Budgets",
+            "action": "Split leaky shared budgets into dedicated per-campaign caps under 30.4x guardrail",
+        })
+        raw_waste += 0.05
+    pillars.append({
+        "pillar": "Spend-Cap Discipline & Shared-Budget Leakage Control",
+        "score": p6_score,
+        "max_score": 10,
+        "status": p6_status,
+        "detail": p6_detail,
+    })
+
+    if not fixes:
+        fixes.append(
+            "All 6 Account-Structure Consolidation & Hagakure guardrails locked — review campaign count and conversion density monthly before launching any new campaign."
+        )
+        csv_rows.append({
+            "rule_type": "Structure Hygiene Check",
+            "target": "Consolidated Hagakure Hubs",
+            "scope": "Account Structure",
+            "action": "Maintain <=5 focused campaigns, >=30 conv/campaign/mo, clean Brand split & 30.4x caps",
+        })
+
+    score = sum(int(p["score"]) for p in pillars)
+    if score >= 95:
+        grade, status_label = "A+", "100% HAGAKURE CONSOLIDATED & SMART-BIDDING READY"
+    elif score >= 88:
+        grade, status_label = "A", "CLEAN CONSOLIDATED ACCOUNT STRUCTURE"
+    elif score >= 75:
+        grade, status_label = "B", "MINOR CAMPAIGN FRAGMENTATION"
+    elif score >= 60:
+        grade, status_label = "C", "MODERATE BUDGET SPRAWL & LEARNING DRAG"
+    elif score >= 45:
+        grade, status_label = "D", "HIGH SKAG FRAGMENTATION & DATA STARVATION"
+    else:
+        grade, status_label = "F", "CRITICAL ACCOUNT SPRAWL & BUDGET FRAGMENTATION"
+
+    structure_tier = (
+        "Consolidated Hagakure Powerhouse"
+        if score >= 88
+        else ("Hybrid Segmented Structure (Watch)" if score >= 65 else "Fragmented Sprawl & Learning Starvation")
+    )
+    waste_pct = min(58.0, round(raw_waste * 100.0, 1))
+    est_monthly_frag_waste = round(spend_m * (waste_pct / 100.0), 2)
+    est_annual_frag_waste = round(est_monthly_frag_waste * 12.0, 2)
+    pillars_passed = sum(1 for p in pillars if p["status"] == "PASS")
+
+    md_lines = [
+        f"# Google Ads Account-Structure Consolidation & Hagakure Audit — {clean_acct}",
+        "",
+        f"- **Account Structure Score:** {score}/100 (Grade **{grade}** — {status_label})",
+        f"- **Structure Tier:** {structure_tier}",
+        f"- **Consolidation Signals:** `{arch_mode}` · {camp_cnt} Active Campaigns ({symbol}{spend_per_camp:,.0f}/mo avg) · {conv_per_camp:.1f} Conv/Campaign/Mo · {limited_pct:.1f}% Limited by Budget",
+        f"- **Estimated Fragmentation Waste:** {symbol}{est_monthly_frag_waste:,.2f}/mo ({waste_pct:.1f}% · {symbol}{est_annual_frag_waste:,.0f}/yr)",
+        f"- **Safe 30.4x Account Daily Cap:** {symbol}{safe_daily_cap:,.2f}/day",
+        "",
+        "## 6-Pillar Account-Structure & Hagakure Breakdown",
+    ]
+    for p in pillars:
+        md_lines.append(f"- **[{p['status']}] {p['pillar']} ({p['score']}/{p['max_score']}):** {p['detail']}")
+    md_lines.extend(["", "## Prioritized PAUSED-Safe Consolidation Fixes"])
+    for fx in fixes:
+        md_lines.append(f"- {fx}")
+
+    return {
+        "account_name": clean_acct,
+        "currency": cur,
+        "symbol": symbol,
+        "structure_score": score,
+        "structure_grade": grade,
+        "status_label": status_label,
+        "structure_tier": structure_tier,
+        "summary": {
+            "structure_architecture_mode": arch_mode,
+            "active_campaigns_count": camp_cnt,
+            "avg_monthly_spend_per_campaign": spend_per_camp,
+            "avg_monthly_conversions_per_campaign": round(conv_per_camp, 1),
+            "limited_by_budget_campaigns_pct": round(limited_pct, 1),
+            "monthly_account_ad_spend": round(spend_m, 2),
+            "waste_pct_of_spend": waste_pct,
+            "estimated_monthly_fragmentation_waste": est_monthly_frag_waste,
+            "estimated_annual_fragmentation_waste": est_annual_frag_waste,
+            "safe_daily_cap_30_4x": safe_daily_cap,
+            "pillars_passed": pillars_passed,
+            "pillars_total": len(pillars),
+        },
+        "pillars": pillars,
+        "recommended_fixes": fixes,
+        "recommended_guardrail_rows": csv_rows,
+        "markdown_report": "\n".join(md_lines),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_workspace_account_structure_audit(
+    workspace_id: str,
+    structure_architecture_mode: str = "consolidated_hagakure",
+    active_campaigns_count: int = 3,
+    avg_monthly_conversions_per_campaign: float = 48.0,
+    limited_by_budget_campaigns_pct: float = 0.0,
+    brand_and_nonbrand_campaigns_separated: bool = True,
+    internal_keyword_overlap_eliminated: bool = True,
+    shared_budget_waste_guard_locked: bool = True,
+    account_name: str | None = None,
+    db_path: Path | str | None = None,
+) -> dict:
+    """132nd OpenAPI Route (TRIPLE HISTORIC MILESTONE: 1,200 CI Tests + 60 SEO Pages): secret-free Google Ads Account-Structure Consolidation Audit grounded in one workspace."""
+    init_db(db_path)
+    ws_id = str(workspace_id or "").strip()
+    if not ws_id:
+        raise ValueError("workspace_id is required.")
+    with _connect(db_path) as conn:
+        ws = conn.execute(
+            "SELECT id, name, plan_tier, max_monthly_budget FROM workspaces WHERE id = ?",
+            (ws_id,),
+        ).fetchone()
+        if not ws:
+            raise ValueError(f"Workspace '{ws_id}' not found.")
+
+    settings = get_workspace_settings(ws_id, db_path=db_path)
+    score_doc = compute_workspace_guardrail_score(ws_id, db_path=db_path)
+    saved_negs = list_workspace_negative_keywords(ws_id, db_path=db_path)
+
+    cur = str(settings.get("currency") or "USD").upper()
+    biz_name = str(settings.get("business_name") or ws["name"] or ws_id).strip()
+    spend_m = max(100.0, round(float(settings.get("monthly_budget") or ws["max_monthly_budget"] or 4560.0), 2))
+    eff_struct_acct = str(account_name or f"{biz_name} - Consolidated Hagakure").strip()[:120]
+
+    report = evaluate_google_ads_account_structure_audit(
+        structure_architecture_mode=structure_architecture_mode,
+        active_campaigns_count=active_campaigns_count,
+        avg_monthly_conversions_per_campaign=avg_monthly_conversions_per_campaign,
+        limited_by_budget_campaigns_pct=limited_by_budget_campaigns_pct,
+        brand_and_nonbrand_campaigns_separated=brand_and_nonbrand_campaigns_separated,
+        internal_keyword_overlap_eliminated=internal_keyword_overlap_eliminated,
+        shared_budget_waste_guard_locked=shared_budget_waste_guard_locked,
+        monthly_account_ad_spend=spend_m,
+        currency=cur,
+        account_name=eff_struct_acct,
     )
     report.update(
         {

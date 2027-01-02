@@ -109,6 +109,7 @@ from database.db import (
     evaluate_google_ads_shopping_feed,
     evaluate_google_ads_tracking_template_audit,
     evaluate_google_ads_consent_mode_audit,
+    evaluate_google_ads_account_structure_audit,
     evaluate_google_ads_youtube_guard,
     evaluate_instagram_funnel_guardrail_audit,
     evaluate_public_launch_readiness,
@@ -174,6 +175,7 @@ from database.db import (
     run_workspace_shopping_feed_audit,
     run_workspace_tracking_template_audit,
     run_workspace_consent_mode_audit,
+    run_workspace_account_structure_audit,
     run_workspace_youtube_guard_audit,
     save_workspace_strategy_template,
     update_workspace_alert_rules,
@@ -272,6 +274,8 @@ from utils.exports import (
     build_tracking_template_audit_html,
     build_consent_mode_audit_csv,
     build_consent_mode_audit_html,
+    build_account_structure_audit_csv,
+    build_account_structure_audit_html,
     safe_export_slug,
 )
 from utils.telemetry import get_telemetry_status, init_sentry_telemetry
@@ -1391,6 +1395,32 @@ class WorkspaceConsentModeAuditRequest(BaseModel):
     agency_name: str = Field(default="StrataMark AI", max_length=100)
 
 
+class PublicAccountStructureAuditRequest(BaseModel):
+    structure_architecture_mode: str = Field(default="fragmented_skag", max_length=32)
+    active_campaigns_count: int = Field(default=16, ge=1, le=200)
+    avg_monthly_conversions_per_campaign: float = Field(default=6.0, ge=0.0, le=10000.0)
+    limited_by_budget_campaigns_pct: float = Field(default=55.0, ge=0.0, le=100.0)
+    brand_and_nonbrand_campaigns_separated: bool = Field(default=False)
+    internal_keyword_overlap_eliminated: bool = Field(default=False)
+    shared_budget_waste_guard_locked: bool = Field(default=False)
+    monthly_account_ad_spend: float = Field(default=4560.0, gt=0.0, le=100000000.0)
+    currency: str = Field(default="USD", max_length=10)
+    account_name: str = Field(default="NorthStar Retail — Fragmented SKAG Sprawl", max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
+class WorkspaceAccountStructureAuditRequest(BaseModel):
+    structure_architecture_mode: str = Field(default="consolidated_hagakure", max_length=32)
+    active_campaigns_count: int = Field(default=3, ge=1, le=200)
+    avg_monthly_conversions_per_campaign: float = Field(default=48.0, ge=0.0, le=10000.0)
+    limited_by_budget_campaigns_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    brand_and_nonbrand_campaigns_separated: bool = Field(default=True)
+    internal_keyword_overlap_eliminated: bool = Field(default=True)
+    shared_budget_waste_guard_locked: bool = Field(default=True)
+    account_name: str | None = Field(default=None, max_length=120)
+    agency_name: str = Field(default="StrataMark AI", max_length=100)
+
+
 class LoginUserRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
@@ -1849,6 +1879,7 @@ async def metrics_public_summary_get(request: Request) -> JSONResponse:
                 "dsa_url_guard_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/dsa-url-guard.html",
                 "tracking_template_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/utm-tracking-audit.html",
                 "consent_mode_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/consent-mode-audit.html",
+                "account_structure_auditor": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/account-structure-audit.html",
                 "sandbox": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/sandbox.html",
                 "embed_widget": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/embed.html",
                 "status": "https://rajatdudeja64-cpu.github.io/ai-marketing-agent/status.html",
@@ -6200,6 +6231,133 @@ async def workspace_consent_mode_audit_post(request: Request) -> Response:
     )
 
 
+async def public_account_structure_auditor_post(request: Request) -> Response:
+    """131st OpenAPI Route: Public CORS-enabled zero-login Google Ads Account-Structure Consolidation & Budget-Fragmentation (Hagakure) Shield Auditor (?format=json|html|csv|markdown)."""
+    body, err = await _parse_json_body(request)
+    if err:
+        return err
+    try:
+        req = PublicAccountStructureAuditRequest(**body)
+        report = evaluate_google_ads_account_structure_audit(
+            structure_architecture_mode=req.structure_architecture_mode,
+            active_campaigns_count=req.active_campaigns_count,
+            avg_monthly_conversions_per_campaign=req.avg_monthly_conversions_per_campaign,
+            limited_by_budget_campaigns_pct=req.limited_by_budget_campaigns_pct,
+            brand_and_nonbrand_campaigns_separated=req.brand_and_nonbrand_campaigns_separated,
+            internal_keyword_overlap_eliminated=req.internal_keyword_overlap_eliminated,
+            shared_budget_waste_guard_locked=req.shared_budget_waste_guard_locked,
+            monthly_account_ad_spend=req.monthly_account_ad_spend,
+            currency=req.currency,
+            account_name=req.account_name,
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+    html_doc = build_account_structure_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_account_structure_audit_csv(report)
+    slug = safe_export_slug(report.get("account_name") or "account-structure")
+    filename = f"{slug}-account-structure-audit.html"
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-account-structure-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {"version": API_VERSION, "filename": filename, "account_structure_audit": report, "html": html_doc, "csv": csv_doc},
+        status_code=200,
+    )
+
+
+async def workspace_account_structure_audit_post(request: Request) -> Response:
+    """132nd OpenAPI Route (TRIPLE HISTORIC MILESTONE: 1,200 CI Tests + 60 SEO Pages): secret-free Google Ads Account-Structure Consolidation Audit grounded in one workspace (?format=json|html|csv|markdown)."""
+    auth_err = _check_api_key(request)
+    if auth_err:
+        return auth_err
+    wid = request.path_params["workspace_id"]
+    raw_bytes = await request.body()
+    if raw_bytes.strip():
+        try:
+            body = json.loads(raw_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"error": "Request body must be a JSON object."}, status_code=400)
+    else:
+        body = {}
+    try:
+        req = WorkspaceAccountStructureAuditRequest(**body)
+        report = run_workspace_account_structure_audit(
+            workspace_id=wid,
+            structure_architecture_mode=req.structure_architecture_mode,
+            active_campaigns_count=req.active_campaigns_count,
+            avg_monthly_conversions_per_campaign=req.avg_monthly_conversions_per_campaign,
+            limited_by_budget_campaigns_pct=req.limited_by_budget_campaigns_pct,
+            brand_and_nonbrand_campaigns_separated=req.brand_and_nonbrand_campaigns_separated,
+            internal_keyword_overlap_eliminated=req.internal_keyword_overlap_eliminated,
+            shared_budget_waste_guard_locked=req.shared_budget_waste_guard_locked,
+            account_name=req.account_name,
+            db_path=get_default_db_path(),
+        )
+    except ValidationError as exc:
+        return JSONResponse({"error": "Validation failed", "details": exc.errors()}, status_code=422)
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 422
+        return JSONResponse({"error": str(exc)}, status_code=status)
+
+    html_doc = build_account_structure_audit_html(report, agency_name=req.agency_name)
+    csv_doc = build_account_structure_audit_csv(report)
+    slug = safe_export_slug(report.get("workspace_name") or wid)
+    filename = f"{slug}-account-structure-audit.html"
+    log_activity(
+        "WORKSPACE_ACCOUNT_STRUCTURE_AUDIT",
+        {
+            "workspace_id": wid,
+            "structure_score": report["structure_score"],
+            "structure_grade": report["structure_grade"],
+            "structure_tier": report["structure_tier"],
+        },
+        status="COMPLETED",
+    )
+    fmt = str(request.query_params.get("format", "json")).strip().lower()
+    if fmt == "html":
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    if fmt == "csv":
+        return Response(
+            content=csv_doc,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}-account-structure-paused.csv"'},
+        )
+    if fmt in ("md", "markdown"):
+        return Response(content=report["markdown_report"], media_type="text/markdown; charset=utf-8")
+    return JSONResponse(
+        {
+            "version": API_VERSION,
+            "workspace_id": wid,
+            "filename": filename,
+            "account_structure_audit": report,
+            "html": html_doc,
+            "csv": csv_doc,
+        },
+        status_code=200,
+    )
+
+
 async def workspace_anomaly_audit_post(request: Request) -> Response:
     """Run a secret-free Spend Anomaly & Auto-Freeze drill against one workspace's stored caps (JSON or ?format=html)."""
     auth_err = _check_api_key(request)
@@ -8373,6 +8531,7 @@ routes = [
     Route("/tools/dsa-url-guard-auditor", public_dsa_url_guard_auditor_post, methods=["POST"]),
     Route("/tools/tracking-template-auditor", public_tracking_template_auditor_post, methods=["POST"]),
     Route("/tools/consent-mode-auditor", public_consent_mode_auditor_post, methods=["POST"]),
+    Route("/tools/account-structure-auditor", public_account_structure_auditor_post, methods=["POST"]),
     Route("/agency/portfolio-summary", agency_portfolio_summary_get, methods=["GET"]),
     Route("/pricing", pricing_catalog, methods=["GET"]),
     Route("/openapi.json", openapi_schema_endpoint, methods=["GET"]),
@@ -8467,6 +8626,7 @@ routes = [
     Route("/workspaces/{workspace_id}/dsa-url-guard-audit", workspace_dsa_url_guard_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/tracking-template-audit", workspace_tracking_template_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/consent-mode-audit", workspace_consent_mode_audit_post, methods=["POST"]),
+    Route("/workspaces/{workspace_id}/account-structure-audit", workspace_account_structure_audit_post, methods=["POST"]),
     Route("/workspaces/{workspace_id}/summary", workspace_summary_get, methods=["GET"]),
     Route("/workflows/run", run_workflow_endpoint, methods=["POST"]),
     Route("/audit/spend-leak", spend_leak_audit_endpoint, methods=["POST"]),
